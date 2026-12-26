@@ -1,0 +1,1070 @@
+{
+  "contradictions": [
+    {
+      "id": "ct_01",
+      "characterId": "ch_a",
+      "statementId": "st_02",
+      "cardIds": [
+        "ev_06"
+      ],
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "《海上画报》的公用信封报馆里随手可取，许是前两日议印务时滑在门边的旧信……",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "detective",
+          "text": "旧信？支票填明今晚八点后即兑、盖着你的私章；附笺头一句就写「顷散席回屋思之再三」，哪一样是前两日的？"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "别、别往外抖落！那封口没粘，手汗茶水洇花了印泥，回头怎么去银号销票……",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "……斯文扫地。刚散席没几分钟确是我摸上四楼，往门轴底缝塞了这张三百元支票，求他高抬贵手。",
+          "emotion": "broken"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "正往里塞呢，屋里突然有了动静。我手一抖，信封卡在螺钉缝里，抽也抽不回，只得先退回三楼。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "id": "ct_02",
+      "characterId": "ch_d",
+      "statementId": "st_13",
+      "cardIds": [
+        "ev_09"
+      ],
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "百乐汇一晚印几十张曲目单，哪个舞客顺手揣上四楼丢在桌上，也能算到我头上？",
+          "emotion": "angry"
+        },
+        {
+          "speaker": "detective",
+          "text": "粉红单印着「仅此一联」，签着你八点十六分唱毕——撕碎的纸连道折裂口都没有？桌角铜刺还勾着缕金丝穗！"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "……那包铜桌角翘了根毛刺，我抽手包时太急——不对，我……",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "得，算你眼尖。唱完歇过气我是揣着歌单溜进过审稿室，想挑两张没登出去的封面底样。",
+          "emotion": "broken"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "可通书房的侧门当时关得严实！我扫了两眼底样就退出来了，书房里头的事别往我身上扯！",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "id": "ct_03",
+      "characterId": "ch_e",
+      "statementId": "st_18",
+      "cardIds": [
+        "ev_03",
+        "ev_12"
+      ],
+      "requires": {
+        "all": [
+          "ex_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "粗线手套天天拉铁栅，方才又撞了红木门框，挂掉两根红线算什么稀奇。",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "detective",
+          "text": "撞正门能挂到侧门去？手套缺的半个红线「叁」字，正夹在侧门销柄毛刺里朝推闩方向绷紧——你左手一直护着侧袋，在藏什么？"
+        },
+        {
+          "speaker": "ch_e",
+          "text": "……半个字叫毛刺留住了，连衣袋也瞒不过先生的眼。",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "narrator",
+          "text": "裴定山嘴唇微颤，垂下花白寸头，粗糙大手探进制服侧袋，摸出一颗金丝缠白珍珠的梅花盘扣，端正搁上桌面。"
+        },
+        {
+          "speaker": "ch_e",
+          "text": "这颗扣子是我冲进屋在侧门毯边拾的……侧门销子是我动的手。别往下查了，锁我走吧。",
+          "emotion": "broken"
+        }
+      ],
+      "gives": {
+        "evidence": [
+          "ev_13"
+        ]
+      }
+    },
+    {
+      "id": "ct_04",
+      "characterId": "ch_d",
+      "statementId": "st_15",
+      "cardIds": [
+        "ev_13",
+        "st_20"
+      ],
+      "requires": {
+        "all": [
+          "ex_07"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "这种米粒珍珠梅花扣，霞飞路成衣铺几角钱一对，凭什么赖在我旗袍领口上？",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "detective",
+          "text": "成衣铺的便宜货，纯银托背面会刻着「湘云廿七安康」和源泰银楼字号？扯断的线头上，还缠着书房波斯毯的暗红羊毛丝！"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "……老裴到底把源泰银楼这颗扣子掏出来了？死心眼的老头子，谁准你在楼底下替我顶缸的！",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "我从审稿室拉开侧门进去时翁老板早没气了，桌角那尊黄铜座钟就停在八点十八分！",
+          "emotion": "broken",
+          "records": "st_21"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "我过走廊瞥见挂钟刚过八点廿二分，进审稿室拉门进屋顶多廿三分！我只为找那张旧存根，听外头一喊就吓得绊倒退出来了！",
+          "emotion": "sorrow"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_21"
+        ]
+      }
+    },
+    {
+      "id": "ct_05",
+      "characterId": "ch_a",
+      "statementId": "st_05",
+      "cardIds": [
+        "ev_15"
+      ],
+      "requires": {
+        "all": [
+          "ex_08"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "一楼旋梯底的煤灰桶谁都能丢废纸。半角烧焦的洋信封，凭什么派到三〇一室老夫头上？",
+          "emotion": "angry"
+        },
+        {
+          "speaker": "detective",
+          "text": "今天午后的邮戳。收件栏还剩这么几行，「霞飞公寓三〇一室，贺伯年先生转交，白苹女士手启」。还要我念下去吗？"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "别念！求您别当众念那行信头……那上头的「苹」字草头写歪了，能借老夫支笔先描正么？",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "narrator",
+          "text": "贺伯年摘下起雾的金丝夹鼻眼镜攥在掌心，半秃额角沁满细汗，再没去拢两侧稀疏的头发。"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "写了二十年没人瞧的时评，倒靠闺怨连载养活报馆三年……这封信确是我摸下楼烧的。",
+          "emotion": "broken"
+        }
+      ]
+    },
+    {
+      "id": "ct_06",
+      "characterId": "ch_c",
+      "statementId": "st_10",
+      "cardIds": [
+        "ev_16"
+      ],
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "排水篦子里抠出来的湿黄纸也配叫凭据？霞飞路上同名同姓的，没有十个也有八个！",
+          "emotion": "angry"
+        },
+        {
+          "speaker": "detective",
+          "text": "底联落着你八点十一分的亲笔签收和源昌号店戳，烟纸店掌柜也认准了你在柜台灯下拆卷点了一百块现大洋。"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "哎哟祖宗您小声点儿！叫同行听见我吃着翁家的散席酒、溜去后弄数对家的袁大头，我还怎么在美术界混！",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "我是顺杂物旋梯溜去弄口收了定金，二楼包厢您尽管进去查——八点十一分我正按着银元点包呢！回楼前，我躲在石柱后倒撞见了动静。",
+          "emotion": "broken"
+        }
+      ]
+    },
+    {
+      "id": "ct_07",
+      "characterId": "ch_c",
+      "statementId": "st_25",
+      "cardIds": [
+        "ev_07",
+        "st_16"
+      ],
+      "requires": {
+        "all": [
+          "st_16"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "一截抽剩的蓝盒扁嘴烟罢了——吃席那一个钟头五个人都在四楼转悠，凭什么咬定是散席后摁进去的？",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "detective",
+          "text": "裴管事刚散席就把水晶烟灰缸倒空擦净了，哪留得住席前的烟？这截扁嘴烟上，还咬着你那把斜V齿铜烟夹印和红铅笔屑！"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "……老裴散席擦过缸？！完了，我就抽了半支定定神，哪晓得虎口那点红铅笔屑全蹭烟嘴上了！",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "别喊巡捕拿我！我回二楼揣着定金坐不住，是顺主木梯摸上过四楼客堂，可我就在壁桌边抽了半支烟，书房门槛都没挨！",
+          "emotion": "broken"
+        }
+      ]
+    },
+    {
+      "id": "ct_08",
+      "characterId": "ch_b",
+      "statementId": "st_07",
+      "cardIds": [
+        "ev_17",
+        "fa_06",
+        "ev_11"
+      ],
+      "requires": {
+        "all": [
+          "ev_17",
+          "ex_06",
+          "hs_503"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "八点十五分打过电话，赶在八点半前搭车回门厅交单，钟点账目哪一处不合？",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "detective",
+          "text": "打完电话才上回程车？先看你斗篷里这张票——梅花钳孔只打在八点廿一分西行、二至三段，四段八仙桥那格连个针眼都没有！"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "……查过三年电车的眼睛，到底比旁人尖。",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "我坐惯自家包车，没留心过票格。车到三段圣母院路，猛想起分号钥匙和字号印都锁在私宅，去了也取不出新单，当站便下了车。",
+          "emotion": "neutral"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "摇电话想跟姐夫打声招呼没人接，我只好搭廿一分西行车折返，先把包里备着的旧打样投进信箱顶数——省得叫人笑我白跑半道。",
+          "emotion": "broken"
+        }
+      ]
+    },
+    {
+      "id": "ct_09",
+      "characterId": "ch_b",
+      "statementId": "st_27",
+      "cardIds": [
+        "ev_11",
+        "fa_06"
+      ],
+      "requires": {
+        "all": [
+          "ex_06"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "圣母院路沿街十几家绸缎洋货铺，我搁两角小洋借掌柜电话摇个号，总机还能看出我站在哪间铺子？",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "detective",
+          "text": "总机簿八点十五分那栏勾在黄牌投币专线上，落币双铃和电车擦轨声全在档上，哪来的商号白牌座机！"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "……裴管事记了一辈子总机账，倒是我小瞧那排黄白铜牌了。",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "绸缎庄打烊没借成，我才就近钻进路边木亭投了铜板——懒得认这桩狼狈罢了。一路电车沿线都有亭子，总归是在街外打的。",
+          "emotion": "broken"
+        }
+      ]
+    },
+    {
+      "id": "ct_10",
+      "characterId": "ch_b",
+      "statementId": "st_28",
+      "cardIds": [
+        "ev_18",
+        "ev_02"
+      ],
+      "requires": {
+        "all": [
+          "ex_10",
+          "ex_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "两根浅灰浮绒也配当铁证？半月前我戴这副手套替姐夫校钟，铜轮齿缝里留着旧绒没掉，能定谁的罪！",
+          "emotion": "angry"
+        },
+        {
+          "speaker": "detective",
+          "text": "座钟后盖今天晌午刚贴的封签缺了一角——你右手手套指缝里嵌的那片「十月廿八」红字残角，撕口正好跟那张封签对上！"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "偏偏印着「十月廿八」……今天晌午那片封签残角，竟吃进指缝里没带出来。",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "narrator",
+          "text": "唐佩仪拇指摩过赤空的虎口，五指随即收拢抵死掌心；唯鬓边珍珠耳坠轻颤，唇间不露声气。"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "……盘了一辈子擒纵齿轮，倒叫指甲盖大的一角棉纸卡住了手。手套碰过钟可抵不了人命，想锁我，去堂上亮真赃吧。",
+          "emotion": "broken"
+        }
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_06",
+      "requires": {
+        "all": [
+          "ct_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "这张三百元支票您轻些捏，纸边压上了门缝铜锈，可别再污了墨水。下月跳槽去书局，我还指着这点积蓄安身。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_06",
+      "requires": {
+        "none": [
+          "ct_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "贺伯年瞥见信封下角的螺钉压痕，眼皮猛跳，抬手把金丝夹鼻眼镜往鼻梁上按。"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "报社的公用信封四处都是。搁在地上受了潮气伤着字迹，成什么章法！",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_08",
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "伞架里那只黑布套自然干爽，专罩我这根乌木文明棍的。我就住三楼三〇一，今晚没迈出过公寓大门。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_15",
+      "requires": {
+        "all": [
+          "ct_05"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "一桶返潮冷煤灰，连张薄信封都烧不透……老夫瞒着写了三年闺怨闲书，一世清名倒栽在这灰桶里。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_15",
+      "requires": {
+        "none": [
+          "ct_05"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "快拿远些！煤灰渣子扑到法兰绒袖口上最难刷洗，杂物梯底下的脏东西拿给老夫看做什么？",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_20",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "贺伯年隔着拆开的牛皮纸封套，伸手虚描了两行蓝黑钢笔字。"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "你们开柜时，骑缝签还封得好好的吧。连死契和稿子都原封锁在柜里……我若为赎稿害世昌兄，图什么呢？",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_24",
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "同华东印书局钱师傅磨了十年大样，没承想八点十一分争的那第三版两个错铅字，今晚倒替老夫作上了证。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_02",
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "整尊六斤，分量多半在黄铜底座上。前头表蒙嵌死无合页，里头那根摆轮轴可经不起重磕。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_05",
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "姐夫生平最爱写单方草议拿捏人。三年广告费我有银号收条笔笔两清；没落「宝昌祥」印鉴的白纸，递进商会也没人认。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_17",
+      "requires": {
+        "all": [
+          "ct_08"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "雨夜坐了一站电车改主意折返，法租界巡捕房哪条章程规定过不许半途下车？",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_17",
+      "requires": {
+        "none": [
+          "ct_08"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "平日坐惯包车，不兴留票。雨夜下车腾手收伞、护广告单，随手把粉白票根揣进斗篷斜袋，倒忘了丢。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_18",
+      "requires": {
+        "all": [
+          "ct_10"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "唐佩仪眼皮垂向那副烫金印着「宝昌祥」的浅灰细绒皮手套，拇指将手包银扣按得咔哒合死。"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "粘了半角封签纸，顶多算我今天碰过那尊钟——离害命夺物还差着十万八千里，公堂上见真章。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_18",
+      "requires": {
+        "none": [
+          "ct_10"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "法国细绒皮隔绝汗气，盘验古钟机芯最贴手。我回二楼包厢顺手脱在边几上散潮，碍着哪条规矩了？",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_14",
+      "requires": {
+        "all": [
+          "ct_10"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "杂物梯底下的纸角和断丝线，既没錾我唐佩仪的名姓，也判不了谁死罪。有把握，去公堂当众指认。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_14",
+      "requires": {
+        "none": [
+          "ct_10"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "紫红是今秋的时兴色。你倒把那根线拿来，叫我掌眼是哪家织的边。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_21",
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "弃徒欠债胡诌的具结纸也配立案？法商银行金库铅封完好——单凭一张白纸抄件，谁敢砸我「宝昌祥」三代招牌！",
+          "emotion": "angry"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_22",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "丁小满按住末行钥匙木牌，只隔着半张桌将信纸抬了抬边角，露出一行翁世昌的亲笔日期。"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "按头遮尾亮半页字纸，拿当铺压价的把戏唬谁？真有姐夫留下的亲笔实据，到堂上摊开了逐字念。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_23",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "证物袋口刚露半截镀金铜边，唐佩仪视线骤然顿住；丁小满反手折拢袋口，挡严了三〇四箱号。"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "露半截铜边就想诈我？三〇二私箱钥匙还在我怀里——真有货，亮出字口来。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_07",
+      "requires": {
+        "all": [
+          "ct_07"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "半支巴黎蓝扁嘴烟，险些把我送进麦兰捕房！早晓得书房里出了人命，借我胆子也不上四楼客堂抽那口闷烟。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_07",
+      "requires": {
+        "none": [
+          "ct_07"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "戚少钧目光扫过烟嘴，又往自己沾着朱红铅芯屑的右虎口瞥了一眼，不动声色把右手塞进驼色风衣口袋。"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "单凭个蓝烟嘴就拿人？您拍张背影给我，我也不敢往版面上署真名呀。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_05",
+      "requires": {
+        "all": [
+          "ex_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "瞧见没，我那张纸在紫檀匣上格原封没动！翁老板像当铺收押票似的攒旁人短处，今晚谁翻过它，横竖赖不着我。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_05",
+      "requires": {
+        "none": [
+          "ex_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "翁老板这只紫檀匣平日锁得比银行金库还紧，旁人多瞄一眼他都翻脸——今晚倒敞着盖？",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_16",
+      "requires": {
+        "all": [
+          "ct_06"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "亏得源昌烟纸店掌柜记性好，八点十一分我人在柜台灯下点大洋签字。刚才还嫌这纸丢人，如今您可得收稳了，指着它救命呢！",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_16",
+      "requires": {
+        "none": [
+          "ct_06"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "啧，后弄铁篦子底下抠来的湿纸片，字迹都潮花了，拿这么近熏着我做什么？",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_04",
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "难怪那声脆响在楼下听着都震耳朵！五尺高的铜杆带琥珀灯罩，偏砸在没铺毯子的硬木地板上，连墙角插头都扯脱跳了闸。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_14",
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "哟，紫红真丝里还夹着双股金线？干美术的打一眼就认得，非大洋行定制的讲究洋伞，配不起这种滚边。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_09",
+      "requires": {
+        "all": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "这只海棠金丝手包还是我头回登台挣钱买的……勾断了一缕金穗子，倒替你们引了路。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_09",
+      "requires": {
+        "none": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "孟湘云眼睫急颤了两下，面上没接话，手指却把墨黑丝绒手包往狐毛披肩底下塞了塞。"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "粉红曲目单下了台就是废纸，飘到哪张桌角上，也值得拿来审我？",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_10",
+      "requires": {
+        "all": [
+          "tp_36"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "民国十二年的保释纸早黄脆了，摸黑往手包里塞时金丝勾掉一角落在篓边——早该烂在箱底的东西，翁老板非翻出来作孽！",
+          "emotion": "angry"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_10",
+      "requires": {
+        "all": [
+          "ct_04"
+        ],
+        "none": [
+          "tp_36"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "民国十二年的保释纸早黄脆了，急着塞手包时扯缺了一角——早该烂在箱底的东西，翁老板非翻出来作孽！",
+          "emotion": "angry"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_10",
+      "requires": {
+        "none": [
+          "ct_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "审稿室十来年的故纸堆里捡出半角黄纸头，不找编报的先生认字，倒拿来审我一个唱曲儿的？",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_13",
+      "requires": {
+        "all": [
+          "tp_38"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "源泰银楼打的纯银托……送去后台连名字都不敢留。我去银楼一打听，才知是他攒了半年零碎赏钱打的，就怕自己那双手辱没了我。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_13",
+      "requires": {
+        "all": [
+          "ct_04"
+        ],
+        "none": [
+          "tp_38"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "这颗扣子是旁人送我的生辰礼，丢在书房毯边算我倒霉——少借着银托上的字往楼底下扯！",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_13",
+      "requires": {
+        "none": [
+          "ct_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "孟湘云慌忙拢紧领口遮住右侧空缺的线头，脚下三寸细高跟微晃，脸上血色褪尽。"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "满街成衣铺几角钱一对的寻常珍珠花扣，谁衣裳上没崩落过一颗？少往我身上按！",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_12",
+      "requires": {
+        "all": [
+          "ct_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "……哪是捆报磨的。他瞧见我那颗盘扣，连粗线手套都顾不得摘，就伸手替我推侧门插销……",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_12",
+      "requires": {
+        "all": [
+          "ct_03"
+        ],
+        "none": [
+          "ct_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "裴管事一把年纪在楼底下当差，进黑屋子刮破手套也是老头子一时犯糊涂——谁敢拿老实门房顶命案的缸！",
+          "emotion": "angry"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_12",
+      "requires": {
+        "none": [
+          "ct_03",
+          "ct_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "捆一晚上晚报、拉铁栅门，粗帆布手套磨豁道口子多新鲜？查不出凶手，就挑裴管事这样的老实门房拿捏？",
+          "emotion": "angry"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_19",
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "两百双眼睛盯着我在聚光灯下唱完两支快四步，半步没挪窝——有这张硬卡签单压着，看谁还往我头上扣命案。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_01",
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "我早年干钳工，认得木茬。四颗螺钉顺直纹拔出来，铜销上没铁片撬印。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_12",
+      "requires": {
+        "all": [
+          "ct_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "守了十年规矩，就动这一回私心，毛刺便把红绣线咬住了……老天不叫瞒。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_12",
+      "requires": {
+        "none": [
+          "ct_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "捆报、拉铁栅都戴它。方才撞门也没脱，哪里顾得上看破口。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_13",
+      "lines": [
+        {
+          "speaker": "narrator",
+          "text": "裴定山飞快别开视线不敢多看，贴着裤缝的手指用力蜷紧。"
+        },
+        {
+          "speaker": "ch_e",
+          "text": "孟小姐是台上体面人……掉颗衣扣算不得凭据，求先生手下留情。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_10",
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "那十年牢是我裴定山一人坐满的。陈年旧账全算我老骨头身上，同旁人无干。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_11",
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "白牌包月，黄牌投币。红绿塞子一插一拔，按分钟记在簿上。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_23",
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "我上楼那三分钟问丁小哥。回台后我一直盯着这两格，中间就隔条铜边。",
+          "emotion": "neutral"
+        }
+      ]
+    }
+  ]
+}

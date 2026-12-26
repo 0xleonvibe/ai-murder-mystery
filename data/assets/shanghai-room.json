@@ -1,0 +1,560 @@
+{
+ "caseId": "shanghai-room",
+ "endings": {
+  "cold": {
+   "focusX": 60,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAABQAwCdASoUAA0APu1iqk4ppaQiMAgBMB2JZQCsAC0Hm73wAAD+78K8Wf9RKiyXWgOR7V84u6/K5o/n+DSIValQD2q7blx/ejudXhuZ5fnZmIAA",
+   "sm": "/cases/shanghai-room/ded5d54ac6b90fe58121.webp",
+   "src": "/cases/shanghai-room/8c6dc65673a62e6768d7.webp",
+   "w": 2560
+  },
+  "perfect": {
+   "focusX": 54,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAACwAwCdASoUAA0APu1iqU2ppaQiMAgBMB2JYwCdABtDLaFsZcZ5wAD+h1bXbQ1mYqhuCwDK+SKFkB8leJYORljCi3b1R5vqb3dnEc6Yt7UXwBYXDC5PASkntTeu8ch0Nbb4SERb4RUoAAAA",
+   "sm": "/cases/shanghai-room/b4bd7868705818c441e4.webp",
+   "src": "/cases/shanghai-room/d2c26edec7ed254c8c85.webp",
+   "w": 2560
+  },
+  "solved": {
+   "focusX": 49,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACwAwCdASoUAA0APu1iqk2ppaQiMAgBMB2JYwC/OBugxqOquQ0KeAD+7qkQsXCSbUJuzTiKkmlJCOtbxpBh6sBcFMt4squWXQE24vzAk6iffzd+2pywHlhX8jQJlMA6sO8iCAAA",
+   "sm": "/cases/shanghai-room/e50b533a545e0dd29fc6.webp",
+   "src": "/cases/shanghai-room/166a2e7f1ffc7ab4c7ac.webp",
+   "w": 2560
+  },
+  "wrong": {
+   "focusX": 56,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAABwAwCdASoUAA0APu1kqk4ppaQiMAgBMB2JYgAAQY7MLr6wSlwA/u7heppyhXzAGY9fEeNdEa1mLE6T7JkJTVPDRXn+EhsC/2DMU4U3HE/ixsXkSmBY7yjMftfrlh+gAAA=",
+   "sm": "/cases/shanghai-room/5cd06b794434eb1ee67c.webp",
+   "src": "/cases/shanghai-room/f1d8b739ec207e63f898.webp",
+   "w": 2560
+  }
+ },
+ "evidence": {
+  "ev_01": {
+   "h": 1024,
+   "sm": "/cases/shanghai-room/bbe7576090604919ccac.webp",
+   "src": "/cases/shanghai-room/950b838d14870751e7d9.webp",
+   "w": 1003
+  },
+  "ev_02": {
+   "h": 1024,
+   "sm": "/cases/shanghai-room/722909347378d82c8a09.webp",
+   "src": "/cases/shanghai-room/3d7d77b033cb08846f12.webp",
+   "w": 817
+  },
+  "ev_03": {
+   "h": 1024,
+   "sm": "/cases/shanghai-room/fa2b9965fda253a0f01d.webp",
+   "src": "/cases/shanghai-room/6c6b4bef9754268fcc7c.webp",
+   "w": 971
+  },
+  "ev_04": {
+   "h": 1020,
+   "sm": "/cases/shanghai-room/ccd86547a4c8c113829e.webp",
+   "src": "/cases/shanghai-room/799c6015b16f0cf5c74a.webp",
+   "w": 1024
+  },
+  "ev_05": {
+   "h": 837,
+   "sm": "/cases/shanghai-room/791ade1459ab6923ebd4.webp",
+   "src": "/cases/shanghai-room/121b5463c199255650b5.webp",
+   "w": 1024
+  },
+  "ev_06": {
+   "h": 1009,
+   "sm": "/cases/shanghai-room/f83ca085a8729c4bfd72.webp",
+   "src": "/cases/shanghai-room/b822ac509399871ec56f.webp",
+   "w": 1024
+  },
+  "ev_07": {
+   "h": 900,
+   "sm": "/cases/shanghai-room/e6bc207f734c8077cd34.webp",
+   "src": "/cases/shanghai-room/91e94fe3c934fc9c4e82.webp",
+   "w": 1024
+  },
+  "ev_08": {
+   "h": 1025,
+   "sm": "/cases/shanghai-room/a971dd5ffa0e0e443f43.webp",
+   "src": "/cases/shanghai-room/050cd982849766ef0996.webp",
+   "w": 368
+  },
+  "ev_09": {
+   "h": 849,
+   "sm": "/cases/shanghai-room/2a49def85affc208ee75.webp",
+   "src": "/cases/shanghai-room/53ff7533175fa88197db.webp",
+   "w": 1024
+  },
+  "ev_10": {
+   "h": 599,
+   "sm": "/cases/shanghai-room/dce67f3e25834c7a6dd6.webp",
+   "src": "/cases/shanghai-room/dfa048fb2b8579f6d518.webp",
+   "w": 1024
+  },
+  "ev_11": {
+   "h": 944,
+   "sm": "/cases/shanghai-room/0779f66121f4dad5135a.webp",
+   "src": "/cases/shanghai-room/fee74ca6a5fd69750603.webp",
+   "w": 1024
+  },
+  "ev_12": {
+   "h": 977,
+   "sm": "/cases/shanghai-room/bc17114227850bfd2260.webp",
+   "src": "/cases/shanghai-room/ee854e1aff2fc48eb119.webp",
+   "w": 1024
+  },
+  "ev_13": {
+   "h": 1025,
+   "sm": "/cases/shanghai-room/7474145db8a8865098e8.webp",
+   "src": "/cases/shanghai-room/bb340728fcb3fbc75c1f.webp",
+   "w": 952
+  },
+  "ev_14": {
+   "h": 1024,
+   "sm": "/cases/shanghai-room/ace641035a8bf362d3c7.webp",
+   "src": "/cases/shanghai-room/f047d468bf6182834b40.webp",
+   "w": 865
+  },
+  "ev_15": {
+   "h": 1024,
+   "sm": "/cases/shanghai-room/024f5862bbc057a7254a.webp",
+   "src": "/cases/shanghai-room/fd66b6a445ae52578f78.webp",
+   "w": 595
+  },
+  "ev_16": {
+   "h": 1024,
+   "sm": "/cases/shanghai-room/c498d18531838d387169.webp",
+   "src": "/cases/shanghai-room/3ce3b1f78c88cbbbac04.webp",
+   "w": 1005
+  },
+  "ev_17": {
+   "h": 1024,
+   "sm": "/cases/shanghai-room/cb24349a97e62c91fed7.webp",
+   "src": "/cases/shanghai-room/8105f2423d6a75cf6c78.webp",
+   "w": 1011
+  },
+  "ev_18": {
+   "h": 992,
+   "sm": "/cases/shanghai-room/9de18cf4a977568c8808.webp",
+   "src": "/cases/shanghai-room/5af6766583dfe6a41f9b.webp",
+   "w": 1024
+  },
+  "ev_19": {
+   "h": 686,
+   "sm": "/cases/shanghai-room/b32393df66cec7659795.webp",
+   "src": "/cases/shanghai-room/182667b33917d0d6f599.webp",
+   "w": 1024
+  },
+  "ev_20": {
+   "h": 976,
+   "sm": "/cases/shanghai-room/18094d5dcdd742756a2a.webp",
+   "src": "/cases/shanghai-room/1f5d419d50cba28f1740.webp",
+   "w": 1024
+  },
+  "ev_21": {
+   "h": 1024,
+   "sm": "/cases/shanghai-room/32fa0775860de45996f0.webp",
+   "src": "/cases/shanghai-room/52c7d165be0e4b93c18e.webp",
+   "w": 964
+  },
+  "ev_22": {
+   "h": 1025,
+   "sm": "/cases/shanghai-room/a10b0794f0a4c6d85aaa.webp",
+   "src": "/cases/shanghai-room/1068d8b1f8bbf38e44ce.webp",
+   "w": 986
+  },
+  "ev_23": {
+   "h": 915,
+   "sm": "/cases/shanghai-room/eb378ebe97377d2cfff4.webp",
+   "src": "/cases/shanghai-room/04cfd9160fc3c5ce4115.webp",
+   "w": 1024
+  },
+  "ev_24": {
+   "h": 1024,
+   "sm": "/cases/shanghai-room/2c2e358ef98429796c00.webp",
+   "src": "/cases/shanghai-room/8dc2645eada9ee1bc662.webp",
+   "w": 1013
+  }
+ },
+ "interlude": {
+  "focusX": 58,
+  "h": 1707,
+  "placeholder": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAABwAwCdASoUAA0APu1iqk4ppaQiMAgBMB2JZQC7ACz1KjBuSyAA/u/jiFcniVtpV3qLum5vA21yr4xj2UsI2e+TpxhJpkE3bHEGSv5fmdsF0AHPmAWTqCAIiAA=",
+  "sm": "/cases/shanghai-room/97ab56569f92ffe8a760.webp",
+  "src": "/cases/shanghai-room/119dc73dbe007b5934e8.webp",
+  "w": 2560
+ },
+ "keyart": {
+  "blur": "/cases/shanghai-room/9ed2e43dd2fc07bed17c.webp",
+  "focusX": 25,
+  "h": 1707,
+  "placeholder": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAABwAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JZQC/OBunC2MDp4AA/ulR2JLfxKcO5e4QrSmvLfuDWiHi36vKgoEjxezPGQoAAAA=",
+  "sm": "/cases/shanghai-room/7c096edc0255d6b40c73.webp",
+  "src": "/cases/shanghai-room/87286d7ed0c5c209295a.webp",
+  "w": 2560
+ },
+ "scenes": {
+  "sc_1": {
+   "blur": "/cases/shanghai-room/1939261dcacfb10441b4.webp",
+   "focusX": 48,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAABQBACdASoUAA0APu1iqU2ppaOiMAgBMB2JQBOmUFAAAWbc5Bkz1xACsBcgAP7o0o4BMs8CY/vpcCUKTcWHNiaLnSvOD1dPRAua/hCE3gVAu3zz4QrKOgT52PehMAAA",
+   "sm": "/cases/shanghai-room/0a9a0a9ecadd067f8d8a.webp",
+   "src": "/cases/shanghai-room/1d9fb3ca127d0f47ca5b.webp",
+   "w": 2560
+  },
+  "sc_2": {
+   "blur": "/cases/shanghai-room/dec96a323e03a9d433ab.webp",
+   "focusX": 53,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBACdASoUAA0APu1iqU2ppaOiMAgBMB2JaACdABujNyOxGlbHTtYkAAD+42jRaVLgL7HxlQPQxmh6UPnwrNhJ5By8ztZS1IYrruYWW9TLvwvjN1kWT1TIfyFhl9zQomPhtQa5/dbf1WdEHF4AAA==",
+   "sm": "/cases/shanghai-room/ae6315557d0b3ff2f01b.webp",
+   "src": "/cases/shanghai-room/f0dbeaed29bb88b1990f.webp",
+   "w": 2560
+  },
+  "sc_3": {
+   "blur": "/cases/shanghai-room/0f79f7314d45ab01bc38.webp",
+   "focusX": 50,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAACwAwCdASoUAA0APu1iqk2ppaQiMAgBMB2JQBYdg1k/w7ncCXdz0AD+6dfievi9aznSraPKh+gLAteV1ReE2XAIShR/K6n7e34Y00s9yHu5OCApnligun6+NYCAHdNp23mvAAAA",
+   "sm": "/cases/shanghai-room/318099b38561f4967c9d.webp",
+   "src": "/cases/shanghai-room/3b17de3d5f35d133286d.webp",
+   "w": 2560
+  },
+  "sc_4": {
+   "blur": "/cases/shanghai-room/6d8661671903094641ba.webp",
+   "focusX": 48,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwBACdASoUAA0APu1iqU2ppaQiMAgBMB2JZACpLUAAzbAGf1I7MF2EcCAA/tofs1WpBupuxNRIj3dXkm1XQSVwV4gJnOYpLf90TBOgo7IpK1iKZDgOzAoJvtClAt5dDkXfu5uv00AAAA==",
+   "sm": "/cases/shanghai-room/9f79687be77866e4a220.webp",
+   "src": "/cases/shanghai-room/2df8d10da9bd210ac8dc.webp",
+   "w": 2560
+  },
+  "sc_5": {
+   "blur": "/cases/shanghai-room/82864265ee7a8b6398d9.webp",
+   "focusX": 50,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAABQBACdASoUAA0APu1iqU2ppaOiMAgBMB2JQBOnKAAeO5OUyv4QNW7KXxAAAP7dgPdpy/QCG4JHtcVJqGt0OGC2NwVP+z23bldGlwbB86pKv0Hs+GqspUUF3RqguzpFeh9L82/U5iA5QSuK17iAAA==",
+   "sm": "/cases/shanghai-room/da3b43c40a42a9a581ef.webp",
+   "src": "/cases/shanghai-room/9d355df0f9c21606368c.webp",
+   "w": 2560
+  },
+  "sc_6": {
+   "blur": "/cases/shanghai-room/715f4660ebbc1bd89a5f.webp",
+   "focusX": 51,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAAAwBACdASoUAA0APu1iqk2ppaQiMAgBMB2JQBOmUABoIRc5LrjQot0JDgAA/rkyCF/hf5voMLBaLe3SCmxOJtK9be+Lg8fYYKKNFcDvvn9Pito0t+PtuPJ8euXEg7MRgmHkmLvWLNln8lTVOM8x62EZR2uMon6W2zyoHJbLgAA=",
+   "sm": "/cases/shanghai-room/237aa82a9d42f18880c4.webp",
+   "src": "/cases/shanghai-room/89bde0ab8d6217f0294d.webp",
+   "w": 2560
+  },
+  "sc_7": {
+   "blur": "/cases/shanghai-room/302b74be126db46d4d9f.webp",
+   "focusX": 50,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADQAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JYwCdACFsFVp6aWOeiwAA/uzYHKjXm44j8E0oPlPU+D8rfBMkxlI7ctN3sI7FS1R275zg9I9EtOLGCIdaYYRSz5V+rfZin19pOJSjcNoAAA==",
+   "sm": "/cases/shanghai-room/4ff7542a69e4edfe7e33.webp",
+   "src": "/cases/shanghai-room/41f8a11ccbd05b3163a1.webp",
+   "w": 2560
+  }
+ },
+ "sprites": {
+  "ch_a": {
+   "angry": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/b816a3b8263a2494965f.webp",
+    "src": "/cases/shanghai-room/1268ea9acd3082eae213.webp",
+    "w": 1024
+   },
+   "broken": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/88623192b8813e103676.webp",
+    "src": "/cases/shanghai-room/c734ebf80c7fb07573c1.webp",
+    "w": 1024
+   },
+   "guarded": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/560370fe7700e295fe44.webp",
+    "src": "/cases/shanghai-room/9349179180f8b802cc5d.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/461cb41f69c786024ec8.webp",
+    "src": "/cases/shanghai-room/ed56813f403be7bca314.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/064f0013534a2b625182.webp",
+    "src": "/cases/shanghai-room/d7c0878a1189f29df117.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/d06c447da3e90f41d0d7.webp",
+    "src": "/cases/shanghai-room/3c5a6fce3719c0cec2ae.webp",
+    "w": 1024
+   },
+   "sorrow": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/a6755b56094017b7869b.webp",
+    "src": "/cases/shanghai-room/fdb23bfb0f75fda75403.webp",
+    "w": 1024
+   }
+  },
+  "ch_b": {
+   "angry": {
+    "faceY": 15.1,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/37d1dbdb5cd7f1795795.webp",
+    "src": "/cases/shanghai-room/9e6477ebc4d5f0cfa198.webp",
+    "w": 1024
+   },
+   "broken": {
+    "faceY": 15.1,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/9a790a8edffa143e1dab.webp",
+    "src": "/cases/shanghai-room/1cef45be5338f6129fb0.webp",
+    "w": 1024
+   },
+   "guarded": {
+    "faceY": 15.1,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/5429ce363e624e6f1cb8.webp",
+    "src": "/cases/shanghai-room/b02afb6c42ea111c1acb.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 15.1,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/6ad3d50c46fe5de35eb3.webp",
+    "src": "/cases/shanghai-room/d3a74de130bbd68495c8.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 15.1,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/4434faaf8ad1db19af9e.webp",
+    "src": "/cases/shanghai-room/616134622403dd8f6063.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 15.1,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/a73f2ad62ffc6ce3849b.webp",
+    "src": "/cases/shanghai-room/9b81d9a7b775465ea56b.webp",
+    "w": 1024
+   },
+   "sorrow": {
+    "faceY": 15.1,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/5613c283e9a612261747.webp",
+    "src": "/cases/shanghai-room/cf3f753e0909ac4c5fe9.webp",
+    "w": 1024
+   }
+  },
+  "ch_c": {
+   "angry": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/990c099ea1a9d8fe9306.webp",
+    "src": "/cases/shanghai-room/1951299d4424ce1d6fd0.webp",
+    "w": 1024
+   },
+   "broken": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/e9c7be8e6192da94cc74.webp",
+    "src": "/cases/shanghai-room/b7a79d39a617e604eaad.webp",
+    "w": 1024
+   },
+   "guarded": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/f5f5f33556e254ed102c.webp",
+    "src": "/cases/shanghai-room/37c398d0825d66315bd3.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/6aa1c98ce692ff307d9e.webp",
+    "src": "/cases/shanghai-room/4687501967e4b54b7ed7.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/f8ae8e70739f26b43083.webp",
+    "src": "/cases/shanghai-room/6b3fe0d7770f0d5b3d46.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/37a6d95475a9db3bc848.webp",
+    "src": "/cases/shanghai-room/394e94f60e4451744bc7.webp",
+    "w": 1024
+   },
+   "sorrow": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/5297c70f8fa47cf2b0f2.webp",
+    "src": "/cases/shanghai-room/2b763daa8c892ddc48e7.webp",
+    "w": 1024
+   }
+  },
+  "ch_d": {
+   "angry": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/a8bda99860f0c668cf2f.webp",
+    "src": "/cases/shanghai-room/a1cef569a2b3df66dadc.webp",
+    "w": 1024
+   },
+   "broken": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/1fe96193375ebd1d7d9d.webp",
+    "src": "/cases/shanghai-room/f22ff16f5ec5025098af.webp",
+    "w": 1024
+   },
+   "guarded": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/f72065510c674e73f37d.webp",
+    "src": "/cases/shanghai-room/699fe2bd8dd40c02fcc3.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/09a45eba3135326df9a3.webp",
+    "src": "/cases/shanghai-room/cf08a50a1cc5b4f6c50e.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/cc630db5eceb494efee3.webp",
+    "src": "/cases/shanghai-room/3c55c075e31848397b88.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/a3a91354c6e71ebdc75d.webp",
+    "src": "/cases/shanghai-room/8ea1b6d48d9953aa78e3.webp",
+    "w": 1024
+   },
+   "sorrow": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/7b591a2f46050e37bcdc.webp",
+    "src": "/cases/shanghai-room/74e74786c7e1890703e3.webp",
+    "w": 1024
+   }
+  },
+  "ch_e": {
+   "angry": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/a9519b1ece794d459bf7.webp",
+    "src": "/cases/shanghai-room/574a41576838d093a6a3.webp",
+    "w": 1024
+   },
+   "broken": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/ee9f919ff641b1921f39.webp",
+    "src": "/cases/shanghai-room/aeeeeba4e39bfa5e61d4.webp",
+    "w": 1024
+   },
+   "guarded": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/0d46683efe6aa4748a74.webp",
+    "src": "/cases/shanghai-room/efe63ba1bd6308bea503.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/aecdb0ed4d09a40ad908.webp",
+    "src": "/cases/shanghai-room/47c6ad6201810862315c.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/0de349c278928294e537.webp",
+    "src": "/cases/shanghai-room/f7890eaafe3a866ef8f2.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/06eaed4ca5eed8110a0c.webp",
+    "src": "/cases/shanghai-room/a53aae4fc7fdd9da1b21.webp",
+    "w": 1024
+   },
+   "sorrow": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/507fb5bdf3ba4ca4297f.webp",
+    "src": "/cases/shanghai-room/d3d0a6c1b54bdc34616e.webp",
+    "w": 1024
+   }
+  },
+  "ch_z": {
+   "guarded": {
+    "faceY": 14.7,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/6a6dd07dc5d25b3ef41d.webp",
+    "src": "/cases/shanghai-room/24861c4aa02166e68007.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 14.7,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/ca7f81755ab00cbb9b24.webp",
+    "src": "/cases/shanghai-room/dce7909be579291b6084.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 14.7,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/8e5093ae9386b382a010.webp",
+    "src": "/cases/shanghai-room/e1ca3bb1876b60753e1c.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 14.7,
+    "h": 1536,
+    "sm": "/cases/shanghai-room/96be8fad5a031aa3215e.webp",
+    "src": "/cases/shanghai-room/8f8c02323b81a4c26009.webp",
+    "w": 1024
+   }
+  }
+ },
+ "victim": {
+  "focusX": 49,
+  "h": 1707,
+  "placeholder": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JZACw7CPm6tFt3whlBxAAAP6s1ockOGdWyUCjsdqb5qyE5Jok9bvb++T4rw0upQvpMF+3gjAPmSfg3KNUbZ9hDguciXbxr/kjR2AYbWOCKVpRmkAAAA==",
+  "sm": "/cases/shanghai-room/4617eb2bfc03a0cb8436.webp",
+  "src": "/cases/shanghai-room/ffa6dca32cd46c007465.webp",
+  "w": 2560
+ }
+}

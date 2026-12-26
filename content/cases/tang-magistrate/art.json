@@ -1,0 +1,369 @@
+{
+  "style": "Tang Dynasty late-autumn river-crossing official post house at night, built of damp bluestone, dark aged timber, black lacquer, warm brass, cast bronze with subtle green patina, raw off-white hemp paper, and crimson silk tassels. Deep rain-washed slate blues, muted umber mud tones, and warm amber lantern glow create stark chiaroscuro.",
+  "keyart": {
+    "prompt": "Horizontal wide view of a Tang Dynasty post-house courtyard after autumn rain, no people. At left and center, a windowless black-lacquered wooden box carriage with solid side walls and large iron-rimmed wheels rests under dark eaves near a brick drum tower; its flat handleless rear double doors have no outer latch, with a torn scarlet tassel tip pinched low in the bottom horizontal sill seam, while the right third fades into quiet mist and wet bluestone. Red watchtower light and a gauze lantern reflect in puddles, no readable text."
+  },
+  "interlude": {
+    "prompt": "Eye-level close view of dark ebony double doors along a raised Tang Dynasty brick veranda at night, no people. A broken blue-grey clay seal cradle hangs beside an unlocked brass spring padlock, and the right leaf opens inward just three inches where an angled hardwood beam blocks it from inside, revealing spotless white hemp floor paper. A white gauze lantern just off-frame casts tense amber light into the narrow gap against deep corridor shadow, no readable text."
+  },
+  "scenes": {
+    "sc_1": {
+      "prompt": "Eye-level wide view of a Tang Dynasty post-house front courtyard after rain, no people. At right, an open timber shed shelters strictly one single solid windowless black-lacquered wooden box carriage seen in three-quarter side-front view with its front door open; at center-left, deep tiled western corridor eaves overhang wet yellow mud; at far left stand barred timber gates on bluestone. Distant red watchtower glow and misty moonlight glint on puddles, no readable text.",
+      "objects": [
+        {
+          "id": "hs_101",
+          "look": "open carriage front doorframe pinned with paper seal rubbings, and a low reed mat holding a neatly folded white linen cloth, a bronze fish tally pouch, and two flat elongated Tang brass bar keys with L-hooked ends and tiny suspension holes (no Western round-bow toothed skeleton keys), no readable text",
+          "where": "right midground well above the bottom fifth, immediately outside the open front doorway of the single carriage"
+        },
+        {
+          "id": "hs_102",
+          "look": "four-foot iron-rimmed wooden side wheel of the single carriage with a small notch on its iron tire, a tapered jujube-wood peg in the axle hub, and a brown cowhide tool pouch hanging from the carriage shaft",
+          "where": "lower-right midground above the bottom fifth, at the side wheel hub and shaft of the single carriage"
+        },
+        {
+          "id": "hs_103",
+          "look": "unlit windowless interior of the open black-lacquered carriage showing grey floor felt, red-lacquered wooden shelves on both solid walls, a fallen two-branch yellow-brass candlestick holding two unlit white wax candles, and an overturned round-cornered low wooden table beside an open empty wooden box",
+          "where": "far-right midground, visible inside the open front doorway of the single carriage"
+        },
+        {
+          "id": "hs_104",
+          "look": "rear end corner and underside of that same single carriage (strictly no second carriage), showing its protruding rear side bumper post, leather pull-strap and torn paper seal stub on the rear frame edge, black oilcloth draped over the upper rear corner, half a torn scarlet silk tassel hanging from the bottom rear sill seam, and a wooden storage box mounted under the rear axle",
+          "where": "center-right midground, at the far rear corner and underside of the same single carriage inside the shed"
+        },
+        {
+          "id": "hs_105",
+          "look": "four small square wheel-chock mud dents arranged in a two-by-two rectangle in flat wet yellow mud beneath the deep western rain eaves, with a single continuous pair of fresh muddy wheel ruts starting directly out of those four square dents and curving across the muddy yard right up to the wheels of the carriage in the east shed (no wheel ruts coming from the barred gate)",
+          "where": "center-left to center midground above the bottom fifth, running from beneath the western eaves across the muddy yard to the carriage wheels"
+        },
+        {
+          "id": "hs_106",
+          "look": "closed iron-banded timber courtyard gate barred on the inside with a thick oak crossbeam on clean wet bluestone beside a row of four rectangular stone horse troughs: two troughs with lean bay horses eating hay and two visibly bare empty dry stone troughs",
+          "where": "far-left midground, along the inner wall on bluestone pavement"
+        }
+      ]
+    },
+    "sc_2": {
+      "prompt": "Eye-level view into a high-ceilinged Tang Dynasty post-house central hall at night, no people. At center stands a wide wooden desk with a straight-burning red candle and open paste-bound register; at left sits a guest seat with a celadon cup and side table; at right is a writing mat with a cold bronze brazier; iron-banded passage doors stand shut at left-front, with a screened tea alcove in back. Overhead open-flame branched bronze oil-dish lamps cast warm light against cool shadows, no readable text.",
+      "objects": [
+        {
+          "id": "hs_201",
+          "look": "closed thick elm double passage doors reinforced with iron bands, secured at the center staples by a cross-bolt, a horizontal bar-shaped Tang brass spring padlock (long straight brass lock body opened from one end, no U-shaped shackle), and knotted hemp cord directly capped and covered over the knot by a mounted trapezoidal wooden sealing cradle filled flush with dry blue-grey sealing clay, no readable text",
+          "where": "left midground, set into the southern passage doorway above the lower UI margin"
+        },
+        {
+          "id": "hs_202",
+          "look": "tall red wax candle marked with subtle white ring bands burning straight in a brass holder beside an open paste-bound Tang hemp-paper register book with a flat paper center crease and no binder rings or punched holes on the main desk, no readable text",
+          "where": "center midground, atop the main official desk"
+        },
+        {
+          "id": "hs_203",
+          "look": "low eastern writing table holding an open paste-bound hemp-paper ledger with red-ruled vertical columns, a flat glued center fold with no binder rings, and a dry purple-hair brush on a porcelain rest, beside a cold bronze brazier with a bronze ash shovel half-buried in pale grey ash, no readable text",
+          "where": "right midground, at the eastern official seating area"
+        },
+        {
+          "id": "hs_204",
+          "look": "cold celadon teacup on a western guest table beside a side table holding neatly stacked hemp-paper inspection sheets and a charcoal rubbing stick, no readable text",
+          "where": "center-left midground, at the western guest seating area"
+        },
+        {
+          "id": "hs_205",
+          "look": "vertical-lattice wooden push-out window and a low wooden stool tucked behind a northern partition screen inside the tea alcove, with a faint damp ring on the stone sill",
+          "where": "center-right background, visible past the northern wooden screen partition"
+        }
+      ]
+    },
+    "sc_3": {
+      "prompt": "Eye-level view looking north along a raised bluestone veranda in a Tang Dynasty post-house rear courtyard at night, no people. Elevated above wet flagstones, the solid windowless northern western wall holds two matching ebony double doors and a collapsed-shut stacked six-panel screen leaning folded flat against the north brick gable with no lit lanterns or glowing windows in the dark northern half; only faint amber lantern light from the southern foreground and cool moonlight reach the shadowed northern bays, no readable text.",
+      "objects": [
+        {
+          "id": "hs_301",
+          "look": "unlit octagonal bamboo-framed white silk-gauze hanging lantern suspended from an overhead roof beam hook, completely dark and clean",
+          "where": "upper-center background, hanging beneath the northern corridor eaves between the third and fourth bays"
+        },
+        {
+          "id": "hs_302",
+          "look": "closed dark ebony double corridor doors barred on the corridor side with a thick oak beam, with a madder-red silk pouch and folded hemp paper corner protruding from beneath the bottom door seam, no readable text",
+          "where": "mid-left midground, at the third bay doorway along the western wall"
+        },
+        {
+          "id": "hs_303",
+          "look": "matching dark ebony double doors at the northernmost bay secured across the center rings with a horizontal bar-shaped Tang brass spring padlock (long straight brass bar lock opened from one end, no curved U-shackle) and a small trapezoidal dark-wood sealing cradle filled flush with blue-grey sealing clay mounted directly over the knotted cord on the center door rings (no loose stone blocks on the floor), showing an outer rabbeted lip on the left leaf, no readable text",
+          "where": "center-left background, at the fourth bay doorway near the north end of the western wall"
+        },
+        {
+          "id": "hs_304",
+          "look": "six-and-a-half-foot-tall six-panel blue-and-green landscape silk folding screen collapsed completely shut into a narrow stacked bundle (strictly folded closed like an accordion stack, not spread open across the wall), leaning angled against the north brick gable wall with brass bottom corner brackets and a tiny frayed silk thread on its outer front border",
+          "where": "center-right background, resting against the far northern end wall of the corridor"
+        },
+        {
+          "id": "hs_305",
+          "look": "raised bluestone platform edge and a wide off-white raw hemp threshold sheet spanning the full doorway width beneath the third-bay stone sill while protruding only six inches onto the corridor floor, marked with one small charcoal circle at an outer corner, no readable text",
+          "where": "center midground above the bottom fifth, along the raised brick platform edge and third bay stone threshold"
+        }
+      ]
+    },
+    "sc_4": {
+      "prompt": "Eye-level view inside the second-floor wooden drum room of a Tang Dynasty brick watchtower on a rainy night, no people. At center rests a five-foot oxhide drum on a red-lacquered tiger stand; at left sit three stepped bronze water-clock vessels beneath a wall-mounted open-flame bronze oil dish with no glass chimney; at right a splayed brick arrow window overlooks the empty dark courtyard below beside a low wooden table. Drafty amber open-flame oil light glints off wet bronze and worn drumhide, no readable text.",
+      "objects": [
+        {
+          "id": "hs_401",
+          "look": "five-foot oxhide drum on a red-lacquered stand with its pale beaten center, flanked by a hanging wooden regulation plaque and ruled wooden scale diagram, no readable text",
+          "where": "center midground, dominating the middle of the drum room"
+        },
+        {
+          "id": "hs_402",
+          "look": "three-tiered bronze water-clock drip vessels on a stepped stone stand where thin water drops fall into a lidded lowest bronze vessel holding a single vertical wooden float rod, with a tiny wet hemp thread stub caught under the middle curved spout and an empty coarse pottery bowl beside a wet ring, no readable text",
+          "where": "mid-left midground, on the stepped stone platform against the western wall"
+        },
+        {
+          "id": "hs_403",
+          "look": "narrow trapezoidal brick arrow window splayed inward, framing a high oblique view of an empty wet mud courtyard cart lane with no parked carts or people and dark curving tile roofs outside",
+          "where": "upper-right background, set into the eastern brick wall"
+        },
+        {
+          "id": "hs_404",
+          "look": "wide palm-fiber rain cloak hanging from a wooden peg in a shadowy corner behind the drum frame, its hem heavy with reddish-yellow mud and dripping water",
+          "where": "upper-left background, tucked in the dim corner behind the drum stand"
+        },
+        {
+          "id": "hs_405",
+          "look": "low wooden side table holding a bamboo watch-tally rack with three dropped bamboo slips, a coarse pottery bowl of cold unsteaming pale ginger water with no steam, and a folded sheet of hemp paper pinned beneath the bowl, no readable text",
+          "where": "right midground above the bottom fifth, beside the eastern wall pillar"
+        }
+      ]
+    },
+    "sc_5": {
+      "prompt": "Eye-level view from the veranda looking into both the opened fourth-bay archive room and adjacent third-bay loading doorway of a Tang Dynasty post house at night, no people. Inside the unlit narrow archive room—with no flames inside—red shelves flank spotless white hemp floor paper before two sealed camphor chests, one lifted pivot-tenon door leaning aside; at right, inward-opened third-bay double doors face an enclosed muddy walled front courtyard under deep eaves. Off-frame handheld white-gauze lantern light illuminates the veranda, no readable text.",
+      "objects": [
+        {
+          "id": "hs_501",
+          "look": "lifted pivot-tenon right ebony door leaf leaning beside a closed left pivot door leaf (wooden pivot sockets, no metal butt hinges), a three-foot square hardwood prop beam leaning diagonally forward from the front base groove of two heavy camphor chests, and spotless white hemp floor paper spanning from the chests to the threshold, no readable text",
+          "where": "center-left midground, across the threshold and front floor of the fourth-bay archive room"
+        },
+        {
+          "id": "hs_502",
+          "look": "rows of red-lacquered tiered wooden shelves lining both side walls over grey felt edges, a palm-wide iron-barred high vent, and a tall floor-welded completely unlit cold black iron lamp tree in the corner with no flames",
+          "where": "center-left background, deep inside the fourth-bay archive room"
+        },
+        {
+          "id": "hs_503",
+          "look": "low wooden inspection desk with no candlesticks, holding only an open nanmu wooden box with a thread-stitched hemp-paper register open to a cleanly sliced binding stub, no readable text",
+          "where": "center background, on the small desk near the rear of the archive room"
+        },
+        {
+          "id": "hs_504",
+          "look": "third-bay ebony double doors swung wide open inward onto the veranda corridor (not outward), exposing a bare one-foot-thick raised bluestone threshold edged outside with a flat square-planed pale soft-cedar wooden bumper strip (smooth sawn rectangular wood plank, not round bamboo) and a wooden carpenter's rule on the sill, dropping two-and-a-half feet outside to flat wet yellow mud with four small square chock dents in a two-by-two pattern inside an enclosed walled front courtyard lane bounded by dark masonry walls and distant watchtower roofs (strictly no river, no water pier, and no boats outside), no readable text",
+          "where": "right midground, at the open third-bay loading doorway looking toward the dark eaves"
+        },
+        {
+          "id": "hs_505",
+          "look": "undamaged dark wooden corridor pillar with a small subtle brass corner-scrape down on its low carved stone plinth base (strictly on the bottom stone plinth, no scratches on the upper wooden shaft), beside a wooden trestle board holding an unsewn off-white raw hemp-paper sheet (marked with one small charcoal circle at its outer corner) placed edge-to-edge next to a pale grey-tan felt runner, with overlapping two-way dusty flat-soled Tang boot tracks crossing across both sheets in opposite directions (flat untreaded soles, no modern lug treads), no readable text",
+          "where": "center-right midground above the bottom fifth, beside the dividing corridor pillar"
+        }
+      ]
+    },
+    "sc_6": {
+      "prompt": "Eye-level view into a Tang Dynasty post-house western guest suite and adjoining cartwright alcove at night, no people. In the northern guest chamber, a wooden desk lit by a single shallow open-flame bronze oil dish with no glass chimney holds official boxes and tied scrolls beside a couch; the southern alcove holds cart-repair tools, while dry straw screens an unlit clay storage jar under the outer bluestone doorstep. Warm desk lamp glow meets dark rainy courtyard eaves outside, no readable text.",
+      "objects": [
+        {
+          "id": "hs_601",
+          "look": "bundle of rolled hemp-paper scrolls still tied shut with cord and an intact blue-grey clay seal on a wooden desk rack, the top scroll closed at both ends by inserted dark ebony roller plugs with a chipped red corner tag near its right end and a tiny red paste smudge at its right plug seam, no readable text",
+          "where": "center-left midground, atop the official desk in the northern guest chamber"
+        },
+        {
+          "id": "hs_602",
+          "look": "open iron-cornered camphor-wood cartwright toolbox on the side-room floor with chisels, wooden mallet, and hemp rope beside a pried-up wooden false-bottom board inside the chest base (not a pull-out drawer), revealing loose folded hemp contract sheets (not a bound book) beneath a straight forged-steel carriage axle linchpin with a flat circular cap head and plain tapered shaft tip (no ring loop), no readable text",
+          "where": "right midground, on the brick floor of the southern repair alcove"
+        },
+        {
+          "id": "hs_603",
+          "look": "squat grease-darkened coarse pottery storage jar filled with cold unlit golden liquid oil (strictly raw stored liquid oil only, with zero wick, zero candle, and zero flame burning inside the jar), an oil-stained blank yellowish paper slip pasted on its belly, and its removed wooden lid beside it, tucked inside a recessed cavity beneath the bluestone doorstep and partly screened by parted dry straw, no readable text",
+          "where": "mid-left midground above the bottom fifth, under the outer bluestone threshold step"
+        },
+        {
+          "id": "hs_604",
+          "look": "open dark-wood official box containing a small brass seal, red seal-paste case, cinnabar inkstick, and two stiff bamboo pens, set near a pair of high-shafted leather riding boots caked with dry cracked yellow mud beside the couch, no readable text",
+          "where": "center-left background, by the inner couch and side stand of the guest chamber"
+        }
+      ]
+    },
+    "sc_7": {
+      "prompt": "Eye-level view into a compact Tang Dynasty county clerk's duty room at night, no people. Along the back north wall stand tiered camphor-wood map cases; at center sits a wooden writing desk with a bronze brush-washing basin beneath it and an empty brocade sleeve hanging on the right wall; in the right corner rests a small red-clay charcoal stove beneath an open high brick vent. Soft oil-lamp glow highlights cool bronze and floating dust in quiet shadow, no readable text.",
+      "objects": [
+        {
+          "id": "hs_701",
+          "look": "high tiered camphor-wood map compartments holding rolled architectural scrolls, with one aged hemp-paper scroll partially pulled forward, no readable text",
+          "where": "center background, mounted along the northern wall shelves"
+        },
+        {
+          "id": "hs_702",
+          "look": "two-handled bronze brush-washing basin filled with cloudy water under the writing desk, its unscrewed heavy false bottom detached beside a wet solid cast-bronze square paperweight ruler, no readable text",
+          "where": "center midground above the bottom fifth, beneath the central wooden writing desk"
+        },
+        {
+          "id": "hs_703",
+          "look": "small extinguished red-clay charcoal brazier stove in the corner filled with dark ash, parted with bronze tongs to show two half-charred hemp paper scraps and a scorched linen pouch corner against the inner wall, no readable text",
+          "where": "right midground above the bottom fifth, in the southeastern corner of the room"
+        },
+        {
+          "id": "hs_704",
+          "look": "empty twelve-inch dark-green brocade ruler sleeve hanging from a wall peg beside a stitched wooden-desk inventory pad on the corner of the desk, no readable text",
+          "where": "upper-right midground, on the eastern wall beside the writing desk"
+        }
+      ]
+    }
+  },
+  "characters": {
+    "ch_a": {
+      "prompt": "Portrait from collar to thigh of a fifty-one-year-old plump, stooped Tang Dynasty male postmaster. He has a round head, narrow eyes, puffy eye bags, and a greying handlebar mustache, wearing a faded dark-green round-collar robe with subtle elbow patches and a black cloth cap, a small cylindrical brass counting-rod tube and two flat narrow Tang brass bar keys with L-hooked ends (no Western round-bow toothed keys) at his belt, hands tucked near wide cuffs. Warm side lantern light highlights worn fabric, no readable text.",
+      "expressions": {
+        "smile": "Ingratiating, crinkly-eyed smile with raised brows, rounded cheeks lifting his greying mustache, and shoulders hunched forward in eager deference.",
+        "guarded": "Eyes narrowed to wary slits, chin tucked into his collar, lips pressed tight under his mustache, and neck stiffened defensively.",
+        "angry": "Flushed round cheeks, puffed mustache trembling, brows knitted in flustered indignation as his chin juts out briefly.",
+        "sorrow": "Drooping outer brows, watery puffy eye bags, corners of the mouth pulled down bitterly, head sagging lower between stooped shoulders.",
+        "shock": "Eyes popping wide above puffy bags, jaw dropping slightly slack, neck snapping back in sudden panic as cold sweat shines on his forehead.",
+        "broken": "Ashen hollowed cheeks, eyes squeezed shut in defeat, mouth trembling open, head bowed deeply with all tension drained from his neck."
+      }
+    },
+    "ch_b": {
+      "prompt": "Portrait from collar to thigh of a thirty-four-year-old tall, athletic Tang Dynasty female cartage owner. She has a wheat-toned oval face, sharp arched brows, resolute eyes, and a high black chignon pinned with a plain flat silver hairpin, wearing a crimson-purple lapel narrow-sleeved Hu tunic, dark cowhide wrist guards, and a madder-red waist cord, standing upright with one hand near her belt. Crisp amber lantern light defines her strong jawline against dark misty eaves, no readable text.",
+      "expressions": {
+        "smile": "A brisk, self-assured half-smile tilting one corner of her mouth, chin slightly lifted, eyes bright with dry candor.",
+        "guarded": "Chin raised coolly, sharp brows drawn level, lips set in a firm straight line, gaze direct and unyielding.",
+        "angry": "Fierce glare under steeply angled brows, nostrils slightly flared, a cold mocking sneer curving her lips without a hint of tears.",
+        "sorrow": "Jaw clenched tight to hold back vulnerability, eyes shadowed and distant, lower lip bitten lightly as her shoulders tighten.",
+        "shock": "Brows lifting sharply, pupils contracting in sudden realization, lips parting by a breath while her neck stiffens alertly.",
+        "broken": "A long hard exhale softening her jaw, eyes lowered bitterly with wet lashes refused to spill, shoulders dropping a fraction in weary resignation."
+      }
+    },
+    "ch_c": {
+      "prompt": "Portrait from collar to thigh of a thirty-eight-year-old slender Tang Dynasty male county clerk. He has a pale composed face, downcast phoenix eyes, a neat three-strand short beard, and a thick brush callus on his right middle finger, wearing a crisp pale-celadon kudzu-linen round-collar robe, stiff-winged black futou cap, and an ivory tally pouch at his belt, hands folded calmly. Cool balanced lamplight catches sharp cheekbones and neat collar folds in a quiet hall, no readable text.",
+      "expressions": {
+        "smile": "Polite, bloodless courtly smile that never reaches his half-lowered phoenix eyes, jaw relaxed and neck utterly still.",
+        "guarded": "Eyelids lowered slightly further, face smooth as carved jade, lips closed without expression, tendons taut along a rigid neck.",
+        "angry": "No shouting grimace; instead his eyes turn razor-cold, brows draw together by a hair, and pale temples tighten over a locked jaw.",
+        "sorrow": "A bleak, hollow gaze fixed downward, faint lines deepening beside his mouth, head inclining slightly under quiet weight.",
+        "shock": "Composed mask cracking for an instant as phoenix eyes widen sharply and lips part on a caught breath, warmth draining subtly from his cheeks while keeping the exact same natural skin tone as his neck and hands, no chalky white makeup.",
+        "broken": "Stiff neck finally giving way as his head tilts down, black futou cap slightly askew, eyes unfocused and lips parted in exhausted collapse."
+      }
+    },
+    "ch_d": {
+      "prompt": "Portrait from collar to thigh of a twenty-nine-year-old towering, muscular Tang Dynasty male convoy captain. He has a square weathered face, thick brows, an old pale scar on his left cheek, and callused hands, wearing an ochre-yellow slit tunic under a worn brown cowhide chest armor vest with leather straps, standing broad-chested with one fist against his breastplate. Ruddy watchtower firelight and cool damp night air sculpt his rugged features and worn leather, no readable text.",
+      "expressions": {
+        "smile": "Blunt, open-mouthed grin creasing his scarred left cheek, thick brows relaxed, broad shoulders loose and hearty.",
+        "guarded": "Thick neck flushing slightly red, eyes shifting sideways defensively, jaw jutting stubbornly with lips pressed tight.",
+        "angry": "Brows slamming together, scar pulled taut across a flushed cheek, mouth open in a booming indignant retort, neck veins standing out.",
+        "sorrow": "Heavy brows knotted in guilt, eyes reddened and earnest, mouth pulled into a rough grimace as his broad shoulders slump.",
+        "shock": "Eyes wide as copper bells, scarred cheek paling, mouth open mid-gasp as his massive shoulders jerk backward.",
+        "broken": "Head hanging low toward his chestplate, jaw trembling, eyes squeezed shut in raw remorse, all bluster gone from his slumped shoulders."
+      }
+    },
+    "ch_e": {
+      "prompt": "Portrait from collar to thigh of a fifty-eight-year-old gaunt Tang Dynasty male retired border soldier and drumkeeper. He has deep weathered wrinkles, keen eyes, and short grey-white hair bound in a coarse hemp cloth, wearing a washed-out charcoal tunic under an old cream sheepskin vest with five bamboo watch tallies at his waist, leaning left on half a worn jujube drumstick. Flickering amber oil-lamp light carves deep shadows across his cheekbones in a brick tower, no readable text.",
+      "expressions": {
+        "smile": "A rare dry weather-beaten crease around the eyes, thin lips softening slightly beneath grizzled stubble, shoulders easing.",
+        "guarded": "Chin lowered subtly as if glancing toward his aching left knee, mouth shut like an iron clamp, weathered brows drawn low.",
+        "angry": "Grizzled brows bristling, jaw set like granite, keen old soldier's eyes flashing sternly without raising his voice.",
+        "sorrow": "Deep forehead furrows gathering together, old eyes glistening with unshed moisture, mouth drawn tight in quiet protective ache.",
+        "shock": "Head jerking up sharply, deep wrinkles stretching as his eyes widen, breath drawn tight through parted dry lips.",
+        "broken": "Hollowed cheeks sinking deeper, aged eyes wet and downcast, shoulders bowing forward heavily over his gripped drumstick."
+      }
+    },
+    "ch_z": {
+      "prompt": "Portrait from collar to thigh of a twenty-two-year-old brisk Tang Dynasty male junior clerk. He has a youthful round face, bright curious eyes, a slightly upturned nose, and a bamboo counting rod behind his right ear, wearing a light-teal hemp narrow-sleeved tunic with a diagonal yellow cloth satchel showing the tip of a wooden rule, holding up a long-handled white gauze lantern. Warm lantern glow lights his lively face from below against dark timber, no readable text.",
+      "expressions": {
+        "smile": "Bright, eager grin lifting his round cheeks, eyes sparkling with clever pride as if a mortise joint just clicked into place.",
+        "guarded": "Lips pursed thoughtfully, brows drawn together while glancing sideways into the dark, shoulders tensed slightly near his raised lantern.",
+        "shock": "Round eyes widening big, brows shooting up toward his hairline, mouth forming a silent O of sudden discovery."
+      }
+    }
+  },
+  "victim": {
+    "prompt": "Living portrait from collar to thigh of a forty-six-year-old gaunt, stern Tang Dynasty male fiscal auditor. He has high cheekbones, a furrowed brow, unforgiving eyes, and a short stiff beard, wearing a formal deep-scarlet damask round-collar robe and black futou cap, with a scarlet-tasseled bronze fish tally pouch and two flat narrow Tang brass bar keys with small L-hooked ends and tiny suspension holes (no Western round-bow toothed skeleton keys) at his belt. Even cool daylight highlights his austere face, no readable text."
+  },
+  "evidence": {
+    "ev_01": {
+      "prompt": "Three-quarter overhead view of a Tang Dynasty official inspection dossier laid open flat, formed as an accordion-folded off-white hemp-paper booklet with clean flat paper fold creases and strictly no metal rings, no loose-leaf loops, and no punched binder holes, no blood, no readable text. The open pages show a charcoal structural plan sketch of a solid windowless rectangular wooden carriage box with interior shelves, beside a wooden ink brush and small square red seal impression. Cool white-gauze lantern light."
+    },
+    "ev_02": {
+      "prompt": "Three-quarter overhead view of two broken halves of a blackened wrought-iron carriage linchpin placed side by side on dark wood beside a clean hemp-paper charcoal rubbing of an intact steel pin head, no readable text. The matching fracture surfaces of the broken iron pin show a dark rusted outer ring around a tiny bright silver-grey fresh core. Raking warm lantern light highlights the metallic grain contrast."
+    },
+    "ev_03": {
+      "prompt": "Three-quarter overhead view of a fallen two-branch yellow-brass candlestick resting on grey wool felt beside the split brass-capped rounded corner of an overturned low wooden table. On the candlestick, one white candle is unburned and flat-topped while the other has a charred black wick burned down half an inch with straight white wax drips; a tiny triangular green-patinated bronze chip with a fine geometric line is wedged tight inside the table's split corner. Focused warm lantern light catches brass and bronze."
+    },
+    "ev_04": {
+      "prompt": "Three-quarter overhead view of a damp hemp-paper charcoal survey rubbing beside a mud-cast tray on a wooden board, no readable text. Both depict four square wheel-chock dents arranged in a two-by-two rectangle directly at the starting end of two parallel curving wheel ruts pulling straight out from those four square dents; one smooth rut has only two widely separated single small side-nick dents far apart along its track (strictly no continuous sawtooth row). Oblique amber lantern light casts crisp shadows."
+    },
+    "ev_05": {
+      "prompt": "Three-quarter overhead view close-up of a horizontal bar-shaped Tang Dynasty brass spring padlock—a long straight rectangular brass lock body sliding open from one end, with no curved U-shackle and no front keyhole—fastened through iron door staples beside a trapezoidal dark-wood sealing cradle directly encasing the knotted hemp cord. Packed flush inside the wooden cradle, dry blue-grey sealing clay sits smooth and uncracked with a sharp square geometric seal impression, no readable text. Directional warm lantern light."
+    },
+    "ev_06": {
+      "prompt": "Three-quarter overhead view of a wide paste-bound Tang Dynasty official register book laid open flat across two facing ruled hemp-paper pages with a clean glued paper center fold and strictly no metal rings, no binder loops, and no punched holes, beside a brass holder with a tall red wax candle marked by thin white measurement rings, no readable text. Tucked at the page margin are a smooth pale cedar-wood sample strip and small diagram slip. Warm steady candlelight."
+    },
+    "ev_07": {
+      "prompt": "Three-quarter overhead view of a paste-bound Tang hemp-paper ledger laid open flat on a low wooden stand with a smooth glued paper center fold and strictly no metal rings, no binder loops, and no punched holes, beside a cold bronze brazier where a bronze ash shovel lies half-buried under dead grey ash. The red-ruled page has a small red top slip and tiny abstract ink brush marks in only two-and-a-half columns while the rest stand blank, with a dry brush, no readable text. Cool dim lamplight."
+    },
+    "ev_08": {
+      "prompt": "Three-quarter overhead view of an octagonal bamboo-framed white silk-gauze hanging lantern resting on a wooden bench with its bottom wooden base unlatched and swung open. Inside the open base sits a spotless, completely dry white porcelain oil saucer threaded with a brand-new, snow-white hemp wick whose neatly trimmed tip shows zero char or oil stain. Clear close lantern light reveals the pristine dry porcelain."
+    },
+    "ev_09": {
+      "prompt": "Three-quarter overhead view of a palm-sized madder-red silk pouch and a folded sheet of coarse hemp paper laid together on dark bluestone, no readable text. The red silk drawstring cord is flattened with a sharp pinch crease, three ivory counting rods peek from the open mouth, and the upturned back corner of the folded paper bears a dusty half-heel boot print missing a small triangular wedge beside two round iron nail marks. Raking warm lantern light."
+    },
+    "ev_10": {
+      "prompt": "Three-quarter overhead view close-up of the curved bronze siphon spout of a Tang Dynasty water clock above a wet stone ledge. Caught in the narrow seam beneath the bronze drip spout is a half-inch stub of wet hemp thread, with a detached three-inch wet thread lying below, beside an empty coarse pottery bowl sitting over a fresh dark water ring and fresh droplets on the lower bronze lid. Crisp warm lamplight glints off wet bronze and water drops."
+    },
+    "ev_11": {
+      "prompt": "Three-quarter overhead view of a wide wet palm-fiber rain cloak folded on dry brick beside a finger-length rectangular wooden courier pass tally, no readable text. The lower fringe of the coarse brown palm cloak is coated with wet reddish-yellow road mud and beads of water, while the worn wooden tally shows a red cinnabar seal smudge on its reverse side. Warm oil-lamp light gleams on the wet fibers and mud."
+    },
+    "ev_12": {
+      "prompt": "Three-quarter overhead view of an unfolded oiled-cloth flat bundle on a wooden bench, revealing two rich bolts of patterned Tang Sichuan brocade silk in emerald and crimson alongside a folded heavy mulberry-paper draft slip stamped with red seal paste, and a hardwood axle wedge dented with three fresh round mallet marks nearby, no readable text. Warm lantern light brings out the lustrous silk weave and fresh wood dents."
+    },
+    "ev_13": {
+      "prompt": "Three-quarter overhead view of a palm-sized accordion-folded Tang pocket booklet of rough frayed-edge yellowish straw paper with simple flat paper fold creases—strictly no metal rings, no loose-leaf binder loops, and no punched holes—lying beside a small cylindrical brass counting-rod tube and slender smooth bamboo counting rods, no abacus, no readable text. Its dog-eared pages are darkened from handling and covered in tiny abstract black ink brush marks. Soft amber lantern light highlights paper fibers and bamboo rods."
+    },
+    "ev_14": {
+      "prompt": "Three-quarter overhead view of a three-foot square hardwood prop beam with a fresh pressure dent on its upper beveled end, laid beside an unblemished sheet of snow-white raw hemp floor paper and a hemp-paper charcoal cross-section sketch showing a diagonal timber beam wedged between a heavy floor chest and the back of a slightly ajar indoor wooden door leaf (no outdoor roofed gate), no readable text. The white floor paper is spotless without a single footprint. Bright white-gauze lantern light."
+    },
+    "ev_15": {
+      "prompt": "Three-quarter overhead view of an open stitched hemp-paper pass register resting inside an open nanmu wooden box, no readable text. Near the middle of the bound pages, one leaf has been sliced cleanly away right along the binding cord leaving only a narrow paper stub, while the soft off-white hemp backing sheet beneath reveals faint inkless indented grooves under raking oblique lantern light."
+    },
+    "ev_16": {
+      "prompt": "Three-quarter overhead view of a wooden board holding an off-white raw hemp-paper sheet at left (smooth paper, not burlap cloth) abutting a pale grey-tan felt runner at right, plus a tiny green silk thread in a dish, no readable text. A small charcoal circle marks a faint dent at the blank outer-left paper corner; across the seam, overlapping dusty Tang boot prints point oppositely both left and right—strictly flat smooth untreaded soles with zero lug treads, a notched two-nail heel overlapping a three-stitch sole. Raking lantern light."
+    },
+    "ev_17": {
+      "prompt": "Three-quarter overhead view of a square-planed pale soft-cedar bumper strip beside a wooden carpenter's rule, two torn halves of a narrow paper seal strip stamped with a square red geometric seal (no round disc), and a hemp-paper ink cross-section diagram of a solid windowless four-foot-wheeled box carriage (strictly solid side walls, zero windows) backed flush against a level raised stone sill, no readable text. The cedar strip has black lacquer flecks at both ends and a central notched dent with an upward fiber scrape. Raking lantern light."
+    },
+    "ev_18": {
+      "prompt": "Three-quarter overhead view of an unrolled blank white hemp-paper scroll on a wooden desk, its red corner tag missing a small chip at the upper right and its blue-grey clay seal cord untied, no readable text. The dark ebony end-plug on the right has been pulled out of the hollow cedar-wood roller tube, showing a smear of red seal paste and pale wood shavings at the rim, with two thin rolled hemp documents emerging from inside the hollow core. Warm desk lamplight."
+    },
+    "ev_19": {
+      "prompt": "Three-quarter overhead view of an intact, gleaming forged-steel carriage axle linchpin resting atop two folded sheets of aged hemp contract paper stamped with geometric red seal impressions inside a pried-open camphor-wood false-bottom tray, no readable text. The heavy steel pin has a flat circular cap head with crisp recessed geometric stamp marks at one end and a straight cylindrical shaft tapering cleanly to a plain blunt insertable tip at the other end, with no ring loop, rust, or cracks. Warm oil-lamp light glints on polished steel."
+    },
+    "ev_20": {
+      "prompt": "Three-quarter overhead view of a squat, grease-darkened coarse pottery jar with its wooden lid removed on a stone step, revealing clear golden lamp oil filling more than half the vessel, with an oil-stained yellowish paper slip pasted across the curved clay belly, no readable text. Dry wisps of straw cling to the base of the jar. Warm lantern light reflects off the smooth translucent surface of the lamp oil."
+    },
+    "ev_21": {
+      "prompt": "Three-quarter overhead view of an unrolled Tang Dynasty architectural blueprint scroll on aged hemp paper held flat by small wooden weights, no readable text. Precise black ink lines depict the elevation and cross-section of a four-bay raised brick veranda with ten-foot overhanging eaves and two matching double doors opening flush onto an unrailed stone threshold, marked only with cinnabar-red ruled dimension lines, small traditional round red brush dots, and a square red seal stamp—strictly no modern checkmarks, tick marks, or arrows. Warm even lamplight."
+    },
+    "ev_22": {
+      "prompt": "Three-quarter overhead view of a twelve-inch-long, one-inch-wide solid cast-bronze square-edged paperweight ruler lying upside down on dark wood next to a detached bronze basin false-bottom plate, no readable text. Still beaded with droplets of water, the bronze ruler features fine incised cloud-thunder border lines, twin-line scale ticks, two tiny scarlet silk threads snagged in recessed seal-script grooves, and a fresh triangular chip missing from its front-right corner. Sharp raking lamplight."
+    },
+    "ev_23": {
+      "prompt": "Three-quarter overhead view of two half-burned hemp-paper ledger scraps with charred black edges and a scorched, flattened coarse-linen document pouch corner laid carefully on a porcelain tray beside bronze fire tongs, no readable text. The unfolded linen pouch corner displays a sharp crease line dividing its outer stamped face from an inner folded flap bearing dark brush marks. Soft raking oil-lamp light highlights the brittle black char and coarse linen weave."
+    }
+  },
+  "endings": {
+    "perfect": {
+      "prompt": "Wide eye-level view of the Tang Dynasty post-house southern timber gates swung wide open at fifth-watch dawn after the rain has cleared, no people. Rainwater drains cleanly along bluestone channels beside the raised veranda, while neatly corded and clay-sealed wooden archive boxes rest atop an official cart ready for departure, and the distant river crossing shimmers under pale gold morning light breaking through parting indigo clouds, no readable text."
+    },
+    "solved": {
+      "prompt": "Eye-level view of a Tang Dynasty prefectural judicial review desk late at night, no people. Multiple stacks of untied hemp-paper dossiers, wooden tallies, and re-opened survey rolls sit layered across a worn dark-wood table beside two flickering bronze oil lamps burned low, while autumn rain streaks across closed paper-lattice windows behind them. Dim amber lamplight and long overlapping shadows convey a drawn-out, painstaking re-examination, no readable text."
+    },
+    "wrong": {
+      "prompt": "Eye-level view of the Tang Dynasty post-house central hall threshold in cold fourth-watch rain, no people. A heavy wooden cangue with iron latches rests shut on the wet bluestone floor beside scattered hemp-paper scrolls on a low desk, while cold wind blows rain mist across an unmoving bronze brazier and a half-burned red candle. Bleak blue-grey pre-dawn rainlight mixes with a cold dying lantern glow, no readable text."
+    },
+    "cold": {
+      "prompt": "Wide eye-level view of the muddy front courtyard of the Tang Dynasty post house under pouring pre-dawn autumn rain, no people. Sheets of rainwater cascade off the ten-foot dark tiled western eaves onto flat wet yellow mud, filling four small three-inch shallow wheel-chock mud dents pressed directly into the bare mud floor—with no stone rims or masonry basins—and washing away faint wheel ruts toward the dark empty east cart shed. Cold slate-blue rainlight and mist swallow the courtyard, no readable text."
+    }
+  }
+}

@@ -1,0 +1,1148 @@
+{
+  "contradictions": [
+    {
+      "id": "ct_01",
+      "characterId": "ch_a",
+      "statementId": "st_02",
+      "cardIds": [
+        "ev_08",
+        "ev_05",
+        "st_25",
+        "ev_18"
+      ],
+      "lines": [
+        {
+          "speaker": "detective",
+          "text": "东西全在201，八点往后也是间空屋？你再看看这份记录。"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "……少往我头上扣！八点零八分起我人就在一楼吧台喝红茶，201里头搁着谁的东西、有什么动静，跟我有什么相干？",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "detective",
+          "text": "你人在一楼喝茶，那你的201房卡在谁手里？"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "……算我倒霉！私调房卡顶多挨顿训，难道我还替别人背黑锅不成？",
+          "emotion": "angry"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "首档谈完刚出屋，七点五十八我跟温姐换卡搬进202；书房打202催她带框，是我接了隔门喊她的！",
+          "emotion": "broken",
+          "records": "st_05"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "话我撂在这儿：八点以前拎包住进201的人是温书仪，里头响过什么电话你问她去！",
+          "emotion": "angry"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_05"
+        ]
+      }
+    },
+    {
+      "id": "ct_02",
+      "characterId": "ch_c",
+      "statementId": "st_11",
+      "cardIds": [
+        "ev_11"
+      ],
+      "lines": [
+        {
+          "speaker": "detective",
+          "text": "茶水间水壶后头掖着的WG-02绒布袋——除了快门线，这张手抄的鹰嘴崖A-17索引单怎么算？"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "……两周前帮方哥在市区旧档室整理画册底图，顺手抄的编号。",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "detective",
+          "text": "上头点名「12月18日签收栏」——这叫整理画册？今晚进没进过东头书房？"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "……我是想查那本收发册，八点三十八也去茶水间探过一眼。",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "我就到茶水间兑了回水，没进过东头书房，机身上的零件也都在。",
+          "emotion": "broken",
+          "records": "st_13"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_13"
+        ]
+      }
+    },
+    {
+      "id": "ct_03",
+      "characterId": "ch_b",
+      "statementId": "st_09",
+      "cardIds": [
+        "ev_13"
+      ],
+      "lines": [
+        {
+          "speaker": "detective",
+          "text": "靴面干干净净、一步没离过一楼？玄关203格左靴尖上还挂着湿红泥和半片山茶花叶，一楼哪来的花土？"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "害，许是下午进大门踩的老泥，闷在鞋格里没干透……",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "detective",
+          "text": "外头全是白雪冰壳，哪来的湿山茶花叶？还有你右袖口那截断蜡线，一直往身后藏什么？"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "别别别，千万别往命案上算！我拿桩亲眼见的事跟您抵账，袖口真不关案子——",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "温大姐抱大木框在八点零四分进书房我瞧见了；后来我只到花房门外探了眼，袖扣是山下工地挂掉的。",
+          "emotion": "broken",
+          "records": "st_10"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_10"
+        ]
+      }
+    },
+    {
+      "id": "ct_04",
+      "characterId": "ch_c",
+      "statementId": "st_13",
+      "cardIds": [
+        "ev_06"
+      ],
+      "lines": [
+        {
+          "speaker": "detective",
+          "text": "没进过书房、机身零件都在？那这枚印着WG-02的橡胶眼罩，怎么落在书房正门内翻倒的信盘旁？"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "怎么会，卡槽上明明……空的？",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "detective",
+          "text": "信盘离正门内旋钮才半步，旁边就是2023收发抽屉。你几点摸进去的，门外响起敲门时干了什么？"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "……我没杀人！外头有人敲门，把手跟着往下一沉——我不拧死锁，当场就被堵在里头了。",
+          "emotion": "broken"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "我从204进花房西门，八点四十一推侧门掉下半颗松果；四分钟后外头压门把，我拧上红牌拉侧门逃了。",
+          "emotion": "sorrow",
+          "records": "st_21"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "存储卡拔给你们……我就蹲在矮柜边拍了两张抽屉目录，第二张还没对准焦。",
+          "emotion": "broken"
+        }
+      ],
+      "gives": {
+        "evidence": [
+          "ev_14"
+        ],
+        "statements": [
+          "st_21"
+        ]
+      }
+    },
+    {
+      "id": "ct_05",
+      "characterId": "ch_d",
+      "statementId": "st_15",
+      "cardIds": [
+        "ev_18",
+        "st_05",
+        "fa_03"
+      ],
+      "requires": {
+        "all": [
+          "ev_18"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "detective",
+          "text": "一直按分派留在202？备用卡一刷开，201满屋摆着你的暗紫眼镜盒与空携行箱，202房卡倒摊在贺知秋桌上！"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "……两间屋里的东西既已当众点清，我也就不替知秋遮着了。那张201房卡，眼下确在我西装袋里。",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "detective",
+          "text": "那八点以后，201房里的分机响过没有？"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "响过。总机纸带上印着四十六秒呢——那会儿我刚从书房回来，您不想听听乔老交代了什么？",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "换进201我认；可回屋刚站定乔老就把内线打进201，亲口嘱咐明早校总目录，人还好好的。",
+          "emotion": "broken",
+          "records": "st_25"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_25"
+        ]
+      }
+    },
+    {
+      "id": "ct_06",
+      "characterId": "ch_a",
+      "statementId": "st_29",
+      "cardIds": [
+        "ev_10"
+      ],
+      "requires": {
+        "all": [
+          "ex_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "detective",
+          "text": "02号副卡一直揣在裤兜里？把废纸篓里那团收据翻过面看看——20:44:12，一楼图档密柜，现场刷卡拒止。"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "……粘在折缝背面的热敏条你们都揭开了？我还当揉在里头没人会翻……",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "行，这桩家丑我认——盘里拷了山庄木作节点图接私单！我当老高收盘时照例把盘捎下一楼密柜了，哪晓得卡早被冻了。",
+          "emotion": "broken"
+        },
+        {
+          "speaker": "detective",
+          "text": "刷不开密柜，你回二楼走的哪条梯？看见了什么？"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "一楼密柜刷卡被拒，我躲了三分钟走西辅梯回二楼，八点四十七推门见花房西门虚掩、204刚关上门。",
+          "emotion": "sorrow",
+          "records": "st_22"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_22"
+        ]
+      }
+    },
+    {
+      "id": "ct_07",
+      "characterId": "ch_b",
+      "statementId": "st_10",
+      "cardIds": [
+        "ev_15",
+        "ev_20"
+      ],
+      "requires": {
+        "all": [
+          "ex_07",
+          "ev_20"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "detective",
+          "text": "还推给山下石料场？花房木花架后脚底下死死压着这颗深棕牛角扣，一短一长两股棕蜡线夹着半截白补线——把右袖伸出来对！"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "木座底下？！……哎哟我的亲娘，摸黑把石钵连木架扶正那一下扯断在里头了！",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "detective",
+          "text": "六十斤重的石钵连地板都砸出了深坑。你在花房里头到底干什么了？"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "见温大姐抱框是实话，后半截我认栽！听老高说那声响出了人命我哪敢认——就想扒窗看乔老还在不在桌前、能不能求个签字！",
+          "emotion": "broken"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "摸进花房扒窗脚滑撞翻大石钵的是我！我擦开高窗水霜往里瞄时，书桌台灯亮着，一点动静没有。",
+          "emotion": "sorrow",
+          "records": "st_23"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_23"
+        ]
+      }
+    },
+    {
+      "id": "ct_08",
+      "characterId": "ch_e",
+      "statementId": "st_18",
+      "cardIds": [
+        "ev_17"
+      ],
+      "lines": [
+        {
+          "speaker": "detective",
+          "text": "老高，花房竖井副表连着底下气密门，针式纸条印得清楚：20:04:05至20:16:12，工号01刷卡进出地下恒温库。"
+        },
+        {
+          "speaker": "ch_e",
+          "text": "……竖井那台副表还在走纸？守了半辈子规程，我临老还是破了乔先生的戒。这事我认。",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "detective",
+          "text": "整整十二分钟气密门没再开过。背着所有人关在地下库里，你干什么去了？"
+        },
+        {
+          "speaker": "ch_e",
+          "text": "事务所的底图我一张没碰。底格锁着三年前鹰嘴崖送回的防潮袋，见微光工作室来了人，我想着总得替那孩子把包拾掇体面。",
+          "emotion": "sorrow"
+        },
+        {
+          "speaker": "ch_e",
+          "text": "收完茶盘我刷卡进了地下库，替周凛擦净旧包、裁牛皮袢缀好断扣，抄完校验码才出来。",
+          "emotion": "broken",
+          "records": "st_27"
+        },
+        {
+          "speaker": "ch_e",
+          "text": "乔先生都被害了，派出所也准了顾问查案——破规开库的责我老高担着！我这就带路开气密门，库里的机柜和卷宗当众启封查验。",
+          "emotion": "sorrow"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_27"
+        ],
+        "scenes": [
+          "sc_7"
+        ]
+      }
+    },
+    {
+      "id": "ct_09",
+      "characterId": "ch_d",
+      "statementId": "st_25",
+      "cardIds": [
+        "ev_05",
+        "ev_12",
+        "ev_22",
+        "fa_05"
+      ],
+      "requires": {
+        "all": [
+          "ex_03",
+          "ex_05",
+          "fa_05"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "detective",
+          "text": "塔插回去时乔老已经遇害了！零号机记明八点十七分四十二秒按免提呼出、十八分零五秒接通，那免提早哑了，传不出声！"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "……您拿六天前的报修单说话？隔了这些天，怎么知道免提模块没换好？",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "detective",
+          "text": "备件还堵在山下，刚才高师傅上书房按免提试拨前台，秒数照跳、两头半点声都没有——对着哑线，你听谁嘱咐校稿？"
+        },
+        {
+          "speaker": "detective",
+          "text": "还有201桌上那只空携行箱里的胡桃木样框——你今晚带进过书房吧？"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "……八点零四分抱给乔老看过正面，八点四十六分我亲手签封入柜。按庄规没现场磕损凭据，谁也不能动刀拆封！",
+          "emotion": "angry"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "下楼交存那只胡桃木样框背板从没拆改过，夹层里压的就只有《回顾展》立面稿。",
+          "emotion": "broken",
+          "records": "st_26"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_26"
+        ]
+      }
+    },
+    {
+      "id": "ct_10",
+      "characterId": "ch_d",
+      "statementId": "st_26",
+      "cardIds": [
+        "ev_19",
+        "ev_04",
+        "ev_02",
+        "fa_08"
+      ],
+      "requires": {
+        "all": [
+          "ex_08",
+          "ev_04",
+          "ex_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "detective",
+          "text": "封套当众裁开了！左下铜旋片螺钉下缺了四分之三毡圈，夹层里叠着一千八百万授权正本和卡着半粒断笔尖的亲签回执！"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "……回执右下角是我三年前代收落的名不假，背板垫圈缺了一角也在——可单凭框里有纸，怎就断定是我害的人？",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "detective",
+          "text": "桌上钢笔崩掉的那半粒左岔正卡在回执的「乔」字里，而这只框是八点四十六分由你亲手签封的！"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "八点零四分我带框进过书房，旧垫圈许是早先蹭裂的；至于那两页纸——二楼单机房锁又没进出流水。",
+          "emotion": "angry"
+        },
+        {
+          "speaker": "ch_d",
+          "text": "八点三十八分我去茶水间倒水，谁敢保证不是真凶趁201没人，拧开背板塞进去栽给我的？",
+          "emotion": "broken"
+        },
+        {
+          "speaker": "detective",
+          "text": "是不是旁人溜进201塞去栽赃的，收齐所有实据，咱们去一楼大厅当众把账算到底。"
+        }
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_08",
+      "requires": {
+        "all": [
+          "st_02"
+        ],
+        "none": [
+          "ct_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "热敏纸带拉出来了？等等——八点十八分书房打进201，还通了四十六秒？那会儿我人明明在一楼吧台！",
+          "emotion": "shock"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_08",
+      "requires": {
+        "none": [
+          "st_02",
+          "ct_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "拿条热敏纸带在我眼前晃什么？想核哪间房的通话账，用手指准了问。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_10",
+      "requires": {
+        "all": [
+          "ct_06"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "行了，这张皱纸团收起来吧。下山我就把山庄木作节点图交还事务所——租间三十平的小工作室，从头画。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_10",
+      "requires": {
+        "none": [
+          "ct_06"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "茶水间废纸篓里的纸团也当宝贝捡？老头子是扣了我固态盘逼签竞业协议，可图面上的官司，至于拿人命去抵？",
+          "emotion": "angry"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_03",
+      "requires": {
+        "all": [
+          "ex_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "青铜观景塔底座留着定位卡口，悬挑台设计上正对东面深谷。现在冲着后山坡，显然被人拔出来重插过。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_09",
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "亏我下午还当老头子请你们上山，是冲我那摊署名官司来的……合着他这两周熬夜翻旧卷，全为鹰嘴崖那份瞒报回执。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_18",
+      "requires": {
+        "all": [
+          "ct_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "白纸黑字记进笔录了吧？201桌上摊的全是温姐那套暗紫丝绒行头，这回看谁还赖得掉住哪间屋！",
+          "emotion": "angry"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_18",
+      "requires": {
+        "none": [
+          "ct_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "两个房间都清点过了？那就把谁的东西搁在哪间屋，一件件按实记进卷宗。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_24",
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "结构组的周凛当年在零下十几度冰崖上复核锚索，半毫米公差都不放。项目落成时，奖杯刻满名字，偏漏了拿命量尺寸的人。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_13",
+      "requires": {
+        "all": [
+          "st_09"
+        ],
+        "none": [
+          "ct_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "哟，这203鞋格里咋沾上红泥巴了？奇了怪，准是谁换鞋不长眼，蹭我靴子头上了……",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_13",
+      "requires": {
+        "none": [
+          "st_09",
+          "ct_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "哟，咋把玄关鞋格里这双防滑靴拎来了？想盘我下楼后的去向和换鞋的事，您倒先正经开口问呐！",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_15",
+      "requires": {
+        "all": [
+          "ex_07"
+        ],
+        "none": [
+          "ct_07"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "这口石钵连湿土少说五六十斤，往木地板上一砸，动静哪小得了……哎，您老盯我袖口瞧啥？",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_20",
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "一百八十万罚单压下来，三十二个老石匠腊月就没钱买票回老家——我老裴就是在书房外头站成冰桩，也得求乔老宽限呐。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_01",
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "山庄这批门窗五金当初我跟着验过货——胡桃木门上这黄铜锁盒外头连钥匙眼都没留，一字槽往锁那头拧是滑丝空转的。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_14",
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "这段试灯片没删？哎哟您可得替我收好了！小祝端着机子、我杵在穿衣镜跟前，东头那条过道谁走过都瞒不住！",
+          "emotion": "smile"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_07",
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "排期我原是八点半第三档，在屋里搓着手把求情话来回默背——谁知八点二十二屏上蹦出行字，让我顺延到八点四十五直接敲门。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "st_16",
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "公道话我替温大姐作这个证：八点四十五她抱木框就站我身旁，下楼亲手签完封条交到小唐姑娘手里，全在我眼皮子底下。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_11",
+      "requires": {
+        "none": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "……掉水壶后头了？怪不得摸马甲兜没找着。先还我。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_06",
+      "requires": {
+        "all": [
+          "ct_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "卡扣早冻裂过一道细纹，磕上信盘掉了都没觉出来。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_06",
+      "requires": {
+        "none": [
+          "ct_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "橡胶眼罩长一个样。真说是我的，拿编号对口供。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_07",
+      "requires": {
+        "all": [
+          "ct_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "「限本人亲赴」写在那儿，真等到八点五十五，我连门槛都进不去。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_07",
+      "requires": {
+        "none": [
+          "ct_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "方哥打了夹板下不了床，我带公章代办函候传，不算违约。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_04",
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "云台快装板全压硬橡胶。摄影包里没有这种软毛毡圈。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_21",
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "这三年冬至总有人匿名给我姨汇钱。我不要封口费，只要压函的人亮出名字。",
+          "emotion": "angry"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_23",
+      "requires": {
+        "all": [
+          "ex_10",
+          "ev_21"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "第四条写着八点五十五把回执交微光来人致歉……亏我整晚防他。他要活到那会儿，表哥就洗清了。",
+          "emotion": "broken"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_24",
+      "requires": {
+        "all": [
+          "ev_21",
+          "tp_34"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "「明日严禁施工」是我表哥的字。高叔把包擦净缀好……这份情我记下了。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_24",
+      "requires": {
+        "all": [
+          "ev_21"
+        ],
+        "none": [
+          "tp_34"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "是我表哥的字迹……等等，这只泥包谁擦干净的，还缀了新牛皮袢？",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_08",
+      "requires": {
+        "none": [
+          "ct_05"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "总机纸带印得清楚，八点十八分那通电话打进的是201房。席位表上201写着知秋的名字，侦探先生该拿去问她呀。",
+          "emotion": "smile"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "st_05",
+      "requires": {
+        "none": [
+          "ct_05"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "光凭知秋随口一句可做不得准。除非把201和202两间屋里的东西当众点出来，咱们摆在台面上核。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_12",
+      "requires": {
+        "all": [
+          "ex_05"
+        ],
+        "none": [
+          "ct_09"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "二十号我在书房签出版约时，是见老高填过这张单子，当时乔老便改提听筒了。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_19",
+      "requires": {
+        "all": [
+          "ex_08"
+        ],
+        "none": [
+          "ct_10"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "封套既已剪开，空举着它做什么？里头哪样东西不妥，您尽管挑明了同我的话对账。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_19",
+      "requires": {
+        "none": [
+          "ex_08"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "封口那笔字是我八点四十六分亲手签的，一直归唐助理专管。既已按庄规把比对凭据摆到201箱子旁，您要当众剪开，便请便吧。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_03",
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "青铜铸模又沉又冰手，布展向来归模型技师搬挪；我这双手，平时只碰平装纸本与装帧校样。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_04",
+      "requires": {
+        "none": [
+          "ct_10"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "16毫米的米白防磨毛毡片，木器铺与画廊行里随手都有。单凭一片残毡，可认不出姓甚名谁。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_16",
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "掐着秒表量几段过道，也算指认谁走过这条路的凭据？那顶多证明你们那位小助理腿脚利索。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_24",
+      "requires": {
+        "none": [
+          "ex_08"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "三年前展务往来信件极多，他手记里写的许是托转的寻常来函——没见着签收原件对账，单凭半页旧手记可作不得准。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_24",
+      "requires": {
+        "all": [
+          "ex_08"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "text": "……建筑落成只留主创的碑，哪座山崖下头没压着几本旧手记？往事已矣，活着的人把画册装帧体面，便是尽了本分。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_01",
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "那扇胡桃木门上的黄铜锁盒是我亲手装的。按规程外头一字槽只管单向拨绿，往回拧就空转。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_12",
+      "requires": {
+        "all": [
+          "ex_05"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "北岭大雪封道，免提模块配件一直压在山下物流站。按免提键拨号只跳秒计时，两头半点声儿都过不去。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_17",
+      "requires": {
+        "all": [
+          "st_18"
+        ],
+        "none": [
+          "ct_08"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "……花房竖井那块远程副表连着底下气密门的干接点。纸条既然在您手里，我老高不躲，您拿我刚才的话对账吧。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_17",
+      "requires": {
+        "none": [
+          "st_18",
+          "ct_08"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "副表那卷纸您先留着。您是问今晚的封库规矩，还是问我收完盘上哪儿了？",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_16",
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "19:30那道白封条是我从花房里头亲手贴的！封条朝外撕断，说明是先有人进了花房才从里拧开的西门！",
+          "emotion": "shock"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_15",
+      "requires": {
+        "all": [
+          "fa_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "六十斤石钵正砸在墙根铜牌下！20:52我在炉边听见头顶大梁咚地一震，敢情响在隔壁花房这儿！",
+          "emotion": "shock"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_15",
+      "requires": {
+        "none": [
+          "fa_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "墙根那块铜牌底下铆的就是一楼水晶吊灯的钢索吊耳，整根花旗松大梁从书房底下一直伸到这儿。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_22",
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "微距探头走的是地下机柜独立12伏低压专线，和书桌北面那个45瓦灯带地插不是一路电，地插掉了探头照常录。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_24",
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "text": "那孩子上崖前夜喝了我半缸子浓红茶，还说开春雪化了请我下山吃羊肉面……铜扣断了三年，缀牢了，背下山才不散。",
+          "emotion": "sorrow"
+        }
+      ]
+    }
+  ]
+}

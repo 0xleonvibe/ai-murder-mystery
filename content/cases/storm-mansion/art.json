@@ -1,0 +1,372 @@
+{
+  "style": "Contemporary winter night inside a private modernist timber-and-stone mountain villa in northern China. Rich dark walnut wood, rough granite masonry, brushed brass hardware, and warm amber hearth and green-shaded lamp glow contrasted against deep slate shadows and freezing blue-white blizzard frost outside.",
+  "keyart": {
+    "prompt": "Wide horizontal exterior view of a two-story modernist dark-timber-and-granite mountain villa perched on a steep white-birch ridge on the left and center during a midnight blizzard, its ground-floor glass entrance buried waist-deep in unbroken snowdrifts, swirling snow sweeping into a calm dark right third left quiet and uncluttered, no people and no readable text. Warm orange fireplace light below and a solitary green-shaded lamp glow in an upper study window pierce freezing blue-grey storm wind."
+  },
+  "interlude": {
+    "prompt": "Quiet windowless walnut-and-granite study interior at night with no exterior windows, no people, and no readable text. Massive three-sided floor-length walnut desk at center holding a leather blotter, black desk phone, and white porcelain teacup before an empty leather chair and cold unlit black iron hearth at back, tabletop wooden cliff sandbox at back-left, and tall three-door bronze-tinted mirror cabinet along the right wall. Warm green-shaded desk lamp glow and muted mirror reflections cut deep midnight shadows."
+  },
+  "scenes": {
+    "sc_1": {
+      "prompt": "Eye-level view from the west doorway into an empty windowless walnut-and-granite architect study at night, no people, no exterior windows. Open walnut door at left, low filing cabinet beside it, flat tabletop wooden cliff sandbox at back-left, massive three-sided floor-length walnut desk at center before a leather chair and unlit cold black iron hearth at back, tall bronze-tinted mirror cabinet along the right-back wall, opaque frosted side door and high narrow transom at right, no readable text. Warm green-shaded lamp glow.",
+      "objects": [
+        {
+          "id": "hs_101",
+          "look": "brushed brass mechanical privacy lockbox set into the heavy double-layer dark walnut door edge with a flat inner thumb-turn",
+          "where": "left midground, mounted at waist height on the open walnut front door"
+        },
+        {
+          "id": "hs_102",
+          "look": "dark brown leather desk blotter pad with a half-open empty folder, a switched-off mug warmer holding a white porcelain teacup half-full of dark tea, and a single capless silver-grey titanium fountain pen barrel with exposed nib and no pen cap on the desk",
+          "where": "center midground, on top of the walnut partner desk beneath the green-shaded lamp"
+        },
+        {
+          "id": "hs_103",
+          "look": "flat horizontal square tabletop wooden contour-line cliff terrain sandbox on a waist-high stand with an unlit dark rim strip, a small brass-rimmed macro lens hole set into its left rim, a sheer vertical cliff drop on the right and wooded uphill slope on the left, and a vertical dark bronze tower miniature atop the cliff edge with its ninety-degree cantilevered platform pointing left over the wooded uphill slope away from the right cliff drop",
+          "where": "left-center background, flat on the northwest stand behind and left of the main desk"
+        },
+        {
+          "id": "hs_104",
+          "look": "narrow visible corner of dark grey wool carpet closely behind the back edge of the solid floor-length walnut desk showing a half-unplugged flat brass floor power socket with tilted plug and a tiny torn off-white felt ring piece beside it",
+          "where": "upper-center-right background, tucked closely behind the back north corner of the solid walnut desk near the chair base, mostly screened from the left doorway"
+        },
+        {
+          "id": "hs_105",
+          "look": "black multi-button IP desk telephone with handset seated on its cradle beside a ten-inch touch screen glowing softly in reflection with no readable text",
+          "where": "left-center midground, on the west corner of the walnut partner desk"
+        },
+        {
+          "id": "hs_106",
+          "look": "low two-drawer walnut filing cabinet with only its top drawer pulled slightly open and its bottom drawer shut flush, an upside-down brushed-brass letter tray on the floor beside its base, and a small black square rubber camera eyecup by the baseboard well above the lower fifth",
+          "where": "left midground, against the south wall just east of the doorway corner"
+        }
+      ]
+    },
+    "sc_2": {
+      "prompt": "Eye-level view from the entrance into a high-ceilinged timber villa lounge on a winter night, no people. Timber reception counter with locked display cubbies at left and open west passage behind it, roaring stone hearth at center beneath a massive Douglas-fir ceiling beam supporting a crystal chandelier, leather sofa and coffee table at right beside an open hot-drink bar, no readable text. Crackling orange firelight and chandelier glow fill the timber hall.",
+      "objects": [
+        {
+          "id": "hs_201",
+          "look": "dark walnut reception tray holding a brass-framed acrylic schedule stand alongside an inner cabinet holding an A3 frame sealed in an opaque brown kraft-paper sleeve, no readable text",
+          "where": "left midground, on top of and behind the timber reception counter"
+        },
+        {
+          "id": "hs_202",
+          "look": "compact grey-white thermal call-log printer connected to a PBX switch beside a black duty telephone, trailing a paper tape strip with no readable text",
+          "where": "left-center midground, on the inner corner of the reception counter"
+        },
+        {
+          "id": "hs_203",
+          "look": "massive Douglas-fir load-bearing ceiling beam anchoring the crystal chandelier above the stone hearth, paired with a brass layered cutaway guide plaque beside the hearth with no readable text",
+          "where": "center upper midground, spanning above and beside the stone fireplace"
+        },
+        {
+          "id": "hs_204",
+          "look": "opened thick brown kraft-paper envelope with a broken red wax seal revealing a stiff cream cardstock sheet with no readable text",
+          "where": "right-center midground, resting on the low wooden coffee table by the leather sofa"
+        },
+        {
+          "id": "hs_205",
+          "look": "open hot-beverage bar counter holding a glass electric kettle with black tea, two used white porcelain teacups on a tray, and crumpled sweet-potato foil",
+          "where": "right midground, on the elevated bar counter facing the west passage"
+        }
+      ]
+    },
+    "sc_3": {
+      "prompt": "Eye-level view from the west end of a narrow windowless walnut-paneled indoor corridor looking straight east toward one closed dark walnut study door at the far end with a tiny mechanical red privacy tab on its waist-high brass lever plate, no people, no exterior windows, no snow indoors. Closed flush stair fire door and walnut guestroom doors along the left wall, opaque white-frosted aluminum door at right foreground, recessed pantry alcove at right-center, east guestroom door at right-back, no readable text. Warm ceiling downlights.",
+      "objects": [
+        {
+          "id": "hs_301",
+          "look": "aligned walnut guestroom doors flanking the narrow corridor with the eastmost right-hand doorway and floor doorstop guarding the approach to the single closed walnut study door showing a tiny mechanical red privacy tab on its waist-high brass lever escutcheon rather than on the upper panel, no readable text",
+          "where": "center background, along the east throat of the straight wood-paneled corridor"
+        },
+        {
+          "id": "hs_302",
+          "look": "black metal wire-mesh wastebasket with a bare empty top rim, holding one crumpled ball of stiff cream cardstock down at the bottom with a narrow white paper strip clinging flat to the crumpled ball itself and nothing draped over the basket rim, no readable text",
+          "where": "right-center midground, resting on the raised shelf beneath the recessed pantry counter well above the bottom fifth"
+        },
+        {
+          "id": "hs_303",
+          "look": "aluminum-framed completely opaque milky-frosted glass door hiding everything behind it, secured at chest height on an exterior metal hasp with a brass padlock, while a small torn white paper seal corner protrudes separately down near the lower door-edge seam well above the bottom fifth, no readable text",
+          "where": "right midground, set into the southwest corner wall of the indoor corridor"
+        },
+        {
+          "id": "hs_304",
+          "look": "palm-sized black velvet drawstring pouch tucked behind the base of a stainless-steel electric kettle on the pantry countertop, no readable text",
+          "where": "right-center midground, on the inner corner of the recessed pantry counter"
+        },
+        {
+          "id": "hs_305",
+          "look": "recessed wall-mounted LCD relay screen glowing softly above a brushed metal specification plate with no readable text",
+          "where": "left-center midground, flush-mounted at eye level on the north corridor wall"
+        }
+      ]
+    },
+    "sc_4": {
+      "prompt": "Eye-level view inside a ground-floor mountain villa vestibule and utility toolroom on a blizzard night, no people, no plants or flowerpots anywhere. Exterior glass door at left blocked waist-high by snowdrifts beside a bright orange wall satellite phone, bare-topped wooden shoe cubby cabinet and electric boot dryer at center, caretaker workbench with wall clipboard and opened clear acrylic key box at right, green-lit battery cabinet beside a padlocked iron door in the right background, no readable text. Cool work light meets pale snow glare.",
+      "objects": [
+        {
+          "id": "hs_401",
+          "look": "tempered glass entrance window blocked outside by waist-deep unbroken snowdrifts and ice crust, beside an orange wall-mounted emergency satellite phone with no readable text",
+          "where": "left midground, along the exterior vestibule entrance wall"
+        },
+        {
+          "id": "hs_402",
+          "look": "leather-backed wooden A4 clipboard hanging on a wall peg with a white top sheet curling at the corner over a yellow form beneath, no readable text",
+          "where": "right-center midground, hanging on the wall above the caretaker workbench"
+        },
+        {
+          "id": "hs_403",
+          "look": "bare-topped wooden entryway shoe cubby cabinet with no plants on top, where one middle cubby slot holds a pair of dark grey heavy-soled indoor boots smeared on the toe with wet reddish clay mud and half of a serrated dark green leaf",
+          "where": "center midground, in the middle tier of the shoe cubby cabinet"
+        },
+        {
+          "id": "hs_404",
+          "look": "opened transparent acrylic wall-mounted security box with its hinged clear front door slightly ajar, holding four spare white keycards on hooks beside one empty hook, and a snipped lead wire seal on the workbench below, no readable text",
+          "where": "right midground, mounted on the wall directly above the workbench"
+        },
+        {
+          "id": "hs_405",
+          "look": "automatic battery energy-storage cabinet with a steady green status indicator beside a heavy padlocked iron door with a grey-white sensor cable rising into the ceiling, no readable text",
+          "where": "right background, in the inner corner of the utility room"
+        }
+      ]
+    },
+    "sc_5": {
+      "prompt": "Eye-level longitudinal view from west to east along a second-floor glass conservatory corridor, no people. Sloped double-glazed south glass curtain wall along the right side crusted with blizzard ice, stepped interior north wall along the left featuring a private guestroom door in the left midground, a vertical HVAC shaft, and a recessed wider east bay holding a large terracotta-colored rough stone camellia planter, a high transom window, and a frosted study side door with a cedar bonsai, no readable text. Cold moonlight meets faint amber transom glow.",
+      "objects": [
+        {
+          "id": "hs_501",
+          "look": "waist-high terracotta-colored coarse stone planter holding a winter red camellia shrub tilted on a wooden stand over a dented cedar floorboard with spilled wet red soil, beside a small brass wall plaque with no readable text",
+          "where": "left-center background, against the base of the north study partition wall"
+        },
+        {
+          "id": "hs_502",
+          "look": "wood-framed frosted glass side door with an overhead hydraulic closer, a woody half cedar cone lying by the rubber threshold strip, and a potted dwarf cedar bonsai beside the jamb",
+          "where": "center-left background, at the far east end of the north partition wall"
+        },
+        {
+          "id": "hs_503",
+          "look": "narrow high horizontal transom window with frosted lower glass and a clear upper strip showing a palm-wiped opening in the white condensation frost on the conservatory side",
+          "where": "left-center upper midground, set high on the north study partition wall"
+        },
+        {
+          "id": "hs_504",
+          "look": "industrial remote temperature-and-humidity sub-meter recessed into the utility shaft cover with a narrow pin-printed paper strip hanging out, no readable text",
+          "where": "left midground, mounted at chest height on the north HVAC shaft"
+        }
+      ]
+    },
+    "sc_6": {
+      "prompt": "Elevated isometric architectural cutaway view looking north across four adjacent second-floor villa guest suites, two on the upper north row and two deeper suites on the lower-mid south row, no people. Upper-left suite with olive camera bag on bed bench, upper-right suite with woodcraft sketchbooks on desk, lower-left suite with south conservatory door, purple velvet accessories, open carrying case, and kraft-sleeved A3 frame, lower-right suite with open black briefcase and north-facing entryway mirror, no readable text. Warm desk and bedside lamp glow.",
+      "objects": [
+        {
+          "id": "hs_601",
+          "look": "deep plum-purple velvet glasses case, camel shawl bag, and open empty A3 carrying case in the lower-left suite contrasted with woodcraft sketchbooks and a white keycard on the upper-right suite desk, no readable text",
+          "where": "left midground and upper-right background, on the desks of the two diagonal suites"
+        },
+        {
+          "id": "hs_602",
+          "look": "A3 walnut frame completely enclosed inside an opaque brown moisture-proof kraft-paper protective sleeve with an intact white cross-seam paper seal strip across the opening, no readable text",
+          "where": "left-center midground, propped beside the open carrying case on the lower-left suite desk"
+        },
+        {
+          "id": "hs_603",
+          "look": "open black leather briefcase resting on a low cabinet, revealing red-stamped official sheets and a creased payroll page inside with no readable text",
+          "where": "right midground, on the low cabinet inside the lower-right suite"
+        },
+        {
+          "id": "hs_604",
+          "look": "olive-green waterproof canvas camera bag with its bottom hidden zipper pocket pulled open to reveal a folded photocopy sheet and letter paper with no readable text",
+          "where": "upper-left background, on the bench at the foot of the bed in the upper-left suite"
+        },
+        {
+          "id": "hs_605",
+          "look": "full-length dressing mirror mounted on the wardrobe side facing north toward the propped-open corridor door, beside a three-prong wall fast-charger holding a spare camera battery",
+          "where": "right-center midground, inside the north entryway of the lower-right suite"
+        }
+      ]
+    },
+    "sc_7": {
+      "prompt": "Eye-level view from the threshold into a deep windowless underground concrete archive vault beneath bedrock, no people, no windows, no sky, and no snow. Thick steel airlock door at left opening from an enclosed concrete ramp with a concrete ceiling, dark steel server rack with two flat LCD monitors at left-center, long reading table at center holding a sealed brown dossier box, open lower drawer at right beside an unsealed grey sack and cleaned navy canvas backpack, no readable text. Crisp cool-white ceiling tubes.",
+      "objects": [
+        {
+          "id": "hs_701",
+          "look": "UPS-backed dark steel server rack with two flat flush-mounted digital LCD computer monitors side by side and no display shelves or physical objects: the left flat LCD screen plots a lower steady horizontal amber line and a higher green load curve dropping in one sharp vertical step to zero, while the right flat glass LCD screen displays a 2D digital contact-sheet grid of dim glare-veiled dark video-frame rectangles, no readable text",
+          "where": "left-center midground, standing against the left concrete vault wall"
+        },
+        {
+          "id": "hs_702",
+          "look": "dark brown archival dossier box sealed across its lid with a white paper strip resting flat on the map-reading table, no readable text",
+          "where": "center midground, on top of the long central reading table"
+        },
+        {
+          "id": "hs_703",
+          "look": "unsealed grey industrial moisture-proof storage sack beside a cleaned navy-blue canvas field backpack turned to show its shoulder straps with a freshly stitched tan leather strap loop and brass buckle on one shoulder strap, next to a waterproof pocket notebook, no readable text",
+          "where": "right-center background, beside the open bottom archival drawer"
+        },
+        {
+          "id": "hs_704",
+          "look": "heavy double-gasketed steel airlock door opening inward from a windowless enclosed underground concrete ramp hallway under a low concrete ceiling with no outdoor view, paired with a wall-mounted clipboard holding a signed slip with no readable text",
+          "where": "left midground, at the inner frame of the vault airlock entrance"
+        }
+      ]
+    }
+  },
+  "characters": {
+    "ch_a": {
+      "prompt": "East Asian woman, 34 years old, lean sharp build, cool fair skin, defined jawline and focused dark eyes, crisp ear-length straight black bob tucked behind her left ear to show a minimalist silver triangle ear cuff. Wearing a lake-blue high-neck cashmere sweater tucked into structured charcoal herringbone wide-leg tailored trousers, black metal digital watch on wrist, and a small silver mini tape-measure clip on her waistband, arms lightly folded in an alert upright stance. Soft warm indoor directional sidelight with a cool winter rim.",
+      "expressions": {
+        "smile": "One corner of her mouth lifts in a dry brisk half-smile, chin slightly raised and brows relaxed with cool professional confidence.",
+        "guarded": "Brows draw slightly together, lips pressed into a clean straight line, chin tucked as her gaze measures the listener.",
+        "angry": "Sharp dark eyes narrow, jaw tightens visibly, nostrils flare slightly and shoulders square stiffly forward.",
+        "sorrow": "Gaze drops slightly toward the side, tension softening at the outer corners of her eyes, lips parted in a quiet held breath.",
+        "shock": "Eyes widen sharply, brows lift above crisp bangs, breath catches with lips slightly parted and neck straightening.",
+        "broken": "Head lowers slightly, eyelids heavy and reddened at the rims, taut shoulders dropping inward in weary resignation."
+      }
+    },
+    "ch_b": {
+      "prompt": "East Asian man, 42 years old, stocky broad-shouldered build, weathered square face with thick dark eyebrows, thinning temples and rough calloused stoneworker hands. Wearing an earthy brown coarse tweed hunting jacket with dark brown horn buttons down the center front placket only and his right sleeve cuff on the viewer's left bare and missing its cuff button with only two short snapped brown thread stubs, layered over a dark plaid flannel shirt and deep navy work trousers, hands clasped tensely at his waist. Warm amber fireplace sidelight.",
+      "expressions": {
+        "smile": "Broad ingratiating grin crinkling the corners of his eyes, brows raised high in an eager placating manner.",
+        "guarded": "Eyes shift warily to the side, thick brows knitted low, jaw set while his neck stiffens into his collar.",
+        "angry": "Face flushes deeper warm tan, thick brows pull down sharply, mouth open in an urgent vehement protest.",
+        "sorrow": "Deep creases deepen across his forehead, corners of his mouth pull downward, eyes glistening with heavy worry.",
+        "shock": "Mouth drops slightly open, color draining from his cheeks, eyes wide and frozen under raised heavy brows.",
+        "broken": "Chin sinks toward his chest, heavy shoulders slumping forward, face slack and exhausted with all bluster gone."
+      }
+    },
+    "ch_c": {
+      "prompt": "East Asian man, 29 years old, tall slender lean build, angular face with observant guarded eyes and slightly tousled dark wavy hair brushing his brow bone. Wearing a matte black pullover hoodie layered beneath an olive-green multi-pocket utility photography vest, a black quick-release camera strap worn diagonally across his chest, and dark cargo trousers, standing at a slight defensive three-quarter angle with thumb hooked near the strap. Cool indoor corridor light with subtle warm tungsten edge.",
+      "expressions": {
+        "smile": "A brief understated curve touches his lips, eyes softening slightly while remaining quiet and observant.",
+        "guarded": "Chin lowers slightly behind his collar, gaze cool and narrow beneath tousled bangs, jaw muscles taut.",
+        "angry": "Brows draw into a sharp crease, eyes intense and unblinking, lips pressed tight with restrained indignation.",
+        "sorrow": "Rims of his eyes turn subtly red, throat tightens, gaze distant and heavy with unspoken grief.",
+        "shock": "Pupils dilate as his eyes snap wide, breath freezes, neck pulling back half an inch in sudden alarm.",
+        "broken": "Eyes squeezed briefly shut then half-open and hollow, shoulders caving slightly as his guarded composure collapses."
+      }
+    },
+    "ch_d": {
+      "prompt": "East Asian woman, 47 years old, poised slender build, calm oval face, glossy black hair coiled into a low chignon pinned with a dark ebony hairpin, wearing thin gold glasses with a fine gold chain. Dressed in a deep plum-purple velvet blazer over an ivory silk tie-neck blouse and black pencil skirt, a pale camel cashmere shawl draped evenly over her shoulders and a silver book-page brooch on her lapel, standing composed. Warm amber indoor light glinting off gold frames.",
+      "expressions": {
+        "smile": "Gentle courteous curve of the lips, eyes calm and gracious behind half-rim lenses, head tilted a fraction in polite poise.",
+        "guarded": "Smile fades to serene stillness, chin level, gaze cool and impenetrable behind glinting glass lenses.",
+        "angry": "No shouting or distortion; lips thin into a razor-straight line, jaw coldly set and neck rigid with icy displeasure.",
+        "sorrow": "Eyelids lower halfway behind her glasses, brows gently drawn in dignified regret, a quiet sigh softening her jawline.",
+        "shock": "A rare flicker widens her eyes behind the lenses, lips parting slightly as the muscles at her throat tighten.",
+        "broken": "Pale drained complexion, gaze lowered past unstitched poise, shoulders sinking slowly beneath the camel shawl in quiet defeat."
+      }
+    },
+    "ch_e": {
+      "prompt": "East Asian man, 53 years old, wiry solid build, sun-darkened weather-beaten skin, cropped iron-grey buzz cut, deep vertical furrow lines between his brows and steady honest eyes. Wearing a heavy navy-blue canvas work jacket over a dark grey zip-up fleece collar and dark utility trousers, with a brass keyring and folding voltage tester clipped at his belt, standing steadily with his weight subtly favoring his left leg. Crisp neutral utility-room lighting with a warm hearth highlight on one cheek.",
+      "expressions": {
+        "smile": "Crow's-feet crinkle warmly around his eyes as his weathered face softens into a modest dependable nod.",
+        "guarded": "Deep brow furrows tighten, mouth closes firmly beneath weathered cheeks, posture still and dutifully reserved.",
+        "angry": "Jaw squares stubbornly, brows lower over stern steady eyes in plainspoken disapproval without raising his voice.",
+        "sorrow": "Eyes redden slightly around weathered lids, deep lines around his mouth sagging with quiet old-timer remorse.",
+        "shock": "Grey brows jerk upward, weathered lips part abruptly, stiff shoulders pulling back in disbelief.",
+        "broken": "Head bows low, eyes damp and heavy, weathered face etched with deep guilt and long-held sorrow."
+      }
+    },
+    "ch_z": {
+      "prompt": "East Asian woman, 24 years old, petite energetic build, round expressive face with bright almond eyes, nose tip slightly rosy from winter cold, dark hair tied high in a bouncy ponytail with a fluffy cream wool scrunchie. Wearing a bright mustard-yellow cropped puffer vest over a cream chunky cable-knit turtleneck sweater and medium-blue denim jeans, with a brown leather messenger bag strap crossing her chest and a folding ruler tip and flashlight bezel peeking from its side pocket, standing lively and ready. Warm indoor lounge lighting.",
+      "expressions": {
+        "smile": "Bright lively grin lifting her cheeks, almond eyes sparkling with sharp curiosity and upbeat confidence.",
+        "guarded": "Lips purse thoughtfully to one side, one brow arched as she squints closely like an inspector checking fine print.",
+        "shock": "Almond eyes pop wide open, mouth forming a small surprised O as her shoulders perk straight up."
+      }
+    }
+  },
+  "victim": {
+    "prompt": "Living half-body portrait of an East Asian man, 58 years old, lean upright build, authoritative sculpted face with stern dark eyes, neatly swept-back silver-white hair and a precisely trimmed short white beard. Wearing a deep crimson jacquard-patterned wool stand-collar lounge robe over a charcoal-black fine knit sweater, with a silver-grey titanium fountain pen cap clipped neatly to his left breast pocket, arms resting with calm commanding dignity. Warm green-shaded study lamp light sculpting silver hair against dark walnut paneling."
+  },
+  "evidence": {
+    "ev_01": {
+      "prompt": "Three-quarter overhead close-up of a heavy brushed-brass mechanical privacy lockbox mortised into the edge of a thick double-layer dark walnut door slab, showing a smooth flat interior thumb-turn knob, crisp latch bolt, clean weatherstrip groove free of scratches, and a narrow exterior slotted emergency release, no readable text. Warm indoor tungsten sidelight highlighting machined brass edges."
+    },
+    "ev_02": {
+      "prompt": "Three-quarter overhead close-up of a single capless silver-grey titanium fountain pen with dried dark blue-black ink on its exposed metal nib and no pen cap anywhere present, resting near a tiny ink-stained indent at the corner of a dark brown saddle-leather desk blotter pad beside an unlit switched-off mug warmer holding a white porcelain teacup half-full of cold dark red-brown tea, no readable text. Warm green-shaded desk lamp light."
+    },
+    "ev_03": {
+      "prompt": "Three-quarter overhead close-up of a solid twenty-centimeter dark bronze architectural miniature of a cliffside viewing tower featuring a sharp ninety-degree cantilevered glass-and-bronze platform and a machined yellow-brass base tenon underneath, resting on a dark wood surface, no readable text. Directional warm study light catching subtle dry cloth wipe streaks along the bronze patina."
+    },
+    "ev_04": {
+      "prompt": "Three-quarter overhead macro close-up of a torn three-quarter circular ring of off-white wool felt washer pad resting on dark grey wool carpet pile, showing a small round center hole with a circular brass turn-button impression, ragged freshly pulled wool fibers along the missing quarter gap, and a dried dark blue-black ink fingerprint smudge reaching both torn edges. Crisp angled inspection flashlight beam."
+    },
+    "ev_05": {
+      "prompt": "Three-quarter overhead close-up of a black multi-button commercial IP desk telephone with its corded handset seated squarely on the hook switch, placed beside a glowing ten-inch tabletop touch-control display angled in soft surface glare with no readable text, resting on dark walnut wood. Warm study desk lamp light meeting cool screen glow."
+    },
+    "ev_06": {
+      "prompt": "Three-quarter overhead close-up of an overturned brushed-brass letter tray lying near a dark walnut baseboard beside a small square black soft-rubber camera viewfinder eyecup detached from its mount, with the top corner of a wooden filing cabinet visible nearby and no readable text. Warm angled indoor flashlight beam against shadowed hardwood."
+    },
+    "ev_07": {
+      "prompt": "Three-quarter overhead close-up of a sleek brass-framed clear acrylic tabletop schedule stand set inside a dark black-walnut reception tray, holding a stiff cream card sheet marked only by neat abstract ruled dividers and small red stamp blocks with no readable text. Warm lobby chandelier light reflecting off polished acrylic and walnut grain."
+    },
+    "ev_08": {
+      "prompt": "Three-quarter overhead close-up of a compact grey-white thermal call-log printer wired to an indoor telephone switch on a timber counter, with a curling white strip of thermal paper tape hanging from the top slot showing faint horizontal dot rows and no readable text. Soft warm reception desk lamp illumination."
+    },
+    "ev_09": {
+      "prompt": "Three-quarter overhead close-up of a thick brown kraft-paper document envelope with a cracked crimson sealing-wax impression on the flap, a stiff cream cardstock letter pulled halfway out showing a square red seal mark at the bottom corner and no readable text, resting on a low walnut table. Warm amber hearth light."
+    },
+    "ev_10": {
+      "prompt": "Three-quarter overhead close-up of a crumpled ball of stiff cream cardstock partially flattened open on a dark counter, revealing a narrow white thermal paper strip stuck by dampness along its back fold crease, both papers showing faint ink lines with no readable text. Cool overhead pantry downlight casting crisp paper-crease shadows."
+    },
+    "ev_11": {
+      "prompt": "Three-quarter overhead close-up of a palm-sized black velvet drawstring accessory pouch resting beside a coiled black mechanical camera shutter-release cable and a small folded white note slip pulled halfway out of the pouch mouth, no readable text. Warm corridor countertop light catching the soft black velvet texture and metal cable plunger."
+    },
+    "ev_12": {
+      "prompt": "Three-quarter overhead close-up of a brown leather-wrapped A4 wooden clipboard with a brass spring clip, its top white inspection sheet curled up at the lower corner to reveal an aged yellow carbon-copy maintenance form underneath, faint ruled grid lines with no readable text. Cool white utility workbench light."
+    },
+    "ev_13": {
+      "prompt": "Three-quarter overhead close-up of a pair of dark grey heavy-soled indoor anti-slip felt-and-rubber boots set inside a wooden shoe cubby, with wet reddish clay soil smeared across the left boot toe welt and half of a serrated dark green camellia leaf embedded in the damp mud. Crisp white flashlight illumination."
+    },
+    "ev_14": {
+      "prompt": "Three-quarter overhead close-up of a black camera SD memory card beside a rugged inspection tablet whose screen shows a two-by-two grid of four dim abstract thumbnails partially veiled by diagonal screen glare, with no exterior house views and no fireplaces: a dark snowy windowpane, a warm wood corridor doorway, an open drawer paper sheet, and a blurred pale page with a warm bronze mirror glint in its upper-left corner, no people, no readable text. Cool screen glow meets warm lamplight."
+    },
+    "ev_15": {
+      "prompt": "Three-quarter overhead close-up of a heavy terracotta-colored coarse stone planter pot holding a dark green camellia shrub with red buds, tilted slightly on a low wooden stand above a fresh crescent dent in cedar floorboards scattered with wet red soil and torn camellia leaves, with a tiny dark edge shadowed beneath one wooden leg. Cool moonlight and inspection flashlight beam."
+    },
+    "ev_16": {
+      "prompt": "Three-quarter overhead close-up of a brushed-metal mechanical stopwatch with glare-obscured dial and a half-folded yellow wooden carpenter ruler marked only with unlabeled tick lines, placed beside a much smaller thumb-sized flat eight-millimeter-thick woody half of a dry brown cedar cone showing fresh parallel metal doorstop compression grooves across both sides, grouped alone with no board beneath and no readable text. Crisp white inspection light."
+    },
+    "ev_17": {
+      "prompt": "Three-quarter overhead close-up of a recessed brushed-steel industrial temperature-and-humidity sub-meter panel with a narrow tractor-feed paper strip emerging from its micro dot-matrix printer slot, showing perforated edges and faint abstract print rows with no readable text. Cool conservatory twilight mixed with a warm handheld light beam."
+    },
+    "ev_18": {
+      "prompt": "Three-quarter overhead close-up of a wooden inspection tabletop displaying two contrasting groups of personal belongings side by side: a deep plum-purple velvet eyeglasses case, camel cashmere shawl pouch, and open empty A3 frame carrying case next to a coil-bound architectural drafting notebook and a plain white hotel keycard, no readable text. Warm guestroom lamp light."
+    },
+    "ev_19": {
+      "prompt": "Three-quarter overhead close-up of an A3 walnut exhibition frame completely enclosed inside an opaque brown moisture-proof kraft-paper protective sleeve, its opening sealed flat with an intact white cross-seam paper strip so the wooden backplate and hardware remain completely hidden inside, no readable text. Warm indoor desk lamp light across textured kraft paper."
+    },
+    "ev_20": {
+      "prompt": "Three-quarter overhead close-up of an open black leather briefcase revealing crisp white notice sheets bearing a round red stamp mark and a creased ledger page with no readable text, placed beside the cuff of an earthy brown coarse tweed jacket showing snapped double-strand brown waxed threads where a horn button is missing. Warm guestroom light."
+    },
+    "ev_21": {
+      "prompt": "Three-quarter overhead close-up of an olive-green waterproof canvas camera bag with its lower hidden zipper pocket pulled open to reveal two folded paper documents tucked inside: a grey-and-white photocopied tabular form sheet marked only with faint ruled grid boxes and a blurred grey round stamp, beside a cream letter sheet with abstract illegible pen lines, no photographs and no readable text. Soft warm indoor lamp light across rugged canvas weave and brass zipper pull."
+    },
+    "ev_22": {
+      "prompt": "Three-quarter overhead close-up of a dark steel industrial server module with UPS batteries below and two flat flush-mounted LCD computer monitors side by side, no shelves or physical objects inside: the left screen plots a lower steady horizontal amber line while a higher green load curve drops in one sharp vertical step to zero; the right flat glass LCD screen displays a 2D pixel grid of dim dark video-frame thumbnails veiled by diagonal screen glare, no readable text. Cool white vault light."
+    },
+    "ev_23": {
+      "prompt": "Three-quarter overhead close-up of a dark brown cloth-bound archival dossier box lying open on a wooden reading table with its broken paper seal flap folded back, revealing neatly clipped tabular ledger sheets and a handwritten outline card inside with no readable text. Crisp cool-white overhead vault light."
+    },
+    "ev_24": {
+      "prompt": "Three-quarter overhead close-up of a cleaned deep navy-blue canvas field survey backpack resting beside an unsealed grey industrial moisture-proof storage sack, featuring a freshly hand-stitched tan leather strap loop securing a worn brass buckle on the left shoulder strap, alongside an open-flap waterproof pocket notebook with no readable text. Even cool-white archive table lighting."
+    }
+  },
+  "endings": {
+    "perfect": {
+      "prompt": "Wide morning view of a winding mountain pass lined with snow-dusted white birch trees after a blizzard, where a heavy yellow snowplow has just carved open a tall two-meter snow wall at a stone culvert and distant red-and-blue patrol lights glint softly through clear golden dawn mist, no people and no readable text. Crisp pale gold sunrise breaking over blue snow shadows."
+    },
+    "solved": {
+      "prompt": "Interior view looking out through the rear side window of a vehicle descending a cleared snowy birch-forest mountain road under a pale overcast morning sky, with a brown leather inspector notebook left open to a half-annotated page and a brass folding ruler resting on the seat beside the window, no people and no readable text. Diffused cool grey morning daylight."
+    },
+    "wrong": {
+      "prompt": "Wide quiet view of the timber mountain villa lounge in the bleak early morning hours, dying dark-red embers glowing faintly inside the stone fireplace beneath the still crystal chandelier while an unsigned open paper folder and a brass pen rest untouched on a low wooden table, no people and no readable text. Cold blue pre-dawn snow light seeping over dim fading hearth embers."
+    },
+    "cold": {
+      "prompt": "Distant exterior view of the modernist timber-and-stone mountain villa half-buried in deep unbroken snowdrifts at four in the morning after the gale has died, every ground-floor window dark except one solitary dim amber study window glowing on the upper east wing beneath dark pine ridges, no people and no readable text. Cold slate-blue pre-dawn twilight over silent snow."
+    }
+  }
+}

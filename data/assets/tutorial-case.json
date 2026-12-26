@@ -1,0 +1,318 @@
+{
+ "caseId": "tutorial-case",
+ "endings": {
+  "cold": {
+   "focusX": 42,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADwAwCdASoUAA0APu1iqk2ppaQiMAgBMB2JYwCw7CKbdRP53P79TjQAAP7o99LjwMBZlKdIll86At40cslIBbv6aQ8+5yV3gW2ooWnuer/C0GagAAA=",
+   "sm": "/cases/tutorial-case/f98a6eb9c2d520dab24b.webp",
+   "src": "/cases/tutorial-case/15234ca1ad2c05ad78ae.webp",
+   "w": 2560
+  },
+  "perfect": {
+   "focusX": 52,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAACwAwCdASoUAA0APu1iqk2ppaQiMAgBMB2JQBadA+yuygNUs8VwDAD+qaJlzLnRu3/Z5sZLoBZP5RclgZGRnxiR++lh8x75L+pXGy7WCyjQLKrcubGOmZwoUqg1dz9Cb7lJE036B2XUAA==",
+   "sm": "/cases/tutorial-case/5bf7527157f7398f4b84.webp",
+   "src": "/cases/tutorial-case/836cc6cdc334917e8d8d.webp",
+   "w": 2560
+  },
+  "solved": {
+   "focusX": 41,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADwAwCdASoUAA0APu1iqk2ppaQiMAgBMB2JQBYdhH25OSmmTv6if36gAP6f3gmUIWSqDCoKsAb3UvYJ4w3mdFyGA3BtOiYWzPrsXfcyaV//+0daIRcaQ5mgkAA=",
+   "sm": "/cases/tutorial-case/4c4d14f8b90157ce5d43.webp",
+   "src": "/cases/tutorial-case/30b8be3bc8cc5f7f1101.webp",
+   "w": 2560
+  },
+  "wrong": {
+   "focusX": 50,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAACQAwCdASoUAA0APu1iqk4ppaQiMAgBMB2JZQC0+f/gHCcTbFMgAP7cdjTip0YjGGYGmInuxH8X/oVv05R820olWZso9esAosQ4Cal74TwcRQxRcj+aYn6nsbQAAA==",
+   "sm": "/cases/tutorial-case/48314c9ebd29da3e9fe3.webp",
+   "src": "/cases/tutorial-case/4bd1ac8616af7423d26b.webp",
+   "w": 2560
+  }
+ },
+ "evidence": {
+  "ev_01": {
+   "h": 1024,
+   "sm": "/cases/tutorial-case/37cd2189383d71f28064.webp",
+   "src": "/cases/tutorial-case/d5137e4e2b17c120a681.webp",
+   "w": 826
+  },
+  "ev_02": {
+   "h": 1024,
+   "sm": "/cases/tutorial-case/75addeaa5efe50f53b35.webp",
+   "src": "/cases/tutorial-case/8c951bf7e682e4a5da87.webp",
+   "w": 762
+  },
+  "ev_03": {
+   "h": 1024,
+   "sm": "/cases/tutorial-case/00fe54a1239303739080.webp",
+   "src": "/cases/tutorial-case/f417269677ffd864f57c.webp",
+   "w": 976
+  },
+  "ev_04": {
+   "h": 795,
+   "sm": "/cases/tutorial-case/1cff72dfb986eed719f7.webp",
+   "src": "/cases/tutorial-case/f6e395f96dd920602947.webp",
+   "w": 1024
+  },
+  "ev_05": {
+   "h": 988,
+   "sm": "/cases/tutorial-case/1a6a5feda7f81caeb4c2.webp",
+   "src": "/cases/tutorial-case/936602c5526aeea29675.webp",
+   "w": 1024
+  },
+  "ev_06": {
+   "h": 973,
+   "sm": "/cases/tutorial-case/28419c8a3a97c19f0d60.webp",
+   "src": "/cases/tutorial-case/880fe1a8b093cb2898fe.webp",
+   "w": 1024
+  },
+  "ev_07": {
+   "h": 875,
+   "sm": "/cases/tutorial-case/72924227ff2c6d5accae.webp",
+   "src": "/cases/tutorial-case/6695c45cdfd4e3797770.webp",
+   "w": 1024
+  },
+  "ev_08": {
+   "h": 965,
+   "sm": "/cases/tutorial-case/c032c504596e085299e5.webp",
+   "src": "/cases/tutorial-case/0b4b3feeeb2488472ab1.webp",
+   "w": 1024
+  }
+ },
+ "keyart": {
+  "blur": "/cases/tutorial-case/016423d3499005cdd217.webp",
+  "focusX": 35,
+  "h": 1707,
+  "placeholder": "data:image/webp;base64,UklGRmQAAABXRUJQVlA4IFgAAABQAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JYgC7AA8GjmLXQAD+qUdMBhP/RTRabVNkI/qLte8sIlFEj89aNIQOXZ2vkqEXGgVPaqaj0tAipI71CHr5LAAA",
+  "sm": "/cases/tutorial-case/ea06dcb2a48eef702bf4.webp",
+  "src": "/cases/tutorial-case/9aa019c08881670cc345.webp",
+  "w": 2560
+ },
+ "scenes": {
+  "sc_1": {
+   "blur": "/cases/tutorial-case/570e59a8985caf407717.webp",
+   "focusX": 50,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAwBACdASoUAA0APu1iqU2ppaQiMAgBMB2JYgCdMoQMClLhq+pDmKPQ+jgA/s9vfUoc4Ndk+OPxRuVUzaUHaGbu/YGSVQtw0dzAphgrOgLkCN60clTzJ9KSUrdWfsElWkAixjGTXIyG5EgA",
+   "sm": "/cases/tutorial-case/98077144874dbff0e0c7.webp",
+   "src": "/cases/tutorial-case/aec2c8708ed5d667ce5c.webp",
+   "w": 2560
+  },
+  "sc_2": {
+   "blur": "/cases/tutorial-case/cc6eeb6d2ab8e8667851.webp",
+   "focusX": 51,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQBACdASoUAA0APu1iqU2ppaOiMAgBMB2JYgCdMoR4Lf/gKZBLI1WFRPdgAP68C/05+SdUCHm3SEpUYlyeL6CpXeMiS29c91Aoy7VdsF/4rDr/EHZTt/eB24AenQXjmIzi6sLYOc9uZY6ckYha9irPm3xZJ2M0SrcFLfmcAAA=",
+   "sm": "/cases/tutorial-case/727fea64f2a4580fa1dc.webp",
+   "src": "/cases/tutorial-case/48ef6644145d876873e9.webp",
+   "w": 2560
+  },
+  "sc_3": {
+   "blur": "/cases/tutorial-case/2c47ea5d111dd95380c9.webp",
+   "focusX": 47,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADwAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JaACdAYwmbSjyFU5RFsAAAP7c5MCxgQCAhEYPJ5pAhAbqEq24pbsNPNZw+PWaSsZcTeQLBm1ik1v0JEtBHSGJMe0vP13cow5arYJRwyY6xemBaD/nvlUOsFIR1cMMzbnsBeGUcKiwCNjhsAA=",
+   "sm": "/cases/tutorial-case/34a7f38915ef2dbabee8.webp",
+   "src": "/cases/tutorial-case/64bb5be9e2d9b0bed7db.webp",
+   "w": 2560
+  }
+ },
+ "sprites": {
+  "ch_a": {
+   "angry": {
+    "faceY": 14.7,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/21bb09b38750b799ae4d.webp",
+    "src": "/cases/tutorial-case/d0ca03cca632fa384222.webp",
+    "w": 1024
+   },
+   "broken": {
+    "faceY": 14.7,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/bc3a761926440f5a64c5.webp",
+    "src": "/cases/tutorial-case/dc2949891d9d6b9afa41.webp",
+    "w": 1024
+   },
+   "guarded": {
+    "faceY": 14.7,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/41467c22121ca0bb6184.webp",
+    "src": "/cases/tutorial-case/3b3b18a54739abd3adc2.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 14.7,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/08c94cc2fc01b4a6ddac.webp",
+    "src": "/cases/tutorial-case/f001a0f7ef4667694daf.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 14.7,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/b20fe62b1884f56a146f.webp",
+    "src": "/cases/tutorial-case/22fc80d68e825ecb65a1.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 14.7,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/68a9d80bfa61d7ee3877.webp",
+    "src": "/cases/tutorial-case/833cde60e8c5abbc1f14.webp",
+    "w": 1024
+   },
+   "sorrow": {
+    "faceY": 14.7,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/b527e0b2f49036f7949d.webp",
+    "src": "/cases/tutorial-case/d3b2d2c7fac891188b2a.webp",
+    "w": 1024
+   }
+  },
+  "ch_b": {
+   "angry": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/73663100acc913e9e032.webp",
+    "src": "/cases/tutorial-case/2877e6962d4dd899d08a.webp",
+    "w": 1024
+   },
+   "broken": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/6bc1a61c0e95d0c6c9e5.webp",
+    "src": "/cases/tutorial-case/552f5c769d9d74d68b45.webp",
+    "w": 1024
+   },
+   "guarded": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/25aef7ccbd5b3c176773.webp",
+    "src": "/cases/tutorial-case/d66d1d87145408680fa6.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/0ece134edd470a78ad44.webp",
+    "src": "/cases/tutorial-case/7fb0c979e2a675485a8e.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/5594d2f11daf32284f0e.webp",
+    "src": "/cases/tutorial-case/d8ba67b5c18f5777e871.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/6866139f080eaecd8f0b.webp",
+    "src": "/cases/tutorial-case/e0054f739f4d4591390c.webp",
+    "w": 1024
+   },
+   "sorrow": {
+    "faceY": 15.4,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/60500c1fef8613955f0f.webp",
+    "src": "/cases/tutorial-case/0ac11f57f7b439f261be.webp",
+    "w": 1024
+   }
+  },
+  "ch_c": {
+   "angry": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/4b1ddd915177d8cc3994.webp",
+    "src": "/cases/tutorial-case/7be2661fd4e8e842fc6b.webp",
+    "w": 1024
+   },
+   "broken": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/b1c3190138611c13de0d.webp",
+    "src": "/cases/tutorial-case/5415512dfb83081fafec.webp",
+    "w": 1024
+   },
+   "guarded": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/b30802009a25a7a5f72b.webp",
+    "src": "/cases/tutorial-case/15a8ea491135e22d354c.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/ad0758634914fcdbc4af.webp",
+    "src": "/cases/tutorial-case/9a8a0dd4461e00ff640d.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/7e9fc87e81e6bd077bfd.webp",
+    "src": "/cases/tutorial-case/83341d2fb9e7c882aaa0.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/9c0b0209139156e96519.webp",
+    "src": "/cases/tutorial-case/f1e0ae822ccd8718754d.webp",
+    "w": 1024
+   },
+   "sorrow": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/d468b234c655a63cf946.webp",
+    "src": "/cases/tutorial-case/fc47f47126845d788e22.webp",
+    "w": 1024
+   }
+  },
+  "ch_z": {
+   "guarded": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/bf0ed0da21a12c8eaa2a.webp",
+    "src": "/cases/tutorial-case/cc105f7730f9d8de0af3.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/3592fb0d82db294a204e.webp",
+    "src": "/cases/tutorial-case/30ca82b6d4d075a305b2.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/3b8b9efc01b3264c967d.webp",
+    "src": "/cases/tutorial-case/529d276e09df713175a7.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 14.9,
+    "h": 1536,
+    "sm": "/cases/tutorial-case/3f77c81f127cfbfe386b.webp",
+    "src": "/cases/tutorial-case/d7c43b13743abbb9fd00.webp",
+    "w": 1024
+   }
+  }
+ },
+ "victim": {
+  "focusX": 41,
+  "h": 1707,
+  "placeholder": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAABwAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JbACdMoACCQRebKgA/ujxK5Vl1iV2sh66K4ewa4RI0lHDIyDhZDIVdiKNIaNwzEIp1YLd7UejScAA",
+  "sm": "/cases/tutorial-case/092c970d1b149060a82e.webp",
+  "src": "/cases/tutorial-case/35c538cc6b40fc5da45c.webp",
+  "w": 2560
+ }
+}

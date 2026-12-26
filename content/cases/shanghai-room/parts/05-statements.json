@@ -1,0 +1,200 @@
+{
+  "statements": [
+    {
+      "id": "st_01",
+      "characterId": "ch_a",
+      "text": "我上楼刚敲门喊了声世昌兄，手还没碰铜把手，就听见门里咔哒推上了横插销。",
+      "time": "20:27",
+      "truth": "true"
+    },
+    {
+      "id": "st_02",
+      "characterId": "ch_a",
+      "text": "席散了我便回三楼改清样，今晚没给世昌兄递过支票，喊人前也没上过四楼。",
+      "time": "20:00",
+      "truth": "false",
+      "brokenBy": "ct_01"
+    },
+    {
+      "id": "st_03",
+      "characterId": "ch_a",
+      "text": "我拍了两下门，门底黄光先灭了；隔了一分钟屋里哗啦巨响，又过两分钟我们才撞崩扣鼻。",
+      "time": "20:28",
+      "truth": "true"
+    },
+    {
+      "id": "st_04",
+      "characterId": "ch_a",
+      "text": "我把信封塞进门底缝那会儿，世昌兄还在屋里中气十足喝令我拿走，说九点再谈！",
+      "time": "20:04",
+      "truth": "true"
+    },
+    {
+      "id": "st_05",
+      "characterId": "ch_a",
+      "text": "寄给「白苹」的信从来只写报馆地址，哪有写三〇一室托我转交的，我今晚更没烧过那种信封！",
+      "truth": "false",
+      "brokenBy": "ct_05"
+    },
+    {
+      "id": "st_06",
+      "characterId": "ch_b",
+      "text": "我收着湿伞跨进旋转门时丁小哥就在跟前，投了广告单，便独乘电梯去了二楼包厢。",
+      "time": "20:27",
+      "truth": "true"
+    },
+    {
+      "id": "st_07",
+      "characterId": "ch_b",
+      "text": "我出门搭一路电车去第四段八仙桥分号取了打样单，打完电话便从八仙桥搭车直返公寓。",
+      "time": "20:15",
+      "truth": "false",
+      "brokenBy": "ct_08"
+    },
+    {
+      "id": "st_08",
+      "characterId": "ch_b",
+      "text": "我打外线回总机请裴管事转四〇一书房，铃响了四声，姐夫一直没接。",
+      "time": "20:15",
+      "truth": "true"
+    },
+    {
+      "id": "st_09",
+      "characterId": "ch_b",
+      "text": "这尊西洋自鸣座钟半月前刚由我铺子上门调校；它摆轮轴娇贵，一遭重磕当场就会折轴停摆。",
+      "truth": "true"
+    },
+    {
+      "id": "st_10",
+      "characterId": "ch_c",
+      "text": "散席后我在二楼看过封面样张。外头雨那么急，我没出过公寓大门，也没下过后弄。",
+      "time": "20:05",
+      "truth": "false",
+      "brokenBy": "ct_06"
+    },
+    {
+      "id": "st_11",
+      "characterId": "ch_c",
+      "text": "撞开门屋里黑透了，我和老贺直扑书桌探鼻息，只有老裴打手电去侧门边按开关，侧门一直关着没开过。",
+      "truth": "true"
+    },
+    {
+      "id": "st_12",
+      "characterId": "ch_c",
+      "text": "那张给黄包车夫两块钱的收条不还原封躺在紫檀匣上格吗？我要杀了人哪会不拿走它！",
+      "truth": "true"
+    },
+    {
+      "id": "st_13",
+      "characterId": "ch_d",
+      "text": "开场曲唱罢下台签完那张粉红歌单，我随手就撕碎丢后台了，回四楼更没踏进审稿室半步。",
+      "time": "20:16",
+      "truth": "false",
+      "brokenBy": "ct_02"
+    },
+    {
+      "id": "st_14",
+      "characterId": "ch_d",
+      "text": "开场头两支快四步在百乐汇主舞台连唱了十一分钟，领班签单和台下两百人都能作证。",
+      "time": "20:05",
+      "truth": "true"
+    },
+    {
+      "id": "st_15",
+      "characterId": "ch_d",
+      "text": "我领口缺的是舞厅后台崩掉的普通成衣扣；进审稿室时侧门关着，我没迈进书房半步！",
+      "truth": "false",
+      "brokenBy": "ct_04"
+    },
+    {
+      "id": "st_16",
+      "characterId": "ch_e",
+      "text": "客人们一散席下楼，我就把四楼客堂的水晶烟灰缸倒空擦净了，随即乘梯回底楼。",
+      "time": "20:00",
+      "truth": "true"
+    },
+    {
+      "id": "st_17",
+      "characterId": "ch_e",
+      "text": "撤完台回底楼到四楼喊救命前，我一直守在总机台前，电梯指针没上过一回四楼。",
+      "time": "20:02",
+      "truth": "true"
+    },
+    {
+      "id": "st_18",
+      "characterId": "ch_e",
+      "text": "捆晚报时刚套上这副叁号手套，绣字还好好的，许是撞正门刮破了，我没碰过侧门销子！",
+      "time": "20:20",
+      "truth": "false",
+      "brokenBy": "ct_03"
+    },
+    {
+      "id": "st_19",
+      "characterId": "ch_e",
+      "text": "书房正门就两把铜匙，一把拴在东家怀表链上，一把锁在北侧暗室，我手里没有。",
+      "truth": "true"
+    },
+    {
+      "id": "st_20",
+      "characterId": "ch_e",
+      "text": "我打手电一照，侧门虚合着没落销。毯边掉着孟小姐那颗扣子，我怕查到她头上，才推了销子。",
+      "truth": "true"
+    },
+    {
+      "id": "st_21",
+      "characterId": "ch_d",
+      "text": "我从审稿室拉开侧门进去时翁老板早没气了，桌角那尊黄铜座钟就停在八点十八分！",
+      "time": "20:23",
+      "truth": "true"
+    },
+    {
+      "id": "st_22",
+      "characterId": "ch_a",
+      "text": "印书局排字房摇电话来校大样，我在三楼同钱领班逐字念改了十四处错字，五分钟没撒手。",
+      "time": "20:09",
+      "truth": "true"
+    },
+    {
+      "id": "st_23",
+      "characterId": "ch_a",
+      "text": "白苹就是老夫！翁世昌把死契原件锁在北侧藏珍室，暗匙就藏在审稿室《创刊号》空心书脊里。",
+      "truth": "true"
+    },
+    {
+      "id": "st_24",
+      "characterId": "ch_c",
+      "text": "点完现洋躲在青石柱后，八点十四分见旋梯门探出暗色湿伞尖，天黑辨不清花色，高跟鞋响进了公话亭。",
+      "time": "20:14",
+      "truth": "true"
+    },
+    {
+      "id": "st_25",
+      "characterId": "ch_c",
+      "text": "散席后到喊救命前我没上过四楼；那截蓝烟嘴定是吃席那会儿抽剩的！",
+      "truth": "false",
+      "brokenBy": "ct_07"
+    },
+    {
+      "id": "st_26",
+      "characterId": "ch_c",
+      "text": "揣着现洋摸上四楼抽半支烟，瞧见廊钟指在八点十九分，书房正门没关严，缝里漏着两分宽黄光！",
+      "time": "20:19",
+      "truth": "true"
+    },
+    {
+      "id": "st_27",
+      "characterId": "ch_b",
+      "text": "我坐了一站改主意下车，在圣母院路挑了家亮灯的绸缎庄，借掌柜柜台上的座机摇回公寓的。",
+      "time": "20:15",
+      "truth": "false",
+      "brokenBy": "ct_09"
+    },
+    {
+      "id": "st_28",
+      "characterId": "ch_b",
+      "text": "边几上那副浅灰绒皮手套我从不外借；自半月前上门校完钟，我戴它再没碰过书房那尊座钟！",
+      "truth": "false",
+      "brokenBy": "ct_10"
+    }
+  ]
+}

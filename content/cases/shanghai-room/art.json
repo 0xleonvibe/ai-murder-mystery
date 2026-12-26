@@ -1,0 +1,372 @@
+{
+  "style": "1933 late-autumn Shanghai French Concession apartment and rainy streetscape, built of dark polished teak, carved rosewood, patinated brass, black-and-white checkered terrazzo, plush wool and silk velvet, and rain-wet slate stone. Warm amber leaded-glass glow and muted emerald banker-lamp light contrast against cool slate-blue autumn night shadows.",
+  "keyart": {
+    "prompt": "Horizontal wide view from a black-and-white terrazzo corridor threshold into a darkened unlit 1933 Shanghai fourth-floor study: a heavy teak door swung inward on the left past a splintered mahogany jamb reveals a dark mahogany desk with no desk lamp on a dark red Persian wool rug, tall amber leaded-glass steel windows overlooking distant lower wet rooftops in night rain at center, and the right one-third kept in quiet deep shadow for title space, no people, no readable text. Rain-filtered amber neon cuts across cool corridor light."
+  },
+  "interlude": {
+    "prompt": "Wide interior view at the open teak doorway between an unlit power-tripped 1933 Shanghai fourth-floor study and its lit black-and-white terrazzo corridor on a rainy night: inside the dark study with no lit lamps stands a mahogany desk with no desk lamp on a dark red Persian wool rug before amber leaded-glass windows, while an open blank shorthand notebook and brass magnifying glass rest on a corridor walnut console table, no ashtrays or cigarettes, no smoke, no people, no readable text. Cool corridor sconce light meets dim rain-filtered amber neon."
+  },
+  "scenes": {
+    "sc_1": {
+      "prompt": "Eye-level wide interior view from the doorway into a darkened 1933 Shanghai fourth-floor study with tripped power, no people, unlit chandelier above, no desk lamp, no cigarettes or smoke. A mahogany desk stands at center on a dark red Persian wool rug with a plain white silk sheet edge tucked behind it, an inward-opened teak door at left, a curtained side door over bare hardwood at right, and four amber leaded-glass windows in back, no readable text. Cool corridor light cuts across dim amber street-neon glow.",
+      "objects": [
+        {
+          "id": "hs_101",
+          "look": "thick inward-opened teak front door with an extended heavy brass horizontal slide bolt, splintered pale wood fibers on the red-wood jamb, and a detached bent U-shaped brass keeper lying on the red rug edge near the desk",
+          "where": "left midground, along the entrance doorframe and rug edge well above the lower fifth"
+        },
+        {
+          "id": "hs_102",
+          "look": "foot-tall solid gilded brass European chiming desk clock upright on a dark green felt base, fixed front glass bezel with a small inward dent on the upper-right brass rim, dark clock hands on the cream dial blurred behind a bright diagonal streak of amber glass reflection so the exact time cannot be read, no readable text",
+          "where": "center-right midground, on the upper-right corner of the mahogany desk"
+        },
+        {
+          "id": "hs_103",
+          "look": "closed dark solid-wood side door behind a half-gathered golden-brown velvet curtain on the right, round brass knob on its left latch edge, with an upper horizontal brass slide bolt at the upper-left door edge pushed firmly left across the seam into a brass keeper on the wooden jamb, and curved amber glass shards on the brass threshold below",
+          "where": "right background, recessed in the right side wall beyond the bare hardwood strip"
+        },
+        {
+          "id": "hs_104",
+          "look": "five-foot brass floor lamp toppled diagonally from the dark red rug edge onto bare hardwood flooring, pull-chain switch off, shattered amber glass shade across the brass threshold, and snapped black braided cord near a wall socket",
+          "where": "center-right midground, spanning from the rug border toward the side-door threshold"
+        },
+        {
+          "id": "hs_105",
+          "look": "row of four closed inward-opening steel casement windows set with geometric amber leaded stained glass, brass wind hooks fastened into slots and an undisturbed film of dust along the sill",
+          "where": "center background, spanning the upper south wall behind the desk"
+        },
+        {
+          "id": "hs_106",
+          "look": "open carved rosewood flat document box with a tiny silver key in its lock beside a blank cream paper sheet with no readable text and a black Bakelite telephone on the desk above the dark red wool rug",
+          "where": "center-left midground, on the left surface of the mahogany desk"
+        }
+      ]
+    },
+    "sc_2": {
+      "prompt": "Eye-level wide view of a 1933 Shanghai fourth-floor apartment foyer and corridor, no people. Polished black-and-white checkered terrazzo flooring stretches between the open teak doorframe of the pitch-dark power-tripped study on the right with no lit lamps inside, a walnut half-round console table at center, a carved wooden main staircase landing with a rear hallway passage on the left, and a wall clock with brass plaques on the east wall, no readable text. Soft emerald-shaded console-lamp light mingles with cool corridor sconce glow.",
+      "objects": [
+        {
+          "id": "hs_201",
+          "look": "corner of a cream-white paper envelope with no readable text wedged tightly into the brass weather-strip screw seam beneath the lower hinge pivot of the heavy teak study door",
+          "where": "right midground, at the lower hinge corner of the study doorframe above the bottom margin"
+        },
+        {
+          "id": "hs_202",
+          "look": "sparkling clean octagonal cut-crystal ashtray containing a single short sky-blue flat-tipped cigarette butt banded with a tiny gold ring, no readable text",
+          "where": "center midground, resting on the left end of the walnut half-round console table"
+        },
+        {
+          "id": "hs_203",
+          "look": "cylindrical openwork brass umbrella stand over a bone-dry white porcelain drip pan holding only a dry black cloth walking-stick sheath",
+          "where": "left midground, beside the carved wooden main staircase newel post"
+        },
+        {
+          "id": "hs_204",
+          "look": "black Bakelite extension telephone with a side mute lever on the console table beneath an open grey iron fuse box on the wall showing one tripped porcelain switch",
+          "where": "center-right midground, on the right end of the walnut console table and wall above"
+        },
+        {
+          "id": "hs_205",
+          "look": "wooden wall clock with blurred dial hands under glare, mounted above a polished brass plate and a red banquet card stand, all with no readable text",
+          "where": "upper-right midground, mounted on the east wall beside the study doorway"
+        }
+      ]
+    },
+    "sc_3": {
+      "prompt": "Eye-level wide view from the doorway into a narrow, quiet 1933 Shanghai editorial proofreading room, no people. A long brass-cornered wooden proofreading table runs across the center, flanked by the solid dark-wood back of a side door on the right, a tall floor-to-ceiling bookcase packed with black-bound volumes along the north back wall, and a small wooden rear-corridor door on the far left, no readable text. Muted warm tungsten pendant light casts crisp shadows over stacked paper proofs.",
+      "objects": [
+        {
+          "id": "hs_301",
+          "look": "lifted sharp brass corner bracket on the wooden table snagging a strand of bright gold silk fringe, next to a flat intact pale-pink paper sheet pressed smoothly on the table edge, no readable text",
+          "where": "center-right midground, at the near right corner of the long proofreading table"
+        },
+        {
+          "id": "hs_302",
+          "look": "woven bamboo wastepaper basket beside the small rear wooden door, with a palm-sized torn corner of brittle yellowed official paper lying on the floorboard seam outside the basket, no readable text",
+          "where": "left midground, beside the baseboard near the rear corridor door above the lower margin"
+        },
+        {
+          "id": "hs_303",
+          "look": "row of dark leather-bound magazine volumes aligned on the middle shelf, with the leftmost thick volume subtly protruding half an inch from the rest, no readable text",
+          "where": "center-left background, on the middle shelf of the north wall bookcase"
+        },
+        {
+          "id": "hs_304",
+          "look": "neat stack of cream typeset galley proof sheets brushed with bold red ink strokes across the top margin and two dark blue-black ink punctures at the lower corner, no readable text",
+          "where": "center midground, spread in the middle of the long wooden proofreading table"
+        },
+        {
+          "id": "hs_305",
+          "look": "smooth dark solid-wood back face of the side door fitted only with a round brass knob, no keyhole and no slide bolt, framed by a half-inch protruding solid wooden doorstop sealing the gap",
+          "where": "right midground, set into the east partition wall"
+        }
+      ]
+    },
+    "sc_4": {
+      "prompt": "Eye-level wide view looking across a compact 1933 Shanghai French Concession ground-floor apartment lobby, no people inside, a shadowy rain-caped constable silhouette standing outside the glass entrance. At center background stands an antique bronze diamond-grille elevator beside the bottom steps of the main wooden staircase; an oak switchboard counter sits at left, brass mailbox grids line the right wood-paneled wall, and a four-leaf revolving glass door frames the rain-damp stone arcade, no readable text. Warm lobby sconces reflect off damp entrance mats and cool wet glass.",
+      "objects": [
+        {
+          "id": "hs_401",
+          "look": "twenty-line manual telephone switchboard console divided into white-tag and yellow-tag jack rows with red and green cloth cords, an open blue-cloth ledger, and clipped paper slips on the side, no readable text",
+          "where": "left midground, atop the oak head-doorman counter"
+        },
+        {
+          "id": "hs_402",
+          "look": "pair of coarse white cotton-canvas work gloves tossed beside a rotary dial phone, showing a fresh tear and frayed red embroidery threads at the base of the right thumb patch, no readable text",
+          "where": "center-left midground, on the outer corner of the oak switchboard counter"
+        },
+        {
+          "id": "hs_403",
+          "look": "two adjacent rows of flush brass apartment mailboxes with small round glass peep-windows, one window dark and empty and a subtle pale folded paper edge barely glimpsed behind the neighboring right peep-window, no readable text",
+          "where": "right midground, recessed at chest height in the wood-paneled lobby wall"
+        },
+        {
+          "id": "hs_404",
+          "look": "bronze folding diamond-grille elevator door topped by a curved brass mechanical pointer dial, stacked evening newspaper bundles nearby, and the first wooden steps of the main staircase three paces away, no readable text",
+          "where": "center background, facing the switchboard counter across the terrazzo floor"
+        },
+        {
+          "id": "hs_405",
+          "look": "four-leaf mahogany-and-glass revolving entrance door with a coir doormat inside, opening onto a wide rain-sheltered stone arcade and glistening wet tram street beyond",
+          "where": "right-center background, at the south street entrance beside the paneled wall"
+        }
+      ]
+    },
+    "sc_5": {
+      "prompt": "Eye-level wide view of a 1933 Shanghai brick back-alley archway on a rainy autumn night, no people, a locked iron grille gate at the alley mouth with wet tram rails beyond. On the right brick wall hang a wooden rain-hooded payphone booth and an enamel schedule plaque; at left, a windowless dark-green sheet-iron door opens outward into a dry concrete spiral-stair alcove holding both a low coal-ball tub and a lidded ash drum inside, no buckets outside, no readable text. Cool rainy blue mist meets dim lantern light.",
+      "objects": [
+        {
+          "id": "hs_501",
+          "look": "outward-opened windowless flat dark-green sheet-iron rear door with a coarse hemp mat outside, a recessed metal latch strike slot on the stationary right doorframe jamb with only a tiny barely visible folded edge of pale pink-green paper tucked flush inside the slot without sticking out past the frame, and sitting inside on the dry inner grey cement floor (not outside in the rain) a low handleless black coal-ball tub banded with a rusted iron hoop beside a small faint damp rainwater ring, no ribbons or tassels",
+          "where": "left midground, at the apartment north wall doorway and dry inner cement threshold floor well above the lower fifth"
+        },
+        {
+          "id": "hs_502",
+          "look": "waist-high cylindrical galvanized-tin coal-ash drum with no bail handle and a tightly closed metal lid standing inside the sheltered inner doorway alcove to the right of the low coal-ball tub, beside a brick ledge holding half a box of red-tipped matches, no readable text",
+          "where": "center-left midground, tucked deeper inside the right side of the sheltered inner alcove past the iron door"
+        },
+        {
+          "id": "hs_503",
+          "look": "wall-mounted wooden rain-hooded coin payphone booth bearing a yellow metal plate with no readable text and an exposed twin-bell coin chime box atop the black telephone, wet curved tram tracks visible beyond the gate",
+          "where": "right midground, mounted on the inner brick wall of the archway near the outer grille"
+        },
+        {
+          "id": "hs_504",
+          "look": "rectangular white-and-blue enameled metal transit timetable plaque bolted to the damp grey brick wall, laid out in neat grid columns with no readable text",
+          "where": "center-right background, mounted at eye level on the brick archway wall"
+        },
+        {
+          "id": "hs_505",
+          "look": "wide square bluestone archway pillar obscuring the spiral-stair front view, with a small corner of a damp pale-yellow carbon-copy paper slip wedged edgewise in a slot of the cast-iron drain grate at its base, no readable text",
+          "where": "center midground, at the base of the bluestone archway pillar above the lower margin"
+        }
+      ]
+    },
+    "sc_6": {
+      "prompt": "Eye-level wide view from the east corridor doorway into a 1933 Shanghai Art Deco enclosed second-floor glass skybridge VIP lounge, no people, no ashtrays, no cigarettes, no smoke. Half-open wooden louver windows along the far west wall overlook a brightly lit dance-hall stage in the distance; a brass coat-and-umbrella rack stands near the entrance, while crimson velvet banquette seating frames a small marble side table and a round wooden proofing table, no readable text. Warm golden dance-hall stage glow filters through wooden louvers across muted rose-velvet shadows.",
+      "objects": [
+        {
+          "id": "hs_601",
+          "look": "tall brass coat rack holding a light-grey wool women's cloak damp at the shoulders with a pink-white stiff card corner peeking from its slanted pocket, and a purple-red silk long-handled umbrella with gold-trimmed edging standing in the lower ring, no readable text",
+          "where": "left midground, standing beside the east corridor entrance"
+        },
+        {
+          "id": "hs_602",
+          "look": "pair of soft light-grey French suede women's gloves laid flat on a small white-veined marble side table, showing a tiny gold-stamped emblem inside the wrist cuff with no readable text",
+          "where": "center-left midground, resting atop the marble side table beside the crimson velvet banquette"
+        },
+        {
+          "id": "hs_603",
+          "look": "half-open dark wood louvered viewing window overlooking a distant dance-hall stage and a round stage wall clock whose entire dial is washed opaque by bright golden spotlight glare so no clock hands or numerals are visible, with a stiff cream card sheet resting flat on the inner wooden windowsill, no readable text",
+          "where": "right background, along the west viewing window sill"
+        },
+        {
+          "id": "hs_604",
+          "look": "four crisp pristine unmarked full-color magazine cover proof sheets printed with a stylized 1930s glamour portrait of a Chinese female singer with finger-wave curls in a champagne-gold gown and white fur stole, stacked neatly on a small round wooden table beside a plain sharpened solid-wood red-core checking pencil with no eraser or metal ferrule, completely unmarked with no readable text",
+          "where": "center-right midground, on top of the round proofing table"
+        }
+      ]
+    },
+    "sc_7": {
+      "prompt": "Eye-level wide view from a narrow hidden doorway into an untouched windowless 1933 Shanghai secret mezzanine archive room, no people, no ashtrays, no cigarettes, no smoke. Olive-green steel filing cabinets and carved rosewood curio shelves line the side walls with small blank white tags, a compact wooden writing desk and wall key board sit at center, and a black-framed monochrome 1920s lady's portrait hangs on the rear wall, no readable text. A single green-glass pendant lamp casts focused downward light and deep shadows.",
+      "objects": [
+        {
+          "id": "hs_701",
+          "look": "pulled-out top drawer of an olive-green steel filing cabinet containing a thick bulging kraft-paper archival dossier envelope sealed intact across its flap with a flat unbroken paper strip, faintly outlining several stiff spine ridges inside, no readable text",
+          "where": "left midground, in the upper drawer of the steel filing cabinet"
+        },
+        {
+          "id": "hs_702",
+          "look": "open blue-silk brocade presentation box on the middle shelf of a carved rosewood curio rack, holding folded cream contract sheets and thumb-marked papers with no readable text",
+          "where": "right midground, on the middle tier of the rosewood curio shelf"
+        },
+        {
+          "id": "hs_703",
+          "look": "small wooden writing desk holding a handwritten memo sheet with no readable text, beside a wall-mounted wooden key board hanging a small brass key with a red wooden tag and a larger brass spare door key",
+          "where": "center midground, on the small desk surface and adjacent side key board"
+        },
+        {
+          "id": "hs_704",
+          "look": "black-framed vintage monochrome portrait of a poised 1920s Chinese woman on the rear wall with two dried yellowed magnolia blossoms on a white porcelain saucer before it, flanked by labeled cabinet cubbies with no readable text",
+          "where": "center background, mounted on the rear wall above the curio compartments"
+        }
+      ]
+    }
+  },
+  "characters": {
+    "ch_a": {
+      "prompt": "Forty-six-year-old Chinese man of medium slightly portly build, half-balding crown with side hair carefully combed across, trim grey-white handlebar mustache, and round gold-rimmed pince-nez glasses on a black silk cord perched on his nose. Wearing a charcoal-grey flannel three-piece suit over a stiff white collar shirt and dark jujube-red diagonal tie, dark blue-black fountain-pen ink callus on his right middle finger, resting both hands on an ebony silver-headed walking cane in a stiff upright posture, no readable text. Lit by warm side editorial lamplight against soft evening shadows.",
+      "expressions": {
+        "smile": "Corners of his gray mustache lift in a polite pedantic half-smile, eyes mildly crinkling behind the round pince-nez lenses while his chin stays slightly raised.",
+        "guarded": "Chin draws back stiffly, eyes narrowing behind the gold-rimmed pince-nez with tight lips and raised shoulders as if bracing against an improper question.",
+        "angry": "Brows knit sharply together, flushed temples and quivering gray mustache, glaring sternly over the rim of his pince-nez with indignant literary pride.",
+        "sorrow": "Gaze drops downward past his pince-nez, forehead creased with weary regret, shoulders slumping slightly and mouth drawn heavy at the corners.",
+        "shock": "Eyes widen abruptly behind fogged round lenses, pince-nez tilting slightly askew on his nose while his mouth parts and his brow beads with sweat.",
+        "broken": "Flushed crimson to the ears, eyes moist and downcast without scholarly pretense, jaw slack and shoulders hunched inward in quiet humiliation."
+      }
+    },
+    "ch_b": {
+      "prompt": "Thirty-four-year-old Chinese woman, tall, slender, and poised, oval face with calm dark eyes, glossy black hair coiled in a low chignon pierced by an emerald-green jade flat hairpin, pearl drop earrings. Dressed from high collar to thigh in a dark forest-green patterned silk-velvet qipao with a gold pocket-watch brooch at her chest, bare ungloved hands holding a silver-clasped black leather handbag, no cloak or umbrella, standing erect, no readable text. Cool corridor light highlights rich velvet and warm gold.",
+      "expressions": {
+        "smile": "A cool, measured businesswoman's smile touches her lips without warming her steady dark eyes, chin level and neck poised in effortless composure.",
+        "guarded": "Lips set in a smooth unreadable line, eyelids lowered slightly with a sharp appraising gaze, shoulders completely still and controlled.",
+        "angry": "No shouting; her jaw sets like chilled jade, eyes turning razor-cold beneath level brows while a subtle tension tightens her throat.",
+        "sorrow": "Eyelashes lower veiled over dim grief, mouth pressed tightly shut at the corners, a faint weary shadow softening her composed features.",
+        "shock": "Pupils contract sharply and her breath catches, pearl earrings trembling slightly as color drains from her cheeks for a brief unguarded instant.",
+        "broken": "Pale bloodless lips pressed tight, gaze fixed downward in hollow stillness, shoulders rigid yet subtly sunken as her icy composure fractures."
+      }
+    },
+    "ch_c": {
+      "prompt": "Twenty-nine-year-old Chinese man, tall, lean, and angular, glossy side-parted wavy black hair and a thin trimmed mustache. Wearing a camel-tan double-breasted trench coat open over a burgundy knit vest, open-collar white shirt with a patterned cravat, a leather-cased folding light meter hanging around his neck, left hand holding a notched brass cigarette holder, right fingers dusted with red pencil shavings, sky-blue cigarette box corner in pocket with no readable text, jaunty stance. Cool hallway light meets warm amber glow.",
+      "expressions": {
+        "smile": "One eyebrow arches with a breezy, self-satisfied cosmopolitan grin, chin tilted slightly upward in theatrical confidence.",
+        "guarded": "Smile vanishes into a tight sidelong glance, lips pursed defensively and shoulders angled back to dodge blame.",
+        "angry": "Brows furrow in offended artistic vanity, thin mustache twitching as his mouth opens in a sharp, impatient retort.",
+        "sorrow": "Flamboyant posture deflates, brows drawn together in genuine regret, eyes dropping away with a sheepish grimace.",
+        "shock": "Eyes flare wide and jaw drops half-open, neck jerking back slightly as his glib composure completely slips.",
+        "broken": "Shoulders sag forward, forehead glistening with nervous sweat, biting his lower lip with hollow, cornered eyes."
+      }
+    },
+    "ch_d": {
+      "prompt": "Twenty-seven-year-old Chinese woman of slender graceful build, willow-leaf brows, bright almond eyes with a tiny natural dark beauty mole beneath the outer corner, and 1930s finger-wave dark curls. Wearing a champagne-gold sequin-trimmed silk qipao fastened along the lower placket with tiny white pearl plum-blossom buttons, a plush snow-white fox-fur stole wrapped closely across her throat completely hiding her high collar, holding a black velvet handbag embroidered with gold begonia flowers with a gold tassel on one side only, no readable text. Warm amber sidelight catches sequins and white fur.",
+      "expressions": {
+        "smile": "A quick, street-smart half-smile curves her painted lips, almond eyes glinting with wry worldly charm.",
+        "guarded": "Chin lifts defiantly while her gaze turns cool and wary, neck tensing subtly above the white fox-fur collar.",
+        "angry": "Willow brows slant fiercely inward, eyes flashing bright and protective, lips parted in a fearless sharp rebuke.",
+        "sorrow": "Eyes glisten crimson around the tear-drop beauty mark, brows knitted in aching tenderness as her chin trembles faintly.",
+        "shock": "Breath catches with widened almond eyes and parted lips, pale face frozen as if caught straight under a harsh spotlight.",
+        "broken": "Tears spill past her beauty mark, proud chin dropping forward as her shoulders curl inward in exhausted vulnerability."
+      }
+    },
+    "ch_e": {
+      "prompt": "Fifty-four-year-old Chinese man with a sturdy slightly stooped frame, square weathered lined face, iron-grey crew cut, and a faint old scar across his left brow. Wearing a deep navy-blue head-doorman wool uniform with muted gold piping buttoned to the top collar, a brass key ring at his waist belt with no readable text, holding a long tin flashlight while his bare left hand rests near his side pocket, humble steady posture. Warm lobby tungsten light sculpts his weathered face.",
+      "expressions": {
+        "smile": "Deep crow's-feet crinkle gently in a brief, respectful, understated nod of warmth, mouth remaining modest and quiet.",
+        "guarded": "Weathered eyelids droop low to hide his gaze, jaw set heavy and stoic, shoulders squared in silent dutiful restraint.",
+        "angry": "Bushy grey brows draw low over the brow scar, weathered jaw clenching hard in rare, stubborn workingman indignation.",
+        "sorrow": "Eyes redden beneath heavy lids, deep facial grooves sagging downward in silent paternal anguish and self-reproach.",
+        "shock": "Head jerks slightly up, weathered eyes widening in sudden alarm while his lips part without a sound.",
+        "broken": "Cropped grey head bows low, trembling lips pressed together in utter resignation, stooped shoulders bearing all the weight."
+      }
+    },
+    "ch_z": {
+      "prompt": "Twenty-three-year-old Chinese young man, wiry and agile, round face with keen bright eyes and a tuft of unruly dark hair beneath a grey-brown herringbone tweed flat cap. Wearing a dark brown coarse-tweed short jacket over a collared shirt and khaki trousers, three sharpened red-and-blue wooden pencils lined neatly in his left breast pocket, a canvas satchel strap across his chest, holding a dog-eared shorthand notebook with no readable text and a brass ticket-inspector's magnifying glass, alert forward-leaning posture. Warm indoor lamplight with crisp rainy window rim light.",
+      "expressions": {
+        "smile": "Bright eyes crinkle in a lively, quick-witted grin, brows lifted eagerly as if he just spotted a neat clue.",
+        "guarded": "Brows pinch together in focused scrutiny, mouth pursed thoughtfully to one side as he weighs a suspicious detail.",
+        "shock": "Round eyes pop wide under his flat cap brim, eyebrows shooting up and mouth forming an astonished silent O."
+      }
+    }
+  },
+  "victim": {
+    "prompt": "Pre-mortem half-body portrait of a fifty-two-year-old Chinese man of medium slightly stout build, smooth fair complexion, immaculately slicked-back dark hair streaked with silver at the temples, and a small brown mole at the tail of his left eyebrow. Dressed in a deep crimson-purple medallion-patterned silk padded robe layered under a jet-black velvet waistcoat, a gleaming double-loop gold pocket-watch chain draped across the waistcoat pocket, hands clasped calmly in calculating affluence, no readable text. Rich warm studio lamplight against a dark wood backdrop."
+  },
+  "evidence": {
+    "ev_01": {
+      "prompt": "Three-quarter overhead close-up of a heavy solid brass horizontal door slide bolt mounted on a dark teak door edge in the extended position, beside a detached wrenched U-shaped brass keeper plate and four wood screws wrapped in fresh straight-pulled pale red-wood splinters, smooth unmarred brass rod free of scratch marks, resting on dark wood. Dramatic raking warm sidelight highlights the torn wood fibers and bent brass curve."
+    },
+    "ev_02": {
+      "prompt": "Three-quarter overhead close-up of a heavy antique European gilded-brass chiming desk clock upright on a dark green felt base, with a fixed front glass bezel and a single fresh inward dent on the upper-right gilded brass rim trapping two short dark hairs. A broad bright reflection of warm amber light washes opaque across the front glass over the entire cream dial, completely hiding the clock hands and markings so no time is visible, no readable text. Crisp warm inspection light accents the dented brass rim."
+    },
+    "ev_03": {
+      "prompt": "Three-quarter overhead close-up of a cutaway left edge of a closed dark solid-wood door meeting its left wooden jamb above a worn brass threshold, no inset. Upper horizontal brass slide bolt is pushed firmly left across the seam into a brass keeper on the jamb, catching tiny red and coarse white cotton threads on its round knob; under the closed door bottom, curved amber glass shards lie wedged and crushed white against the brass threshold, no readable text. Sharp raking flashlight beam."
+    },
+    "ev_04": {
+      "prompt": "Three-quarter overhead close-up of a toppled five-foot vintage brass floor lamp lying across bare hardwood slats and a brass threshold strip, pull-chain switch pulled to the off position, umbrella-shaped amber glass shade shattered into curved fragments, and a frayed black braided fabric power cord yanked clean from a scorched plug stub. Cool corridor sidelight glints across scattered translucent amber glass shards."
+    },
+    "ev_05": {
+      "prompt": "Three-quarter overhead close-up of an open carved rosewood flat document box with a small silver key in its lock and a cream contract sheet beside it, no readable text. A shifted upper tray holds a slip with a red ink thumbprint above a deep-blue velvet lower tray bearing a central empty horizontal two-by-one-inch rectangular recess with an upper-right semicircular tab notch and only two tiny upright brass pins inside the recess: one centered in the upper-right tab notch and one in the lower-left corner. Warm desk light."
+    },
+    "ev_06": {
+      "prompt": "Three-quarter overhead close-up of an unsealed cream-white business envelope creased along one lower corner by brass screw marks, slipped partially open to show a pale-tinted bank check stamped with a small red square seal and a folded sheet of blue-black fountain-pen note paper, all rendered with fine illegible strokes and no readable text. Soft cool hallway light casts crisp paper shadows on dark wood."
+    },
+    "ev_07": {
+      "prompt": "Three-quarter overhead close-up of a pristine octagonal cut-crystal ashtray holding a single half-inch sky-blue flat-tipped cigarette butt circled by a narrow gold foil band with no readable text, its flattened mouthpiece indented by a distinct diagonal V-shaped brass holder tooth mark and its paper side smudged with two tiny flecks of bright vermilion pencil lead. Crisp green-shaded lamp reflections gleam through the clear crystal facets."
+    },
+    "ev_08": {
+      "prompt": "Three-quarter overhead close-up of a cylindrical openwork brass umbrella stand resting over a spotless bone-dry white porcelain drip tray, containing only a single dry black cloth walking-cane cover leaned against the brass rim, without a single water droplet or mud stain anywhere on the glazed porcelain surface. Soft corridor wall-sconce light reflects smoothly off the clean white porcelain and polished brass."
+    },
+    "ev_09": {
+      "prompt": "Three-quarter overhead close-up of the brass-bound corner of an old wooden editorial table where a lifted sharp brass burr snags a half-inch strand of bright gold silk tassel thread, right beside a flat, completely untorn pale-pink paper song form bearing faint ruled lines and pencil marks with no readable text. Warm overhead tungsten light catches the metallic glint of the brass burr and gold silk."
+    },
+    "ev_10": {
+      "prompt": "Three-quarter overhead close-up of a palm-sized triangular torn corner of brittle, yellowed vintage official rag paper resting on dark wooden floorboards, showing a fresh fibrous white diagonal tear edge tangled with half a fine gold embroidery thread, faded red header lines, brush-ink strokes, and a partial red seal edge, all with no readable text. Raking warm light emphasizes the fresh paper fibers and shimmering gold filament."
+    },
+    "ev_11": {
+      "prompt": "Three-quarter overhead close-up of a dark-blue clothbound hard-shell telephone switchboard logbook lying open beside brass white-tag and yellow-tag switchboard plugs, showing neat ruled columns, checkmarks, and a pencil margin note along the lower legend area, all rendered as abstract ruled lines with no readable text. Warm desk-counter tungsten light falls across the textured cloth cover and cream ledger pages."
+    },
+    "ev_12": {
+      "prompt": "Three-quarter overhead close-up of a pair of coarse off-white cotton-canvas workman's gloves resting on an oak counter corner, the right-hand glove turned palm-up to show a stitched reinforcement cloth patch at the base of the thumb with a fresh ragged tear and snapped bright-red embroidery thread ends, no readable text. Warm low-angle counter light brings out the rough canvas weave and frayed red threads."
+    },
+    "ev_13": {
+      "prompt": "Three-quarter overhead close-up of an exquisite handcrafted qipao knot button made of tiny white seed pearls woven with fine gold wire into a plum-blossom shape on a pure silver backing disc, turned slightly to show microscopic engraving grooves with no readable text and a snapped champagne silk sewing thread tangled with a single dark-red wool carpet fiber. Focused warm macro light sparkles across pearl and gold."
+    },
+    "ev_14": {
+      "prompt": "Three-quarter overhead close-up of two small physical traces arranged cleanly side by side: on the left, a dark-green sheet-iron doorframe latch strike plate with a single four-fold triangular corner of pale pink-green woodfree paper printed with a double-line scroll border and a three-step staircase jagged tear wedged into its latch slot; on the right, a separate short curved rusted iron coal-bucket hoop strip snagging one fine hair-thin purple-red and gold silk thread on a tiny metal burr, no readable text. Cool damp alley lantern light."
+    },
+    "ev_15": {
+      "prompt": "Three-quarter overhead close-up looking into an open cylindrical silver-grey ribbed galvanized-tin ash drum with no bail handle and a clean bare rim free of threads, holding fine dark-grey damp cold ash powder without coal lumps or glowing embers. Two partially charred paper remnants overlap atop the cold ash: above, a scorched cream envelope corner with blurred illegible blue-black ink lines; beneath, a charred black-ink rubbing fragment showing a matte-black ground, white negative-space rectangular borders, an upper-right semicircular tab lug, and abstract white strokes, no readable text. Cool side lantern light."
+    },
+    "ev_16": {
+      "prompt": "Three-quarter overhead close-up of a slightly damp pale-yellow thin carbon-copy receipt slip retrieved from a cast-iron drain grate, showing purple-blue carbon handwriting lines, a signature flourish at the lower corner, and faint water-darkened edges without mud smears, accompanied by a small inspector's note pad sheet, all with no readable text. Dim rainy streetlamp light meets warm interior inspection glow."
+    },
+    "ev_17": {
+      "prompt": "Three-quarter overhead close-up of a stiff pink-white vintage paper tram ticket printed with neat grid boxes and punched with three crisp plum-blossom conductor holes while one outer box remains unpunched, resting beside the curved gold-trimmed edge of a damp purple-red silk umbrella showing a fresh snagged gap in its gold-and-purple border thread, no readable text. Warm Art Deco lounge light."
+    },
+    "ev_18": {
+      "prompt": "Three-quarter overhead close-up of a pair of soft light-grey French suede women's gloves side by side with tiny gold-stamped non-text emblems inside both wrist cuffs: at left, an intact five-finger left-hand glove showing four fingers and a distinct outer-left thumb; at right, a five-finger right-hand glove laid palm-up with pinky toward center and right thumb spread outward at far right, revealing faint gear-rubbed suede wear and a tiny white paper triangle flecked with red ink wedged deep in the right thumb-index seam, no readable text. Crisp warm inspection light."
+    },
+    "ev_19": {
+      "prompt": "Three-quarter overhead close-up of a stiff cream cardstock dance-hall stage performance sign-off card resting on dark louvered wood, formatted with ruled time blocks, inked checkmarks, and two distinct fountain-pen signature flourishes along the bottom margin, rendered cleanly with no readable text. Warm golden stage-side glow and soft interior shadow highlight the crisp heavy cardstock texture."
+    },
+    "ev_20": {
+      "prompt": "Three-quarter overhead close-up of a heavy kraft-paper archival dossier envelope with an intact unbroken paper seal strip across its seam alongside an opened view of a formal contract sheet bearing a bright red thumbprint and three neat thread-bound notebooks filled with tidy blue-black fountain-pen script lines, all with no readable text. Concentrated green-shaded archive lamp light over dark wood."
+    },
+    "ev_21": {
+      "prompt": "Three-quarter overhead close-up of an open royal-blue silk brocade curio box holding a formal cream bank contract copy sheet and a coarse aged confession paper stamped across the bottom with dark red ink thumbprints, all rendered with fine illegible strokes and no readable text. Focused warm overhead archive lamp light contrasts the lustrous blue silk lining against aged cream paper."
+    },
+    "ev_22": {
+      "prompt": "Three-quarter overhead close-up of a cream letter-paper memorandum sheet written in measured brush-and-pen lines resting on a small dark wood desk, beside a small polished brass mailbox key tied with red cord to a carved red wooden tag, all rendered with no readable text. Focused downward light from a green-glass pendant lamp casts sharp shadows across the brass key teeth."
+    },
+    "ev_23": {
+      "prompt": "Three-quarter overhead close-up of an unfolded multi-creased pale pink-green woodfree paper sheet with a double-line scroll filigree border, missing a three-step staircase jagged triangular corner at upper right. Resting at center is a right-angled horizontal two-by-one-inch rectangular antique gilt-bronze clock nameplate with a rounded semicircular mounting tab at its upper-right corner, pierced by strictly two tiny round pinholes total—a single pinhole centered in the upper-right tab and a single pinhole at the lower-left corner—with illegible archaic incised strokes, no readable text. Crisp warm inspection light."
+    },
+    "ev_24": {
+      "prompt": "Three-quarter overhead close-up of a blue-ruled carbon-copy telephone company night-inspection receipt slip clipped beside a fountain-pen callback verification sheet on an oak switchboard desk, showing neat ruled technical entries and two signatures at the bottom without any legible characters, no readable text. Warm tungsten counter lamp light highlights the thin blue grid lines and carbon paper sheen."
+    }
+  },
+  "endings": {
+    "perfect": {
+      "prompt": "Wide street-level night view of 1933 Shanghai French Concession wet tram tracks glistening beneath autumn rain outside a grand stone-arcade apartment entrance, where a vintage black police motorcar waits with warm headlamps illuminating wet stone pillars while a late yellow streetcar rounds the misty corner in the distance, no people in close focus, no readable text. Warm golden headlamp beams pierce cool silver-blue rain."
+    },
+    "solved": {
+      "prompt": "Atmospheric eye-level view of a quiet 1933 Shanghai fourth-floor black-and-white terrazzo apartment corridor late at night after guests have departed, a dog-eared shorthand notebook and a red-and-blue wooden pencil resting closed on a walnut console table while red tail-lights of a departing motorcar glow faintly through rain-streaked glass below, no people, no readable text. Muted green table-lamp glow against long cool shadows."
+    },
+    "wrong": {
+      "prompt": "Somber atmospheric view of a rain-lashed 1933 Shanghai apartment window paned with geometric amber leaded stained glass seen from the darkened corridor, a cold pair of steel handcuffs resting closed beside a tied kraft-paper case dossier on a walnut table while wet streetcar wires vanish into bleak night mist outside, no people, no readable text. Cold blue rain shadows overpower dim fading amber glass light."
+    },
+    "cold": {
+      "prompt": "Melancholy wide interior view of an empty 1933 Shanghai ground-floor apartment lobby late on an autumn rain night, heavy black velvet curtains drawn across upper windows, a twenty-line manual telephone switchboard sitting silent with unplugged red and green cords beside a closed yellowing logbook, no people, no readable text. A single dim tungsten bulb casts lonely amber light across dark wet terrazzo tiles."
+    }
+  }
+}

@@ -1,0 +1,554 @@
+{
+ "caseId": "tang-magistrate",
+ "endings": {
+  "cold": {
+   "focusX": 34,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADQAwCdASoUAA0APu1iqk2ppaQiMAgBMB2JYwC7ABnAumWr6PMQPFgA/un9fdAHTRd+uSV+XCiMAafc9wJIMMBlfUVYggconjnP01TgnpkOAAAA",
+   "sm": "/cases/tang-magistrate/175987cf32f32a7596b6.webp",
+   "src": "/cases/tang-magistrate/4de81ababbc4a9317a6b.webp",
+   "w": 2560
+  },
+  "perfect": {
+   "focusX": 39,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADQAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JZQCdACKdzq7FevbAkcAA/ukGx+ue1K7pwfuxz3xBa/glbMxZa20mD4rIuy43IQkgZ3czTGKxRpqNueAAAA==",
+   "sm": "/cases/tang-magistrate/59e03651577c5345d107.webp",
+   "src": "/cases/tang-magistrate/e76c18f08f1e5084477a.webp",
+   "w": 2560
+  },
+  "solved": {
+   "focusX": 46,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQAwCdASoUAA0APu1iqU2ppaQiMAgBMB2JYwCdACHPQQejsfcyb4AA/tzjNZzTw1cKpaPItoUoPONK/xepFr8B2YnDHVj68/SGhfb79RWB/YWyIfOLyIkzu4ZjTF9gAAA=",
+   "sm": "/cases/tang-magistrate/90d09e546b1413ff8a99.webp",
+   "src": "/cases/tang-magistrate/5717d1f40bb733cd0e52.webp",
+   "w": 2560
+  },
+  "wrong": {
+   "focusX": 52,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAADwAwCdASoUAA0APu1iqU2ppaQiMAgBMB2JZwDCgB4TJ38+jSYBWUgAAP7meQ52resovQYTHMK89OFh8/Yyp8zv1Ei8pF3aJjic6ZJvCFgxF21rcx+DuSQAAAA=",
+   "sm": "/cases/tang-magistrate/9e154777ab64ae54d6df.webp",
+   "src": "/cases/tang-magistrate/a0bb4bce1a32d7c981fb.webp",
+   "w": 2560
+  }
+ },
+ "evidence": {
+  "ev_01": {
+   "h": 689,
+   "sm": "/cases/tang-magistrate/10621d7219d7c31e7ee9.webp",
+   "src": "/cases/tang-magistrate/51f6b4e264787bcd4cbc.webp",
+   "w": 1024
+  },
+  "ev_02": {
+   "h": 982,
+   "sm": "/cases/tang-magistrate/32266975f7efda7c82c2.webp",
+   "src": "/cases/tang-magistrate/3f49cfd8aff1db4653d3.webp",
+   "w": 1024
+  },
+  "ev_03": {
+   "h": 1009,
+   "sm": "/cases/tang-magistrate/39755ef9a69ce51678e1.webp",
+   "src": "/cases/tang-magistrate/b8aaa5089cbe90a5721d.webp",
+   "w": 1024
+  },
+  "ev_04": {
+   "h": 798,
+   "sm": "/cases/tang-magistrate/11ece9818048d1374e4b.webp",
+   "src": "/cases/tang-magistrate/302baf3c17037bab2aa9.webp",
+   "w": 1024
+  },
+  "ev_05": {
+   "h": 1024,
+   "sm": "/cases/tang-magistrate/b0e671e6fdea66c04493.webp",
+   "src": "/cases/tang-magistrate/66dc150c86fe5ac38ef2.webp",
+   "w": 985
+  },
+  "ev_06": {
+   "h": 1024,
+   "sm": "/cases/tang-magistrate/a73974ae21a6617f0ca2.webp",
+   "src": "/cases/tang-magistrate/c09efe572113d38e2dee.webp",
+   "w": 1015
+  },
+  "ev_07": {
+   "h": 687,
+   "sm": "/cases/tang-magistrate/065bf07beedbdb965ef9.webp",
+   "src": "/cases/tang-magistrate/16f5168788355cee85b2.webp",
+   "w": 1024
+  },
+  "ev_08": {
+   "h": 1023,
+   "sm": "/cases/tang-magistrate/b5432c0898dda9f689bf.webp",
+   "src": "/cases/tang-magistrate/989291e9df22f2887055.webp",
+   "w": 404
+  },
+  "ev_09": {
+   "h": 894,
+   "sm": "/cases/tang-magistrate/58f2f3f822318854ca70.webp",
+   "src": "/cases/tang-magistrate/b94db6ab381ab322a3f5.webp",
+   "w": 1024
+  },
+  "ev_10": {
+   "h": 1024,
+   "sm": "/cases/tang-magistrate/bf377147e7eb164ac89c.webp",
+   "src": "/cases/tang-magistrate/afc93dee16b61e887a75.webp",
+   "w": 818
+  },
+  "ev_11": {
+   "h": 976,
+   "sm": "/cases/tang-magistrate/5d28a1baddbae6b28686.webp",
+   "src": "/cases/tang-magistrate/ae11a7b4af08b9aada94.webp",
+   "w": 1024
+  },
+  "ev_12": {
+   "h": 1024,
+   "sm": "/cases/tang-magistrate/98dd79bdf6a51da55980.webp",
+   "src": "/cases/tang-magistrate/d0f08f266c0c1dc192fd.webp",
+   "w": 1017
+  },
+  "ev_13": {
+   "h": 974,
+   "sm": "/cases/tang-magistrate/b0a9a5730fb5f1d921d8.webp",
+   "src": "/cases/tang-magistrate/eff3ceab58271fe51ba4.webp",
+   "w": 1024
+  },
+  "ev_14": {
+   "h": 1024,
+   "sm": "/cases/tang-magistrate/0c01c020bf00414cf228.webp",
+   "src": "/cases/tang-magistrate/4f7003f1dbdec0470d11.webp",
+   "w": 1016
+  },
+  "ev_15": {
+   "h": 1000,
+   "sm": "/cases/tang-magistrate/a5e002d850e0f90fca9d.webp",
+   "src": "/cases/tang-magistrate/cb58bbe8304f7eaf7fa1.webp",
+   "w": 1024
+  },
+  "ev_16": {
+   "h": 777,
+   "sm": "/cases/tang-magistrate/ed3f94295cb5857d487e.webp",
+   "src": "/cases/tang-magistrate/e40c24c3392d12dfe8f6.webp",
+   "w": 1024
+  },
+  "ev_17": {
+   "h": 1024,
+   "sm": "/cases/tang-magistrate/34fc010e06992a34717f.webp",
+   "src": "/cases/tang-magistrate/cef3bda5c9e7a3aca1a2.webp",
+   "w": 1016
+  },
+  "ev_18": {
+   "h": 843,
+   "sm": "/cases/tang-magistrate/5d97eddb6fa475376ef7.webp",
+   "src": "/cases/tang-magistrate/a13c3cb1244c28d8219a.webp",
+   "w": 1024
+  },
+  "ev_19": {
+   "h": 765,
+   "sm": "/cases/tang-magistrate/54d5986627ef8fc654fc.webp",
+   "src": "/cases/tang-magistrate/899d7c27fc6b47533ff4.webp",
+   "w": 1024
+  },
+  "ev_20": {
+   "h": 1024,
+   "sm": "/cases/tang-magistrate/9747d7e65040bc5cad0e.webp",
+   "src": "/cases/tang-magistrate/d46b16ee3ad2bede78ff.webp",
+   "w": 879
+  },
+  "ev_21": {
+   "h": 992,
+   "sm": "/cases/tang-magistrate/7b0581288633bf8cfc7f.webp",
+   "src": "/cases/tang-magistrate/f29e57d7514c5c967fc7.webp",
+   "w": 1024
+  },
+  "ev_22": {
+   "h": 968,
+   "sm": "/cases/tang-magistrate/cba846ebfcd556b9be49.webp",
+   "src": "/cases/tang-magistrate/e34a7c36aaac1aa79ac8.webp",
+   "w": 1024
+  },
+  "ev_23": {
+   "h": 900,
+   "sm": "/cases/tang-magistrate/d784e89f755c55b2c221.webp",
+   "src": "/cases/tang-magistrate/cd4cdf2370bbcdd01dad.webp",
+   "w": 1024
+  }
+ },
+ "interlude": {
+  "focusX": 51,
+  "h": 1707,
+  "placeholder": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAABwAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JYwCdGuAAd4wTkTgA/u98nnq5De+Kz8q/GMPiMN6XKprS2JuIKIlFZYf79nPbSje05S/+UM68AAAA",
+  "sm": "/cases/tang-magistrate/b1d25b3b05ee505cd080.webp",
+  "src": "/cases/tang-magistrate/6dc7d4e37b315719ab17.webp",
+  "w": 2560
+ },
+ "keyart": {
+  "blur": "/cases/tang-magistrate/321208ebe9d753031fcc.webp",
+  "focusX": 28,
+  "h": 1707,
+  "placeholder": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABQAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JZQCsAA8o6iroAAD+0Nm+qu4yVHMGM1gQqt5rJlPq4/bIPmn10aSTxh1WfC2diPVGNv3zUe+jmPYAAAA=",
+  "sm": "/cases/tang-magistrate/7b6f565e0491bc871f52.webp",
+  "src": "/cases/tang-magistrate/4bbf113693023073a03e.webp",
+  "w": 2560
+ },
+ "scenes": {
+  "sc_1": {
+   "blur": "/cases/tang-magistrate/25e5c7b9a8ef3f026411.webp",
+   "focusX": 48,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAADwAwCdASoUAA0APu1kqU2ppaOiMAgBMB2JYwCdIMgDL5sXP3G+eHLwAP7ZnuFnSbj1Z+a5gRb2pNJ97dz8WaAYhNLv+k+xvhRlFxfGZttIFj1oyc5f1UAlgW0FO6PA4SLFW5331IulcoxYoVVG0KmTyaFIuRRyNPAAAA==",
+   "sm": "/cases/tang-magistrate/c418ed80367fa02ecdf5.webp",
+   "src": "/cases/tang-magistrate/59f2154bcf99491ed347.webp",
+   "w": 2560
+  },
+  "sc_2": {
+   "blur": "/cases/tang-magistrate/7def7eaa2c91e8790c67.webp",
+   "focusX": 49,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAAAQBACdASoUAA0APu1iqU2ppaQiMAgBMB2JQBOgBNYmydXwWd4pQtA43AD+3PFHojxFAwKqDA/4R5yaGlWIOauPWDkPr6B6w5GRlvCmMfPCQWzYcR8qJuxQvud3gXbvvaKxr6Q0POGCSh3asy6AAA==",
+   "sm": "/cases/tang-magistrate/a6370fc83a8cdd5c0d93.webp",
+   "src": "/cases/tang-magistrate/303c1ae242ccdd9e5caf.webp",
+   "w": 2560
+  },
+  "sc_3": {
+   "blur": "/cases/tang-magistrate/a16c186902a1a711b240.webp",
+   "focusX": 47,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAABQAwCdASoUAA0APu1kq04ppaQiMAgBMB2JYwCdACzcg8AQYAD+7uPEf7PYo9ovg7TLCEAxGfmA496FaP4lq0Gsts6nUDXKaAhe15d4GNP2MjBGrjU+Z0Wbp/NJlfP5AAA=",
+   "sm": "/cases/tang-magistrate/7dbacbb3526e518ab5ed.webp",
+   "src": "/cases/tang-magistrate/ab110555585d98c73082.webp",
+   "w": 2560
+  },
+  "sc_4": {
+   "blur": "/cases/tang-magistrate/f7f6afee0baf9166a74f.webp",
+   "focusX": 46,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAACwAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JQBOgBA44e0hBR6mDAAD+3TFzVcqnjkberYh3ljG+OdN2mysHtE1NcmN4qEH6bFyhQyPZPMUUHbmLTvjEUSTvxtorUArcBaREOLGySvtBjI/AAAA=",
+   "sm": "/cases/tang-magistrate/835f1e7eaab532131ab5.webp",
+   "src": "/cases/tang-magistrate/723f83bf3b83aac470d2.webp",
+   "w": 2560
+  },
+  "sc_5": {
+   "blur": "/cases/tang-magistrate/014d4b66beedd8cd7ae4.webp",
+   "focusX": 49,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAwBACdASoUAA0APu1iqU2ppaOiMAgBMB2JYwCw7CK59JxS/q8WdyE15IAA/u6ZzyIZz1EQKMW5MqiW0aUOpZdKd5RhDX0CCudBurq8gs8d4XTAZuePa5i4+ejY3c66MMV9RmdRgIYAAA==",
+   "sm": "/cases/tang-magistrate/cba94e9459217cda69bb.webp",
+   "src": "/cases/tang-magistrate/0673623a5c683a929da8.webp",
+   "w": 2560
+  },
+  "sc_6": {
+   "blur": "/cases/tang-magistrate/e3f36e9c8d3d4ffc42e8.webp",
+   "focusX": 47,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAQBACdASoUAA0APu1iqU2ppaOiMAgBMB2JQBOkGQBgbsZLqbB+fPL38AD+2Xh01lpFbY/wrEyNfGpr6Cg3pjNknaq3LIY6NYnQwb1p1UaLWq59oXKUlLWDxAOYHThDN/dA9mLAAAA=",
+   "sm": "/cases/tang-magistrate/f8bd9d8e2f099e606a4e.webp",
+   "src": "/cases/tang-magistrate/abf6fc3b13b46bdeff70.webp",
+   "w": 2560
+  },
+  "sc_7": {
+   "blur": "/cases/tang-magistrate/7aef76b2075825fe2b62.webp",
+   "focusX": 52,
+   "h": 1707,
+   "placeholder": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADwAwCdASoUAA0APu1iqU2ppaQiMAgBMB2JQBOkGQBghdA2ui2afn+wAP7slG3wA19hJalsehvYewgxiLOrInGjsDO4xb0HN5HDtlBv/XdRWl8tt+FlWkYmFCE9prZ+Fy9DodDhGTwAAA==",
+   "sm": "/cases/tang-magistrate/40f77c783a1737fb8cef.webp",
+   "src": "/cases/tang-magistrate/55078d18dc7317bef34d.webp",
+   "w": 2560
+  }
+ },
+ "sprites": {
+  "ch_a": {
+   "angry": {
+    "faceY": 15.3,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/636075b70abc2a4f00a3.webp",
+    "src": "/cases/tang-magistrate/8321469f47744064fdd8.webp",
+    "w": 1024
+   },
+   "broken": {
+    "faceY": 15.3,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/d7b3a2deda70ef444b64.webp",
+    "src": "/cases/tang-magistrate/84bc69060e92150216bd.webp",
+    "w": 1024
+   },
+   "guarded": {
+    "faceY": 15.3,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/1b534dbb12dec71f777f.webp",
+    "src": "/cases/tang-magistrate/64f98a9629a8cd72441b.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 15.3,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/6dfefe2452e6002f1141.webp",
+    "src": "/cases/tang-magistrate/e38bb076d88b837a55e7.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 15.3,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/7a291551a99328435c3a.webp",
+    "src": "/cases/tang-magistrate/5bebb39b9a2de9894d21.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 15.3,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/17ba6d2db305d1b7832b.webp",
+    "src": "/cases/tang-magistrate/111164b7b6042b331651.webp",
+    "w": 1024
+   },
+   "sorrow": {
+    "faceY": 15.3,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/e5402efbaff81e07b683.webp",
+    "src": "/cases/tang-magistrate/087d2c05241e27bdc122.webp",
+    "w": 1024
+   }
+  },
+  "ch_b": {
+   "angry": {
+    "faceY": 14.8,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/7494a43401d75d6e94ea.webp",
+    "src": "/cases/tang-magistrate/8ea18243a388daaab8df.webp",
+    "w": 1024
+   },
+   "broken": {
+    "faceY": 14.8,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/ed83c22d53d17aa6de2f.webp",
+    "src": "/cases/tang-magistrate/29740530c29cea91d020.webp",
+    "w": 1024
+   },
+   "guarded": {
+    "faceY": 14.8,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/292a185ddf05fed5798f.webp",
+    "src": "/cases/tang-magistrate/5bfd407fb6f557639533.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 14.8,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/d71f9dcd2cd64aa4c0d2.webp",
+    "src": "/cases/tang-magistrate/ee084c0f1169d694ffaa.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 14.8,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/978aed3e2030e7769deb.webp",
+    "src": "/cases/tang-magistrate/763395896c5180636c84.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 14.8,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/e92f6c3e128e75ba9f6d.webp",
+    "src": "/cases/tang-magistrate/1bbd60297aedfbb0ecee.webp",
+    "w": 1024
+   },
+   "sorrow": {
+    "faceY": 14.8,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/3cc5b3193b9ba2688369.webp",
+    "src": "/cases/tang-magistrate/230c8a8a145cd9a38952.webp",
+    "w": 1024
+   }
+  },
+  "ch_c": {
+   "angry": {
+    "faceY": 14.6,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/8ed25048677cc605e7da.webp",
+    "src": "/cases/tang-magistrate/69af4af912c26a47832e.webp",
+    "w": 1024
+   },
+   "broken": {
+    "faceY": 14.6,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/a25f7a02f49d47118320.webp",
+    "src": "/cases/tang-magistrate/91e6e22996d607501da6.webp",
+    "w": 1024
+   },
+   "guarded": {
+    "faceY": 14.6,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/e6d32ce22073d7a94a9a.webp",
+    "src": "/cases/tang-magistrate/a206c9be75fa0b72ea5e.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 14.6,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/a65410083210d4b7ec6e.webp",
+    "src": "/cases/tang-magistrate/7427a0e6ccb922b9e5f1.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 14.6,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/14bd5a63ded688507e8c.webp",
+    "src": "/cases/tang-magistrate/d43ef4e7d5a7d5ff9334.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 14.6,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/723c32f16e202c96c4de.webp",
+    "src": "/cases/tang-magistrate/21d13bfef19e7d0b963c.webp",
+    "w": 1024
+   },
+   "sorrow": {
+    "faceY": 14.6,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/ce560a199dc9b1218e5b.webp",
+    "src": "/cases/tang-magistrate/9864fa3ddc2fa69208a4.webp",
+    "w": 1024
+   }
+  },
+  "ch_d": {
+   "angry": {
+    "faceY": 14.6,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/3370e035c46294a0d076.webp",
+    "src": "/cases/tang-magistrate/ffda00a41fadcdf0ca4c.webp",
+    "w": 1024
+   },
+   "broken": {
+    "faceY": 14.6,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/90f45387b6f4a0aadc8c.webp",
+    "src": "/cases/tang-magistrate/483f28aa9fe76f4eef46.webp",
+    "w": 1024
+   },
+   "guarded": {
+    "faceY": 14.6,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/cb56b289449fdfe68f6f.webp",
+    "src": "/cases/tang-magistrate/a6df0f7f21c0c2f35bbb.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 14.6,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/de7e396cba3140820f83.webp",
+    "src": "/cases/tang-magistrate/2eaee2bee75928c40751.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 14.6,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/dceb243684e2a4edd387.webp",
+    "src": "/cases/tang-magistrate/be8bdf2582fdb2597c9f.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 14.6,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/a3eb12549a7028567b93.webp",
+    "src": "/cases/tang-magistrate/cddbab945617501723c9.webp",
+    "w": 1024
+   },
+   "sorrow": {
+    "faceY": 14.6,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/7c44f994566e7430336f.webp",
+    "src": "/cases/tang-magistrate/5d333a55fedd7e49076d.webp",
+    "w": 1024
+   }
+  },
+  "ch_e": {
+   "angry": {
+    "faceY": 14.8,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/69684dc20dfbdc8d432b.webp",
+    "src": "/cases/tang-magistrate/dd565407af39f148905d.webp",
+    "w": 1024
+   },
+   "broken": {
+    "faceY": 14.8,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/2465e22587969fb563bc.webp",
+    "src": "/cases/tang-magistrate/805ce09328856c81bb66.webp",
+    "w": 1024
+   },
+   "guarded": {
+    "faceY": 14.8,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/635df7df58e309d66991.webp",
+    "src": "/cases/tang-magistrate/9a189640da7579d11867.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 14.8,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/f3ef6ed8c330d29f8a05.webp",
+    "src": "/cases/tang-magistrate/1ef1924b75157313de12.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 14.8,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/a83f6a9fa58ca2113433.webp",
+    "src": "/cases/tang-magistrate/ebb416744b7be02176b7.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 14.8,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/81101851463419fb7195.webp",
+    "src": "/cases/tang-magistrate/2c26ec19fb458854d049.webp",
+    "w": 1024
+   },
+   "sorrow": {
+    "faceY": 14.8,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/79ba6a3cf3ee1621bc31.webp",
+    "src": "/cases/tang-magistrate/8b174ae52bb7df2f9068.webp",
+    "w": 1024
+   }
+  },
+  "ch_z": {
+   "guarded": {
+    "faceY": 15.2,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/d6018aedd7fa81aa373d.webp",
+    "src": "/cases/tang-magistrate/d15fab653a2b2ad96386.webp",
+    "w": 1024
+   },
+   "neutral": {
+    "faceY": 15.2,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/8d2284301bf67dfb934a.webp",
+    "src": "/cases/tang-magistrate/0621cc0064e3926c3203.webp",
+    "w": 1024
+   },
+   "shock": {
+    "faceY": 15.2,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/dbf42ff59451801d67d3.webp",
+    "src": "/cases/tang-magistrate/867be448a233d408dcf4.webp",
+    "w": 1024
+   },
+   "smile": {
+    "faceY": 15.2,
+    "h": 1536,
+    "sm": "/cases/tang-magistrate/01c46c836080056cfc24.webp",
+    "src": "/cases/tang-magistrate/d390f50ad84347966930.webp",
+    "w": 1024
+   }
+  }
+ },
+ "victim": {
+  "focusX": 59,
+  "h": 1707,
+  "placeholder": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoUAA0APu1iqU2ppaOiMAgBMB2JQBdiP/wG0agdvnrePOvbAAD+5aAKa7io3Mgg20VaaDYumRBaFQ684Pj0+0vgbaBv9ifbmIpNFdsj2xHRXOjbuUjyoegAAAA=",
+  "sm": "/cases/tang-magistrate/801556ccef944aa4c0b0.webp",
+  "src": "/cases/tang-magistrate/d5bd006631b849612eca.webp",
+  "w": 2560
+ }
+}

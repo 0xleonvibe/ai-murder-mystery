@@ -1,0 +1,22 @@
+{
+  "suspects": 5,
+  "scenes": 7,
+  "hotspots": 34,
+  "evidence": 24,
+  "examinePoints": 10,
+  "topics": 43,
+  "statements": 28,
+  "contradictions": 10,
+  "contradictionsOnCulprit": 3,
+  "deductions": 8,
+  "showdownRounds": 4,
+  "endings": 4,
+  "truthBeats": 12,
+  "redteamIssues": 18,
+  "redteamFixed": 18,
+  "everySuspectHasContradiction": true,
+  "everyExclusionHasEvidence": true,
+  "noForbiddenSubstance": true,
+  "noForbiddenNames": true,
+  "allCluesReachableBeforeAccusation": true
+}

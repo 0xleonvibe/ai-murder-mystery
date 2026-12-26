@@ -1,0 +1,1199 @@
+{
+  "contradictions": [
+    {
+      "id": "ct_01",
+      "characterId": "ch_a",
+      "statementId": "st_02",
+      "cardIds": [
+        "ev_08",
+        "fa_05",
+        "ev_20",
+        "st_10"
+      ],
+      "requires": {
+        "all": [
+          "ev_08"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "emotion": "guarded",
+          "text": "灯眼下灭了，谁说入夜巡廊时也没点过？夜里穿廊大风吹灭了火头，碟里的油早熬干见底啦！"
+        },
+        {
+          "speaker": "detective",
+          "text": "油熬干了，白瓷碟底能不沾半点油星？再看这整根雪白新麻芯——点过火么？"
+        },
+        {
+          "speaker": "ch_a",
+          "emotion": "shock",
+          "text": "瞒、瞒不住了！下官袖里这把竹算筹，拨来拨去就抠这点穷账——每夜省半斤油折十九文钱，才打八月初起一直空挂着北灯啊！"
+        },
+        {
+          "speaker": "ch_a",
+          "emotion": "broken",
+          "text": "这本草纸小账下官全交，省油和私租官马都在上头，只求县尉莫把这点蝇头私利跟杀官大罪混一块儿判！"
+        },
+        {
+          "speaker": "ch_a",
+          "emotion": "sorrow",
+          "text": "可下官真没害人！二更后我溜去穿堂门边偷听马槽，倒拿耳朵听真了西廊北头有两记怪响……"
+        }
+      ],
+      "gives": {
+        "evidence": [
+          "ev_13"
+        ]
+      }
+    },
+    {
+      "id": "ct_02",
+      "characterId": "ch_e",
+      "statementId": "st_20",
+      "cardIds": [
+        "ev_10",
+        "ev_06"
+      ],
+      "requires": {
+        "all": [
+          "ev_10",
+          "ev_06"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "guarded",
+          "text": "堂上更烛许是迎风烧快了，雨夜石台返潮挂几滴水也不稀奇。老汉落槌手稳得很。"
+        },
+        {
+          "speaker": "detective",
+          "text": "那宿历上怎记着更烛烧到第五刻线才绝槌？滴嘴下卡的半寸湿麻线、台边压出湿圈的粗陶碗，也是返潮长出来的？"
+        },
+        {
+          "speaker": "ch_e",
+          "emotion": "shock",
+          "text": "……摸黑扯线手抖，留了断头。县尉要罚冲老汉来，秦小五挨上八十军棍，腿就废了！"
+        },
+        {
+          "speaker": "ch_e",
+          "emotion": "sorrow",
+          "text": "鼓架后藏着湿蓑衣和白杨铺木签，是我外甥小五的。那傻小子送冬衣迟了，老汉守了三十年鼓，头一回替这独苗偷了一刻。"
+        }
+      ],
+      "gives": {
+        "evidence": [
+          "ev_11"
+        ]
+      }
+    },
+    {
+      "id": "ct_03",
+      "characterId": "ch_d",
+      "statementId": "st_16",
+      "cardIds": [
+        "ev_04",
+        "ev_06",
+        "st_21",
+        "st_22"
+      ],
+      "requires": {
+        "all": [
+          "ev_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "emotion": "angry",
+          "text": "西廊檐下往日也停过别处纲车！单凭账上交接字或是泥地轮印，凭啥硬往我柒号书车头上赖！"
+        },
+        {
+          "speaker": "detective",
+          "text": "西廊深檐下陷着四个方坑，斜穿进东车棚的新右辙每滚一圈便印一道铁箍豁口——除了柒号车右轮，谁压得出来？"
+        },
+        {
+          "speaker": "ch_d",
+          "emotion": "shock",
+          "text": "连右轮豁口都量出来了……我认！酉初一刻验完销，我叫人把车倒贴在西廊外头；夜里是我独个儿推去东棚的！"
+        },
+        {
+          "speaker": "ch_d",
+          "emotion": "broken",
+          "text": "判官爷放话明早拆检车底，西廊外又迎着谯楼望火灯余光，我不敢在亮处撬底盘暗箱，才把车挪去东车棚背光处！"
+        },
+        {
+          "speaker": "ch_d",
+          "emotion": "sorrow",
+          "text": "轴箱里就塞了两匹没税蜀锦！压在底下的八十贯交引是我攒军饷替亲弟弟赎命的，求县尉明鉴，我挪车真没害人！"
+        }
+      ],
+      "gives": {
+        "evidence": [
+          "ev_12"
+        ]
+      }
+    },
+    {
+      "id": "ct_04",
+      "characterId": "ch_b",
+      "statementId": "st_07",
+      "cardIds": [
+        "ev_09",
+        "ev_16"
+      ],
+      "requires": {
+        "all": [
+          "ex_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "guarded",
+          "text": "第三间门底压张字纸、夹只红绸袋不稀奇，凭甚么咬定是我屋里那张草券？"
+        },
+        {
+          "speaker": "detective",
+          "text": "袋衬金线密绣「武」字。袋下折着的，正是题署「九月十四夜候印」、盖着武氏半印的唯一正本草券。"
+        },
+        {
+          "speaker": "ch_b",
+          "emotion": "angry",
+          "text": "……去便去了！我讨自家的血汗脚钱，哪点见不得人？命案一起，谁不怕叫官府拿去顶缸！"
+        },
+        {
+          "speaker": "ch_b",
+          "emotion": "sorrow",
+          "text": "我是揣着草券摸黑上过西廊北头，可连那扇门的门槛都没迈进去，反倒吃了顿闷骂把家底落那儿了！"
+        }
+      ]
+    },
+    {
+      "id": "ct_05",
+      "characterId": "ch_c",
+      "statementId": "st_11",
+      "cardIds": [
+        "ev_07"
+      ],
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "emotion": "guarded",
+          "text": "县尉莫非翻到了前几日的旧底册？"
+        },
+        {
+          "speaker": "detective",
+          "text": "页顶火签写明，暮鼓领页，限三更前十二行全录画押。第三行写到半句便停了笔，余下九行半全空，席旁炭盆更是冰凉！"
+        },
+        {
+          "speaker": "ch_c",
+          "emotion": "shock",
+          "text": "……三更惊变县尉进堂便封了书案，连炭灰冷热竟也逐一验过了。"
+        },
+        {
+          "speaker": "ch_c",
+          "emotion": "sorrow",
+          "text": "原只为遮掩一桩有碍考功的文书疏漏，才半途搁笔离席去了趟东耳房，并非存心欺瞒公堂。"
+        }
+      ]
+    },
+    {
+      "id": "ct_06",
+      "characterId": "ch_b",
+      "statementId": "st_08",
+      "cardIds": [
+        "ev_19"
+      ],
+      "requires": {
+        "all": [
+          "ev_19"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "angry",
+          "text": "我箱里搁根备用车辖算什么稀奇，您凭什么咬定这就是柒号车少的那根原配右辖？"
+        },
+        {
+          "speaker": "detective",
+          "text": "那这根完好的精钢辖打哪儿来的？平圆辖头砸着「度支纲车柒号右」，就压在你工具箱暗底的死契上。"
+        },
+        {
+          "speaker": "ch_b",
+          "emotion": "shock",
+          "text": "……连活板底下压的那张质宅死契也翻出来了？"
+        },
+        {
+          "speaker": "ch_b",
+          "emotion": "broken",
+          "text": "是我申正三刻上坡前换了旧裂铁辖！放他今夜渡河一走了之，月底死契到期，我二十号车夫连落脚的院子都没了！"
+        },
+        {
+          "speaker": "ch_b",
+          "emotion": "sorrow",
+          "text": "度支车件少一根要罚扣五十贯，这根真辖我原就留着明早讨完印装回原车交差，哪敢真毁了官车！"
+        }
+      ]
+    },
+    {
+      "id": "ct_07",
+      "characterId": "ch_a",
+      "statementId": "st_04",
+      "cardIds": [
+        "ev_14",
+        "fa_04"
+      ],
+      "requires": {
+        "all": [
+          "ev_14"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "emotion": "guarded",
+          "text": "初供画了押不假，下官当时寻思既进屋查过，总该留两枚鞋印……"
+        },
+        {
+          "speaker": "detective",
+          "text": "你供的是亲眼瞧见。真册房门背教支门撑木卡在三寸，整幅白麻纸干洁如雪，你瞧见的是哪两枚灰鞋印？"
+        },
+        {
+          "speaker": "ch_a",
+          "emotion": "shock",
+          "text": "……那两枚印，是下官怕担封库偷懒的处分，三更慌神往供单上瞎编的！"
+        },
+        {
+          "speaker": "ch_a",
+          "emotion": "broken",
+          "text": "下官该打！傍晚廊风吹得老骨头生疼，我一直缩在五步外头搓手，压根没迈进真册房门槛半步啊！"
+        }
+      ]
+    },
+    {
+      "id": "ct_08",
+      "characterId": "ch_d",
+      "statementId": "st_23",
+      "cardIds": [
+        "ev_03",
+        "fa_04",
+        "st_03",
+        "st_10",
+        "st_26"
+      ],
+      "requires": {
+        "all": [
+          "ex_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "emotion": "guarded",
+          "text": "两支白蜡是我卸完箱笼亲手插上铜烛台的！齐头雪白的新芯子，哪来过火！"
+        },
+        {
+          "speaker": "detective",
+          "text": "二更头几槌，那道门里已透着亮。再瞧烛盘，外支没点，里支却烧去了半寸，盘里还凝着笔直淌下的冷硬蜡泪！"
+        },
+        {
+          "speaker": "ch_d",
+          "emotion": "shock",
+          "text": "瞧我这猪脑子，光怕背上车厢失火的罪名胡乱赌咒！蜡泪笔直往下淌，准是我推车震倒它之前点亮过的！"
+        },
+        {
+          "speaker": "ch_d",
+          "emotion": "broken",
+          "text": "对了！夜里我摸去西廊外头蹲身拔后轮木柅，鼻子里真钻进过一股闷在厢里的焦蜡余味，那会儿光顾着躲灯光没细想！"
+        }
+      ]
+    },
+    {
+      "id": "ct_09",
+      "characterId": "ch_c",
+      "statementId": "st_14",
+      "cardIds": [
+        "ev_21"
+      ],
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "emotion": "guarded",
+          "text": "拿一卷旧工曹图纸来问下官？下官不过是个管过所文书的县主簿。"
+        },
+        {
+          "speaker": "detective",
+          "text": "卷尾署着「监修官平翊县主簿韩履端」，图侧红批更是你的亲笔：月台高二尺四寸，第三间辟平槛双门与度支书车舆底齐平。"
+        },
+        {
+          "speaker": "ch_c",
+          "emotion": "shock",
+          "text": "……丁未岁归档的墨线底图，县尉连这卷故纸都翻出来了。"
+        },
+        {
+          "speaker": "ch_c",
+          "emotion": "guarded",
+          "text": "不错，西廊二尺四寸平槛，确系韩某三年前监修所定。"
+        },
+        {
+          "speaker": "ch_c",
+          "emotion": "angry",
+          "text": "这纸上哪一笔写着杀人？！"
+        }
+      ]
+    },
+    {
+      "id": "ct_10",
+      "characterId": "ch_c",
+      "statementId": "st_28",
+      "cardIds": [
+        "ev_15",
+        "ev_23"
+      ],
+      "requires": {
+        "all": [
+          "ex_05"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "emotion": "angry",
+          "text": "有这个字号，又怎见得郑判官当场要拿人？"
+        },
+        {
+          "speaker": "detective",
+          "text": "护页上还压着字呢：已报溺亡漕丁孟大郎今春又领柒拾肆号过所，限经手官三更前具状！这也叫按例裁走？"
+        },
+        {
+          "speaker": "ch_c",
+          "emotion": "shock",
+          "text": "先批、后裁……难怪他落那支硬管竹笔时压得极重，竟透在了底下那层软麻护页上！"
+        },
+        {
+          "speaker": "ch_c",
+          "emotion": "broken",
+          "text": "……好一个步步留痕的郑判官。不错，他酉正核簿时，确曾拿孟大郎的名字逼韩某三更前具状。"
+        },
+        {
+          "speaker": "ch_c",
+          "emotion": "guarded",
+          "text": "可护页上几道白痕无墨无印，连郑判官的名姓都没落，递到州司法曹也定不了谁的死罪。"
+        }
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_05",
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "emotion": "smile",
+          "text": "这颗青泥封斗是暮鼓落槌时当众扣死的，泥干印深，前院的人打这道穿堂门可迈不过来！"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_06",
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "emotion": "neutral",
+          "text": "三更头一槌把下官惊出茶水间，见更烛火头刚烧到二十刻线便顺手签了字——得亏县尉前后脚进堂复核，不然谁信下官呐！"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_08",
+      "requires": {
+        "all": [
+          "ct_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "emotion": "sorrow",
+          "text": "下官再不敢贪那十九文灯油钱了……但求保住致仕布衣，离驿前我自掏私钱买满罐清油，把北廊点得彻夜通亮！"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_08",
+      "requires": {
+        "none": [
+          "ct_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "emotion": "guarded",
+          "text": "那盏八角纱灯正悬在风口上，夜雾湿气重，火头最不经吹……入夜下官确是按驿规巡过廊的！"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_14",
+      "requires": {
+        "all": [
+          "ct_07"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "emotion": "sorrow",
+          "text": "白日晾册那根支门撑木，收库前明明还兜在旧櫝侧面的麻环里，下官缩在五步外真没瞧清它是怎么落下来的。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_14",
+      "requires": {
+        "none": [
+          "ct_07"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "emotion": "shock",
+          "text": "邪门了！白麻纸上怎会空着没印？下官拨烂袖里的竹算筹也想不通——莫非下官鞋底拭得太净，走过去竟没沾灰？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_20",
+      "requires": {
+        "all": [
+          "ct_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "emotion": "broken",
+          "text": "三斤清油才值百十来文钱，全是下官一滴一滴从北灯抠出来贴补养老薄田的——县尉罚俸记过下官全认，可沾不上人命官司呀！"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_20",
+      "requires": {
+        "none": [
+          "ct_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "emotion": "guarded",
+          "text": "酉正下官是先把定额油倒进罐里记了一笔，可谁说戌初巡廊时没另取清油把北灯点上？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_02",
+      "requires": {
+        "all": [
+          "ct_06",
+          "ex_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "neutral",
+          "text": "行家搭眼就明白，精钢车辖扛得住万斤重压；这种外圈发黑、带陈年暗裂的熟铁条子，上驿门陡坡一颠就得折断。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_02",
+      "requires": {
+        "all": [
+          "ct_06"
+        ],
+        "none": [
+          "ex_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "sorrow",
+          "text": "申正三刻我换上留车的便是这根旧铁辖……但凡郑判官肯痛快落印，我犯得着使这险招么？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_02",
+      "requires": {
+        "all": [
+          "ex_02"
+        ],
+        "none": [
+          "ct_06"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "guarded",
+          "text": "左轮有字号，哪条行规说车队半道不能拿旧铁顶替右轮？单凭两截锈铁，怎证真辖在我这儿？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_02",
+      "requires": {
+        "none": [
+          "ex_02",
+          "ct_06"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "guarded",
+          "text": "颠了一路的铁车辖，上坡吃重断成两截有什么稀奇？县尉拎两截断铁冲我晃什么？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_09",
+      "requires": {
+        "all": [
+          "ct_04",
+          "ct_06"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "angry",
+          "text": "唯一正本的结算草券，叫左扇后探出的那只黑官靴踩脏了素背不说，红绸袋绦子还给木门底缝压扁了。毁了字据谁赔我？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_09",
+      "requires": {
+        "all": [
+          "ct_04"
+        ],
+        "none": [
+          "ct_06"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "angry",
+          "text": "红绸袋绦子给木门底缝压扁成这样，我那张唯一正本的半印草券也落在门外。印没讨着，倒把家底落那儿了！"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_09",
+      "requires": {
+        "all": [
+          "ex_04"
+        ],
+        "none": [
+          "ct_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "guarded",
+          "text": "有我的字号又怎样？您先问清这张券是干什么用的。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_09",
+      "requires": {
+        "none": [
+          "ct_04",
+          "ex_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "guarded",
+          "text": "茜红绸袋坊间多的是！底下折着的字据还没展平瞧清是谁家的吧？单晃只袋子唬不住我！"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_13",
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "neutral",
+          "text": "窦老驿丞穷得成天拨竹算筹，驿槽两匹闲马白嚼干草，我出两贯钱雇来拉几趟短脚，各混口饭吃，算不得伤天害理吧？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_19",
+      "requires": {
+        "all": [
+          "ct_06"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "sorrow",
+          "text": "车行三十辆大车、二十号车夫老小全指着这座祖宅院子吃饭。九月晦日死契压顶，我但凡有半条活路，也不敢动度支司的车辖。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_19",
+      "requires": {
+        "none": [
+          "ct_06"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "guarded",
+          "text": "您翻的是修车箱。哪根铁件有疑处，挑明了问！"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_03",
+      "requires": {
+        "all": [
+          "ct_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "shock",
+          "text": "就是这尊双枝黄铜烛台！昨晚我隔着三寸门缝往西北瞅，靠门那格红漆架中层亮着的，跟这底座花样一模一样！"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_03",
+      "requires": {
+        "none": [
+          "ct_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "emotion": "guarded",
+          "text": "度支司随车配的双枝黄铜烛台，底盘沉稳防颠；可县尉拿它问我一个管车轴的做甚？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_05",
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "emotion": "neutral",
+          "text": "青泥封斗干透便成死证：碎了接不回，重按必叠印。穿堂门既未开启，前院车棚之变自当先核前院。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_07",
+      "requires": {
+        "all": [
+          "ct_05"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "emotion": "guarded",
+          "text": "夜深搁笔去耳房补签公牍，至多算一桩考功小疵。九行半空白红格，写不出杀官之罪。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_07",
+      "requires": {
+        "none": [
+          "ct_05"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "emotion": "neutral",
+          "text": "纲目页上贴着火签。县尉要核差使，下官听问。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_01",
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "emotion": "neutral",
+          "text": "郑判官奉旨巡核竟遭横祸……好在初检录写得明白：册房与车前门两枚铜钥原封悬于腰间，后院库门整宿未开。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_16",
+      "requires": {
+        "all": [
+          "fa_07"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "emotion": "guarded",
+          "text": "便算这双缺角官靴夜里踏过第三间石槛、进过车厢，又能证谁动了手？没有行凶器物，州司岂能结案。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_16",
+      "requires": {
+        "none": [
+          "fa_07"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "emotion": "guarded",
+          "text": "几道干尘鞋纹就要拿人？谁穿的靴，哪一趟进，哪一趟退，县尉可曾逐一理清？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_15",
+      "requires": {
+        "all": [
+          "ct_10"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "emotion": "guarded",
+          "text": "护页上的无墨压痕当不得实据。州司定罪只认原纸官印；见不着那张存根原页，韩某名下便还是干净的。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_23",
+      "requires": {
+        "all": [
+          "ex_09"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "emotion": "guarded",
+          "text": "不过是炉灰底扒出的两片焦边残纸、半角标着「副」字的麻袋口。无头无尾，又非钤印官牒，凭灰烬能定死罪么？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_23",
+      "requires": {
+        "none": [
+          "ex_09"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "emotion": "guarded",
+          "text": "炭炉灰底几片焦残废纸与破袋角，里头字迹都未辨明，县尉便想拿灰烬断狱？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_22",
+      "requires": {
+        "all": [
+          "ex_08"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "emotion": "angry",
+          "text": "一把自铭青铜镇尺，本是文吏案头压卷之物！几缕绯丝、一星崩口，待升堂对质时看州司认不认这桩孤证！"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_22",
+      "requires": {
+        "none": [
+          "ex_08"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "emotion": "guarded",
+          "text": "文吏值庐里寻出一把压卷铜镇尺，何罪之有？县尉还未细看尺底尺棱，便急着指认凶器？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_01",
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "emotion": "sorrow",
+          "text": "车前门封签完好您验过！判官爷嘴硬心不黑，一路从没短过弟兄们半文口粮——这样的上官，我高阔下得去手害他？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_02",
+      "requires": {
+        "all": [
+          "ex_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "emotion": "angry",
+          "text": "怪道脆得很，竟是根没字印的旧黑铁！刚上驿门坡道就咔嚓断了，害我现削根枣木销子塞轴孔救急！"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_02",
+      "requires": {
+        "none": [
+          "ex_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "emotion": "guarded",
+          "text": "我只顾削枣木销塞轴孔，断下来的两截都收在辕袋里。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_04",
+      "requires": {
+        "all": [
+          "ct_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "emotion": "sorrow",
+          "text": "我服了齐小书佐那把鲁班尺！右木轮铁箍那处旧豁口每滚一圈啃个印，我想抵赖也赖不掉。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_04",
+      "requires": {
+        "none": [
+          "ct_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "emotion": "guarded",
+          "text": "这、这张泥辙拓图鬼画符似的！前院泥地里天天车来车往，凭啥咬定是今晚压出来的？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_12",
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "emotion": "broken",
+          "text": "两匹蜀锦没官，扒军职、挨板子，我全认！只求县尉明察，那八十贯交引是我攒了五年的血汗军饷，留我兄弟一条活路！"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_03",
+      "requires": {
+        "all": [
+          "ct_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "emotion": "neutral",
+          "text": "傍晚我打前门锁官卷，这尊双枝铜烛台还稳稳立在右壁靠尾口那格中层；准是夜里推车过泥道进东棚，给颠下来的。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_03",
+      "requires": {
+        "none": [
+          "ct_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "emotion": "guarded",
+          "text": "锁卷时还摆在右壁靠尾口中层，怎么翻倒的我可没见着。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_d",
+      "cardId": "ev_17",
+      "lines": [
+        {
+          "speaker": "ch_d",
+          "emotion": "neutral",
+          "text": "您瞧这图！大车轴比尾门底框矮一截；我踢开辕撑、拿浑身斤两压沉车辕起车，车尾准得朝上微翘着往西脱出檐口。"
+        },
+        {
+          "speaker": "ch_d",
+          "emotion": "shock",
+          "text": "好家伙，软杉木条给朝上刮出这么道翻毛短槽——可我傍晚锁官卷验签那会儿，那截缺齿铁舌明明缩在槽里没露头啊！"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_06",
+      "requires": {
+        "all": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "neutral",
+          "text": "刻寸红更烛点在无风大堂里，一寸四刻。火头不认情面，比老汉的铜漏还直。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_06",
+      "requires": {
+        "none": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "guarded",
+          "text": "更烛点在堂上，许是开门带风烧快了。老汉楼上那座铜漏，一滴没差。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_10",
+      "requires": {
+        "all": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "sorrow",
+          "text": "麻线引下的水全接在这只陶碗里，一滴没洒。亥正整碗倒回了受水壶。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_10",
+      "requires": {
+        "none": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "guarded",
+          "text": "阴雨天伤膝发酸，下不得快梯。石台边搁只喝水陶碗，不犯军规吧？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_11",
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "sorrow",
+          "text": "白杨铺离驿五里烂泥路，小五戌初才过铺。不替他压慢一刻，八十军棍打断腿，老汉没脸见九泉下的老姐姐。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_04",
+      "requires": {
+        "all": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "neutral",
+          "text": "就是这道斜辙。亥正刚倒完水，打东箭窗望见个魁梧汉子把车顺这儿推进了东棚。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_04",
+      "requires": {
+        "none": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "guarded",
+          "text": "东箭窗望得见这条泥道。您问的是哪一更？"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_12",
+      "requires": {
+        "all": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "smile",
+          "text": "敢情棚里笃、笃、笃三声是敲轴箱木楔。像极了边城钉棺材，害老汉白瘆了半宿。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_12",
+      "requires": {
+        "none": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "guarded",
+          "text": "车底暗箱里藏的物事，老汉守在谯楼二层，隔着夜色哪瞧得清。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_15",
+      "requires": {
+        "all": [
+          "ex_05"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "neutral",
+          "text": "渡口老纤夫都认得孟大郎，虎口一道深竹纤疤，水性极好。老汉早疑心他们一船人没淹死。"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_e",
+      "cardId": "ev_15",
+      "requires": {
+        "none": [
+          "ex_05"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "guarded",
+          "text": "官簿上的细字老汉眼花认不全。可动刀贴脊裁走一整页，下刀的人手够黑。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "style": "Late-1990s southern Chinese canal-town lantern shop on Lantern Festival dusk, built of weathered elm wood, hand-split bamboo, vermilion lacquer, double-layered cream silk, brushed brass and indigo-dyed cotton in warm tungsten amber, festive crimson and slate-blue twilight.",
+  "keyart": {
+    "prompt": "A six-sided vermilion-lacquered palace lantern with a flat mortised wooden top cap, plain unpatterned cream-white silk panels, and wide lotus-carved lower wooden eaves rests left-center on an aged elm table amid bamboo shavings, a slack hemp rope hanging behind it. Its open carved side door reveals an unlit glass bulb above a central spindle, three horizontal arms hanging small colored paper horses, and one pivoted brass lever arm tilted upward with an empty clip. Warm overhead tungsten light fades into a calm dark indigo right third."
+  },
+  "scenes": {
+    "sc_1": {
+      "prompt": "Late-1990s southern Chinese lantern shop front hall paved with bluestone slabs at eye level, empty of people. At front-left, a half-height carved wooden entrance opens its upper half to alley mist beside a tall left-wall counter leading to a rear indigo curtain. An aged elm table stands at center beneath a high fir beam with a brass pulley; a framed poster and five-step ladder under a high red plaque stand against the whitewashed right wall. Warm tungsten light meets cool twilight mist above a dark lower fifth.",
+      "objects": [
+        {
+          "id": "hs_101",
+          "look": "half-person-tall six-sided vermilion-lacquered palace lantern with five closed smooth cream-white silk panels and nothing protruding outside its wooden frame, wide lotus-carved lower base, closed six-sided low pyramidal wooden top cap, and open carved front-left door revealing inside its chamber an unlit bulb above a central spindle with three short inner spokes hanging small colored paper horses inside and one inner brass arm tilted upward inside to an empty flat spring clip, beside two porcelain teacups and a wet circular tray ring on the table's left corner",
+          "where": "center midground, resting squarely on top of the aged elm eight-immortals table above bluestone floor tiles"
+        },
+        {
+          "id": "hs_102",
+          "look": "dark brown wood-framed glass poster showing a vintage color photograph of the plain-white-silk six-sided palace lantern, a close-up inset of a gilded bronze running horse ornament, blurred diagram blocks, and a flat cream paper inspection slip pasted without rivets at the lower frame corner with no readable text",
+          "where": "right-center midground on the solid whitewashed right wall at eye level, clearly left of the wooden A-frame ladder"
+        },
+        {
+          "id": "hs_103",
+          "look": "half-height carved wooden shop entrance with closed lower panels, misty alley steam outside the open upper half, and a small narrow wooden-framed shoe mirror hung very low near ankle height on the inner lower doorframe tilted slightly downward toward the floor, directly adjoining the tall elm accounting counter with a thirteen-rod wooden abacus and paper slips with no readable text",
+          "where": "left midground from the front-left entrance post along the left wall counter, kept above the lowest fifth"
+        },
+        {
+          "id": "hs_104",
+          "look": "open-backed aged fir A-frame stepladder with five flat horizontal step treads and open air between the steps with no backboard, standing beneath a high red-and-gold plaque with no readable text whose left red silk ribbon hangs down while the right nail keeps only torn red threads; lying flat on the horizontal upper surface of the middle third step tread are a faint dusty half-shoe scuff and a tiny bean-green jade pendant caught on the step edge",
+          "where": "far right midground against the right wall, visibly nearly three meters away from the central table and ceiling pulley"
+        },
+        {
+          "id": "hs_105",
+          "look": "brass pulley mounted on the high central ceiling beam directly above the central table, with a thick hemp rope routed to the wooden post beside the left counter and hanging unhooked and slack with a deep double-knot crease next to an iron hook, above the dust-covered closed six-sided low pyramidal mortised wooden top cap of the palace lantern",
+          "where": "upper-center ceiling beam spanning across to the upper-left wooden post right beside the counter abacus"
+        }
+      ]
+    },
+    "sc_2": {
+      "prompt": "Quiet back-room lantern workshop at eye level just inside a lifted indigo-and-white printed cloth curtain, empty of people. On the left under a side window sits a wide pasting table with a locked front drawer and dark grey felt mat; on the right against the wall stands an elm metalworking bench with a small iron anvil; bamboo frames stand in the left rear, and double white-papered lattice doors close the center rear. Warm bulb glow meets cool dusk window light above a shadowed floor.",
+      "objects": [
+        {
+          "id": "hs_201",
+          "look": "stack of crisp crimson Xuan paper sheets beside open black iron scissors, several freshly cut curved red paper trimmings, a crusted ceramic bowl of white paste, and flat-nose iron hole-punch pliers holding a tiny oval red paper core",
+          "where": "left midground, near the front-left corner of the wide pasting table"
+        },
+        {
+          "id": "hs_202",
+          "look": "small locked wooden drawer set into the front apron of the pasting table with a tiny smudge of fresh red seal ink on its wooden seam, while on the tabletop above it the lower-right corner of the dark grey worn felt mat is slightly arched up to reveal only a small blank corner of crisp white paper with no stamp visible and no readable text",
+          "where": "center-left midground, spanning the center of the pasting table surface and the locked drawer directly beneath its front edge"
+        },
+        {
+          "id": "hs_203",
+          "look": "empty shoulder-high wooden peg post beside the bench, small copper hammer, fine needle files dusted with bright yellow brass filings, an open wooden tool box fitted with a one-inch square metal latch, and lying flat on the tabletop a folded thick buff chamois leather pad beside a tiny thumbnail-sized U-shaped brass clip blank lying flat on its side with one leg noticeably shorter than the other",
+          "where": "right midground, arranged clearly on top of the elm metalworking bench"
+        },
+        {
+          "id": "hs_204",
+          "look": "one-foot-square jujube-red hardwood craftsman box resting on the raised wooden cross-stretcher shelf under the workbench, secured by a freshly polished flat-bellied small brass padlock and carved decorative marks with no readable text",
+          "where": "right lower-midground on the elevated stretcher shelf beneath the metalworking bench, kept above the lowest fifth"
+        },
+        {
+          "id": "hs_205",
+          "look": "double fir lattice doors papered on the upper half with white cotton paper showing two coin-sized old triangular tears on the left panes, fitted on the inside with a simple sliding wooden bar latch and no iron lock",
+          "where": "center background, set into the rear wall between the bamboo frame rack and the metalworking bench"
+        }
+      ]
+    },
+    "sc_3": {
+      "prompt": "Enclosed winter stone-paved skywell courtyard walled in on all four sides by high whitewashed horse-head walls and closed corridor lattice windows with no street opening or overhanging blossoms, viewed at eye level from the workshop doorway, empty of people. A single-leaf camphor back door stands centered at rear; bamboo racks of silk tassels line the left eaves, while a stone wash trough, bamboo waste basket, and open camphor chest sit on the right. Cool slate-blue twilight meets warm indoor glow above a calm dark lower fifth.",
+      "objects": [
+        {
+          "id": "hs_301",
+          "look": "narrow single-leaf solid camphor-wood back door with one continuous wood face and no center split, hinged on the left; on its right opening edge, a rusted-shut iron hasp and padlock bridges horizontally from the wooden door onto the right doorframe, and below the lock one wide unbroken crimson warrior door-god print is pasted half onto the brown wooden door and half across the right doorframe onto the whitewashed wall, sealing the right seam flat with no creases, tears, or readable text",
+          "where": "center background, set flush into the solid rear whitewashed courtyard wall"
+        },
+        {
+          "id": "hs_302",
+          "look": "waist-high coarse woven bamboo waste basket filled with dry pale bamboo shavings and splints, the top shavings pressed into a shallow central hollow with a tiny hint of crumpled crimson paper barely visible deep through the lower weave",
+          "where": "center-right midground, standing on the stone paving beside the base of the bluestone wash trough"
+        },
+        {
+          "id": "hs_303",
+          "look": "shallow carved bluestone wash trough drained of standing water with only a wet splash of dark green tea leaves steaming faintly on its damp stone bottom, a round flat-bottomed hammered red-copper tea tray with two low curved side handles resting on the wide stone rim, and a half-wet dark blue cloth oversleeve draped across one side handle",
+          "where": "far right midground, positioned beneath the enclosed right corridor eaves"
+        },
+        {
+          "id": "hs_304",
+          "look": "four-walled rectangular camphor-wood parade carrying chest with intact wooden front and side panels set on raised skids with its hinged lid wide open, its red silk protective cushion lifted and pushed aside at one end to expose the bare empty wooden bottom and two tiny withered brown leaves",
+          "where": "right-center midground on a raised veranda stone step, clearly separated from the basket and above the lowest fifth"
+        },
+        {
+          "id": "hs_305",
+          "look": "two rows of bamboo poles under the covered corridor densely hung with long red and yellow silk lantern tassels, partially screening faint narrow shoe-dust scuffs on the bluestone behind them",
+          "where": "left midground, running along the left wooden corridor eaves"
+        }
+      ]
+    }
+  },
+  "characters": {
+    "ch_a": {
+      "prompt": "Young Chinese woman, age twenty-four, petite nimble build, round face with bright almond eyes, high ponytail tied with a crimson silk lantern tassel. Wearing a late-1990s ginger-yellow corduroy short jacket over a white turtleneck and dark blue jeans, a black pager with a silver chain on her left belt with no readable text, a tiny red ink smudge on her right index fingertip, tucking a thirteen-rod wooden abacus under her left arm. Cool dusk key light and warm lantern rim light.",
+      "expressions": {
+        "smile": "lively crooked grin with crinkled bright eyes and slightly raised chin, playful street-smart confidence",
+        "guarded": "lips pressed tight to one side, eyebrows drawn together, eyes darting sideways with defensive alertness and slight tension in shoulders",
+        "angry": "chin tilted up sharply, flared nostrils, narrowed indignant eyes and taut jaw ready to talk back",
+        "sorrow": "brows knitted upward in anxious worry, biting her lower lip softly, shoulders slightly hunched inward",
+        "shock": "eyes wide open, eyebrows shot high, mouth parted in a caught-red-handed gasp with stiffened neck",
+        "broken": "cheeks flushed sheepishly, eyes squeezed half-shut in embarrassed surrender, shoulders drooping as her bravado melts"
+      }
+    },
+    "ch_b": {
+      "prompt": "Young Chinese man, age twenty-nine, broad-shouldered stocky craftsman build, honest square face with thick eyebrows, short buzz-cut hair, large calloused hands. Wearing a dark navy coarse cotton stand-collar jacket and grey canvas multi-pocket workshop apron, a dark blue cloth oversleeve on his left forearm while his right forearm is bare, and a small polished flat brass key hanging at his waist, standing solid with slightly lowered chin. Cool twilight key light from the left and warm tungsten rim light.",
+      "expressions": {
+        "smile": "quiet modest half-smile with softened eyes and relaxed brow, reserved warmth of an honest artisan",
+        "guarded": "gaze lowered slightly beneath knitted thick brows, lips pressed into a stubborn flat line, subtle stiffness in neck and shoulders",
+        "angry": "jaw clenched square, deep vertical furrow between heavy brows, steady earnest glare without theatrics",
+        "sorrow": "eyes heavy and glistening with quiet guilt, inner brows drawn up, head bowed slightly with tight throat",
+        "shock": "eyes widening abruptly, breath caught with parted lips and sudden rigid tension across neck and broad shoulders",
+        "broken": "reddened eyes cast downward, jaw trembling slightly in silent remorse, broad shoulders visibly slumped forward"
+      }
+    },
+    "ch_c": {
+      "prompt": "Middle-aged Chinese man, age forty-eight, slightly plump merchant build, rounded face with neat handlebar mustache tips and round tortoiseshell eyeglasses, chin tilted slightly up. Wearing a dark plum silk-brocade padded waistcoat over a cream shirt with the left chest pocket visibly bulging in a soft lump, holding a closed speckled-bamboo folding fan with a tiny snapped red thread stub in the tassel hole at its handle end. Cool evening key light from the left and warm lantern rim light.",
+      "expressions": {
+        "smile": "smug self-satisfied grin under raised mustache tips, eyes squinting proudly behind round glasses",
+        "guarded": "chin pulled back stiffly, peering warily over the top rim of his glasses with pursed pompous lips and tense shoulders",
+        "angry": "cheeks puffed and flushed, mustache bristling upward, eyebrows arched high in offended bluster",
+        "sorrow": "corners of mouth pulled way down beneath drooping mustache, pitifully wrinkled brow and deflated posture in the neck",
+        "shock": "mouth dropping open in an O shape, eyes popping wide behind round lenses, neck jolted back in panic",
+        "broken": "face flushed deep crimson in mortification, eyes squeezed shut in a wince, shoulders shrinking inward to hide his embarrassment"
+      }
+    },
+    "ch_z": {
+      "prompt": "Young Chinese woman, age twenty-two, slender agile build, oval face with sparkling eyes, chin-length bob haircut pinned on one side with a small red hair clip. Wearing forest-green wool overalls over a cream chunky-knit sweater, a worn brown leather satchel strapped across her chest with a polished brass magnifying glass hanging from a leather loop, poised lightly at rest. Cool dusk key light from the left and warm amber rim light.",
+      "expressions": {
+        "smile": "bright cheeky grin with sparkling eyes and a knowing tilt of the eyebrows",
+        "guarded": "one eyebrow raised skeptically, lips pursed in sharp focused scrutiny",
+        "shock": "eyes round and bright with sudden discovery, mouth open in an excited gasp"
+      }
+    }
+  },
+  "victim": {
+    "prompt": "Sixty-two-year-old Chinese master lantern artisan in a dignified bust portrait, lean upright build, short grey-white crew-cut hair, freshly clean-shaven chin, weathered face with stern thick brows and sharp proud eyes. Wearing a crisp new dark crimson brocade Tang-style festive jacket with traditional knotted cloth buttons, one wiry hand resting near the stem of a polished brass dry-tobacco pipe with an empty clean bowl. Warm amber lantern light from the left sculpts his cheekbones against a quiet dark shadow backdrop."
+  },
+  "evidence": {
+    "ev_01": {
+      "prompt": "A six-sided vermilion-lacquered palace lantern with a closed low pyramidal wooden top cap, five smooth cream-white silk panels with nothing protruding outside, lotus-carved lower base, and open carved door. Entirely inside around a central spindle under an unlit bulb and brass hood, three horizontal inner spokes hang small colored paper horses while one pivoted inner brass arm, with a brass bead bound directly onto its short tail bar, tilts upward inside to a closed flat brass spring clip biting a tiny scorched-edge red paper speck. Warm directional light."
+    },
+    "ev_02": {
+      "prompt": "A vintage dark-brown wood-framed glass poster in three-quarter view from slightly above, with an aged sheet showing a color photo of a plain-white-silk six-sided palace lantern whose open door reveals a hanging gilded bronze horse, plus a large close-up photo of the gilded bronze running horse showing its top circular ring worn into a deep crescent notch along its left outer rim, leaving only a thin metal thread. Blurred text blocks and a glued cream paper slip without rivets sit below with no readable text. Soft angled light."
+    },
+    "ev_03": {
+      "prompt": "A thumb-sized flat bean-green jade fan pendant viewed at a three-quarter angle from slightly above, carved with shallow bamboo-joint ribs on the translucent front surface and fine gilded decorative seal grooves with no readable text along a slightly tilted back edge, topped by a freshly snapped crimson silk cord with frayed fibers and a damp smudge of black ink near the break. Soft directional light brings out the cool jade translucency, frayed silk threads and wet ink gloss."
+    },
+    "ev_04": {
+      "prompt": "A single sheet of crisp white woodfree form paper viewed three-quarters from above, printed with neat table borders and blurred layout bars with no readable text. Blurred illegible blue ballpoint strokes appear on a middle row, while a lower-right illegible blue ballpoint line stops abruptly at the upper edge of a thick glossy wet bright-red square seal stamp with no readable text, its tail blotted under solid unbroken red paste with zero blue lines crossing over the stamp. Soft raking light."
+    },
+    "ev_05": {
+      "prompt": "A pair of worn black-iron flat-nose hole-punch pliers resting beside five freshly snipped curved trimmings of crisp crimson Xuan paper in a three-quarter view from slightly above, the paper scraps showing clean arc scissor cuts that form no recognizable figure while a tiny freshly punched flat-oval red paper core sits wedged inside the iron punch slot. Soft directional workshop light accents the oiled dark metal edges and bright red paper fibers."
+    },
+    "ev_06": {
+      "prompt": "A palm-sized folded buff-yellow chamois leather pad partly opened beside a miniature U-shaped bright brass clip viewed three-quarters from above, no readable text. The clip has one leg visibly shorter and one long plus two short fine grooves across its outer curved spine. The inner suede shows a pressed impression of a horse foreleg, saddle, and unbroken left-notched top ring whose outer upper rim is snugly wrapped inside a wider grooved U-collar mark, dusted only with fine powdery brass specks and no broken chunks. Soft directional light."
+    },
+    "ev_07": {
+      "prompt": "A palm-sized single-layer head-raised running horse silhouette cut from crimson Xuan paper, crumpled and smoothed flat with crisscrossing creases and a faint damp water stain on one outer fold, viewed three-quarters from above. Dry light-brown heat scorching appears only on the pointed ear tips, whereas a small flat-oval punched hanging hole on a tab atop the head crown behind the ears is completely unscorched, broken open by a fresh bright-crimson ragged tear with fine pulled white-core paper fibers and zero brown charring at the tear. Soft directional light."
+    },
+    "ev_08": {
+      "prompt": "A round flat-bottomed hammered red-copper tea tray with two low curved side handles and a few wet green tea leaves clinging to its surface, paired with a half-damp dark blue coarse cotton forearm oversleeve draped across one handle viewed three-quarters from above, showing tiny white thread stitch marks and a tiny fleck of crimson paper fiber inside the wet cuff rim with no readable text, plus fine bright yellow brass filings caught in the wet outer cloth weave. Soft directional light glints off wet copper and brass."
+    }
+  },
+  "endings": {
+    "perfect": {
+      "prompt": "Late-1990s southern Chinese canal alley on Lantern Festival evening: seen full-length from head to black cloth shoes walking on bluestone in the upper two-thirds, a stocky buzz-cut young craftsman in a dark navy stand-collar jacket, grey apron, and dark trousers leads a joyful waist-drum troupe, holding a wooden pole suspending a glowing six-sided cream-silk palace lantern with lotus-carved lower eaves and an ink-black horse silhouette gliding level across its screen, passing an elderly woman's steaming tangyuan stall under bare winter trees. Warm lantern gold meets twilight roofs over dark foreground stones."
+    },
+    "solved": {
+      "prompt": "Misty late-1990s southern Chinese water-town stone lane at nightfall where a short-grey-haired older master in a dark crimson Tang jacket and modern dark trousers ahead and a stocky buzz-cut young craftsman in a dark navy jacket and trousers behind hurry forward carrying on a wooden pole a glowing six-sided cream-silk palace lantern with lotus-carved eaves toward a drum procession crossing an arched bridge ahead. Warm amber lantern light and soup-stall steam cut through cool indigo evening shadow above a calm dark lower third."
+    },
+    "wrong": {
+      "prompt": "Quiet late-1990s lantern shop front hall viewed through the open half-height carved wooden entrance as distant festival lanterns fade down the misty bluestone alley, empty of people. On the central elm table sits the six-sided vermilion palace lantern with plain cream-white silk panels and lotus-carved lower eaves, completely unlit with its carved side door standing open to show an empty upward-tilted brass clip, a wooden pole leaning unused against the wall. Cool slate-blue dusk outweighs dim indoor tungsten light above a dark lower third."
+    },
+    "cold": {
+      "prompt": "Empty bluestone entrance of an old water-town lantern shop at late dusk with half-open carved wooden shutters, an unmoving six-sided white-silk palace lantern resting with its side door still ajar on the dim elm table inside while a lone alley sweet-dumpling stall extinguishes its stove mist across the narrow street. Cool twilight blue shadows outweigh the fading warm indoor bulb above a dark calm lower third."
+    }
+  }
+}

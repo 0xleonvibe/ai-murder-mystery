@@ -1,0 +1,644 @@
+{
+  "contradictions": [
+    {
+      "id": "ct_01",
+      "characterId": "ch_c",
+      "statementId": "st_08",
+      "cardIds": [
+        "ev_03"
+      ],
+      "requires": {
+        "all": [
+          "ex_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "detective",
+          "text": "梯上玉坠刻着「集古斋」，沾墨断丝正配您扇柄残线——夏姑娘见您往匾下走，马甲袋里揣的，是匾下少的那条红绸吧？"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "轻点！「功成身退」写成了「身褪」！新绸的墨蹭了扇绦，老秦一出门我就去门槛晾绸；上梯扯旧绸又勾断绦子，一慌全塞兜里了！",
+          "emotion": "broken"
+        },
+        {
+          "speaker": "detective",
+          "text": "木梯离宫灯两米八远，您踩上第二阶时，眼睛正好跟梁上的灯屏一般高吧？"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "坐桌边仰头看，底下宽莲花挑檐挡住下沿，灯座漏光又晃眼；可站上第二阶避开了底光，就见头马影涨大发虚——",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "踩上木梯第二阶正越过灯底挑檐，我平着眼望去，头马影比其余三匹飘高一截，马肚里还透着一层暖红！",
+          "emotion": "neutral",
+          "records": "st_09"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_09"
+        ]
+      }
+    },
+    {
+      "id": "ct_02",
+      "characterId": "ch_a",
+      "statementId": "st_02",
+      "cardIds": [
+        "ev_04"
+      ],
+      "requires": {
+        "all": [
+          "ex_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "后坊抽屉钥匙是在我兜里，可那张参评表是我前两天填好盖了章、早压在毡垫底下的——凭啥算我今天进去过？",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "detective",
+          "text": "早盖好的？「天灯记」红章可正压在今天五点二十刚接的省展办寻呼复电号码上——锁店章的抽屉边，还蹭着湿印泥呢。"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "嘘，是我偷盖的，可别嚷给我舅听！刚盖完听见门帘脚步响，我忙把表塞进毡垫下，拔闩缩到院里晾穗架后头去了。",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "隔着破窗纸，我瞧见有人在后坊金工台前忙活、还往台肚下动了锁！你们去院里穗子架后站一站，再回金工台细瞅就明白了。",
+          "emotion": "neutral"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "等后坊没人了我才摸回屋，偏赶上前堂马老板喊看茶，慌得我随手扣上内院木闩就溜回账台了。",
+          "emotion": "guarded"
+        }
+      ],
+      "gives": {
+        "scenes": [
+          "sc_3"
+        ]
+      }
+    },
+    {
+      "id": "ct_03",
+      "characterId": "ch_b",
+      "statementId": "st_05",
+      "cardIds": [
+        "ev_08",
+        "fa_02",
+        "st_03"
+      ],
+      "requires": {
+        "all": [
+          "tp_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "我在前堂后坊来回拾掇，好端端跨进天井干啥？",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "detective",
+          "text": "明珠掀帘亲眼见你托盘拔闩！石槽边盘上那只成对套袖还嵌着新铜末——你到底戴它干了什么、又去院里藏什么？"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "……明珠那会儿就掀帘瞧见了？翻找时茶盅碰歪在盘里，温茶泼湿手腕，我才挪开茶盅端去倒掉。",
+          "emotion": "broken"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "升灯前我戴着这只套袖在金工台锉过小扣；落灯喊空乱起来后，我端盘进院泼茶，湿套袖就撸在盘边。",
+          "emotion": "guarded",
+          "records": "st_06"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "我顺手掀开挑箱软垫瞄了一眼也是空的，听明珠隔门催，就扣上闩出来了。",
+          "emotion": "guarded"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_06"
+        ]
+      }
+    }
+  ],
+  "reactions": [
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_01",
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "擦得锃亮的百骏灯，天灯记三代就指着这件看家货挑头阵呢，怎临出巷空了一号夹子？",
+          "emotion": "sorrow"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "今儿要是误了起灯，我舅这辈子攒的老脸可就全赔光了！",
+          "emotion": "angry"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_04",
+      "requires": {
+        "all": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "祖宗哎快收起来！红印泥还湿着呢，蹭你一手叫我舅瞥见，我今晚就得抱着算盘睡巷口！",
+          "emotion": "sorrow"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "满大街塑料电池灯有什么稀罕？我就想让省城人开开眼，瞧瞧鲤鱼巷的真金骢马怎么跑！",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_04",
+      "requires": {
+        "none": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "哎，谁让你掀后坊毡垫的！省城办花灯展又没错，我前两天填张表备着还犯法呀？",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "再说了，填张报名表跟头马不见了是两本账，你少往我身上扯！",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_02",
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "这框老图谱挂足十年了！我舅去年往框角贴张签子堵人嘴，说今晚走完就把头马永久封箱，连外借参评都免谈！",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "这么精神的老手艺锁进樟木箱里落灰，换你你不替它冤得慌？",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_05",
+      "requires": {
+        "all": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "我从穗子缝里望出去，正见大师兄把黑铁剪子搁在靠窗那角。敢情这几弯碎边是他裁剩的！",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "扁嘴钳里还嵌着纸芯……窗格偏挡着他手底下，到底裁了个啥？",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_05",
+      "requires": {
+        "none": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "糊灯台平时归我管不假，可今儿下午我没动过冲孔钳，更没裁出这几弯红熟宣纸碎边！",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "手头那点零售账还核不过来呢，哪有闲工夫剪红纸挂件！",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_03",
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "哟，梯子木刺上勾着枚豆绿翡翠坠子？我们这花灯铺里，可养不出这号富贵玩意儿。",
+          "emotion": "smile"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "马老板手里那把折扇，扇柄穿孔不还晃着半截暗红断线嘛！",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_06",
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "我手头只管算盘和彩穗——金工台上的锉刀铜活，向来是大师兄的地盘。",
+          "emotion": "neutral"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "平时扎大灯架哪用得上这细活？比起木匣方铁扣，这枚小黄铜扣坯锉得也太精细了！",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_07",
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "呀，大红熟宣纸裁的奔马！怪不得糊灯台案角只撇下那几弯弧形碎纸边！",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "这两只耳朵怎么烤成这样了？我那糊灯台上可没火。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_08",
+      "requires": {
+        "none": [
+          "tp_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "这圈白线针脚我认得——入冬大师兄右手套袖磨松了，还是我替他收紧的。前堂的茶盘怎也落到石槽边了？",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "喊丢那阵我就掀开后坊帘角盯梢呢！想知道谁端盘进的院，先答应替我瞒住那张表，咱们再细聊。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_a",
+      "cardId": "ev_08",
+      "requires": {
+        "all": [
+          "tp_04"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_a",
+          "text": "这圈白线针脚我也认得——入冬大师兄右手套袖磨松了，还是我拿粗白线替他收紧的。",
+          "emotion": "neutral"
+        },
+        {
+          "speaker": "ch_a",
+          "text": "连我替他收过口的套袖都搭在茶盘把上了，看他还怎么赖没端盘进过院！",
+          "emotion": "shock"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_01",
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "三根副臂定死，只一号主臂走活轴，尾端铜珠缠在四钱格压平秤——前头空了，自然翘起。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_02",
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "十年前拍这张照时，头马顶上那圈挂鼻就已经磨出缺口了……",
+          "emotion": "sorrow"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "老物件跟老手艺人一个样，看着硬朗，骨子里脆。师父嘴上越硬，越不许旁人说它老了。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_05",
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "糊灯台常年搁着红熟宣和冲孔钳，扎小挂件都用它。几条边角碎纸，不值当问。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_06",
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "这枚小铜扣坯是前两天弯的，刚才升灯前想趁空给杂件匣修锉一下，一上手才发觉卡脚短了半分废了。",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "厚鹿皮垫擦层薄蜡，是干细活防滑消音的老法子。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_08",
+      "requires": {
+        "all": [
+          "ct_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "袖口让洒进盘里的温茶泼湿了，才撸下来搭在盘把上。外头那点亮黄铜末，是锉小扣坯蹭的。",
+          "emotion": "sorrow"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_08",
+      "requires": {
+        "none": [
+          "ct_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "那只套袖我早搁后坊了……怎搭在石槽边的茶盘上？",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "铺里不止我一个人，没谁亲眼见我端盘跨过那道门，光凭这东西算不到我头上。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_07",
+      "requires": {
+        "none": [
+          "ct_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "这匹红纸马……你打哪儿翻出来的？",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "铺里常裁宣纸试样，翻出一张废纸，跟我有什么相干。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "ev_07",
+      "requires": {
+        "all": [
+          "ct_03"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "这匹红纸马……别扬那么高，师父还在外头！",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "我去石槽泼完剩茶就出来了，废料篓里的东西，我不晓得。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_b",
+      "cardId": "st_03",
+      "lines": [
+        {
+          "speaker": "ch_b",
+          "text": "明珠那会儿竟在院里？怪不得我进后坊时，方格木门没插闩……",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_b",
+          "text": "我在金工台拾掇自家铜活、锁自己的私箱，没犯铺子规矩。",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_01",
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "一盏六角走马灯，最金贵的就是那匹清代锤揲鎏金头马；如今正主儿没了影，空剩副骨架喽！",
+          "emotion": "neutral"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "少拿眼角扫我！我老马再眼热老货，也干不出撬老街坊灯门的龌龊事！",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_02",
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "瞧见图谱写的没？纯铜胎锤揲鎏金，足有四钱重，迎着光一点亮儿都不透的开门老货！",
+          "emotion": "smile"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "前两天我都加到八百块现钱了，老秦倒好，举着铜烟杆硬把我撵出了门槛！",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_03",
+      "requires": {
+        "all": [
+          "ct_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "快还我收好！就为遮那一个衣字旁，崩断我这根老红丝扇绦，回头还得重穿坠子，亏血本了！",
+          "emotion": "sorrow"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "高抬贵口啊——「功成身褪」这四个字要是传进巷口茶馆，我老马往后只能半夜戴墨镜开门了！",
+          "emotion": "smile"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_03",
+      "requires": {
+        "none": [
+          "ct_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "咳，水头也就凑合的豆绿小坠子……你搁我眼皮底下晃悠什么？",
+          "emotion": "guarded"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "街面上戴扇坠子的多了去，没名没姓的，少往体面人身上扯！",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_04",
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "哟，省城花灯博览会参评表？右下角这方红章，老秦点过头没有？",
+          "emotion": "smile"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "老秦那古板脾气最烦评奖花架子，准是明珠那丫头先斩后奏，叫他瞥见非吹胡子不可！",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_07",
+      "requires": {
+        "all": [
+          "ct_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "借我对着亮瞧瞧……啧，单层大红熟宣纸，迎着亮儿果然透出一层暖红！",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "刀工倒利索，可惜头顶这扁挂眼让人硬扯豁喽。",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_07",
+      "requires": {
+        "none": [
+          "ct_01"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "奇了！三匹副马才是彩纸小件，谁裁了这么大一匹红宣纸奔马？瞧这双耳尖，还烘黄了！",
+          "emotion": "shock"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "怪不得那影子……咳！我是说我坐八仙桌边品茶，仰着头哪留神灯屏里这些闲事！",
+          "emotion": "guarded"
+        }
+      ]
+    },
+    {
+      "characterId": "ch_c",
+      "cardId": "ev_08",
+      "lines": [
+        {
+          "speaker": "ch_c",
+          "text": "前堂的茶盘怎搁去后头了？这只深蓝粗布套袖湿了半边，哪位干活撸下来的？",
+          "emotion": "neutral"
+        },
+        {
+          "speaker": "ch_c",
+          "text": "再瞧外头布纹里这几星亮黄新铜末子，刚落上的吧？里头还粘着红纸毛呢！",
+          "emotion": "guarded"
+        }
+      ]
+    }
+  ]
+}

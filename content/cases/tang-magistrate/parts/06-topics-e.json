@@ -1,0 +1,337 @@
+{
+  "topics": [
+    {
+      "id": "tp_21",
+      "characterId": "ch_e",
+      "label": "铜漏与更鼓准度",
+      "question": "镇津谯楼掌着全关夜禁更次。昨晚暮鼓、二更、三更，时辰可都准？",
+      "keywords": [
+        "铜漏",
+        "滴漏",
+        "平水壶",
+        "滴嘴",
+        "准度",
+        "快慢",
+        "引水线"
+      ],
+      "act": 1,
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "guarded",
+          "text": "守了三十年漏。铜滴嘴日日擦，水是一滴一滴落的。"
+        },
+        {
+          "speaker": "ch_e",
+          "emotion": "guarded",
+          "text": "暮鼓末槌正落戌初，合堂上更烛第四刻线。老汉的铜漏没慢，滴嘴上也没搭过线。",
+          "records": "st_20"
+        },
+        {
+          "speaker": "ch_z",
+          "emotion": "smile",
+          "text": "县尉，桑老汉嘴上答得稳当，左手倒一直按在伤膝盖上。"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_20"
+        ]
+      }
+    },
+    {
+      "id": "tp_22",
+      "characterId": "ch_e",
+      "label": "暮鼓封门车位",
+      "question": "暮鼓三百杵敲完封门时，你从谯楼上往驿院里看了没有？书车停在哪儿？",
+      "keywords": [
+        "封门",
+        "收槌",
+        "车停哪",
+        "深檐",
+        "南大门",
+        "栓死",
+        "暮鼓后"
+      ],
+      "act": 1,
+      "requires": {
+        "any": [
+          "hs_401",
+          "hs_105"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "neutral",
+          "text": "鼓歇验门是谯楼军例。老汉这双眼睛还没花。"
+        },
+        {
+          "speaker": "ch_e",
+          "emotion": "neutral",
+          "text": "收起鼓槌踱去东箭窗往下望。驿南大门已栓死，那辆黑漆书车正停在西廊外深檐底下。",
+          "records": "st_21"
+        },
+        {
+          "speaker": "detective",
+          "text": "看准了，不是停在东车棚？"
+        },
+        {
+          "speaker": "ch_e",
+          "emotion": "guarded",
+          "text": "东棚那会儿空着。黑车头朝西、尾朝东，正抵在西廊深檐凹口里。"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_21"
+        ]
+      }
+    },
+    {
+      "id": "tp_23",
+      "characterId": "ch_e",
+      "label": "谯楼箭窗视界",
+      "question": "谯楼二层那扇东侧窄箭窗居高临下，后院西廊廊道上的动静，瞧得见么？",
+      "keywords": [
+        "箭窗",
+        "视界",
+        "俯瞰",
+        "屋脊",
+        "看不见",
+        "后院",
+        "视野"
+      ],
+      "act": 1,
+      "requires": {
+        "all": [
+          "hs_403"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "neutral",
+          "text": "瞧不见。东箭窗只罩得住前院泥道，从西檐外一路看到东车棚。"
+        },
+        {
+          "speaker": "detective",
+          "text": "西廊深檐底下和后院呢？"
+        },
+        {
+          "speaker": "ch_e",
+          "emotion": "neutral",
+          "text": "西廊挑出十尺深瓦檐，槛口全埋在黑影里。再往东北，早让西厢和中堂的大屋脊挡死了。"
+        }
+      ]
+    },
+    {
+      "id": "tp_24",
+      "characterId": "ch_e",
+      "label": "扯线倒水与夜影",
+      "question": "既替外甥压慢了暮鼓，后头几更你是怎么处置那碗水的？楼下又见了什么？",
+      "keywords": [
+        "搭线",
+        "陶碗",
+        "补水",
+        "倒回",
+        "拖晚",
+        "黑影",
+        "壮汉",
+        "三响"
+      ],
+      "act": 1,
+      "requires": {
+        "all": [
+          "ct_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "sorrow",
+          "text": "酉正二刻小五还没影。老汉往滴嘴搭了细麻线，引一缕水进陶碗。"
+        },
+        {
+          "speaker": "detective",
+          "text": "引了三刻攒下多少水？漏箭既慢了，你凭何掐准亥正倒回壶的？"
+        },
+        {
+          "speaker": "ch_e",
+          "emotion": "broken",
+          "text": "搭线分水压慢暮鼓一刻，鼓歇扯线。漏指亥初三刻倒回碗水追平亥正，刚倒完见人推车进东棚，响三记！",
+          "records": "st_22"
+        },
+        {
+          "speaker": "ch_e",
+          "emotion": "guarded",
+          "text": "三刻引下的细水，刚够压慢一刻浮箭。推车汉子身架魁梧，那三记闷响听得真。"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_22"
+        ]
+      }
+    },
+    {
+      "id": "tp_25",
+      "characterId": "ch_e",
+      "label": "外甥秦小五去向",
+      "question": "鼓架后的湿蓑衣，白杨铺戌初验放的木签。秦小五昨晚进过驿院没有？",
+      "keywords": [
+        "秦小五",
+        "外甥",
+        "蓑衣",
+        "白杨铺",
+        "木签",
+        "驿铺",
+        "吊篮",
+        "迟归"
+      ],
+      "act": 1,
+      "requires": {
+        "all": [
+          "ev_11"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "sorrow",
+          "text": "没进院。傻小子公差回程绕路送冬衣，戌初刚过西五里白杨铺。"
+        },
+        {
+          "speaker": "detective",
+          "text": "蓑衣和木签怎么上的谯楼？"
+        },
+        {
+          "speaker": "ch_e",
+          "emotion": "broken",
+          "text": "趁末后几十槌还没下栓，他在后巷把蓑衣裹冬衣塞进吊篮。掉头赶在绝槌前冲回隔巷驿铺应卯，急走落了木签。"
+        }
+      ]
+    },
+    {
+      "id": "tp_40",
+      "characterId": "ch_e",
+      "label": "二更前院巡望",
+      "question": "宿历记了你暮鼓迟误待参。二更到亥正这三刻里，你望见过前院有人影灯火么？",
+      "keywords": [
+        "刻烛",
+        "红更烛",
+        "三次鼓",
+        "五刻线",
+        "二十刻",
+        "巡望",
+        "二更鼓"
+      ],
+      "act": 2,
+      "requires": {
+        "all": [
+          "ev_06",
+          "fa_02"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "sorrow",
+          "text": "怕三更再差连累小五，老汉守在二层没敢合眼。铜漏在西，箭窗在东，隔几息便踱去窗边望一眼。"
+        },
+        {
+          "speaker": "detective",
+          "text": "几回望下去，车马道上可有火光或动静？"
+        },
+        {
+          "speaker": "ch_e",
+          "emotion": "neutral",
+          "text": "半星火把都没亮过。亥正老汉倒水前，每次打箭窗望下去，泥道上都没见人，书车也没挪窝。"
+        }
+      ]
+    },
+    {
+      "id": "tp_41",
+      "characterId": "ch_e",
+      "label": "亥正前西檐视线",
+      "question": "高阔说拔柅时车尾缝闷着蜡味、框边垂着黑油布。你在楼上，瞧见西檐漏光了么？",
+      "keywords": [
+        "西檐",
+        "十尺檐",
+        "亥正前",
+        "微光",
+        "遮挡",
+        "动静",
+        "檐下"
+      ],
+      "act": 2,
+      "requires": {
+        "all": [
+          "st_24"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "neutral",
+          "text": "西廊挑出十尺青瓦深檐。车屁股早缩进檐底最黑的暗窝里了。"
+        },
+        {
+          "speaker": "ch_e",
+          "emotion": "neutral",
+          "text": "框边再垂块黑油布，更遮得严实。打东箭窗只能瞧见外头车轮，望不进车尾。"
+        }
+      ]
+    },
+    {
+      "id": "tp_42",
+      "characterId": "ch_e",
+      "label": "旧案里的孟姓漕丁",
+      "question": "你在洛水渡口守了三十年。早先船上那位姓孟的漕丁，你认得么？",
+      "keywords": [
+        "覆舟",
+        "孟大郎",
+        "漕丁",
+        "溺亡",
+        "虎口",
+        "竹纤绳",
+        "丙字叁号"
+      ],
+      "act": 2,
+      "requires": {
+        "any": [
+          "ex_05",
+          "ex_07",
+          "ex_09"
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "ch_e",
+          "emotion": "shock",
+          "text": "丙字叁号船的孟大郎！两年前秋汛报一船十二人全淹没了，河滩上连片草席都没捞着。"
+        },
+        {
+          "speaker": "ch_e",
+          "emotion": "neutral",
+          "text": "报溺亡的十二丁里，孟大郎右手虎口有道竹纤深疤，专编红芯竹纤绳。去年有脚夫在关外见他卖绳。",
+          "records": "st_27"
+        },
+        {
+          "speaker": "detective",
+          "text": "关津渡口验放过所，最重体貌疤记。"
+        },
+        {
+          "speaker": "ch_e",
+          "emotion": "guarded",
+          "text": "拉纤勒进虎口骨缝的老疤，拿刀都刻不像。官册上一笔把他勾成死人，可活人，总得吃饭走路不是？"
+        }
+      ],
+      "gives": {
+        "statements": [
+          "st_27"
+        ]
+      }
+    }
+  ]
+}

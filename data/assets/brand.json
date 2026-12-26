@@ -1,0 +1,86 @@
+{
+ "cover": {
+  "wide": {
+   "flame": {
+    "x": 36.2,
+    "y": 38.5
+   },
+   "lit": {
+    "src": "/brand/60d1a8d275182fe657d3.webp",
+    "sm": "/brand/3cbd0d9d7f5fc8d7c43d.webp",
+    "w": 2560,
+    "h": 1707,
+    "placeholder": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADwAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JZQC7ACHhehdxmq6TQs9QAP7ypoFAzXN+VFBwv3Ci89IbjyEzQp9fjfSD2yRpzIcL7XykkAAAAA=="
+   },
+   "dark": {
+    "src": "/brand/b00ea09ca0c0df8335d6.webp",
+    "sm": "/brand/e9a398f5d065e2ea3e35.webp",
+    "w": 2560,
+    "h": 1707,
+    "placeholder": "data:image/webp;base64,UklGRjgAAABXRUJQVlA4ICwAAADwAgCdASoUAA0APu1iqk2ppaQiMAgBMB2JaQDKAC1yAAD+8PxMY5IYcbqAAA=="
+   }
+  },
+  "tall": {
+   "flame": {
+    "x": 50.9,
+    "y": 44.8
+   },
+   "lit": {
+    "src": "/brand/0603ce9f684079b7ffa8.webp",
+    "sm": "/brand/058c09f61bf7707f1e82.webp",
+    "w": 1536,
+    "h": 2304,
+    "placeholder": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAADQBACdASoUAB4APu1kqk2ppaQiMBgMATAdiUAXY2v4ESszWhwCXhHzZpP2LvWdwAD+9o6D38TsRObytxmkYKJDXFNkTu4ecQxf3ZIAXZrhv5GrlsTQX7CIDITTpuKv4tMWQoCvH1zeO5omGvuid+QgydnQUsT83XmiIZ0CzGOYClpAAAA="
+   },
+   "dark": {
+    "src": "/brand/68c6c8086abb7e2c8352.webp",
+    "sm": "/brand/2f9734beb9036239e94e.webp",
+    "w": 1536,
+    "h": 2304,
+    "placeholder": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAAAQAwCdASoUAB4APu1qr1CppaQiqAqpMB2JaQDPoBbpDcAA/vD8l0UevqArAq4YjLBN6AAA"
+   }
+  }
+ },
+ "logo": {
+  "h": {
+   "src": "/brand/28b1a3a2ccf6e09fcaf5.webp",
+   "w": 1200,
+   "h": 340
+  },
+  "v": {
+   "src": "/brand/5d25c67ac3659355fded.webp",
+   "w": 441,
+   "h": 1200
+  }
+ },
+ "stranger": {
+  "tutorial": {
+   "src": "/brand/fae19009c714eb4925ec.webp",
+   "sm": "/brand/c70a4e308fc460cf4735.webp",
+   "w": 1024,
+   "h": 1536,
+   "faceY": 18.9
+  },
+  "storm": {
+   "src": "/brand/7e981f7dd6a4b3a84a0d.webp",
+   "sm": "/brand/ec93eed5dffd7e9135e9.webp",
+   "w": 1024,
+   "h": 1536,
+   "faceY": 17
+  },
+  "tang": {
+   "src": "/brand/13ecbb85c49a536c6240.webp",
+   "sm": "/brand/c11c1c04bba7cf34671d.webp",
+   "w": 1024,
+   "h": 1536,
+   "faceY": 20.8
+  },
+  "shanghai": {
+   "src": "/brand/fe64992847f6d748c3fb.webp",
+   "sm": "/brand/17f572109b4247afa078.webp",
+   "w": 1024,
+   "h": 1536,
+   "faceY": 18.8
+  }
+ }
+}
