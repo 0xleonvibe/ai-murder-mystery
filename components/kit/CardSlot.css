@@ -1,0 +1,14 @@
+.card-slot {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: calc(var(--card-h) * .76);
+  height: var(--card-h);
+  border: 2px solid transparent;
+  border-image: url(/ui/chalk.webp) 40 / 20px round;
+  background: rgb(9 7 6 / .58);
+  color: var(--engrave);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: .1em;
+}

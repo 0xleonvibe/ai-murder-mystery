@@ -1,0 +1,76 @@
+@layer components {
+  .choices-question {
+    flex: none;
+    align-self: flex-start;
+    z-index: 1;
+    margin: 0 0 -3px 6px;
+    padding: 5px 16px 6px;
+    rotate: -1.2deg;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+  [data-size='regular'] .choices-question { margin-bottom: 0; padding: 7px 20px 8px; font-size: 23px; }
+  /* On the lowest screens it would cover a face, and the open blank asks the same. */
+  @media (max-height: 340px) {
+    .choices-question:has(+ .choices-slips) { display: none; }
+  }
+
+  /* ── photographs ── */
+  .choices-photographs {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 12px 8px 14px;
+    touch-action: pan-x;
+  }
+  [data-size='regular'] .choices-photographs { gap: 10px; padding: 16px 12px 18px; }
+  [data-layout='tall'] .choices-photographs { justify-content: safe center; }
+  .choices-photograph {
+    /* a long name needs a wider border to stand on */
+    flex: 1 1 calc(max(68px, var(--letters) * 6px));
+    min-width: calc(max(68px, var(--letters) * 6px));
+    max-width: 104px;
+    transition: transform .26s var(--settle);
+  }
+  /* five of them beside the form, on the smallest tablet as well */
+  [data-size='regular'] .choices-photograph { min-width: calc(max(76px, var(--letters) * 8px)); max-width: 142px; }
+  [data-layout='short'] .choices-photograph { max-width: 92px; }
+  button.choices-photograph:active { transform: translateY(2px) scale(.96); transition-duration: .05s; }
+  .choices-photograph[aria-pressed='true'] { transform: translateY(-9px); }
+  .choices-photograph[data-taken] { opacity: 0; }
+  /* accused before, and wrongly: crossed out in red pencil */
+  .choices-photograph[data-rejected] { position: relative; }
+  .choices-photograph[data-rejected]::after {
+    content: '';
+    position: absolute;
+    inset: 38% 0 auto;
+    height: 10px;
+    background: url(/ui/pencil-line.webp) 0 50% / 300px 10px repeat-x;
+    rotate: -46deg;
+  }
+  .choices-rejected {
+    position: absolute;
+    z-index: 1;
+    top: 48%;
+    left: 50%;
+    padding: 2px 9px 3px;
+    font-size: 16px;
+    line-height: 1.3;
+    white-space: nowrap;
+    translate: -50% 0;
+    rotate: -7deg;
+  }
+  [data-size='regular'] .choices-rejected { top: 56%; }
+
+  /* ── slips ── */
+  .choices-slips > ul {
+    display: grid;
+    gap: 7px;
+    padding: 9px 6px 10px;
+  }
+  [data-size='regular'] .choices-slips > ul { gap: 11px; padding: 13px 10px 14px; }
+  .choices-slip { animation: choices-slip .4s calc(var(--n) * .045s) var(--slide) backwards; }
+  /* from the side: the scroller would take a movement from below for more to scroll to */
+  @keyframes choices-slip { from { transform: translateX(-34px) rotate(-1.2deg); opacity: 0; } }
+}

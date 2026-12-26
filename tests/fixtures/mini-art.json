@@ -1,0 +1,75 @@
+{
+  "style": "A small provincial history museum in an old brick building, China, 1980s: cream plaster, dark green dado, terrazzo, varnished wood, brass fittings.",
+  "keyart": { "prompt": "The dim entrance hall of a small old museum at dusk. In the centre-left a single empty display pedestal under a glass bell, lit by one hanging lamp, dust drifting in the light. Tall windows with the last blue daylight behind." },
+  "interlude": { "prompt": "A narrow wooden staircase leading up into darkness, seen from below, an attic door at the top standing slightly open with a thin blade of warm light falling down the steps." },
+  "scenes": {
+    "sc_1": {
+      "prompt": "The main hall of a small old museum in the evening: terrazzo floor, dark green dado, tall windows, wooden display cases along the walls, one hanging lamp.",
+      "objects": [
+        { "id": "hs_101", "look": "empty wooden display pedestal under an open glass bell", "where": "centre of the hall, a little left" },
+        { "id": "hs_102", "look": "open visitors' register with a pen on a small reception table, no readable text", "where": "left foreground" },
+        { "id": "hs_103", "look": "deep window sill with a potted plant", "where": "right side, under the tall window" },
+        { "id": "hs_104", "look": "round wooden wall clock", "where": "high on the back wall, right of centre" }
+      ]
+    },
+    "sc_2": {
+      "prompt": "A long museum corridor in the evening: worn wooden floorboards, a row of frosted glass doors, a caged ceiling lamp, garden light through the far window.",
+      "objects": [
+        { "id": "hs_201", "look": "a trail of muddy shoe prints", "where": "on the floorboards, centre, leading to the right" },
+        { "id": "hs_202", "look": "tall dark filing cabinet with one drawer half open", "where": "right side against the wall" },
+        { "id": "hs_203", "look": "empty cast-iron umbrella stand", "where": "left side beside a door" }
+      ]
+    },
+    "sc_3": {
+      "prompt": "A cluttered museum storeroom: metal shelves with wrapped objects, bare brick wall, a single green-shaded work lamp, high barred window at night.",
+      "objects": [
+        { "id": "hs_301", "look": "large open wooden crate with straw packing", "where": "centre, on the floor" },
+        { "id": "hs_302", "look": "coil of new pale rope", "where": "left, hanging on a hook on the brick wall" },
+        { "id": "hs_303", "look": "clipboard with a delivery form, no readable text", "where": "right, on the edge of a workbench" }
+      ]
+    },
+    "sc_4": {
+      "prompt": "A low attic under old roof beams at night: moonlight through a skylight, covered furniture, dust in the air, one lantern on the floor.",
+      "objects": [
+        { "id": "hs_401", "look": "small red lacquer box with brass corners", "where": "centre, on an old trunk" },
+        { "id": "hs_402", "look": "closed skylight in the sloping roof", "where": "upper right" },
+        { "id": "hs_403", "look": "thick dust on the floorboards with one clean rectangular patch", "where": "left, on the floor near the trunk" }
+      ]
+    }
+  },
+  "characters": {
+    "ch_a": {
+      "prompt": "Chinese woman, about 30, slim, oval face, alert dark eyes, black hair in a low bun with one loose strand; cream blouse with a round collar, moss-green cardigan, long dark skirt, reading glasses on a thin chain; upright posture, hands folded in front.",
+      "expressions": { "smile": "polite closed-mouth smile that does not reach the eyes", "guarded": "chin slightly lowered, eyes to the side, lips pressed", "angry": "level hard stare, tight jaw, brows drawn", "sorrow": "eyes lowered and moist, brows raised in the middle", "shock": "eyes wide, lips parted, breath caught", "broken": "eyes closed, face crumpled, a tear on the cheek" }
+    },
+    "ch_b": {
+      "prompt": "Chinese man, about 35, broad shoulders, square face, light stubble, short untidy hair; dark blue work jacket with rolled sleeves over a grey shirt, leather belt with a ring of keys; relaxed stance, one thumb in the belt.",
+      "expressions": { "smile": "broad easy grin, eyes narrowed", "guarded": "grin gone, head tilted back, watching", "angry": "leaning forward, teeth clenched, nostrils flared", "sorrow": "staring at the floor, mouth slack", "shock": "head jerked back, eyebrows high, mouth open", "broken": "shoulders sunk, eyes red and empty, mouth trembling" }
+    },
+    "ch_c": {
+      "prompt": "Chinese woman, about 65, small and thin, fine wrinkles, silver bob with a black hair clip; charcoal padded jacket with cloth buttons, burgundy scarf, a folded umbrella hooked over her forearm; slightly stooped, dignified.",
+      "expressions": { "smile": "warm smile with deep crow's feet", "guarded": "mouth a thin line, eyes sharp over lowered lids", "angry": "chin raised, cold contempt, brows level", "sorrow": "far-away gaze, lips pulled in", "shock": "hand-free gasp, eyes round, head drawn back", "broken": "tears running, mouth open in a silent sob" }
+    },
+    "ch_z": {
+      "prompt": "Chinese young man, about 22, lean, bright open face, tousled hair; beige raincoat over a white shirt and thin dark tie, canvas satchel strap across the chest, small notebook in one hand; eager posture.",
+      "expressions": { "smile": "encouraging grin", "guarded": "thoughtful, lips pursed, one brow up", "shock": "eyes wide, mouth open in surprise" }
+    }
+  },
+  "victim": { "prompt": "Chinese man, about 40, museum curator, round glasses, neat parted hair, grey tunic jacket, calm friendly look." },
+  "evidence": {
+    "ev_01": { "prompt": "An empty square wooden display pedestal top with a velvet pad showing the clean outline where a box used to stand." },
+    "ev_02": { "prompt": "An old visitors' register lying open, ruled pages with unreadable faint pen strokes, a fountain pen in the fold, worn green cloth cover." },
+    "ev_03": { "prompt": "A single dried muddy shoe print on a cut-out piece of old wooden floorboard." },
+    "ev_04": { "prompt": "An old black-and-white group photograph with a deckled white edge, three small indistinct figures in front of a building, one corner folded." },
+    "ev_05": { "prompt": "A small open wooden crate with straw inside and fresh pale scratches on the bottom boards." },
+    "ev_06": { "prompt": "A creased carbon-copy delivery form on thin pink paper, unreadable faint lines, a rust mark from a paper clip." },
+    "ev_07": { "prompt": "A round wooden wall clock taken off its hook, stopped hands, plain dial without numerals." },
+    "ev_08": { "prompt": "A small antique red lacquer box with brass corners and a brass clasp, slightly open, dark inside." }
+  },
+  "endings": {
+    "perfect": { "prompt": "The museum hall in clear morning light, the red lacquer box back on its pedestal under the glass bell, the doors wide open to a sunny courtyard." },
+    "solved": { "prompt": "The museum hall at dawn, the red lacquer box back on its pedestal, long shadows, one chair overturned in the background." },
+    "wrong": { "prompt": "A lone empty chair in the middle of the dim museum hall, one lamp above it, a coat left over the back of the chair." },
+    "cold": { "prompt": "The dark museum hall at night, the pedestal still empty under its glass bell, a lantern gone out on the floor, thin smoke rising." }
+  }
+}

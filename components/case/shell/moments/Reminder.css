@@ -1,0 +1,58 @@
+@layer components {
+  /* Comes from the side of the assistant's key on the navigation bar. */
+  .reminder {
+    --lamp: 128px;
+    --away: translate(-34%, 12%) rotate(-5deg);
+    position: absolute;
+    bottom: calc(26px + var(--safe-b, 0px));
+    left: calc(var(--rail-l) + 26px);
+    display: grid;
+    width: min(480px, 100% - var(--rail-l) - 40px);
+    animation: reminder .46s var(--slide);
+  }
+  .stage-overlay > .reminder { pointer-events: none; }
+  .reminder[data-leaving] { animation: reminder-away .2s ease-in forwards; }
+  @keyframes reminder { from { transform: var(--away); opacity: 0; } }
+  @keyframes reminder-away { to { transform: var(--away); opacity: 0; } }
+  [data-layout='tall'] .reminder {
+    right: var(--edge);
+    bottom: calc(var(--rail-b) + 16px);
+    left: var(--edge);
+    width: auto;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+  [data-size='compact'] .reminder { --lamp: 104px; }
+
+  /* In the duel the chances and the hand lie below, the report on the right, and there is no navigation bar. */
+  .reminder[data-above] {
+    --away: translate(-34%, -12%) rotate(5deg);
+    top: calc(18px + var(--safe-t, 0px));
+    bottom: auto;
+  }
+  :is([data-layout='wide'], [data-layout='short']) .reminder[data-above] {
+    left: calc(26px + var(--safe-l, 0px));
+    width: min(480px, 53% - 40px);
+  }
+
+  .reminder-note {
+    padding: 16px 20px 8px calc(var(--lamp) * .66 + 16px);
+    pointer-events: auto;
+  }
+  .reminder-text {
+    margin-top: 2px;
+    font-size: var(--t-body);
+    font-weight: 600;
+  }
+  /* at either end, so that nobody switches them off by mistake */
+  .reminder-foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2px;
+  }
+  .reminder-lamp {
+    position: absolute;
+    bottom: 14px;
+    left: 2px;
+  }
+}

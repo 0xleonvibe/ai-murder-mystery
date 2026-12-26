@@ -1,0 +1,34 @@
+@layer components {
+  .board {
+    /* What is needed next lies at the bottom, the question takes what is left. Its cards may hang into the air above those in the tray. */
+    --desk: minmax(0, 1fr);
+    --next: auto;
+    --list: 300px;
+    position: absolute;
+    inset: 0 0 var(--rail-b) var(--rail-l);
+    display: grid;
+  }
+  /* A sheet is scrolled rather than laid over the cards it is about. */
+  .board:has(> .question:is([data-phase='explain'], [data-phase='solved'])) {
+    --desk: minmax(min-content, 1fr);
+    --next: minmax(0, max-content);
+  }
+  [data-layout='wide'] .board {
+    --card-h: clamp(160px, 24dvh, 196px);
+    grid-template: var(--desk) var(--next) / var(--list) minmax(0, 1fr);
+  }
+  [data-layout='tall'][data-size='regular'] .board { grid-template: auto var(--desk) var(--next) / minmax(0, 1fr); }
+  [data-layout='tall'][data-size='compact'] .board { --card-h: clamp(124px, 19dvh, 172px); }
+  /* The cards lie where every other screen has its sheet. */
+  [data-layout='short'] .board {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) max((100% + var(--rail-l) + var(--edge)) * .46, 330px);
+    padding-right: var(--edge);
+  }
+
+  .board > .blank-note {
+    grid-area: 1 / 1 / -1 / -1;
+    place-self: center;
+    width: calc(100% - 40px);
+    margin: 0;
+  }
+}

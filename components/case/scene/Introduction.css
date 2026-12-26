@@ -1,0 +1,37 @@
+@layer components {
+  .introduction {
+    /* longer than what people say, so it is set smaller */
+    --t-say: max(16px, calc(19px * var(--fs, 1)));
+    --lh-say: calc(var(--t-say) * 1.7);
+    position: absolute;
+    z-index: 4;
+    right: var(--edge);
+    bottom: calc(var(--rail-b) + 9px);
+    left: calc(var(--rail-l) + var(--edge));
+    max-width: 760px;
+    margin-inline: auto;
+    outline: none !important;
+  }
+  [data-layout='wide'] .introduction {
+    --t-say: max(16px, calc(21px * var(--fs, 1)));
+    bottom: calc(26px + var(--safe-b, 0px));
+  }
+  [data-layout='short'] .introduction {
+    --t-say: max(16px, calc(18px * var(--fs, 1)));
+    --lh-say: calc(var(--t-say) * 1.6);
+    bottom: calc(8px + var(--safe-b, 0px));
+  }
+
+  .introduction-paper { display: grid; }
+  .introduction-page {
+    max-height: calc(var(--lh-say) * 7 + 40px);
+    padding: 16px 30px 4px 24px;
+  }
+  [data-layout='wide'] .introduction-page { padding: 24px 30px 8px 36px; }
+  [data-layout='short'] .introduction-page {
+    max-height: calc(var(--lh-say) * 5 + 30px);
+    padding: 12px 30px 2px 22px;
+  }
+  /* In the margin: a long text goes on behind it. */
+  .introduction .spoken-next { margin-right: -30px; }
+}

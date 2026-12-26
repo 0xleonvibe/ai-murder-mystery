@@ -1,0 +1,48 @@
+@layer components {
+  .talk-shown {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+  }
+  .talk-shown > div {
+    grid-column: 2;
+    display: grid;
+    align-content: start;
+    gap: 5px;
+  }
+  .talk-shown-words {
+    font-size: var(--t-body);
+    font-weight: 600;
+    line-height: 1.65;
+  }
+  /* In its own shape, and never higher than the page. */
+  .talk-shown-photo {
+    --widest: 122px;
+    width: min(var(--widest), (100cqh - 16px) * var(--ratio, 1));
+    margin: 4px 18px 12px 3px;
+  }
+  :is([data-layout='wide'], [data-layout='short']) .talk-shown { container-type: size; }
+  [data-layout='short'] .talk-shown-photo { --widest: 92px; margin-right: 14px; }
+  /* There the tray is right below the words, and that is where the picture is. */
+  [data-layout='tall'] .talk-shown-photo { display: none; }
+  @container talk (height < 720px) {
+    [data-layout='tall'] .talk-shown { padding-block: 4px; }
+    [data-layout='tall'] .talk-shown-words { line-height: 1.4; }
+    /* whose words these are, one can read on the card */
+    [data-layout='tall'] .talk-shown .printed { display: none; }
+  }
+
+  /* Where the card is going to lie: something has pressed on these pages for a long time. The words are in pencil. */
+  .talk-place {
+    display: grid;
+    place-content: center;
+    height: 100%;
+    max-height: 210px;
+    border-radius: 3px;
+    background: rgb(74 48 22 / .06);
+    box-shadow: inset 0 2px 5px rgb(58 34 14 / .4), inset 0 0 18px rgb(58 34 14 / .14), 0 1px 0 rgb(255 250 234 / .9);
+    color: var(--ink-soft);
+    font-size: var(--t-small);
+    font-weight: 600;
+  }
+}

@@ -1,0 +1,27 @@
+.rule {
+  height: 6px;
+  margin: 0;
+  border: 0;
+  background: linear-gradient(var(--print) 0 3px, transparent 3px 5px, var(--print) 5px 6px);
+}
+.rule-flip {
+  scale: 1 -1;
+}
+/* Punched holes: dark inside, light on the lower lip. 7.5 px apart. */
+.perforation-x,
+.perforation-y {
+  display: block;
+  pointer-events: none;
+}
+.perforation-x {
+  height: 8px;
+  background:
+    radial-gradient(circle at 50% 46%, #1c130d 0 1.25px, rgb(94 64 34 / .5) 1.7px, transparent 2.2px) 0 0 / 7.5px 8px repeat-x,
+    radial-gradient(circle at 50% 64%, rgb(255 250 234 / .85) 0 1.5px, transparent 2px) 0 0 / 7.5px 8px repeat-x;
+}
+.perforation-y {
+  width: 8px;
+  background:
+    radial-gradient(circle at 50% 46%, #1c130d 0 1.2px, rgb(94 64 34 / .5) 1.6px, transparent 2.1px) 0 0 / 8px 7.5px repeat-y,
+    radial-gradient(circle at 50% 66%, rgb(255 250 234 / .8) 0 1.4px, transparent 1.9px) 0 0 / 8px 7.5px repeat-y;
+}

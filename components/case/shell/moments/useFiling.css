@@ -1,0 +1,6 @@
+@layer components {
+  [data-filed] { animation: filing .4s var(--drop) forwards; }
+  @keyframes filing {
+    to { transform: translate(var(--fly-x), var(--fly-y)) scale(.08) rotate(-18deg); opacity: .3; }
+  }
+}

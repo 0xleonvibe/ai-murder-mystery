@@ -1,0 +1,295 @@
+@layer components {
+  .petition {
+    --wood: 42px;
+    --photo: 72px;
+    --words: max(16px, calc(17px * var(--fs, 1)));
+    --label: 44px;
+    --seal: min(92px, 22.4cqw);
+    --margins: 15px 20px 10px;
+    --margins-below: 4px 18px 14px;
+  }
+  [data-layout='tall'][data-size='regular'] .petition {
+    --wood: 60px;
+    --photo: 108px;
+    --words: max(16px, calc(21px * var(--fs, 1)));
+    --label: 54px;
+    --seal: 124px;
+    --margins: 26px 34px 12px;
+    --margins-below: 6px 32px 22px;
+  }
+  [data-layout='wide'] .petition {
+    --wood: 62px;
+    --photo: 96px;
+    --words: max(16px, calc(20px * var(--fs, 1)));
+    --label: 52px;
+    --seal: 116px;
+    --margins: 28px 26px 10px;
+    --margins-below: 4px 24px 20px;
+  }
+  [data-layout='short'] .petition {
+    --wood: 27px;
+    --photo: 70px;
+    --words: max(16px, calc(16px * var(--fs, 1)));
+    --label: 38px;
+    --seal: 78px;
+    --margins: 6px 14px;
+    --margins-below: 2px 14px 10px;
+  }
+
+  .petition-foot { padding: var(--margins-below); }
+  [data-layout='short'] .petition .sheet-body { margin-top: 4px; }
+
+  .petition-head { position: relative; }
+  .petition-head .printed { line-height: 1.3; }
+  .petition-head h1 {
+    font-size: var(--wood);
+    margin-bottom: 8px;
+    line-height: 1.18;
+    letter-spacing: .3em;
+    text-align: center;
+    text-indent: .3em;
+  }
+  [data-layout='short'] .petition-head .printed { display: none; }
+  [data-layout='short'] .petition-head h1 { margin-bottom: 4px; letter-spacing: .08em; text-align: start; text-indent: 0; }
+  /* The plate lies on this corner of the page. So the head stays, and the blanks pass below it: on the same paper, in the
+     same light as the sheet. */
+  [data-layout='short'] .petition-head {
+    position: sticky;
+    top: -6px;
+    z-index: 1;
+    margin: -6px -10px 0;
+    padding: 6px 10px 0;
+  }
+  [data-layout='short'] .petition-head::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, rgb(var(--lamplight) / .33) 4%, transparent 72%),
+      var(--img-paper) -4px -4px / 512px var(--paper);
+    mask: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 10px), transparent);
+  }
+  [data-layout='short'] .petition .sheet-body[data-before] { --before: 0px; }
+
+  .petition-case {
+    padding: 8px 0 7px;
+    font-size: var(--words);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .petition-case b { font-weight: 900; }
+  .petition-case > span { display: inline-block; }
+  [data-layout='short'] .petition-case { display: none; }
+
+  /* ── the three blanks: cells of a printed table ── */
+  .petition-form {
+    display: grid;
+    flex: 1 0 auto; /* the blanks get what height there is */
+    grid-template-rows: auto 1fr 1fr;
+    border-block: 2px solid var(--print);
+  }
+  [data-layout='tall'] .petition-form { grid-template-rows: none; } /* or what they need */
+  /* side by side: the photograph, and what this person did */
+  [data-layout='short'] .petition-form {
+    grid-template: minmax(58px, 1fr) minmax(58px, 1fr) / minmax(0, 11fr) minmax(0, 20fr);
+  }
+  [data-layout='short'] .petition-row[data-blank='culprit'] {
+    grid-row: span 2;
+    border-right: 1px solid rgb(135 40 26 / .55);
+  }
+  [data-layout='short'] .petition-row[data-blank='method'] { border-top: 0; }
+  [data-layout='short'] [data-blank='culprit'] .petition-value {
+    container-type: inline-size;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+  }
+  [data-layout='short'] [data-blank='culprit'] .petition-pencil { position: absolute; top: 7px; right: 0; margin: 0; }
+  .petition-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--label) minmax(0, 1fr) auto;
+    align-items: center;
+    width: 100%;
+    min-height: 58px;
+    text-align: start;
+  }
+  .petition-row + .petition-row { border-top: 1px solid rgb(135 40 26 / .55); }
+  /* One letter under the other. */
+  .petition-label {
+    display: grid;
+    grid-template-columns: 1em;
+    align-self: stretch;
+    place-content: center;
+    border-right: 1px solid rgb(135 40 26 / .55);
+    color: var(--print-type);
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.22;
+    word-break: break-all;
+  }
+  [data-size='regular'] .petition-label { font-size: 21px; }
+  .petition-value {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 8px 6px 9px 14px;
+    font-size: var(--words);
+    font-weight: 700;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  [data-layout='short'] .petition-value { gap: 12px; padding: 5px 4px 6px 11px; line-height: 1.38; }
+  [data-blank='culprit'] .petition-value { padding-block: 10px; }
+  [data-layout='short'] [data-blank='culprit'] .petition-value { padding-block: 7px; }
+
+  /* The lamp is on the blank that is to be filled in. */
+  .petition-row::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(255 251 236 / .82), rgb(255 251 236 / .5) 60%, rgb(255 251 236 / .12));
+    opacity: 0;
+    transition: opacity .24s linear;
+  }
+  .petition-row[aria-expanded='true']::before { opacity: 1; }
+  .petition-row:not(:disabled):active .petition-value { translate: 0 1.5px; }
+  .petition-row:not(:disabled):active::before { opacity: .6; transition-duration: 0s; }
+  .petition-written { text-wrap: balance; }
+  [data-layout='wide'] .petition-written { font-size: var(--t-body); } /* the longest answers leave room for the title */
+  .petition-row[data-empty] .petition-written { color: var(--blind); font-weight: 600; }
+  .petition-row[data-empty][aria-expanded='true'] .petition-written { color: var(--print-type); font-weight: 700; }
+  /* pressed onto the page like type */
+  .petition-row:not([data-empty]) .petition-written,
+  .petition-name { animation: petition-press .3s var(--settle); }
+  @keyframes petition-press { from { transform: scale(1.09) translateY(-4px); opacity: 0; } }
+
+  .petition-pencil { width: 22px; height: 22px; margin-right: 5px; color: var(--print-type); opacity: .75; transition: opacity .2s linear; }
+  /* It keeps its place: when the seal falls, no line may break anew. */
+  .petition-row:disabled .petition-pencil { opacity: 0; }
+
+  .petition-frame {
+    display: grid;
+    flex: none;
+    width: var(--photo);
+  }
+  .petition-frame > * { grid-area: 1 / 1; }
+  .petition-void {
+    display: grid;
+    place-content: center;
+    aspect-ratio: 86 / 102;
+    color: var(--print-type);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .petition-name {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+  .petition-name > .woodtype {
+    font-size: calc(var(--words) * 1.75);
+    line-height: 1.15;
+    letter-spacing: .04em;
+  }
+  [data-layout='short'] .petition-name > .woodtype { font-size: min(calc(var(--words) * 1.75), 30cqw); } /* three letters in a row */
+  .petition-name[data-long] > .woodtype { font-size: max(17px, calc(var(--words) * 1.2)); }
+  .petition-name small {
+    color: var(--ink-soft);
+    font-size: max(16px, calc(var(--words) * .85));
+    font-weight: 600;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  /* An iPad on its side, less the bars of its browser. */
+  @media (max-height: 740px) {
+    [data-layout='wide'] .petition { --wood: 48px; --photo: 72px; --seal: 96px; --margins: 18px 26px 6px; --margins-below: 2px 24px 16px; }
+    [data-layout='wide'] :is(.petition-head > .printed, .petition-case) { display: none; }
+  }
+  @media (max-height: 340px) {
+    [data-layout='short'] .petition { --photo: 62px; }
+    .petition-name small { display: none; }
+    /* beside two long answers this cell is higher than what is seen of it */
+    [data-layout='short'] .petition-row[data-blank='culprit'] { align-items: start; }
+    [data-layout='short'] [data-blank='culprit'] > .petition-label { place-content: start center; padding-top: 14px; }
+  }
+  /* A small phone, or a browser with all its bars. While there is something to choose, all three blanks can be seen. */
+  @media (max-height: 760px) {
+    [data-layout='tall'][data-size='compact'] .petition { --wood: 34px; --photo: 54px; --margins: 9px 20px 6px; }
+    [data-layout='tall'][data-size='compact'] .petition-head h1 { margin-bottom: 4px; }
+    [data-layout='tall'][data-size='compact'] .petition-row { min-height: 52px; }
+    [data-layout='tall'][data-size='compact'] .petition-value { padding-block: 5px 6px; }
+    [data-layout='tall'][data-size='compact'] [data-blank='culprit'] .petition-value { padding-block: 8px; }
+    [data-layout='tall'][data-size='compact'] .petition-void > span { writing-mode: vertical-rl; }
+    [data-layout='tall'][data-size='compact'] :is(.petition-head > .printed, .petition-case) { display: none; }
+  }
+
+  /* ── the oath and the signature under it ── */
+  .petition-end {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px;
+    min-height: calc(var(--seal) + 12px);
+    padding: 14px calc(var(--seal) + 12px) 6px 2px;
+    animation: petition-end .5s var(--slide);
+  }
+  @keyframes petition-end { from { transform: translateY(26px); opacity: 0; } }
+  .petition-oath {
+    width: max-content;
+    max-width: 100%;
+    font-size: calc(var(--wood) * .5);
+    line-height: 1.3;
+    letter-spacing: .03em;
+  }
+  .petition-oath > span { display: inline-block; }
+  [data-layout='tall'][data-size='compact'] .petition-oath { font-size: min(25px, 5.7cqw); }
+  [data-layout='short'] .petition-oath { font-size: 20px; }
+  .petition-signature {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    font-size: calc(var(--words) * 1.3);
+    line-height: 1.3;
+  }
+  .petition-signature b { font-weight: 700; overflow-wrap: anywhere; }
+  .petition-signature .printed { flex: none; }
+  [data-layout='short'] .petition-end { min-height: calc(var(--seal) + 2px); gap: 2px; padding-top: 7px; padding-bottom: 0; }
+
+  /* ── the seal ── */
+  .seal-spot {
+    position: absolute;
+    right: 0;
+    bottom: 4px;
+    display: grid;
+    width: var(--seal);
+    height: var(--seal);
+  }
+  .seal-spot > * { grid-area: 1 / 1; }
+  .seal-empty {
+    display: grid;
+    place-content: center;
+    margin: 5px;
+    color: rgb(96 23 13 / .5);
+    font-size: calc(var(--seal) * .42);
+    font-weight: 900;
+    line-height: 1;
+  }
+  .seal-empty[data-words] {
+    justify-items: center;
+    padding: 4px;
+    color: var(--print-type);
+    font-size: 17px;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}

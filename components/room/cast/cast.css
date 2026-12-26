@@ -1,0 +1,152 @@
+@layer components {
+  /*
+   * The room beside a sheet, or above it on an upright screen. Everything below is measured in it.
+   * --in-sight: how far down it can be seen. --needed: how much of those in front has to be in sight, as a part of their
+   * height. --air: above the heads, in two rows for the names of those behind. --low: where the other names end.
+   */
+  .classic-cast {
+    --upper: 0px;
+    --in-sight: 100cqh;
+    --needed: 1;
+    --air: 0px;
+    --low: 88cqh;
+    position: absolute;
+    container-type: size;
+  }
+  .classic-cast[data-rows='2'] {
+    --air: 30px;
+  }
+  .classic-cast[data-rows='2'][data-faceless] {
+    --air: 50px;
+  }
+  [data-layout='wide'] .classic-cast {
+    inset: 0 calc(var(--edge) + var(--page-w) + 6px) 0 calc(var(--rail-l) + 4px);
+  }
+  [data-layout='short'] .classic-cast {
+    inset: 0 calc(var(--edge) + var(--page-w) + 2px) 0 var(--rail-l);
+  }
+  [data-layout='short'] .classic-cast[data-rows='1'] {
+    --air: 5cqh;
+  }
+  /* It goes on behind the sheet, which is not as wide as a tablet. Below the chin there is room for a name. */
+  .classic-cast[data-heads] {
+    --upper: calc(var(--safe-t, 0px) + var(--plate-h) + 10px);
+    --sheet: 9px;
+    --in-sight: calc((100cqh + var(--upper)) * .38 - var(--upper) - var(--rail-b) - var(--sheet));
+    --needed: .33;
+    --low: calc(var(--in-sight) - 6px);
+    inset: var(--upper) 0 0;
+  }
+  /* Two in front have their names between them. */
+  .classic-cast[data-heads][data-pair] {
+    --needed: .27;
+  }
+  /* The tabs of a sheet stand out over its edge. */
+  [data-layout='wide'] .classic-cast-tabbed {
+    right: calc(var(--page-w) + 56px);
+  }
+  [data-layout='short'] .classic-cast-tabbed {
+    right: calc(var(--edge) + var(--page-w) + 62px);
+  }
+  [data-heads].classic-cast-tabbed {
+    --sheet: 48px;
+  }
+  /*
+   * Bodies are about 0.6 of a picture wide, and a picture is two thirds as wide as high: three slots high, everybody
+   * just touches the next. The second row stands lower and in front, its heads between those of the first.
+   */
+  .classic-cast > *,
+  .classic-cast::before {
+    --both: calc(var(--needed) + .24 * (var(--rows) - 1));
+    --h: min(300cqw / var(--widest), (var(--in-sight) - var(--air)) / var(--both));
+    --top: calc(var(--in-sight) - var(--h) * var(--both));
+    --head: calc(var(--top) + var(--row) * .24 * var(--h));
+    --at: calc((var(--slot) + .5) / var(--slots));
+    position: absolute;
+  }
+  [data-heads] > * {
+    --top: var(--air);
+  }
+  .classic-cast-place {
+    top: var(--head);
+    left: calc(var(--at) * 100cqw - var(--h) / 3);
+    width: calc(var(--h) * 2 / 3);
+    height: var(--h);
+    mask: linear-gradient(#000 62%, transparent 97%); /* everybody goes into the dark before their own picture ends */
+  }
+  /* For a keyboard and a screen reader. It frames the head, which nobody ever covers; a finger finds the figures themselves. */
+  .classic-cast-button {
+    top: var(--head);
+    left: calc(var(--at) * 100cqw - .13 * var(--h));
+    width: calc(.26 * var(--h));
+    height: calc(.24 * var(--h));
+    pointer-events: none;
+  }
+
+  /* As far along itself as it stands along the row, so that no name, however long, leaves the stage. */
+  .classic-cast-name {
+    z-index: 1;
+    top: min(var(--low), var(--head) + 1.36 * var(--h));
+    left: calc(var(--at) * 100%);
+    width: max-content;
+    max-width: 96cqw;
+    padding: 4px 14px 5px;
+    translate: calc(var(--at) * -100%) -100%;
+    rotate: -1.5deg;
+    font-size: var(--t-label);
+    font-weight: 800;
+    line-height: 1.4;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    animation: classic-cast-name .3s var(--settle);
+  }
+  /* The others stand in front of them up to the chin: the only place that hides no face is above their own hair. */
+  .classic-cast-name[data-behind] {
+    top: calc(var(--head) + .02 * var(--h));
+  }
+  [data-heads][data-pair] > .classic-cast-name:not([data-behind], [data-faceless]) {
+    left: calc(var(--at) * 100cqw + (.5 - var(--at)) * .52 * var(--h));
+    max-width: calc(50cqw - .26 * var(--h));
+    translate: calc((.25 - var(--at)) * 200%) -100%;
+  }
+  /* Everybody else, where only the names tell one from another. */
+  .classic-cast-name[data-aside] {
+    z-index: 0;
+    max-width: calc(100cqw / var(--slots) - 4px);
+    padding: 2px 9px 3px;
+    translate: -50% -100%;
+    filter: brightness(.68);
+    font-size: var(--t-small);
+  }
+  .classic-cast-name[data-aside] > span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  /* In a low window there is no room for names. The light shows who is meant, and the paper names them. */
+  @container classic (max-height: 760px) {
+    [data-heads]:not([data-faceless]) > * {
+      --air: 0px;
+    }
+    [data-heads] > .classic-cast-name:not([data-faceless]) {
+      display: none;
+    }
+    [data-heads][data-rows='2'] > .classic-cast-name[data-aside] > span {
+      -webkit-line-clamp: 1;
+    }
+  }
+  @keyframes classic-cast-name {
+    from { transform: translateY(14px) scale(.9); opacity: 0; }
+  }
+}
+
+@layer components {
+  .classic-face {
+    --side: 44px;
+    --border: 3px;
+    flex: none;
+    width: var(--side);
+  }
+}

@@ -1,0 +1,16 @@
+@layer components {
+  .waiting {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
+    max-width: 100%;
+    padding: 6px 18px 7px 10px;
+    font-weight: 700;
+    line-height: 1.4;
+    animation: waiting .3s var(--slide) .4s backwards;
+  }
+  @keyframes waiting {
+    from { transform: translateY(10px); opacity: 0; }
+  }
+}

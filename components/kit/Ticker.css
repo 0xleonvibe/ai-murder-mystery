@@ -1,0 +1,84 @@
+.ticker {
+  position: absolute;
+  z-index: 54;
+  inset: 0;
+  pointer-events: none;
+}
+/*
+ * The strip comes out from behind the screw of the plate and lies over the gauges, which can be read again a moment later.
+ * So on every screen there is a place for it where nothing can be pressed.
+ */
+.ticker-slot {
+  --out: 101%;
+  --row: var(--plate-h);
+  position: absolute;
+  top: var(--safe-t, 0px);
+  right: calc(var(--right) + var(--safe-r, 0px));
+  display: flex;
+  align-items: center;
+  max-width: var(--long);
+  height: var(--row);
+  overflow: hidden;
+  overflow: clip;
+}
+[data-layout='tall'] .ticker-slot {
+  --right: 56px;
+  --long: calc(100% - 128px);
+  top: calc(8px + var(--safe-t, 0px));
+}
+[data-layout='wide'] .ticker-slot {
+  --right: 80px;
+  --long: 332px;
+}
+[data-layout='short'] .ticker-slot {
+  --right: calc(var(--edge) - var(--safe-r, 0px) + 57px);
+  --long: calc(var(--page-w) - 82px);
+}
+/* No gauges in the last stages: there the other corner is free. */
+.ticker-slot[data-place='corner'] {
+  --out: -101%;
+  right: auto;
+  left: calc(10px + var(--safe-l, 0px));
+}
+[data-layout='tall'] .ticker-slot[data-place='corner'] {
+  --long: calc(100% - 196px);
+}
+/* On the black above the picture, next to the way past it. */
+.ticker-slot[data-place='cinema'] {
+  --right: 90px;
+  --row: 48px;
+  top: calc(var(--bar-top) - 48px);
+}
+[data-layout='tall'] .ticker-slot[data-place='cinema'] { --bar-top: 11%; --long: calc(100% - 100px); }
+[data-layout='wide'] .ticker-slot[data-place='cinema'] { --bar-top: 9%; }
+[data-layout='short'] .ticker-slot[data-place='cinema'] { --bar-top: 48px; }
+
+.ticker-strip {
+  min-width: 0;
+}
+.ticker-paper {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 34px;
+  padding: 0 14px;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ticker-paper > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ticker-paper:has(.text-button) {
+  height: 44px;
+}
+.ticker-paper .text-button {
+  flex: none;
+  margin: 0 -10px 0 6px;
+  padding: 0 10px;
+  color: var(--print);
+  font-size: 16px;
+  font-weight: 800;
+  pointer-events: auto;
+}

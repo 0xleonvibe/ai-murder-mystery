@@ -1,0 +1,27 @@
+@layer components {
+  .noted {
+    position: absolute;
+    inset: 0;
+  }
+  .stage-overlay > .noted { pointer-events: none; }
+  .noted-strips {
+    position: absolute;
+    right: calc(var(--edge) + 60px + var(--safe-r, 0px));
+    bottom: 108px;
+    animation: noted .36s var(--slide);
+  }
+  @keyframes noted { from { transform: translateY(40px) rotate(3deg); opacity: 0; } }
+  [data-layout='tall'] .noted-strips {
+    right: 50%;
+    bottom: calc(var(--rail-b) + 26px);
+    translate: 50% 0;
+  }
+  [data-layout='short'] .noted-strips { right: calc(var(--edge) + 30px); bottom: 24px; }
+  /* one on top of the other, each a little out of line */
+  .noted-strips > div { rotate: calc(-1.6deg + var(--n) * 2.6deg); }
+  .noted-strips > div + div {
+    position: absolute;
+    top: calc(var(--n) * 12px);
+    left: calc(var(--n) * 14px);
+  }
+}

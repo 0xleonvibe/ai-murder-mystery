@@ -1,0 +1,18 @@
+@layer components {
+  /* Nobody goes anywhere yet: the page takes the place of the navigation. */
+  [data-layout='tall'] .classic-door {
+    --floor: calc(10px + var(--safe-b, 0px));
+  }
+  .classic-door-sign {
+    display: grid;
+    gap: 10px;
+  }
+  [data-layout='short'] .classic-door-sign {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 6px 16px;
+  }
+  .classic-door-sign > [role='alert'] {
+    grid-column: 1 / -1;
+  }
+}

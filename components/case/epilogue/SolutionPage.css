@@ -1,0 +1,24 @@
+@layer components {
+  .solution-culprit {
+    --photo: 92px;
+    display: grid;
+    grid-template-columns: var(--photo) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 4px;
+  }
+  [data-size='regular'] .solution-culprit { --photo: 128px; gap: 22px; }
+  [data-layout='short'] .solution-culprit { --photo: 64px; }
+  .solution-culprit > p { display: grid; justify-items: start; }
+  .solution-culprit b { overflow-wrap: anywhere; }
+  .solution-culprit[data-long] { gap: 12px; }
+  .solution-culprit small { color: var(--ink-soft); font-size: 16px; font-weight: 600; line-height: 1.35; }
+  .solution dl { display: grid; }
+  .solution dt { margin-top: 12px; }
+  .solution dd {
+    margin-top: 1px;
+    font-size: var(--t-say);
+    font-weight: 600;
+    line-height: 1.65;
+  }
+}

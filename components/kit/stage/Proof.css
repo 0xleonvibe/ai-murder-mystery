@@ -1,0 +1,84 @@
+@layer kit {
+  /*
+   * The scene says how large it may get, and everything on it follows: --tag and --tall are the width of an evidence tag
+   * and its height with a photo, --strip the width of the other two, --words the lines of a statement that are shown.
+   * No type is smaller than 16 px.
+   */
+  .proof {
+    display: flex;
+    flex-direction: column;
+  }
+  .proof > .pin {
+    top: calc(var(--tag) * .09);
+    left: 50%;
+    width: calc(var(--tag) * .13);
+    height: calc(var(--tag) * .13);
+  }
+  .proof-name {
+    font-size: max(16px, min(var(--line-w) / (var(--per-line) * 1.05), var(--tag) * .19, var(--tag) * .42 / var(--lines)));
+    line-height: 1.12;
+    letter-spacing: .04em;
+    text-indent: .04em;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .proof[data-kind='evidence'] {
+    --corner: calc(var(--tag) * .195);
+    --line-w: calc(var(--tag) * .84);
+    justify-content: center;
+    gap: calc(var(--tag) * .05);
+    width: var(--tag);
+    min-height: calc(var(--tag) * .66);
+    padding: calc(var(--tag) * .205) calc(var(--tag) * .075) calc(var(--tag) * .07);
+  }
+  .proof[data-kind='evidence']:has(.photo) { height: var(--tall); }
+  .proof-photo {
+    --border: calc(var(--tag) * .027);
+    flex: 1;
+    aspect-ratio: auto;
+  }
+
+  .proof[data-kind='statement'] {
+    width: var(--strip);
+    padding: calc(var(--tag) * .17) calc(var(--tag) * .1) calc(var(--tag) * .13) calc(var(--tag) * .19);
+  }
+  .proof-speaker {
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: .06em;
+    color: var(--print-type);
+  }
+  /* the margin it was sewn in by */
+  .proof-speaker::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    bottom: 11px;
+    left: calc(var(--tag) * .115);
+    width: 1px;
+    background: repeating-linear-gradient(var(--print) 0 4px, transparent 4px 8px);
+    opacity: .7;
+  }
+  .proof-words {
+    display: -webkit-box;
+    overflow: hidden;
+    font-weight: 700;
+    line-height: 1.4;
+    text-wrap: balance;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--words);
+  }
+
+  .proof[data-kind='fact'] {
+    --line-w: calc(var(--strip) - 40px);
+    align-items: center;
+    width: var(--strip);
+    padding: calc(var(--tag) * .19) 18px calc(var(--tag) * .11);
+  }
+  .proof > .stamp {
+    --stamp: calc(var(--tag) * .34);
+    align-self: end;
+    margin: -2px 0 0;
+  }
+}

@@ -1,0 +1,28 @@
+@layer components {
+  .paper.explanations {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(100% - 2 * var(--edge), 640px);
+    min-height: 0;
+    margin: 0 auto 10px;
+    padding: 16px 18px 14px;
+  }
+  .explanations ul { display: grid; gap: 9px; padding-bottom: 6px; }
+  .explanations li { animation: explanation .36s var(--slide) calc(var(--turn) * 80ms + 120ms) backwards; }
+  @keyframes explanation {
+    from { transform: translateY(20px); opacity: 0; }
+  }
+  [data-layout='wide'] .paper.explanations { width: min(100% - 40px, 1040px); padding: 18px 20px 14px; }
+  [data-layout='wide'] .explanations ul { display: flex; align-items: start; gap: 12px; }
+  [data-layout='wide'] .explanations li { flex: 1 1 0; }
+  /* With the reason why it is wrong next to the others: wider rather than higher. */
+  [data-layout='wide'] .explanations li:has(.option-note) { flex-grow: 1.7; }
+  [data-layout='tall'][data-size='compact'] .paper.explanations { padding: 14px 10px 8px; }
+  [data-layout='short'] .paper.explanations { flex: 1; width: 100%; margin-bottom: 8px; padding: 14px 14px 10px 16px; }
+  /* Close enough together to see that there is a third one. */
+  @media (max-height: 350px) {
+    .explanations ul { gap: 5px; }
+    .explanations .option-paper { padding-block: 7px 8px; }
+  }
+}

@@ -1,0 +1,102 @@
+@layer components {
+  .search {
+    position: absolute;
+    inset: 0;
+  }
+
+  /*
+   * Moves aside, picture and all, where a tag would cover the place it came from. The places in the picture are stacked
+   * among themselves: none of them may reach above a note, the lens or the people.
+   */
+  .search-camera {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    transition: translate .45s var(--slide);
+  }
+
+  .search-lamp {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .search-lamp[data-soft] { opacity: .6; }
+
+  /* A moment of lamplight under the finger, before it is clear what the touch will become. */
+  .search-touch {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    margin: -75px 0 0 -75px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(var(--lamplight) / .5), rgb(var(--lamplight) / .16) 46%, transparent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The names, and a pin, lie above all of them. */
+  .search-spots {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    pointer-events: none;
+  }
+
+  /*
+   * Where the cord of a tag is tied. In a card with a number the pin sticks on the edge that is nearer to the tag, off the
+   * number, which is in the lower half. Away from it, it sticks where the finger has been.
+   */
+  .search-tie {
+    position: absolute;
+    animation: hotspot-marker .34s var(--settle);
+    pointer-events: none;
+  }
+  .search-tie:not([data-aside]) { margin-top: -25px; }
+  [data-layout='tall'] .search-tie:not([data-aside]) { margin-top: 32px; }
+
+  /* What navigation, plate and edges leave of the screen. Only there to be measured. */
+  .search-room {
+    position: absolute;
+    top: calc(var(--safe-t, 0px) + var(--plate-h) + 20px);
+    right: calc(12px + var(--safe-r, 0px));
+    bottom: calc(var(--rail-b) + 12px);
+    left: calc(var(--rail-l) + 14px);
+    visibility: hidden;
+    pointer-events: none;
+  }
+  :is([data-layout='wide'], [data-layout='short']) .search-room { bottom: calc(12px + var(--safe-b, 0px)); }
+
+  .search-lens {
+    position: absolute;
+    right: calc(12px + var(--safe-r, 0px));
+    bottom: calc(var(--rail-b) + 14px);
+    z-index: 3;
+  }
+  [data-layout='wide'] .search-lens {
+    right: calc(30px + var(--safe-r, 0px));
+    bottom: calc(26px + var(--safe-b, 0px));
+  }
+  [data-layout='short'] .search-lens { bottom: calc(12px + var(--safe-b, 0px)); }
+
+  /*
+   * What lies on the picture steps back when there is something to read, and nobody may stand in front of what the lamp
+   * shows. The title does so for a tag, unless it is beside the picture: on a phone that moves the thing up to where it lies.
+   */
+  .search > :is(.search-title, .search-people, .search-lens) { transition: opacity .2s linear, visibility 0s; }
+  .search:is([data-telling], :has(> .discovery)) > :is(.search-people, .search-lens),
+  .search[data-dark] > .search-people,
+  :is([data-layout='tall'], [data-layout='short']) .search:has(> .search-note) > :is(.search-people, .search-lens),
+  :is([data-layout='tall'], [data-layout='short']) .search:has(> .discovery) > .search-title {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .2s linear, visibility 0s .2s;
+  }
+
+  /* Without a picture. The names stand in for the things. */
+  .search[data-blank] .scene-picture {
+    background:
+      radial-gradient(90% 80% at 40% 34%, #5d5140, transparent),
+      repeating-linear-gradient(90deg, rgb(0 0 0 / .16) 0 1px, transparent 1px 92px),
+      #2a231c;
+  }
+}

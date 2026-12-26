@@ -1,0 +1,75 @@
+@layer components {
+  .places {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    pointer-events: none;
+  }
+  .places > * { pointer-events: auto; }
+  :is([data-layout='wide'], [data-layout='short']) .places-page { top: auto; }
+  [data-layout='short'] .places-page { max-height: calc(100% - 16px); }
+  /* Too low for one large picture below its name. Two are small enough. */
+  [data-layout='short'] .places-body:not(:has(.places-one + .places-one)) {
+    display: grid;
+    grid-template-columns: 34% minmax(0, 1fr);
+    gap: 14px;
+  }
+  [data-layout='short'] .places-body:has(.places-one + .places-one) .places-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 12px;
+  }
+  [data-layout='short'] .places-rule { flex-basis: 100%; }
+  .places-row { display: grid; gap: 14px; padding: 2px 6px 12px; }
+  .places-row:has(> :nth-child(2)) { grid-template-columns: 1fr 1fr; }
+  .places-one { container-type: inline-size; position: relative; display: block; }
+  .places-photo { width: 100%; transition: scale .14s var(--slide); }
+  .places-one:active .places-photo { scale: .985; }
+  /* An upright screen gives a page 62% of its height. A single picture gets what the words and the stubs leave of that. */
+  .places-page { --words: 214px; }
+  .places-long { --words: 238px; }
+  [data-layout='tall'] .places-one:only-child .places-photo { max-height: calc(62cqh - var(--words)); }
+
+  /* Tied up, sealed and in the dark until it opens. */
+  .places-bond {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    rotate: -1.2deg;
+  }
+  .places-bond > b {
+    position: absolute;
+    inset: 6px;
+    background: rgb(10 8 7 / .62);
+    opacity: 0;
+    animation: places-night .7s .7s linear backwards;
+  }
+  @keyframes places-night { from { opacity: 1; } }
+  .places-bond > i {
+    position: absolute;
+    width: 14px;
+    background: var(--img-cord-y) 50% 0 / 14px repeat-y;
+    filter: drop-shadow(1px 3px 2px rgb(20 10 4 / .6));
+    opacity: 0;
+    animation: places-cord .5s .7s var(--rip) backwards;
+  }
+  .places-bond > i:nth-child(1) { top: -4px; bottom: -4px; left: calc(50% - 7px); --away: translate(18px, -64%) rotate(20deg); }
+  .places-bond > i:nth-child(2) { top: calc(50% - 50cqw); left: calc(50% - 7px); height: 100cqw; rotate: 90deg; --away: translate(-22px, 58%) rotate(-16deg); }
+  @keyframes places-cord {
+    from { transform: none; opacity: 1; }
+    60% { opacity: 1; }
+    to { transform: var(--away); opacity: 0; }
+  }
+  .places-seal {
+    --stamp: 92px;
+    mix-blend-mode: normal;
+    opacity: 0;
+    animation: places-seal .55s .7s var(--drop) backwards;
+  }
+  @keyframes places-seal {
+    from { transform: none; opacity: 1; }
+    to { transform: translateY(80px) rotate(24deg); opacity: 0; }
+  }
+}

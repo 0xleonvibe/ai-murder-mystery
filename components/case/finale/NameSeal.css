@@ -1,0 +1,31 @@
+@layer components {
+  /* White letters in a red field. --seal is the length of a side. */
+  .name-seal {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--seal);
+    height: var(--seal);
+    padding: calc(var(--seal) * .05);
+    rotate: -3deg;
+    clip-path: var(--cut-block);
+    background: url(/ui/zhu.webp) 0 0 / 300px var(--zhu);
+    color: #fff; /* multiplied with the paper: that is what shows through */
+    text-shadow: none;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .name-seal > span {
+    display: grid;
+    grid: 1fr 1fr / auto-flow 1fr;
+    direction: rtl; /* the first column is the one on the right */
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: calc(var(--seal) * .022) solid;
+    font-size: calc(var(--seal) * .415);
+    font-weight: 900;
+    line-height: 1;
+  }
+}

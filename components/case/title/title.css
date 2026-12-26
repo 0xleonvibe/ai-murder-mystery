@@ -1,0 +1,169 @@
+@layer components {
+  .title {
+    /* Where the painting lies. It covers the screen. What does not fit goes at the lower edge first: there is only the dark there. */
+    --w: max(100cqw, 100cqh * var(--ratio));
+    --h: calc(var(--w) / var(--ratio));
+    --x: clamp(100cqw - var(--w), 50cqw - var(--focus) * var(--w), 0px);
+    --y: clamp(100cqh - var(--h), var(--h) * -.04, 0px);
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    overflow: hidden;
+    overflow: clip;
+    container-type: size;
+    background: #03050a;
+  }
+  .title-desk {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: var(--w);
+    height: var(--h);
+    transform-origin: calc(var(--book-x) * 100%) calc(var(--book-y) * 100%);
+  }
+  .title-desk > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    opacity: 0;
+    transition: opacity .8s linear;
+  }
+  .title-desk[data-ready] > img:first-child { opacity: 1; }
+
+  /* the last spark on the wick */
+  .title-ember,
+  .title-flame {
+    position: absolute;
+    left: calc(var(--flame-x) * 100%);
+    top: var(--wick);
+  }
+  .title-ember {
+    height: 9%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, #ffcf8e, #f0762a 9%, rgb(226 92 26 / .5) 20%, rgb(196 74 20 / .16) 52%, transparent);
+    animation: title-ember 3.4s ease-in-out infinite;
+    transition: opacity .3s;
+  }
+  @keyframes title-ember {
+    0%, 100% { opacity: .38; transform: scale(.82); }
+    50% { opacity: 1; transform: scale(1.12); }
+  }
+  .title-struck .title-ember { opacity: 0; animation: none; }
+
+  .title-flame {
+    height: var(--flame-h);
+    aspect-ratio: 164 / 280;
+    translate: -50% -86%;
+    transform-origin: 50% 86%;
+    opacity: 0;
+  }
+  .title-flame > i {
+    position: absolute;
+    inset: 0;
+    background: url(/ui/stage/lamp-lantern-flame.webp) center / 100% 100% no-repeat;
+    transform-origin: 50% 86%;
+    animation: title-flicker 2.6s linear infinite;
+  }
+  .title-struck .title-flame { opacity: .9; animation: title-strike .62s var(--slide); }
+  @keyframes title-strike {
+    0% { transform: scale(.2, .06); opacity: 0; }
+    14% { transform: scale(.7, .5); opacity: 1; }
+    24% { transform: scale(.5, .3); }
+    56% { transform: scale(1.25, 1.55); }
+    78% { transform: scale(.94, .9); }
+    100% { transform: none; }
+  }
+  @keyframes title-flicker {
+    0%, 100% { transform: none; }
+    13% { transform: scale(.96, 1.05) skewX(1.6deg); }
+    27% { transform: scale(1.03, .95) skewX(-1deg); }
+    44% { transform: scale(.97, 1.04) skewX(-2.2deg); }
+    61% { transform: scale(1.02, .98) skewX(.8deg); }
+    80% { transform: scale(.95, 1.07) skewX(1.8deg); }
+  }
+
+  /* The light catches, falters once, and then fills the room. */
+  .title-lit .title-light { opacity: 1; transition: none; animation: title-catch 1.15s ease-out .12s backwards, title-waver 4.1s linear 1.3s infinite; }
+  @keyframes title-catch {
+    0% { opacity: 0; }
+    13% { opacity: .52; }
+    24% { opacity: .24; }
+    58% { opacity: .86; }
+    70% { opacity: .78; }
+    100% { opacity: 1; }
+  }
+  @keyframes title-waver {
+    0%, 41%, 100% { opacity: 1; }
+    10% { opacity: .95; }
+    16% { opacity: .99; }
+    30% { opacity: .92; }
+    67% { opacity: .96; }
+    82% { opacity: .91; }
+  }
+
+  /* 题字: in the dark only a trace of the night on it. The light spreads over it from the side of the lamp. */
+  .title-logo {
+    position: absolute;
+    aspect-ratio: 1200 / 340;
+    overflow: hidden;
+    background: rgb(134 156 194 / .3);
+    mask: var(--logo) center / 100% 100% no-repeat;
+    transition: opacity .3s linear;
+  }
+  .title-logo > i {
+    position: absolute;
+    width: 270%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #fff4d6, #fbe3b0 34%, #e9c684 62%, #cfa259 84%, rgb(190 140 70 / 0));
+    transform: translate(-50%, -50%) scale(0);
+  }
+  .title-lit .title-logo > i { transform: translate(-50%, -50%); transition: transform 1.5s cubic-bezier(.2, .5, .3, 1) .28s; }
+
+  .title-hint {
+    position: absolute;
+    translate: -50% 0;
+    color: #a3b4cd;
+    font-size: var(--t-label);
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: .5em;
+    text-indent: .5em;
+    transition: opacity .2s linear;
+  }
+  [data-size='regular'] .title-hint { font-size: calc(var(--t-label) + 2px); }
+  .title-struck .title-hint,
+  .title-struck .title-origin { opacity: 0; }
+
+  .title-origin {
+    position: absolute;
+    right: 0;
+    bottom: calc(12px + var(--safe-b));
+    left: 0;
+    padding-inline: calc(20px + max(var(--safe-l), var(--safe-r)));
+    color: #8f9db3;
+    font-size: var(--t-small);
+    line-height: 1.5;
+    text-align: center;
+    transition: opacity .2s linear;
+  }
+
+  [data-layout='wide'] .title-logo { top: 10.5cqh; left: 55cqw; width: 38cqw; }
+  [data-layout='wide'] .title-hint { top: 70cqh; left: calc(var(--x) + var(--flame-x) * var(--w)); }
+  [data-layout='short'] .title-logo { top: 13cqh; left: 56cqw; width: min(38cqw, 100cqh); }
+  [data-layout='short'] .title-hint { right: 4cqw; bottom: 9cqh; translate: none; }
+  :is([data-layout='wide'], [data-layout='short']) .title-logo > i { top: 130%; left: -12%; }
+  [data-layout='tall'] .title-logo { top: calc(5.4cqh + var(--safe-t)); left: 50%; width: min(76cqw, 44cqh); translate: -50% 0; }
+  [data-layout='tall'] .title-logo > i { top: 220%; left: 50%; }
+  [data-layout='tall'] .title-hint { left: 50%; bottom: calc(12cqh + var(--safe-b)); }
+
+  /* The camera leans over to the books. */
+  .title-leaving .title-desk {
+    transform: translate(calc(50cqw - var(--x) - var(--book-x) * var(--w)), calc(50cqh - var(--y) - var(--book-y) * var(--h))) scale(2.7);
+    transition: transform 1s cubic-bezier(.5, .04, .36, 1);
+  }
+  .title-leaving .title-logo { opacity: 0; }
+}

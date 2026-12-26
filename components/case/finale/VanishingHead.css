@@ -1,0 +1,9 @@
+@layer components {
+  .vanishing-head {
+    display: grid;
+    grid-template: 1fr / minmax(0, 1fr);
+    transition: grid-template-rows .3s var(--slide), opacity .2s linear;
+  }
+  .vanishing-head[data-away] { grid-template-rows: 0fr; opacity: 0; }
+  .vanishing-head[data-away] > * { overflow: hidden; }
+}

@@ -1,0 +1,53 @@
+@layer components {
+  .rebuttal {
+    position: relative;
+    display: grid;
+    grid-area: 1 / 1 / span 9;
+    grid-template-rows: subgrid;
+    margin: 0 -8px;
+  }
+  .rebuttal > li { display: grid; }
+  .rebuttal > li:first-child { margin-top: 1px; }
+  .rebuttal > li + li { margin-top: -7px; }
+  .rebuttal > li:last-child { margin-bottom: 10px; }
+  .rebuttal > li:nth-child(3n + 1) { rotate: -1.1deg; }
+  .rebuttal > li:nth-child(3n + 2) { rotate: .8deg; translate: 5px 0; }
+  .rebuttal > li:nth-child(3n) { rotate: -.4deg; translate: -4px 0; }
+  @keyframes strip-slap {
+    0% { transform: translateY(-46px) scale(1.34) rotate(-6deg); opacity: 0; animation-timing-function: var(--drop); }
+    38% { opacity: 1; }
+    62% { transform: none; }
+    76% { transform: scale(1.018); }
+    100% { transform: none; }
+  }
+  /* The paper moves and not the strip, whose place is measured to scroll to it. */
+  .strip-paper {
+    display: grid;
+    align-content: center;
+    padding: 13px 34px 16px 28px;
+    font-size: var(--t-say);
+    font-weight: 700;
+    line-height: 1.5;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    animation: strip-slap .24s;
+  }
+  [data-layout='short'] .strip-paper {
+    padding: 9px 60px 12px 24px; /* clear of the plate, under which it is scrolled */
+    font-size: var(--t-body);
+    line-height: 1.42;
+  }
+  @media (max-height: 820px) {
+    [data-layout='tall'][data-size='compact'] .strip-paper { padding: 9px 34px 12px 24px; }
+  }
+  .strip-next {
+    position: absolute;
+    right: 13px;
+    bottom: 17px;
+    border: 7px solid transparent;
+    border-right-width: 0;
+    border-left: 10px solid var(--zhu);
+    animation: strip-next 1.6s ease-in-out infinite;
+  }
+  @keyframes strip-next { 50% { transform: translateX(4px); } }
+}

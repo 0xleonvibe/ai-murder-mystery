@@ -1,0 +1,86 @@
+/*
+ * What changes from case to case: paper, cover, cords, stamps and the colour of the lamp. Everything else is shared.
+ * Only the pictures a screen really shows are downloaded, so naming all of them here costs nothing. The two plain
+ * colours are the average of their pictures: the ground words stand on until those have arrived.
+ *
+ * --form is printed on the forms of a case, --transcript on the pages sewn into its file. That one is fine and faint:
+ * the lines somebody writes on are drawn with the text (.ruled), and a second set of them would never match.
+ */
+[data-theme='tutorial'] {
+  --paper: #e8dbbf;
+  --cover: #23334e;
+  --img-paper: url(/ui/tutorial/paper.webp);
+  --img-cover: url(/ui/tutorial/cover.webp);
+  --img-cord: url(/ui/tutorial/cord.webp);
+  --img-cord-y: url(/ui/tutorial/cord-y.webp);
+  --img-stitch-top: url(/ui/tutorial/stitch-top.webp);
+  --img-stitch-bottom: url(/ui/tutorial/stitch-bottom.webp);
+  --img-stitch-top-short: url(/ui/tutorial/stitch-top-short.webp);
+  --img-stitch-bottom-short: url(/ui/tutorial/stitch-bottom-short.webp);
+  --img-thread-y: url(/ui/tutorial/thread-y.webp);
+  --img-thread-wrap: url(/ui/tutorial/thread-wrap.webp);
+  --lamplight: 255 236 200;
+  --line: rgb(74 112 146 / .42); /* manuscript paper: pale blue squares */
+  --form:
+    repeating-linear-gradient(90deg, rgb(74 112 146 / .2) 0 1px, transparent 1px var(--lh-say)),
+    repeating-linear-gradient(rgb(74 112 146 / .2) 0 1px, transparent 1px var(--lh-say));
+  --transcript:
+    repeating-linear-gradient(90deg, rgb(74 112 146 / .13) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(rgb(74 112 146 / .13) 0 1px, transparent 1px 16px);
+}
+[data-theme='storm'] {
+  --paper: #dfdcd1;
+  --cover: #2c3544;
+  --img-paper: url(/ui/storm/paper.webp);
+  --img-cover: url(/ui/storm/cover.webp);
+  --img-cord: url(/ui/storm/cord.webp);
+  --img-cord-y: url(/ui/storm/cord-y.webp);
+  --img-stitch-top: url(/ui/storm/stitch-top.webp);
+  --img-stitch-bottom: url(/ui/storm/stitch-bottom.webp);
+  --img-stitch-top-short: url(/ui/storm/stitch-top-short.webp);
+  --img-stitch-bottom-short: url(/ui/storm/stitch-bottom-short.webp);
+  --img-thread-y: url(/ui/storm/thread-y.webp);
+  --img-thread-wrap: url(/ui/storm/thread-wrap.webp);
+  --lamplight: 255 206 132;
+  --line: rgb(94 100 112 / .36); /* letter paper: only its watermark, faint grey lines to write on */
+  --form: linear-gradient(transparent, transparent);
+  --transcript: var(--form);
+}
+[data-theme='tang'] {
+  --paper: #dbc290;
+  --blind: #38270f; /* its paper is darker, and so is that of shanghai */
+  --cover: #8b5224;
+  --img-paper: url(/ui/tang/paper.webp);
+  --img-cover: url(/ui/tang/cover.webp);
+  --img-cord: url(/ui/tang/cord.webp);
+  --img-cord-y: url(/ui/tang/cord-y.webp);
+  --img-stitch-top: url(/ui/tang/stitch-top.webp);
+  --img-stitch-bottom: url(/ui/tang/stitch-bottom.webp);
+  --img-stitch-top-short: url(/ui/tang/stitch-top-short.webp);
+  --img-stitch-bottom-short: url(/ui/tang/stitch-bottom-short.webp);
+  --img-thread-y: url(/ui/tang/thread-y.webp);
+  --img-thread-wrap: url(/ui/tang/thread-wrap.webp);
+  --lamplight: 255 224 150;
+  --line: rgb(166 48 26 / .34); /* 朱丝栏: vermilion columns */
+  --form: repeating-linear-gradient(90deg, rgb(166 48 26 / .26) 0 1px, transparent 1px 38px);
+  --transcript: repeating-linear-gradient(90deg, rgb(166 48 26 / .2) 0 1px, transparent 1px 38px);
+}
+[data-theme='shanghai'] {
+  --paper: #d6cdb3;
+  --blind: #3b2c19;
+  --cover: #1d3229;
+  --img-paper: url(/ui/shanghai/paper.webp);
+  --img-cover: url(/ui/shanghai/cover.webp);
+  --img-cord: url(/ui/shanghai/cord.webp);
+  --img-cord-y: url(/ui/shanghai/cord-y.webp);
+  --img-stitch-top: url(/ui/shanghai/stitch-top.webp);
+  --img-stitch-bottom: url(/ui/shanghai/stitch-bottom.webp);
+  --img-stitch-top-short: url(/ui/shanghai/stitch-top-short.webp);
+  --img-stitch-bottom-short: url(/ui/shanghai/stitch-bottom-short.webp);
+  --img-thread-y: url(/ui/shanghai/thread-y.webp);
+  --img-thread-wrap: url(/ui/shanghai/thread-wrap.webp);
+  --lamplight: 246 236 188;
+  --line: rgb(70 60 44 / .4); /* a form filled in on a typewriter */
+  --form: repeating-linear-gradient(rgb(70 60 44 / .26) 0 1px, transparent 1px var(--lh-say));
+  --transcript: repeating-linear-gradient(rgb(56 62 48 / .13) 0 1px, transparent 1px 11px);
+}

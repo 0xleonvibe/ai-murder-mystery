@@ -1,0 +1,60 @@
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden; /* for Safari before 16 */
+  overflow: clip; /* not even a script can scroll it */
+  background: var(--night);
+  color: var(--ink);
+  font: 500 var(--t-body) / 1.65 var(--serif);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  touch-action: pan-x pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.stage button {
+  touch-action: manipulation;
+}
+.stage :is(input, textarea) {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.stage :focus {
+  outline: none;
+}
+.stage :focus-visible {
+  outline: 2px solid var(--brass-hi);
+  outline-offset: 3px;
+}
+/*
+ * Straight to the last frame, but not in no time at all: whoever waits for the end of a movement still hears of it.
+ * `motion` elements are told by <Stage>, other scripts ask `useStage().reducedMotion`.
+ */
+.stage[data-motion='reduced'] *,
+.stage[data-motion='reduced'] *::before,
+.stage[data-motion='reduced'] *::after {
+  animation-duration: .01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  transition-delay: 0s !important;
+}
+/*
+ * Without this the rule above would give a transition on every property to all elements that have none, and in Safari
+ * those on inherited font sizes keep starting each other for ever.
+ */
+:where(.stage[data-motion='reduced'] *),
+:where(.stage[data-motion='reduced'] *)::before,
+:where(.stage[data-motion='reduced'] *)::after {
+  transition-property: none;
+}
+.stage-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.stage-overlay > * {
+  pointer-events: auto;
+}

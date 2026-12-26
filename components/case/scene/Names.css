@@ -1,0 +1,35 @@
+@layer components {
+  /* In a layer of their own: neither a ring nor a light may cover a name. */
+  .search-names {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* The distances are in placeNames.ts as well. */
+  .search-name {
+    position: absolute;
+    top: calc(var(--y) + 28px);
+    left: calc(var(--x) + 26px);
+    width: max-content;
+    max-width: 200px;
+    padding: 3px 12px 4px;
+    font-size: var(--t-small);
+    font-weight: 800;
+    line-height: 1.4;
+    rotate: 2deg;
+  }
+  .search-name[data-side='left'] {
+    right: calc(100% - var(--x) + 26px);
+    left: auto;
+    rotate: -2deg;
+  }
+  .search-name[data-above] {
+    top: auto;
+    bottom: calc(100% - var(--y) + 28px);
+  }
+  .search-name[data-side='middle'] {
+    top: var(--y);
+    left: var(--x);
+    translate: -50% -50%;
+  }
+}

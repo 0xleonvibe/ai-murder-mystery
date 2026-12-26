@@ -1,42 +1,14 @@
-import { getAuthedPlayerId } from '@/lib/room/auth';
-import { getRoomScenario } from '@/lib/scenarios/registry';
+import { viewCaseRoom } from '@/lib/cases/room-case';
+import { roomMode, scenarioOf, takeSeat } from '@/lib/room/access';
+import { withAuthCookie } from '@/lib/room/auth';
+import { roomNotFound, route } from '@/lib/room/errors';
 import { projectRoomForPlayer } from '@/lib/scenarios/projection';
-import { getRoom } from '@/lib/store/rooms';
 
-interface RouteContext {
-  params: Promise<{ id: string }>;
-}
-
-export async function GET(req: Request, context: RouteContext): Promise<Response> {
-  try {
-    const { id } = await context.params;
-
-    // Auth comes ONLY from the signed cookie — never a ?playerId= query (KI-034/KI-061). This is what
-    // guarantees the projection is built for the caller and can't be pointed at another player's seat.
-    const playerId = getAuthedPlayerId(req, id);
-    if (!playerId) {
-      return Response.json({ error: 'Not authenticated for this room' }, { status: 403 });
-    }
-
-    const room = getRoom(id);
-    if (!room) {
-      return Response.json({ error: 'Room not found' }, { status: 404 });
-    }
-
-    const scenario = getRoomScenario(room);
-    if (!scenario) {
-      return Response.json({ error: 'Scenario not found' }, { status: 404 });
-    }
-
-    const view = projectRoomForPlayer(room, scenario, playerId);
-    if (!view) {
-      // Cookie is valid but the id is no longer a member of this room.
-      return Response.json({ error: 'Not a member of this room' }, { status: 403 });
-    }
-
-    return Response.json(view);
-  } catch (error) {
-    console.error('Room state failed:', error);
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
-  }
-}
+/** The room as the player may see it. Who that is, the cookie alone decides. */
+export const GET = route('Room state', (req, { id }: { id: string }) => {
+  const { room, player } = takeSeat(req, id);
+  const view = roomMode(room) === 'detective' ? viewCaseRoom(id, player.id) : projectRoomForPlayer(room, scenarioOf(room), player.id);
+  if (!view) throw roomNotFound();
+  // Coming back is what keeps a seat: the cookie starts over with every visit.
+  return withAuthCookie(req, Response.json(view, { headers: { 'Cache-Control': 'private, no-store' } }), id, player.id);
+});

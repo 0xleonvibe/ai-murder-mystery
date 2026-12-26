@@ -1,38 +1,41 @@
-// SQLite-backed room store (multiplayer). Synchronous better-sqlite3 on a single container gives
-// atomic read-modify-write (fixes the in-memory Map persistence + concurrency issues, KI-002/007/024).
+// Where the rooms are kept, one row each. better-sqlite3 is synchronous and there is only one process, so nothing can come
+// in between while a room is being changed.
 
 import Database from 'better-sqlite3';
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-// Relative + explicit `.ts` so the strip-types test runner resolves this value import at runtime
-// (`@/` aliases resolve only for type-only imports there). See tests/info-isolation.test.ts.
+import { reconcile } from '../case-engine/reconcile.ts';
+import { createCaseState } from '../case-engine/state.ts';
+import { getCase } from '../cases/registry.ts';
 import { generatePublicId } from '../room/auth.ts';
 import { resolveFlow } from '../game-engine/flow.ts';
 import type { FlowId } from '../game-engine/flow.ts';
-import type { Player, Room, RoomStatus, Scenario } from '@/types/game';
+import { CODE_LENGTH } from '../limits.ts';
+import { DATABASE_FILE } from './files.ts';
+import type { CaseState } from '@/types/case';
+import type { Player, Room, Scenario } from '@/types/game';
 
-// Survive Next dev HMR (module reloads) by hanging the db handle off globalThis, mirroring the emitter
-// registry in lib/realtime/room-bus.ts. Without this, each HMR reload leaks an unclosed better-sqlite3
-// connection (KI-053).
+// On globalThis, because modules are loaded again during development, and each time the file would be opened once more.
 const globalForDb = globalThis as unknown as {
   __roomsDb?: Database.Database;
   __roomsLastPrune?: number;
 };
 
-// Finished rooms are never otherwise deleted → unbounded SQLite growth (KI-054). Sweep them after a TTL.
-const ROOM_TTL_MS = Number(process.env.ROOM_TTL_MS) || 24 * 60 * 60 * 1000;
+// Counted from the last change. A finished room only has its ending left to look at, any other one is somebody's saved game.
+const DAY_MS = 24 * 60 * 60 * 1000;
+const FINISHED_ROOM_TTL_MS = Number(process.env.ROOM_TTL_MS) || 7 * DAY_MS;
+const OPEN_ROOM_TTL_MS = 60 * DAY_MS;
 
 function getDb(): Database.Database {
   if (globalForDb.__roomsDb) {
     return globalForDb.__roomsDb;
   }
 
-  const path = process.env.DATABASE_PATH ?? './data/game.db';
-  mkdirSync(dirname(path), { recursive: true });
+  mkdirSync(dirname(DATABASE_FILE), { recursive: true });
 
-  const instance = new Database(path);
+  const instance = new Database(DATABASE_FILE);
   instance.pragma('journal_mode = WAL');
   instance.exec(`
     CREATE TABLE IF NOT EXISTS rooms (
@@ -49,27 +52,21 @@ function getDb(): Database.Database {
   return instance;
 }
 
-/**
- * KI-054: delete `finished` rooms whose last update is older than the TTL. Never touches `lobby` or
- * `in_progress` rooms. Returns the number of rows removed. Pure-ish: pass `now` for deterministic tests.
- */
-export function pruneFinishedRooms(now = Date.now()): number {
-  const database = getDb();
-  const cutoff = now - ROOM_TTL_MS;
-  const result = database
-    .prepare(`DELETE FROM rooms WHERE status = 'finished' AND updated_at < ?`)
-    .run(cutoff);
-  return result.changes;
+/** Deletes rooms past their TTL and returns how many. Pass `now` for deterministic tests. */
+export function pruneRooms(now = Date.now()): number {
+  return getDb()
+    .prepare(`DELETE FROM rooms WHERE updated_at < CASE status WHEN 'finished' THEN ? ELSE ? END`)
+    .run(now - FINISHED_ROOM_TTL_MS, now - OPEN_ROOM_TTL_MS).changes;
 }
 
-const PRUNE_INTERVAL_MS = 60 * 60 * 1000; // opportunistic sweep at most once/hour
+const PRUNE_INTERVAL_MS = 60 * 60 * 1000;
 
-// Run the TTL sweep opportunistically but throttled, so a DELETE isn't issued on every request.
-function maybePruneFinishedRooms(now: number): void {
+/** Done along the way when a room is opened: the server has nothing else that comes by regularly. */
+function maybePruneRooms(now: number): void {
   const lastPrune = globalForDb.__roomsLastPrune ?? 0;
   if (now - lastPrune > PRUNE_INTERVAL_MS) {
     globalForDb.__roomsLastPrune = now;
-    pruneFinishedRooms(now);
+    pruneRooms(now);
   }
 }
 
@@ -81,8 +78,8 @@ function generateRoomCode(): string {
 
   for (let attempt = 0; attempt < 20; attempt += 1) {
     let code = '';
-    for (let i = 0; i < 5; i += 1) {
-      code += ROOM_CODE_ALPHABET[Math.floor(Math.random() * ROOM_CODE_ALPHABET.length)];
+    for (let i = 0; i < CODE_LENGTH; i += 1) {
+      code += ROOM_CODE_ALPHABET[randomInt(ROOM_CODE_ALPHABET.length)];
     }
 
     if (!existsStmt.get(code)) {
@@ -121,32 +118,33 @@ function parseRow(row: { data: string } | undefined): Room | undefined {
     return undefined;
   }
 
-  return JSON.parse(row.data) as Room;
+  const room = JSON.parse(row.data) as Room;
+  if (!room.caseState) return room;
+  // A game that an earlier release saved lacks what has been added to the progress since, and its case may have changed.
+  const caseState = { ...createCaseState(), ...room.caseState };
+  const file = getCase(room.scenarioId)?.file;
+  return { ...room, caseState: file ? reconcile(file, caseState) : caseState };
 }
 
-export interface CreateRoomInput {
+interface CreateRoomInput {
   scenarioId: string;
   hostName: string;
   flowId?: FlowId;
-  // F4-d: opt in to deadline-based auto-advance (default false). No phaseDeadline is set at LOBBY; the
-  // host still starts the game deliberately, and deadlines are stamped on each in-game phase entry.
+  /** Classic mode: phases end by themselves when their time is up. The game is still started by the host. */
   autoAdvance?: boolean;
-  // F2-tail (UGC): the full imported scenario (incl. secrets) to store on the room. SERVER-ONLY.
-  // Undefined for built-in rooms. For custom rooms the caller passes the scenario's own id as
-  // `scenarioId` so labels/cards still resolve.
+  /** Classic mode: a scenario of the host's own, with everything it hides. `scenarioId` is then the id it gives itself. */
   customScenario?: Scenario;
+  /** Makes it a detective room; `scenarioId` is then the id of the case. */
+  caseState?: CaseState;
+}
+
+export function newPlayer(name: string, isHost: boolean): Player {
+  return { id: randomUUID(), publicId: generatePublicId(), name, isHost, connected: true, joinedAt: Date.now() };
 }
 
 export function createRoom(input: CreateRoomInput): Room {
   const now = Date.now();
-  const hostPlayer: Player = {
-    id: randomUUID(),
-    publicId: generatePublicId(),
-    name: input.hostName.trim() || '房主',
-    isHost: true,
-    connected: true,
-    joinedAt: now,
-  };
+  const hostPlayer = newPlayer(input.hostName.trim() || '房主', true);
 
   const room: Room = {
     id: randomUUID(),
@@ -157,10 +155,9 @@ export function createRoom(input: CreateRoomInput): Room {
     round: 1,
     phaseSequence: resolveFlow(input.flowId),
     autoAdvance: input.autoAdvance === true,
-    // F2-tail (UGC): server-only; undefined for built-in rooms. persist() JSON-serializes the whole
-    // room (no field allowlist), so this round-trips through parseRow automatically.
     customScenario: input.customScenario,
     hostPlayerId: hostPlayer.id,
+    ownerPlayerId: hostPlayer.id,
     players: [hostPlayer],
     characterControl: {},
     characterMemories: {},
@@ -169,11 +166,12 @@ export function createRoom(input: CreateRoomInput): Room {
     groupChatHistory: [],
     privateChats: {},
     votes: {},
+    ...(input.caseState ? { mode: 'detective', caseState: input.caseState } : {}),
     createdAt: now,
     updatedAt: now,
   };
 
-  maybePruneFinishedRooms(now);
+  maybePruneRooms(now);
   persist(room);
   return room;
 }
@@ -193,32 +191,32 @@ export function getRoomByCode(code: string): Room | undefined {
 }
 
 /**
- * Atomic read-modify-write. `mutator` receives the current room and returns the next room (or null
- * to abort). Runs inside a transaction so concurrent requests cannot lose each other's writes.
+ * Atomic read-modify-write. `change` receives the stored room and returns the next one (null = store nothing), plus
+ * whatever its caller wants to know about it. Runs inside a transaction so concurrent requests cannot lose each other's
+ * writes. The old room is handed back as `before`, so `change` must not modify what it was given.
  */
-export function updateRoom(id: string, mutator: (room: Room) => Room | null): Room | undefined {
-  const database = getDb();
-  const txn = database.transaction((roomId: string): Room | undefined => {
-    const current = parseRow(
-      database.prepare('SELECT data FROM rooms WHERE id = ?').get(roomId) as { data: string } | undefined,
-    );
-    if (!current) {
+export function changeRoom<T>(
+  id: string,
+  change: (room: Room) => { next: Room | null; result?: T },
+): { before: Room; room: Room; result?: T } | undefined {
+  return getDb().transaction(() => {
+    const before = getRoom(id);
+    if (!before) {
       return undefined;
     }
 
-    const next = mutator(current);
+    const { next, result } = change(before);
     if (!next) {
-      return current;
+      return { before, room: before, result };
     }
 
-    next.updatedAt = Date.now();
-    persist(next);
-    return next;
-  });
-
-  return txn(id);
+    const room: Room = { ...next, rev: (before.rev ?? 0) + 1, updatedAt: Date.now() };
+    persist(room);
+    return { before, room, result };
+  })();
 }
 
-export function setRoomStatus(id: string, status: RoomStatus): Room | undefined {
-  return updateRoom(id, room => ({ ...room, status }));
+/** changeRoom for callers that only need the room back. A mutator that returns null leaves the room as it is. */
+export function updateRoom(id: string, mutator: (room: Room) => Room | null): Room | undefined {
+  return changeRoom(id, room => ({ next: mutator(room) }))?.room;
 }

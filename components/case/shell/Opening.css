@@ -1,0 +1,19 @@
+@layer components {
+  .opening {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+  }
+  /* A room that opens at once never shows the lamp: it would only flash up. */
+  .opening-light {
+    display: grid;
+    justify-items: center;
+    gap: clamp(12px, 3vh, 26px);
+    animation: opening-light .7s .35s linear backwards;
+  }
+  @keyframes opening-light { from { opacity: 0; } }
+  .opening-light > img {
+    width: min(188px, 40vh);
+    height: auto;
+  }
+}

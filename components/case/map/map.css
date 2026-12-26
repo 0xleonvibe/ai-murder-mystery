@@ -1,0 +1,43 @@
+@layer components {
+  .map-head { container-type: inline-size; }
+
+  /* printed on the sheet, like the grid */
+  .map-compass {
+    width: 56px;
+    height: 56px;
+    margin-top: -6px;
+    fill: var(--print);
+    stroke: var(--print);
+    stroke-width: 1.2;
+    opacity: .8;
+  }
+  .map-compass circle { fill: none; }
+  .map-compass circle + circle { stroke-width: 3; }
+  [data-layout='wide'] .map-compass {
+    width: 76px;
+    height: 76px;
+    margin-top: -14px;
+  }
+  /* The name of the place needs the room. */
+  @container (width < 326px) { .map-compass { display: none; } }
+  [data-layout='short'] .map-compass { display: none; }
+
+  /* Variables without a unit come from pinboard.ts. */
+  .case-map {
+    --gap: 14px;
+    --least: 78px;
+    display: flex;
+    flex: 1 0 auto;
+    flex-wrap: wrap;
+    align-content: center;
+    align-self: center;
+    justify-content: center;
+    row-gap: calc(var(--down) * 1px);
+    width: calc((var(--columns) * var(--pitch) + 1) * 1px);
+    margin-top: 12px;
+  }
+  [data-size='regular'] .case-map {
+    --gap: 26px;
+    --least: 126px;
+  }
+}

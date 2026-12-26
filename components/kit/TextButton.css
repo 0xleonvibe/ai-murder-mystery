@@ -1,0 +1,23 @@
+.text-button {
+  display: inline-grid;
+  place-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  /* what a finger needs hangs over the edges, the words are in line with the text around them */
+  margin-inline: -6px;
+  padding: 0 6px;
+  color: var(--ink);
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.text-button > span {
+  padding-bottom: 2px;
+  background: linear-gradient(var(--print), var(--print)) 0 100% / 100% 1.5px no-repeat;
+  transition: transform .14s var(--slide);
+}
+.text-button:active > span {
+  transform: translateY(2px);
+  opacity: .72;
+  transition-duration: 0s;
+}

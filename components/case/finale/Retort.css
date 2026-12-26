@@ -1,0 +1,21 @@
+@layer components {
+  .retort {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    min-height: min(100%, 132px);
+    max-height: 100%;
+  }
+  [data-layout='wide'] .retort { min-height: 158px; }
+  [data-layout='short'] .retort { min-height: 108px; }
+  .retort-body { padding: 15px 16px 2px 22px; }
+  [data-size='regular'] .retort-body { padding: 20px 22px 6px 30px; }
+  [data-layout='short'] .retort-body { padding: 11px 12px 0 18px; }
+  .retort-oath {
+    padding: 0 60px 13px 24px;
+    font-size: 17px;
+    letter-spacing: .1em;
+  }
+  [data-size='regular'] .retort-oath { padding: 0 70px 20px 32px; font-size: 19px; }
+  /* on the same line as the mark for going on */
+  .retort[data-confession] .spoken { --foot: 14px; }
+}

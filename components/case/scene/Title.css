@@ -1,0 +1,20 @@
+@layer components {
+  .search-title {
+    position: absolute;
+    top: calc(var(--safe-t, 0px) - 10px);
+    left: calc(max(var(--safe-l, 0px), var(--wc-left, 0px)) + 6px);
+    z-index: 4;
+  }
+  [data-layout='short'] .search-title { left: calc(var(--rail-l) + 6px); }
+
+  .search-title > button {
+    position: relative;
+    display: block;
+    min-width: 44px;
+    transition: transform .18s var(--slide);
+  }
+  .search-title > button:active {
+    transform: translateY(3px) rotate(.6deg);
+    transition-duration: .05s;
+  }
+}

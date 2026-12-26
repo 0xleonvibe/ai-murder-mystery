@@ -3,33 +3,26 @@
 //   - Per-player projection: information isolation (KI-001) — the game's #1 rule
 // Run: npm test   (node --experimental-strip-types; no extra deps)
 
-import os from 'node:os';
-import path from 'node:path';
-
-process.env.DATABASE_PATH ??= path.join(os.tmpdir(), `mm-test-${Date.now()}.db`);
+process.env.DATABASE_PATH = ':memory:';
 process.env.ROOM_AUTH_SECRET ??= 'test-secret-for-seat-auth';
 // Force the offline path everywhere in this file (no live LLM calls): the C10 compaction check below
-// exercises summarizeConversations, which must take its no-LLM last-N join fallback.
+// must take its no-LLM last-N join fallback.
 delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
 delete process.env.ANTHROPIC_API_KEY;
 
-const { createRoom, getRoom, getRoomByCode, updateRoom } = await import('../lib/store/rooms.ts');
-const { projectRoomForPlayer, toScenarioPublic, seatsToTakeOver, reassignHost } = await import('../lib/scenarios/projection.ts');
+import type { RoomEvent } from '../lib/realtime/room-bus.ts';
+import type { ChatMessage, Room } from '@/types/game';
 
-let pass = 0;
-let fail = 0;
-function check(name: string, cond: boolean): void {
-  if (cond) {
-    pass += 1;
-    console.log('  ✓', name);
-  } else {
-    fail += 1;
-    console.log('  ✗ FAIL:', name);
-  }
-}
+const { check, finish } = await import('./support/check.ts');
+const { createRoom, getRoom, getRoomByCode, updateRoom } = await import('../lib/store/rooms.ts');
+const { projectRoomForPlayer, toInvitation, toScenarioPublic } = await import('../lib/scenarios/projection.ts');
+const { takeOverSeatAsNpc } = await import('../lib/game-engine/room-engine.ts');
+const { compactMemory } = await import('../lib/agents/npc-memory.ts');
+const { publish, subscribe, markConnected, markDisconnected } = await import('../lib/realtime/room-bus.ts');
+const { tellLines } = await import('../lib/room/news.ts');
 
 console.log('SQLite room store:');
-const room = createRoom({ scenarioId: 'storm-mansion', hostName: 'Alice' });
+const room = createRoom({ scenarioId: 'x', hostName: 'Alice' });
 check('createRoom returns id + 5-char code', Boolean(room.id) && /^[A-Z2-9]{5}$/.test(room.code));
 check('getRoom round-trips', getRoom(room.id)?.id === room.id);
 check('getRoomByCode is case-insensitive', getRoomByCode(room.code.toLowerCase())?.id === room.id);
@@ -84,6 +77,12 @@ check('hides privateRelation', !pub.includes('SECRET-REL'));
 check('hides clue.significance', !pub.includes('SECRET-SIGNIFICANCE'));
 check('drops non-public timeline events', pub.includes('PUBLIC-EVENT') && !pub.includes('SECRET-EVENT'));
 check('public locations carry no clues', toScenarioPublic(scenario).locations.every(location => !('clues' in location)));
+const linked = structuredClone(scenario);
+linked.locations[0].clues.push({ id: 'c2', content: 'clue', type: 'private', significance: 's', availableInRound: 1, prerequisite: 'c1' });
+check('it says that clues lead on, but not which', toScenarioPublic(linked).cluesLeadOn && !toScenarioPublic(scenario).cluesLeadOn && !/"(prerequisite|c1|c2)"/.test(JSON.stringify(toScenarioPublic(linked))));
+const invitation = toInvitation(room, { ...scenario, theme: 'tang', setting: { ...scenario.setting, picture: { src: '/p.webp', w: 1, h: 1 } } });
+check('whoever has the code learns what the case is about, and nothing else', JSON.stringify(invitation)
+  === JSON.stringify({ playerCount: 1, seatCount: 2, scenarioTitle: 'T', description: 'D', theme: 'tang', picture: { src: '/p.webp', w: 1, h: 1 } }));
 
 const playing = {
   ...getRoom(room.id)!,
@@ -143,8 +142,7 @@ check('isSelf marks the requester and only the requester', aliceRoster.filter(p 
 console.log('Chat messages never leak a real playerId (KI-066):');
 // Alice requests /state on a room where both Alice and Bob have spoken in group chat, plus Alice has a
 // private thread. The stored messages carry real (secret) playerIds; the projection must strip them and
-// expose only the author's publicId. (The whole-view blob legitimately contains Alice's OWN id via
-// `you.id`, so assert on the message collections specifically — mirrors the KI-034 roster test.)
+// expose only the author's publicId.
 const chatRoom = {
   ...twoPlayerRoom,
   groupChatHistory: [
@@ -160,17 +158,26 @@ const chatRoom = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
 } as any;
 const aliceChatView = projectRoomForPlayer(chatRoom, scenario, 'AUTH-ID-ALICE')!;
-const groupBlob = JSON.stringify(aliceChatView.room.groupChatHistory);
-check('KI-066: projected group messages carry no real playerId (own or others)', !groupBlob.includes('AUTH-ID-ALICE') && !groupBlob.includes('AUTH-ID-BOB'));
+check('KI-066: no real playerId anywhere in the view, not even the own one', !JSON.stringify(aliceChatView).includes('AUTH-ID-'));
+check('of the viewer, it says who that is and nothing else', JSON.stringify(aliceChatView.you) === '{"publicId":"pub-alice","name":"Alice","assignedCharacterId":"killer"}', JSON.stringify(aliceChatView.you));
 const bobMsg = aliceChatView.room.groupChatHistory.find(m => m.id === 'gm1')!;
 const aliceMsg = aliceChatView.room.groupChatHistory.find(m => m.id === 'gm2')!;
-check("KI-066: another member's group message resolves to their publicId", bobMsg.authorPublicId === 'pub-bob' && bobMsg.playerId === undefined);
-check('KI-066: own group message resolves to own publicId', aliceMsg.authorPublicId === 'pub-alice' && aliceMsg.playerId === undefined);
+check("KI-066: another member's group message resolves to their publicId", bobMsg.authorPublicId === 'pub-bob');
+check('KI-066: own group message resolves to own publicId', aliceMsg.authorPublicId === 'pub-alice');
 const gmMsg = aliceChatView.room.groupChatHistory.find(m => m.id === 'gm3')!;
-check('KI-066: non-human (gm) message passes through untouched', gmMsg.authorPublicId === undefined && gmMsg.playerId === undefined);
-const privBlob = JSON.stringify(aliceChatView.room.yourPrivateChats);
-check('KI-066: private thread carries no real playerId', !privBlob.includes('AUTH-ID-ALICE'));
+check('KI-066: non-human (gm) message passes through untouched', gmMsg.authorPublicId === undefined && gmMsg.content === 'narration');
 check('KI-066: private message resolves to the author publicId', aliceChatView.room.yourPrivateChats['other']?.[0]?.authorPublicId === 'pub-alice');
+{
+  // The same lines also reach everybody at once, through the event stream.
+  const heard: RoomEvent[] = [];
+  const hangUp = subscribe(chatRoom.id, event => heard.push(event));
+  const note: ChatMessage = { id: 'gm4', role: 'system', kind: 'note', playerId: 'AUTH-ID-BOB', place: '书房', content: 'NOTE', timestamp: 4 };
+  tellLines({ before: { ...chatRoom, groupChatHistory: [] }, room: { ...chatRoom, groupChatHistory: [...chatRoom.groupChatHistory, note] } });
+  hangUp();
+  const lines = heard.map(event => (event.type === 'group_message' ? event.message : null));
+  check('the stream says who has spoken without their secret id', lines.map(line => line?.authorPublicId).join() === 'pub-bob,pub-alice,' && !JSON.stringify(heard).includes('AUTH-ID-'), JSON.stringify(heard));
+  check('that somebody has found something is told with the view, as it reads differently to whom it was', lines.length === 3 && !JSON.stringify(heard).includes('NOTE'));
+}
 
 console.log('Human↔human private chat merge + isolation (F5):');
 // Alice (char 'killer') and Bob (char 'other') privately message each other. Each direction is stored in
@@ -226,18 +233,13 @@ check('verifyToken rejects empty and malformed tokens', verifyToken('room-1', ''
 
 console.log('NPC system prompt (KI-037 public facts / KI-040 injection guard):');
 const { buildNPCSystemPrompt } = await import('../lib/agents/prompts/npc-base.ts');
-const npcMemory = {
-  characterId: 'killer', privateScript: 'SECRET-SCRIPT-K', publicProfile: 'pub', objectives: [],
-  conversations: [], discoveredClues: [], knownFacts: [], suspicions: [], emotionalState: '平静',
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-} as any;
-const npcPrompt = buildNPCSystemPrompt(
-  scenario.characters[0], // the killer, in full
-  npcMemory,
-  { phase: 'DISCUSSION_1', knownClues: [], emotionalState: '平静' },
-  scenario.characters,
-  toScenarioPublic(scenario),
-);
+const { initializeMemory, appendConversation } = await import('../lib/game-engine/memory-manager.ts');
+/** The prompt of the culprit, who remembers `memory`. */
+const promptOf = (memory = {}): string => {
+  const played = { ...playing, characterMemories: { killer: { ...initializeMemory(scenario.characters[0]), ...memory } } };
+  return buildNPCSystemPrompt(played, scenario, scenario.characters[0]);
+};
+const npcPrompt = promptOf();
 // KI-037 — the public case facts every human already sees must be in the NPC prompt.
 check('prompt has 案件公开事实 section', npcPrompt.includes('案件公开事实'));
 check('prompt has public victim/scene/time', npcPrompt.includes('study') && npcPrompt.includes('00:00'));
@@ -258,125 +260,47 @@ check('prompt hides non-public timeline event', !npcPrompt.includes('SECRET-EVEN
 // The NPC's OWN private script is intentionally present (allowed — it drives its own role-play).
 check('prompt includes own private script', npcPrompt.includes('SECRET-SCRIPT-K'));
 
-console.log('C7 private-chat memory isolation (KI-039) + labeling (KI-015) + C10 memory bounds (KI-021):');
-const { initializeMemory, appendConversation, compactConversationsIfNeeded, updateSuspicion, setEmotionalState, deriveGroupTurnReaction, applyGroupTurnReaction } = await import('../lib/game-engine/memory-manager.ts');
+console.log('A private word (KI-039):');
+const { answerAloud, sayInPrivate } = await import('../lib/game-engine/table-talk.ts');
+const npcX = scenario.characters[1];
+const unheard = { characterMemories: { [npcX.id]: initializeMemory(npcX) }, groupChatHistory: [], privateChats: {} } as unknown as Room;
+const whisper: ChatMessage = { id: 'm1', role: 'player', characterId: npcX.id, playerId: 'player-A', content: '只对你说。', timestamp: 1 };
+const whispered = sayInPrivate(unheard, `player-A:${npcX.id}`, whisper);
+check('a private word is kept in the thread of the two', whispered.privateChats[`player-A:${npcX.id}`][0] === whisper);
+check('and nowhere else: neither the memory of the NPC nor the group chat knows of it', whispered.characterMemories === unheard.characterMemories && whispered.groupChatHistory === unheard.groupChatHistory);
 
-const npcX = scenario.characters[1]; // 'other' — an NPC a player privately chats with
-const SENTINEL_A = 'ALPHA-PRIVATE-SENTINEL-9f3a2'; // player A's private line to NPC X — must never leak
-
-// Baseline: shared memory starts empty, exactly as the game initializes it.
-const freshX = initializeMemory(npcX);
-check('C7 setup: fresh shared NPC memory has no conversations', freshX.conversations.length === 0);
-
-// Positive control (makes the assertion non-vacuous + documents the OLD leak): the PRE-fix private-chat
-// route appended the private turn into SHARED memory. If it still did, the sentinel WOULD render into
-// NPC X's prompt shown to ANY player — proving the sentinel is detectable and the old write was a real
-// player-to-player leak.
-const leakedX = appendConversation(freshX, { role: 'player', content: SENTINEL_A, characterId: npcX.id });
-const leakedPrompt = buildNPCSystemPrompt(npcX, leakedX, { phase: 'DISCUSSION_1', knownClues: [], emotionalState: '平静' }, scenario.characters, toScenarioPublic(scenario));
-check('C7 control: the pre-fix shared-memory write WOULD leak A private line into the prompt', leakedPrompt.includes(SENTINEL_A));
-
-// FIXED behavior: the private-chat route now writes A's turn ONLY to privateChats[`A:X`]; the shared
-// characterMemories[X] is left untouched. Mirror that exact persistence.
-const threadKeyAX = `player-A:${npcX.id}`;
-const roomAfterPrivate = {
-  characterMemories: { [npcX.id]: freshX }, // unchanged — the fix removed the shared-memory write
-  // Group context is rendered from groupChatHistory; it holds only public group lines, never a private turn.
-  groupChatHistory: [{ id: 'g1', role: 'player', characterId: npcX.id, playerId: 'player-B', content: 'PUBLIC-GROUP-LINE', timestamp: 3 }],
-  privateChats: {
-    [threadKeyAX]: [
-      { id: 'm1', role: 'player', characterId: npcX.id, playerId: 'player-A', content: SENTINEL_A, timestamp: 1 },
-      { id: 'm2', role: 'npc', characterId: npcX.id, content: 'ok', timestamp: 2 },
-    ],
-  },
-};
-const sharedX = roomAfterPrivate.characterMemories[npcX.id];
-check('C7: A private line is absent from NPC X shared memory', !JSON.stringify(sharedX.conversations).includes(SENTINEL_A));
-// Player B builds NPC X's prompt from the SHARED memory (B's own private thread with X is empty).
-const promptForB = buildNPCSystemPrompt(npcX, sharedX, { phase: 'DISCUSSION_1', knownClues: [], emotionalState: '平静' }, scenario.characters, toScenarioPublic(scenario));
-check('C7: NPC X prompt for player B does not surface A private line', !promptForB.includes(SENTINEL_A));
-check('C7: group chat history holds only public lines, not A private line', JSON.stringify(roomAfterPrivate.groupChatHistory).includes('PUBLIC-GROUP-LINE') && !JSON.stringify(roomAfterPrivate.groupChatHistory).includes(SENTINEL_A));
-check('C7: A own isolated thread still retains the line (what A sees / feeds A history)', JSON.stringify(roomAfterPrivate.privateChats[threadKeyAX]).includes(SENTINEL_A));
-
-// C7 secondary (KI-015): appendConversation labels speaker + channel + the real round.
-const labeled = appendConversation(initializeMemory(npcX), { role: 'player', content: 'hi', characterId: npcX.id, speakerName: '张三', channel: 'group', round: 3 });
-check('C7: appendConversation labels [群聊] speaker + records the real round', labeled.conversations[0].summary === '[群聊] 张三: hi' && labeled.conversations[0].round === 3);
-const legacy = appendConversation(initializeMemory(npcX), { role: 'player', content: 'hi', characterId: npcX.id });
-check('C7: appendConversation stays backward-compatible without labels', legacy.conversations[0].summary === '玩家: hi' && legacy.conversations[0].round === 0);
+console.log('What an NPC remembers of the group chat:');
+const denial: ChatMessage = { id: 'm2', role: 'npc', characterId: npcX.id, content: '不是我。', timestamp: 2 };
+const remembered = (words: string, characterId?: string) => answerAloud(unheard, scenario, npcX.id, denial, { phase: 'DISCUSSION_1', words, characterId }).characterMemories[npcX.id].conversations;
+check('who has said what, and whether it was a player', JSON.stringify(remembered('你去哪了', 'killer')) === JSON.stringify([{ speaker: scenario.characters[0].name, byPlayer: true, summary: '你去哪了' }, { speaker: npcX.name, summary: '不是我。' }]));
+check('without words, only its own', remembered('').length === 1);
+check('somebody without a character has no name', remembered('你去哪了')[0].speaker === '有人');
 
 // C10 (KI-021): shared memory growth is bounded via offline-safe compaction.
-let growingX = initializeMemory(npcX);
-for (let i = 0; i < 25; i += 1) {
-  growingX = appendConversation(growingX, { role: 'npc', content: `line-${i}`, characterId: npcX.id, speakerName: npcX.name, channel: 'group', round: 1 });
-}
-check('C10 setup: unbounded group appends grow past the threshold', growingX.conversations.length === 25);
-const compactedX = await compactConversationsIfNeeded(growingX, 20);
-check('C10: compaction bounds the shared conversation array', compactedX.conversations.length < growingX.conversations.length && compactedX.conversations.length <= 20);
-check('C10: compacted summary retains recent content (offline last-N join)', compactedX.conversations.some(item => item.summary.includes('line-24')));
-check('C10: below-threshold memory is returned unchanged (no needless rewrite)', (await compactConversationsIfNeeded(freshX, 20)) === freshX);
+const compacted = async (lines: number) => {
+  let memory = initializeMemory(npcX);
+  for (let i = 0; i < lines; i += 1) {
+    memory = appendConversation(memory, { speaker: npcX.name, byPlayer: i % 2 === 0, summary: `line-${i}` });
+  }
+  const { id } = createRoom({ scenarioId: 'x', hostName: 'Alice' });
+  updateRoom(id, current => ({ ...current, characterMemories: { [npcX.id]: memory } }));
+  await compactMemory(id, npcX.id);
+  return getRoom(id)!.characterMemories[npcX.id].conversations;
+};
+const lastLines = await compacted(25);
+check('C10: without a model, a long memory shrinks to its last lines, which stay as they were', lastLines.map(({ summary }) => summary).join() === 'line-19,line-20,line-21,line-22,line-23,line-24' && lastLines.filter(({ byPlayer }) => byPlayer).length === 3);
+check('C10: a short one is left alone', (await compacted(20)).length === 20);
 
-console.log('D4 emotion + group-turn suspicion (KI-010):');
-// updateSuspicion — clamp to [0,10], append reasons to an existing record, create a record when absent.
-const suspFresh = initializeMemory(npcX); // 'other' has no relationships → suspicions start empty
-check('D4 setup: fresh memory has no suspicions', suspFresh.suspicions.length === 0);
-const suspNew = updateSuspicion(suspFresh, 'killer', 4, 'REASON-NEW');
-const suspNewRec = suspNew.suspicions.find(r => r.characterId === 'killer');
-check('D4 updateSuspicion creates a record for an absent target', Boolean(suspNewRec) && suspNewRec!.level === 4 && suspNewRec!.reasons.includes('REASON-NEW'));
-const suspAppend = updateSuspicion(suspNew, 'killer', 2, 'REASON-2');
-const suspAppendRec = suspAppend.suspicions.find(r => r.characterId === 'killer');
-check('D4 updateSuspicion appends the reason to an existing record (and adds to level)', suspAppendRec!.reasons.length === 2 && suspAppendRec!.reasons.includes('REASON-NEW') && suspAppendRec!.reasons.includes('REASON-2') && suspAppendRec!.level === 6);
-check('D4 updateSuspicion clamps a new record up to 10', updateSuspicion(suspFresh, 'killer', 999, 'HI').suspicions.find(r => r.characterId === 'killer')!.level === 10);
-check('D4 updateSuspicion clamps an existing record up to 10', updateSuspicion(suspAppend, 'killer', 999, 'MORE').suspicions.find(r => r.characterId === 'killer')!.level === 10);
-check('D4 updateSuspicion clamps an existing record down to 0', updateSuspicion(suspNew, 'killer', -999, 'LOW').suspicions.find(r => r.characterId === 'killer')!.level === 0);
-
-// setEmotionalState — new memory on change, SAME ref (no-op) when unchanged.
-const emoBase = initializeMemory(npcX);
-const emoSet = setEmotionalState(emoBase, '慌乱');
-check('D4 setEmotionalState returns a new memory carrying the given state', emoSet.emotionalState === '慌乱' && emoSet !== emoBase);
-check('D4 setEmotionalState is a no-op (same ref) when the state is unchanged', setEmotionalState(emoBase, emoBase.emotionalState) === emoBase);
-
-// deriveGroupTurnReaction — cornered on a naming accusation, null on benign/empty text.
-const accusationText = `我怀疑${npcX.name}就是凶手`;
-const reaction = deriveGroupTurnReaction({ selfName: npcX.name, triggerText: accusationText, accuserCharacterId: 'killer', accuserName: 'K' });
-check('D4 deriveGroupTurnReaction corners the NPC on a naming accusation (delta>0, flustered state)', reaction !== null && reaction!.cornered === true && reaction!.suspicionDelta > 0 && reaction!.emotionalState === '慌乱');
-check('D4 deriveGroupTurnReaction reason names the accuser (public display name only)', reaction!.suspicionReason.includes('K'));
-check('D4 deriveGroupTurnReaction returns null on benign text', deriveGroupTurnReaction({ selfName: npcX.name, triggerText: '今天天气不错啊', accuserName: 'K' }) === null);
-check('D4 deriveGroupTurnReaction returns null on empty text', deriveGroupTurnReaction({ selfName: npcX.name, triggerText: '', accuserName: 'K' }) === null);
-check('D4 deriveGroupTurnReaction returns null when the NPC is named without an accusation keyword', deriveGroupTurnReaction({ selfName: npcX.name, triggerText: `${npcX.name}你好啊`, accuserName: 'K' }) === null);
-
-// applyGroupTurnReaction end-to-end — raises the accuser's suspicion + flips emotion; benign turn
-// de-escalates emotion one notch toward the baseline and leaves suspicion untouched.
-const applied = applyGroupTurnReaction(initializeMemory(npcX), { selfName: npcX.name, triggerText: accusationText, accuserCharacterId: 'killer', accuserName: 'K' });
-const appliedRec = applied.suspicions.find(r => r.characterId === 'killer');
-check('D4 applyGroupTurnReaction raises the accuser suspicion level', Boolean(appliedRec) && appliedRec!.level > 0);
-check('D4 applyGroupTurnReaction flips emotionalState to the cornered state', applied.emotionalState === '慌乱' && applied.emotionalState !== initializeMemory(npcX).emotionalState);
-check('D4 applyGroupTurnReaction records the accuser CHARACTER id (never a player id)', applied.suspicions.every(r => r.characterId === 'killer'));
-const cornered = setEmotionalState(initializeMemory(npcX), '慌乱');
-const deescalated = applyGroupTurnReaction(cornered, { selfName: npcX.name, triggerText: '大家先冷静一下', accuserCharacterId: 'killer', accuserName: 'K' });
-check('D4 applyGroupTurnReaction de-escalates emotion one notch on a benign turn', deescalated.emotionalState === '戒备');
-check('D4 applyGroupTurnReaction does not raise suspicion on a benign turn', deescalated.suspicions.length === 0);
-check('D4 applyGroupTurnReaction steps emotion back to the calm baseline on a further benign turn', applyGroupTurnReaction(deescalated, { selfName: npcX.name, triggerText: '继续说吧', accuserName: 'K' }).emotionalState === '警惕');
-
-// buildNPCSystemPrompt renders the NPC's OWN suspicions + cornered-defense guidance, filters self.
+console.log('What an NPC suspects (KI-010):');
 const SUSPICION_SENTINEL = 'SUSPICION-REASON-SENTINEL-7c1d9';
 const SELF_SUSPICION_SENTINEL = 'SELF-SUSPICION-SHOULD-NOT-RENDER-3e8f1';
-const suspicionMemory = {
-  characterId: 'killer', privateScript: 'SECRET-SCRIPT-K', publicProfile: 'pub', objectives: [],
-  conversations: [], discoveredClues: [], knownFacts: [],
+const suspicionPrompt = promptOf({
   suspicions: [
     { characterId: 'other', level: 7, reasons: [SUSPICION_SENTINEL] }, // toward another character → rendered
     { characterId: 'killer', level: 9, reasons: [SELF_SUSPICION_SENTINEL] }, // self → must be filtered out
   ],
   emotionalState: '慌乱',
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-} as any;
-const suspicionPrompt = buildNPCSystemPrompt(
-  scenario.characters[0], // the killer
-  suspicionMemory,
-  { phase: 'DISCUSSION_1', knownClues: [], emotionalState: '慌乱' },
-  scenario.characters,
-  toScenarioPublic(scenario),
-);
+});
 check('D4 prompt has the 你此刻的怀疑 section', suspicionPrompt.includes('你此刻的怀疑'));
 check('D4 prompt renders the seeded suspicion reason', suspicionPrompt.includes(SUSPICION_SENTINEL));
 check('D4 prompt renders the cornered-defense guidance', suspicionPrompt.includes('越被逼到墙角越要辩得凶'));
@@ -390,21 +314,14 @@ const SUSPICION_LOCK_SENTINEL = 'SUSPICION-LOCK-SENTINEL-1a2b3';
 const memRoom = {
   ...playing,
   characterMemories: {
-    killer: {
-      characterId: 'killer', privateScript: 'SECRET-SCRIPT-K', publicProfile: 'pub', objectives: [],
-      conversations: [], discoveredClues: [], knownFacts: [],
-      suspicions: [{ characterId: 'other', level: 8, reasons: [SUSPICION_LOCK_SENTINEL] }],
-      emotionalState: EMOTION_SENTINEL,
-    },
+    killer: { ...initializeMemory(scenario.characters[0]), suspicions: [{ characterId: 'other', level: 8, reasons: [SUSPICION_LOCK_SENTINEL] }], emotionalState: EMOTION_SENTINEL },
   },
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-} as any;
+};
 const memBlob = JSON.stringify(projectRoomForPlayer(memRoom, scenario, playerId));
 check('D4 isolation: NPC emotionalState never reaches a client projection', !memBlob.includes(EMOTION_SENTINEL));
 check('D4 isolation: NPC suspicion reason never reaches a client projection', !memBlob.includes(SUSPICION_LOCK_SENTINEL));
 
 console.log('Realtime bus:');
-const { publish, subscribe, markConnected, markDisconnected } = await import('../lib/realtime/room-bus.ts');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const received: any[] = [];
 const unsub = subscribe('room-x', event => received.push(event));
@@ -415,59 +332,9 @@ check('subscriber is isolated from other rooms', !received.some(event => event.t
 unsub();
 publish('room-x', { type: 'reveal' });
 check('unsubscribe stops delivery', received.length === 1);
+check('rooms nobody listens to leave nothing behind', (globalThis as unknown as { __roomEmitters: Map<string, unknown> }).__roomEmitters.size === 0);
 
-console.log('D2 seat takeover predicate (seatsToTakeOver):');
 const NOW = 1_000_000;
-const IDLE = 90_000;
-// Matrix room: one seat per case. characterControl drives which seats are candidates; players carry the
-// connect/disconnect state. seatsToTakeOver ignores `scenario`, so arbitrary seat ids are fine here.
-const takeoverRoom = {
-  players: [
-    { id: 'P_CONN', publicId: 'pc', name: 'Conn', isHost: false, connected: true, joinedAt: 1, assignedCharacterId: 'seatA', lastSeenAt: NOW },
-    { id: 'P_IDLE', publicId: 'pi', name: 'Idle', isHost: false, connected: false, disconnectedAt: NOW - 100_000, lastSeenAt: NOW - 100_000, joinedAt: 2, assignedCharacterId: 'seatB' },
-    { id: 'P_RECENT', publicId: 'pr', name: 'Recent', isHost: false, connected: false, disconnectedAt: NOW - 10_000, lastSeenAt: NOW - 10_000, joinedAt: 3, assignedCharacterId: 'seatC' },
-    { id: 'P_UNASSIGNED', publicId: 'pu', name: 'Unassigned', isHost: false, connected: false, disconnectedAt: NOW - 100_000, joinedAt: 4 },
-  ],
-  characterControl: {
-    seatA: { kind: 'human', playerId: 'P_CONN' },      // connected human → excluded
-    seatB: { kind: 'human', playerId: 'P_IDLE' },      // disconnected past idle → INCLUDED
-    seatC: { kind: 'human', playerId: 'P_RECENT' },    // within idle grace → excluded
-    seatD: { kind: 'npc' },                            // npc seat → excluded
-    seatE: { kind: 'human', playerId: 'P_UNASSIGNED' },// controller not seated here (unassigned) → excluded
-  },
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-} as any;
-const seats = seatsToTakeOver(takeoverRoom, NOW, IDLE);
-check('seatsToTakeOver includes a disconnected-past-idle human seat', seats.includes('seatB'));
-check('seatsToTakeOver excludes a connected human seat', !seats.includes('seatA'));
-check('seatsToTakeOver excludes a within-idle disconnect', !seats.includes('seatC'));
-check('seatsToTakeOver excludes an npc seat', !seats.includes('seatD'));
-check('seatsToTakeOver excludes an unassigned/mismatched seat', !seats.includes('seatE'));
-check('seatsToTakeOver returns ONLY the past-idle seat', seats.length === 1 && seats[0] === 'seatB');
-
-console.log('D2 host handoff (reassignHost):');
-const hostRoom = {
-  hostPlayerId: 'H',
-  players: [
-    { id: 'H', publicId: 'pub-h', name: 'Host', isHost: true, connected: false, disconnectedAt: NOW - 100_000, joinedAt: 1 },
-    { id: 'A', publicId: 'pub-a', name: 'A', isHost: false, connected: true, joinedAt: 2 },
-    { id: 'B', publicId: 'pub-b', name: 'B', isHost: false, connected: true, joinedAt: 3 },
-  ],
-  characterControl: {},
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-} as any;
-const reassigned = reassignHost(hostRoom);
-check('reassignHost moves hostPlayerId to the earliest-joined connected human', reassigned?.hostPlayerId === 'A');
-check('reassignHost moves the isHost flag to the successor and clears it elsewhere',
-  reassigned?.players.find((p: { id: string }) => p.id === 'A')?.isHost === true &&
-  reassigned?.players.find((p: { id: string }) => p.id === 'H')?.isHost === false &&
-  reassigned?.players.find((p: { id: string }) => p.id === 'B')?.isHost === false);
-const noneConnectedRoom = {
-  ...hostRoom,
-  players: hostRoom.players.map((p: Record<string, unknown>) => ({ ...p, connected: false, disconnectedAt: NOW - 100_000 })),
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-} as any;
-check('reassignHost returns null when no connected human exists', reassignHost(noneConnectedRoom) === null);
 
 console.log('D2 projection presence + controlledByNpc + hostPublicId (+ D1 drawer data contract):');
 // Requester is a NON-host connected human seated on `other`. The host is disconnected and their `killer`
@@ -498,12 +365,11 @@ check('projection: connected player shows connected=true', reqPub.connected === 
 check('projection: controlledByNpc is true for an NPC-taken-over seat', hostPub.controlledByNpc === true);
 check('projection: controlledByNpc is false for a human seat', reqPub.controlledByNpc === false);
 check("projection: room.hostPublicId is the host's publicId (not their real id)", d2View.room.hostPublicId === 'pub-host');
-// Serialize-and-scan: NO real player id except the requester's own (in `you`), including the host's id
-// and the taken-over player's id (both are 'AUTH-HOST'); and no server-only presence fields.
+// Serialize-and-scan: NO real player id, neither the requester's own nor the host's, who is the taken-over player as well;
+// and no server-only presence fields.
 const d2Blob = JSON.stringify(d2View);
-check("serialize-scan: host's real id never appears (hostPublicId + takenOverFromPlayerId both hidden)", !d2Blob.includes('AUTH-HOST'));
+check('serialize-scan: no real id appears (hostPublicId + takenOverFromPlayerId both hidden)', !d2Blob.includes('AUTH-'));
 check('serialize-scan: no disconnectedAt / lastSeenAt reach the client', !d2Blob.includes('disconnectedAt') && !d2Blob.includes('lastSeenAt'));
-check('serialize-scan: the requester keeps their own auth id in `you` (by design)', d2View.you.id === 'AUTH-REQ');
 // D1 drawer data-contract locks (these fields must survive for a later FE drawer).
 check('D1: scenario.setting exposes era/location/atmosphere/backgroundStory', d2View.scenario.setting.era === 'e' && d2View.scenario.setting.location === 'l' && d2View.scenario.setting.atmosphere === 'a' && d2View.scenario.setting.backgroundStory === 'b');
 check('D1: scenario.case keeps public fields and drops truth/method/motive',
@@ -514,25 +380,19 @@ check('D1: yourCharacter.privateScript is the requester own script', d2View.your
 check('D1: the OTHER character secret script/truth never appear in the view', !d2Blob.includes('SECRET-SCRIPT-K') && !d2Blob.includes('SECRET-TRUTH'));
 check('D1: room.publicClues and room.yourClues are arrays', Array.isArray(d2View.room.publicClues) && Array.isArray(d2View.room.yourClues));
 
-console.log('D2 takeover NPC memory seed (public clues only, no significance):');
-// Mirror takeOverSeatAsNpc's seed step (room-engine is not strip-types loadable, so replicate its pure
-// public-clue merge here over initializeMemory).
-const takeoverChar = scenario.characters[0]; // 'killer'
-let takeoverMem = initializeMemory(takeoverChar);
-const takeoverPublicClues = [
-  { id: 'pcA', content: 'PUB-CLUE-A', type: 'public', significance: 'SECRET-SIG-A', availableInRound: 1 },
-  { id: 'pcB', content: 'PUB-CLUE-B', type: 'public', significance: 'SECRET-SIG-B', availableInRound: 1 },
-];
-const seededFacts = [...takeoverMem.knownFacts];
-for (const clue of takeoverPublicClues) {
-  const fact = `公共线索：${clue.content}`;
-  if (!seededFacts.includes(fact)) {
-    seededFacts.push(fact);
-  }
-}
-takeoverMem = { ...takeoverMem, knownFacts: seededFacts };
-check('takeover memory has a 公共线索 entry per public clue', takeoverPublicClues.every(c => takeoverMem.knownFacts.includes(`公共线索：${c.content}`)));
-check('takeover memory carries NO clue.significance', !JSON.stringify(takeoverMem).includes('SECRET-SIG'));
+console.log('D2 takeover NPC memory (public clues only, no significance):');
+const takenOver = takeOverSeatAsNpc({
+  ...room,
+  characterControl: { killer: { kind: 'human', playerId: 'P_IDLE' } },
+  publicClues: [
+    { id: 'pcA', content: 'PUB-CLUE-A：O的指印', type: 'public', significance: 'SECRET-SIG-A', availableInRound: 1 },
+    { id: 'pcB', content: 'PUB-CLUE-B', type: 'public', significance: 'SECRET-SIG-B: O', availableInRound: 1 },
+  ],
+  discoveredClues: { P_IDLE: [{ id: 'pcC', content: 'PRIVATE-CLUE-C：O的手套', type: 'private', significance: 'SECRET-SIG-C', availableInRound: 1 }] },
+}, scenario, 'killer');
+const takeoverMem = takenOver.characterMemories.killer;
+check('the seat remembers whom it belonged to', JSON.stringify(takenOver.characterControl.killer) === '{"kind":"npc","takenOverFromPlayerId":"P_IDLE"}');
+check('the NPC suspects whom a clue on the table names, not what it means nor what the player had found alone', JSON.stringify(takeoverMem.suspicions) === '[{"characterId":"other","level":4,"reasons":["和「PUB-CLUE-A」有牵扯"]}]', JSON.stringify(takeoverMem));
 
 console.log('D2 room-bus connection refcount (markConnected / markDisconnected):');
 const rc1 = markConnected('rc-room', 'rc-player');
@@ -544,5 +404,4 @@ check('refcount: markDisconnected once → lastConnection false (2→1)', rd1.la
 const rd2 = markDisconnected('rc-room', 'rc-player');
 check('refcount: second markDisconnected → lastConnection true (1→0)', rd2.lastConnection === true);
 
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+finish();

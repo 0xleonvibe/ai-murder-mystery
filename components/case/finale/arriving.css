@@ -1,0 +1,9 @@
+@layer components {
+  /*
+   * For what comes in the place of something that has just been pressed. A finger that is still tapping, through the last
+   * lines or twice on the same key, must not press the new thing before anybody has seen it.
+   */
+  .arriving { animation: arriving .45s; }
+  /* Not 100%: with the same value from beginning to end Chrome takes it for no animation, and ends it whenever it likes. */
+  @keyframes arriving { 0%, 99% { pointer-events: none; } }
+}

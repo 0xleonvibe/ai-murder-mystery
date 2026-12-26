@@ -1,0 +1,15 @@
+@layer components {
+  .torn-rebuttal {
+    position: absolute;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .torn-rebuttal .rebuttal {
+    margin: 0;
+    transform: translateY(var(--scrolled, 0px));
+  }
+  .torn-rebuttal .strip-paper { animation: none; }
+  .torn-rebuttal li:first-child { min-height: var(--first); } /* as on the page, where it covers more than its words need */
+  /* The strips themselves keep the place until the pieces are gone. */
+  .showdown[data-ripping] .brief .rebuttal { visibility: hidden; }
+}

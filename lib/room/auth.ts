@@ -1,55 +1,22 @@
-// Seat authentication for multiplayer rooms (KI-034 / KI-061 / KI-038).
-//
-// The auth credential is the secret per-player `playerId` (a UUID minted server-side on create/join).
-// We NEVER trust a `playerId` supplied in a query string or JSON body — those are readable/forgeable
-// and the old projection even leaked other players' ids. Instead the server hands the client a signed,
-// httpOnly, per-room cookie and every route resolves the acting player from that cookie alone.
-//
-// Token = `${playerId}.${HMAC-SHA256(roomId:playerId)}` (base64url signature). Binding both roomId and
-// playerId into the MAC means a token minted for one seat/room cannot be replayed against another.
-// No new npm deps — pure `node:crypto`.
+// Who is asking. A seat belongs to whoever brings its cookie: `<playerId>.<signature of room and player>`. Nothing else in a
+// request says who somebody is, and the id is never sent anywhere but in this cookie. Players know each other by `publicId`.
 
-import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 
-// Documented dev fallback so local/`next dev` works without config. MUST be overridden in production
-// via ROOM_AUTH_SECRET — with the fallback, anyone who knows it can forge seat tokens.
-const DEV_FALLBACK_SECRET = 'mm-dev-insecure-room-auth-secret-do-not-use-in-prod';
+import { signatureOf } from './secret.ts';
 
-let warnedMissingSecret = false;
+/** One cookie per room, so that one browser can hold several seats at the same time. */
+const COOKIE_PREFIX = 'mm_auth_';
+/** A browser sends all of its seats with every request, and a server refuses more than 16 KB of them. */
+const SEATS_KEPT = 30;
 
-function getSecret(): string {
-  const secret = process.env.ROOM_AUTH_SECRET;
-  if (secret && secret.length > 0) {
-    return secret;
-  }
-  if (!warnedMissingSecret) {
-    warnedMissingSecret = true;
-    console.warn(
-      '[room-auth] ROOM_AUTH_SECRET is not set — using an insecure development fallback. ' +
-        'Set ROOM_AUTH_SECRET to a long random string in production, or seat tokens are forgeable.',
-    );
-  }
-  return DEV_FALLBACK_SECRET;
-}
+const sign = (roomId: string, playerId: string): string => signatureOf(`${roomId}:${playerId}`, 'base64url');
 
-/** Per-room cookie name. Scoping by room keeps one browser able to hold several seats concurrently. */
-export function cookieName(roomId: string): string {
-  return `mm_auth_${roomId}`;
-}
-
-function sign(roomId: string, playerId: string): string {
-  return createHmac('sha256', getSecret()).update(`${roomId}:${playerId}`).digest('base64url');
-}
-
-/** Mint a seat token binding `playerId` to `roomId`. */
 export function signToken(roomId: string, playerId: string): string {
   return `${playerId}.${sign(roomId, playerId)}`;
 }
 
-/**
- * Verify a seat token. Returns the playerId iff the signature matches for this exact room, else null.
- * Rejects tokens minted for a different playerId or a different roomId (tampered/foreign tokens).
- */
+/** The player whom the token gives a seat in this very room, or null. */
 export function verifyToken(roomId: string, token: string | null | undefined): string | null {
   if (!token) {
     return null;
@@ -73,59 +40,59 @@ export function verifyToken(roomId: string, token: string | null | undefined): s
   return playerId;
 }
 
-function readCookie(req: Request, name: string): string | null {
-  const header = req.headers.get('cookie');
-  if (!header) {
-    return null;
-  }
-  for (const part of header.split(';')) {
-    const eq = part.indexOf('=');
-    if (eq === -1) {
-      continue;
-    }
-    if (part.slice(0, eq).trim() === name) {
-      return decodeURIComponent(part.slice(eq + 1).trim());
+/** The seat cookies of a request by room id, in the order in which the browser first received them. */
+function seatTokens(req: Request): Map<string, string> {
+  const tokens = new Map<string, string>();
+  for (const part of (req.headers.get('cookie') ?? '').split(';')) {
+    const cookie = part.trim();
+    const end = cookie.indexOf('=');
+    if (cookie.startsWith(COOKIE_PREFIX) && end > COOKIE_PREFIX.length) {
+      tokens.set(cookie.slice(COOKIE_PREFIX.length, end), cookie.slice(end + 1));
     }
   }
-  return null;
+  return tokens;
 }
 
-/**
- * Resolve the acting playerId for `roomId` from the request's signed cookie. Returns null when the
- * cookie is missing, malformed, or the signature does not verify. Routes must 403 on null and must
- * additionally confirm the id is a current member of the room.
- */
+/** Whose seat the browser has a valid cookie for. Whether that player is still in the room is another question, see takeSeat. */
 export function getAuthedPlayerId(req: Request, roomId: string): string | null {
-  return verifyToken(roomId, readCookie(req, cookieName(roomId)));
+  return verifyToken(roomId, seatTokens(req).get(roomId));
 }
 
-const COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
+/** Every seat this browser claims to hold, oldest first. `playerId` is null when the signature does not verify. */
+export function claimedSeats(req: Request): { roomId: string; playerId: string | null }[] {
+  return [...seatTokens(req)].map(([roomId, token]) => ({ roomId, playerId: verifyToken(roomId, token) }));
+}
+
+// Long enough to come back to a half-solved case; GET /state renews it.
+const COOKIE_MAX_AGE_SECONDS = 180 * 24 * 60 * 60;
 
 /**
- * Build the `Set-Cookie` value that seats `playerId` in `roomId`. httpOnly (JS can't read the token,
- * limiting XSS token theft), SameSite=Lax (EventSource + navigations still send it), path=/.
+ * httpOnly (JS can't read the token, limiting XSS token theft), SameSite=Lax (EventSource + navigations still send it).
+ * `Secure` follows the protocol the browser used and not NODE_ENV: tablets on the home network open the game over plain
+ * http, where they silently drop a Secure cookie and could never sit down.
  */
-export function authCookie(roomId: string, playerId: string): string {
-  const attrs = [
-    `${cookieName(roomId)}=${signToken(roomId, playerId)}`,
-    'Path=/',
-    'HttpOnly',
-    'SameSite=Lax',
-    `Max-Age=${COOKIE_MAX_AGE_SECONDS}`,
-  ];
-  if (process.env.NODE_ENV === 'production') {
-    attrs.push('Secure');
-  }
-  return attrs.join('; ');
+function setSeatCookie(req: Request, res: Response, roomId: string, token: string, maxAge: number): void {
+  const protocol = req.headers.get('x-forwarded-proto')?.split(',')[0].trim() ?? new URL(req.url).protocol;
+  const secure = /^https:?$/.test(protocol) ? '; Secure' : '';
+  res.headers.append('Set-Cookie', `${COOKIE_PREFIX}${roomId}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAge}${secure}`);
 }
 
-/** Attach the seat cookie to a Response (mutates its headers) and return it, for concise route code. */
-export function withAuthCookie(res: Response, roomId: string, playerId: string): Response {
-  res.headers.append('Set-Cookie', authCookie(roomId, playerId));
+/** The same response, with the cookie of the seat. A browser with too many of them gives up the oldest. */
+export function withAuthCookie(req: Request, res: Response, roomId: string, playerId: string): Response {
+  setSeatCookie(req, res, roomId, signToken(roomId, playerId), COOKIE_MAX_AGE_SECONDS);
+  const others = claimedSeats(req).filter(seat => seat.roomId !== roomId);
+  for (const oldest of others.slice(0, 1 - SEATS_KEPT)) {
+    clearAuthCookie(req, res, oldest.roomId);
+  }
   return res;
 }
 
-/** Short, non-secret id for client-side rendering. Distinct from the secret auth `playerId`. */
+/** Makes the browser forget a seat that no longer exists. */
+export function clearAuthCookie(req: Request, res: Response, roomId: string): void {
+  setSeatCookie(req, res, roomId, '', 0);
+}
+
+/** What the others in the room know a player by. It opens nothing. */
 export function generatePublicId(): string {
   return randomBytes(6).toString('hex');
 }

@@ -1,0 +1,125 @@
+@layer components {
+  .classic-search {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 14px;
+    min-height: 100%;
+  }
+  .classic-search-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .classic-search-left {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--t-label);
+    font-weight: 800;
+  }
+
+  /* Rows share the height of the sheet as long as the photographs do not get too small for it. */
+  .classic-places {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    grid-auto-rows: minmax(150px, 1fr);
+    gap: 18px 26px;
+    padding: 8px 8px 4px;
+  }
+  [data-size='compact'] .classic-places {
+    gap: 12px 14px;
+    padding-inline: 2px;
+  }
+  /* Two to a row, and the odd one out is a wide picture. */
+  [data-layout='tall'] .classic-places li:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+  [data-layout='short'] .classic-places {
+    grid-auto-rows: minmax(110px, 1fr);
+  }
+  [data-layout='short'] .classic-search {
+    gap: 6px;
+  }
+
+  .classic-place {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    width: 100%;
+    height: 100%;
+    transition: transform .16s var(--slide);
+  }
+  .classic-places li {
+    min-height: 0;
+  }
+  .classic-place:active {
+    transform: translateY(2px) scale(.985);
+    transition-duration: .05s;
+  }
+  .classic-place-photo {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .classic-place-pin {
+    top: 6px;
+    left: 50%;
+  }
+  .classic-place-name {
+    z-index: 1;
+    max-width: 100%;
+    margin-top: -22px;
+  }
+  .classic-place > .classic-place-stamp {
+    --stamp: 62px;
+    top: 14%;
+    right: 6%;
+  }
+  [data-size='compact'] .classic-place > .classic-place-stamp {
+    --stamp: 40px;
+  }
+
+  .classic-place-view {
+    position: absolute;
+    inset: 0;
+  }
+  [data-layout='tall'] .classic-place-view {
+    bottom: 52%;
+    mask: linear-gradient(#000 84%, transparent);
+  }
+  [data-layout='tall'][data-size='regular'] .classic-place-view {
+    bottom: 40%;
+  }
+  .classic-place-seal {
+    width: calc(100% - 24px);
+    margin: 4px 12px 0;
+  }
+  [data-layout='short'] .classic-place-moves:has(.classic-place-seal) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    padding: 2px 4px 6px 0;
+  }
+  [data-layout='short'] .classic-place-seal + .classic-place-stubs {
+    margin: 0 6px 0 0;
+  }
+
+  /* The part of the picture that no page covers. */
+  .classic-found-in {
+    position: absolute;
+    inset: 0 calc(var(--page-w) + 16px) 0 var(--rail-l);
+    pointer-events: none;
+  }
+  .classic-found-in > i {
+    position: absolute;
+  }
+  [data-layout='tall'] .classic-found-in {
+    inset: 0 0 60%;
+  }
+  [data-layout='short'] .classic-found-in {
+    inset: 0 calc(var(--edge) + var(--page-w)) 0 var(--rail-l);
+  }
+}

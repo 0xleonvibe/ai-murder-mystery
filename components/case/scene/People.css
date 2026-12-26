@@ -1,0 +1,47 @@
+@layer components {
+  .search-people {
+    position: absolute;
+    z-index: 3;
+    bottom: calc(var(--rail-b) + 12px);
+    left: calc(var(--rail-l) + 12px);
+    display: flex;
+    flex-wrap: wrap-reverse;
+    gap: 12px;
+    /* the lens is in the other corner */
+    max-width: calc(100% - var(--rail-l) - 96px);
+    /* between them the picture goes on */
+    pointer-events: none;
+  }
+  [data-layout='wide'] .search-people {
+    bottom: calc(22px + var(--safe-b, 0px));
+    left: calc(var(--rail-l) + 26px);
+    gap: 16px;
+  }
+  [data-layout='short'] .search-people { bottom: calc(10px + var(--safe-b, 0px)); }
+
+  .search-people button {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    pointer-events: auto;
+    transition: transform .18s var(--slide);
+  }
+  .search-people button:active {
+    transform: translateY(2px) scale(.95);
+    transition-duration: .05s;
+  }
+  .search-people-name {
+    z-index: 1;
+    min-width: 44px;
+    max-width: 92px;
+    margin-top: -13px;
+    padding: 1px 9px 2px;
+    font-size: var(--t-small);
+    font-weight: 800;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+    rotate: -1deg;
+  }
+  [data-size='regular'] .search-people-name { max-width: 116px; }
+}

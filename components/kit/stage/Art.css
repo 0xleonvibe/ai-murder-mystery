@@ -1,0 +1,56 @@
+@layer kit {
+  .art {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    overflow: clip;
+    container-type: size;
+  }
+
+  .art-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity .4s linear;
+  }
+  .art-layer[data-shown] { opacity: 1; }
+
+  /* The point of interest is brought to the middle, as far as the edges of the picture allow. */
+  .art-frame {
+    --w: max(100cqw, 100cqh * var(--ratio));
+    position: absolute;
+    top: 50%;
+    left: clamp(100cqw - var(--w), 50cqw - var(--focus) * var(--w), 0px);
+    width: var(--w);
+    aspect-ratio: var(--ratio);
+    translate: 0 -50%;
+  }
+  .art-frame > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    opacity: 0;
+    transition: opacity .4s linear;
+  }
+  .art-layer[data-arrival='ready'] .art-frame > * { opacity: 1; }
+  .art-layer[data-arrival='prompt'] .art-frame > * { opacity: 1; transition: none; }
+
+  /* The light falls off towards the edges, where the controls are. */
+  .art::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(rgb(8 7 8 / .5), transparent 14%),
+      radial-gradient(80% 74% at 48% 44%, transparent 52%, rgb(8 6 6 / .5));
+  }
+
+  .art-night {
+    position: absolute;
+    inset: 0;
+    background: var(--night, #0c0a09);
+    transition: opacity .5s linear;
+  }
+}

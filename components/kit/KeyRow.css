@@ -1,0 +1,38 @@
+.key-row {
+  display: grid;
+  gap: 6px;
+}
+.keys {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+  padding: 2px;
+  background: #0b0705;
+  box-shadow: 0 1px 0 rgb(240 210 146 / .3);
+}
+.key {
+  position: relative;
+  display: grid;
+  place-content: center;
+  height: 46px;
+  font-size: var(--t-label);
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-indent: .06em;
+  white-space: nowrap;
+  transition: transform .12s var(--slide);
+}
+/* down: worn bright, and without the shadow of a key that stands up */
+.key.brass-bright {
+  box-shadow: inset 0 1px 0 #fff0c4, inset 0 -2px 2px rgb(70 42 12 / .5);
+}
+.key:active {
+  transform: translateY(1.5px);
+  transition-duration: 0s;
+}
+.key:has(:focus-visible) {
+  z-index: 1;
+  outline: 2px solid var(--brass-hi);
+  outline-offset: 2px;
+}

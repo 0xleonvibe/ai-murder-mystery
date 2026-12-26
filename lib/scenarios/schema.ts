@@ -1,353 +1,165 @@
-// Scenario Schema Validation
-// Validates scenario JSON files against expected structure
+// What a scenario of classic mode has to look like. Hosts bring their own, so every complaint says what to write where.
+// Places are given by number: nothing that somebody has written there is repeated.
 
-import type { Scenario, Character, InvestigationLocation, Clue } from '../../types/game';
+import { z } from 'zod';
 
-export class ScenarioValidationError extends Error {
-  path: string;
+import type { GamePhase, Scenario } from '@/types/game';
 
-  constructor(message: string, path: string) {
-    super(`${path}: ${message}`);
-    this.path = path;
-    this.name = 'ScenarioValidationError';
+import { FLOWS } from '../game-engine/flow.ts';
+
+const must = (what: string) => ({ error: ({ input }: { input?: unknown }) => (input === undefined ? `缺这一项，${what}` : what) });
+
+const text = z.string(must('要是文字'));
+const filled = text.min(1, '不能空着');
+/** Ids become the keys of objects, and every object has a few of its own already. */
+const id = filled.refine(name => !(name in {}), '这个名字程序自己要用，换一个');
+const number = z.number(must('要是数字'));
+const round = number.int('要是整数').min(1, '最小是 1');
+const yesOrNo = z.boolean(must('要是 true 或 false'));
+const oneOf = <const T extends string>(...values: T[]) => z.enum(values, must(`只能是 ${values.slice(0, -1).join('、')} 或 ${values.at(-1)}`));
+const list = <T extends z.ZodType>(entry: T) => z.array(entry, must('要写成列表 [ … ]'));
+const fields = <T extends z.ZodRawShape>(shape: T) => z.object(shape, must('要写成 { … }'));
+/** Pictures come from this server alone. Any other one would learn who is playing, and when. */
+const address = text.regex(/^(\/[\w.%-]+)+$/, '要是这台服务器上的图片，从 / 写起');
+const picture = fields({
+  src: address,
+  sm: address.optional(),
+  blur: address.optional(),
+  placeholder: text.regex(/^(data:image\/\w+;base64,[\w+/=]+|#[\da-f]{3,8})$/i, '要是 data:image 或 # 开头的颜色').optional(),
+  w: number,
+  h: number,
+  focusX: number.optional(),
+  faceY: number.optional(),
+}).optional();
+const perPhase = <T extends z.ZodType>(value: T) =>
+  fields(Object.fromEntries(FLOWS.standard.map(phase => [phase, value.optional()])) as Record<GamePhase, z.ZodOptional<T>>).optional();
+
+const character = fields({
+  id,
+  name: filled,
+  age: number,
+  occupation: filled,
+  personality: filled,
+  speakingStyle: filled,
+  portrait: picture,
+  publicInfo: text.min(50, '至少写 50 个字，大家靠它认识这个人'),
+  privateScript: text,
+  testimony: fields({ open: list(text), claimed: list(text), admitted: list(text) }).optional(),
+  lines: list(fields({ text: filled, availableInRound: round.default(1), needs: list(text).default([]), keywords: list(text).default([]) })).optional(),
+  isKiller: yesOrNo,
+  relationships: list(fields({ characterId: filled, publicRelation: text, privateRelation: text })),
+  objectives: list(fields({ description: filled, type: oneOf('primary', 'secondary'), isSecret: yesOrNo })).min(1, '至少要有一个'),
+  alibi: fields({ claimed: text, truth: text }),
+  secrets: list(text),
+}).refine(({ privateScript, testimony = {} }) => [privateScript, ...Object.values(testimony).flat()].join('').length >= 100, { path: ['privateScript'], message: '至少写 100 个字，演这个人全靠它' });
+
+const clue = fields({
+  id,
+  content: filled,
+  type: oneOf('public', 'private'),
+  significance: text,
+  availableInRound: round,
+  prerequisite: text.optional(),
+  picture,
+});
+
+const scenarioSchema = fields({
+  id,
+  theme: oneOf('tutorial', 'storm', 'tang', 'shanghai').optional(),
+  title: filled,
+  description: filled,
+  playerCount: fields({ min: number, max: number }),
+  difficulty: oneOf('easy', 'medium', 'hard'),
+  estimatedDuration: number,
+  setting: fields({ era: text, location: text, atmosphere: text, backgroundStory: text, picture }),
+  case: fields({ victim: text, causeOfDeath: text, timeOfDeath: text, crimeScene: text, truth: text, murderMethod: text, motive: text }),
+  characters: list(character).min(2, '至少要有两个，不然没有人可以怀疑'),
+  locations: list(fields({ id, name: filled, description: text, picture, clues: list(clue) })).min(1, '至少要有一个'),
+  timeline: list(fields({ time: text, event: text, involvedCharacters: list(text), isPublicKnowledge: yesOrNo })),
+  narrations: perPhase(text),
+  phaseDurations: perPhase(number),
+}).superRefine((scenario, context) => {
+  for (const [path, message] of mismatches(scenario)) context.addIssue({ code: 'custom', path, message });
+});
+
+// Compile-time proof that the runtime schema and the TypeScript contract describe the same thing.
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+const schemaMatchesContract: Same<z.infer<typeof scenarioSchema>, Scenario> = true;
+void schemaMatchesContract;
+
+type Path = (string | number)[];
+
+/** Where the parts of a scenario do not fit together. */
+function* mismatches({ characters, locations, timeline }: Scenario): Generator<[Path, string]> {
+  // With nobody in it, one complaint is enough.
+  if (!characters.length) return;
+  const killers = characters.filter(({ isKiller }) => isKiller).length;
+  if (killers === 0) yield [['characters'], '没有凶手，要有一个人的 isKiller 是 true'];
+  if (killers > 1) yield [['characters'], `有 ${killers} 个人的 isKiller 是 true，凶手只能有一个`];
+
+  yield* repeated(characters.map(({ id }, i) => [id, ['characters', i, 'id']]));
+  yield* repeated(locations.map(({ id }, i) => [id, ['locations', i, 'id']]));
+  const isPerson = (id: string): boolean => characters.some(person => person.id === id);
+  for (const [i, { relationships }] of characters.entries()) {
+    for (const [j, { characterId }] of relationships.entries()) {
+      if (!isPerson(characterId)) yield [['characters', i, 'relationships', j, 'characterId'], '没有这个 id 的人物'];
+    }
   }
-}
-
-/**
- * Validates a scenario object and returns it typed, or throws on error
- */
-export function validateScenario(data: unknown): Scenario {
-  if (!data || typeof data !== 'object') {
-    throw new ScenarioValidationError('Scenario must be an object', 'root');
-  }
-
-  const scenario = data as Record<string, unknown>;
-
-  // Required string fields
-  const requiredStrings = ['id', 'title', 'description'] as const;
-  for (const field of requiredStrings) {
-    if (typeof scenario[field] !== 'string' || !scenario[field]) {
-      throw new ScenarioValidationError(`Missing or invalid ${field}`, field);
+  for (const [i, { involvedCharacters }] of timeline.entries()) {
+    for (const [j, id] of involvedCharacters.entries()) {
+      if (!isPerson(id)) yield [['timeline', i, 'involvedCharacters', j], '没有这个 id 的人物'];
     }
   }
 
-  // Player count
-  if (!scenario.playerCount || typeof scenario.playerCount !== 'object') {
-    throw new ScenarioValidationError('Missing playerCount', 'playerCount');
+  const clues = locations.flatMap((place, i) => place.clues.map((entry, j) => ({ ...entry, path: ['locations', i, 'clues', j] })));
+  yield* repeated(clues.map(({ id, path }) => [id, [...path, 'id']]));
+  const needs = new Map(clues.map(({ id, prerequisite }) => [id, prerequisite]));
+  for (const { id, prerequisite, path } of clues) {
+    if (prerequisite === undefined) continue;
+    if (!needs.has(prerequisite)) yield [[...path, 'prerequisite'], '没有这个 id 的线索'];
+    if (isNeededFor(id, prerequisite, needs)) yield [[...path, 'prerequisite'], '绕了一圈又要先有这条线索，谁也找不到它'];
   }
-  const pc = scenario.playerCount as Record<string, unknown>;
-  if (typeof pc.min !== 'number' || typeof pc.max !== 'number') {
-    throw new ScenarioValidationError('playerCount must have min and max numbers', 'playerCount');
-  }
-
-  // Difficulty
-  if (!['easy', 'medium', 'hard'].includes(scenario.difficulty as string)) {
-    throw new ScenarioValidationError('difficulty must be easy, medium, or hard', 'difficulty');
-  }
-
-  // Estimated duration
-  if (typeof scenario.estimatedDuration !== 'number') {
-    throw new ScenarioValidationError('estimatedDuration must be a number', 'estimatedDuration');
-  }
-
-  // Setting
-  validateSetting(scenario.setting);
-
-  // Case
-  validateCase(scenario.case);
-
-  // Characters
-  if (!Array.isArray(scenario.characters) || scenario.characters.length === 0) {
-    throw new ScenarioValidationError('characters must be a non-empty array', 'characters');
-  }
-  for (let i = 0; i < scenario.characters.length; i++) {
-    validateCharacter(scenario.characters[i], `characters[${i}]`);
-  }
-  // Exactly one killer. The engine is single-killer today, so 0 (unsolvable) or >1 (e.g. a duplicate
-  // isKiller flag) are both data errors that must fail startup rather than corrupt the reveal.
-  const killerCount = scenario.characters.filter(c => (c as Character).isKiller).length;
-  if (killerCount !== 1) {
-    throw new ScenarioValidationError(
-      killerCount === 0
-        ? 'Exactly one character must be the killer, but none is flagged isKiller'
-        : `Exactly one character must be the killer, but ${killerCount} are flagged isKiller`,
-      'characters',
-    );
-  }
-
-  // Relationship referential integrity: every relationships[].characterId must reference a character
-  // that exists in this scenario. Runs after the character loop so all ids are known.
-  const characterIds = new Set(scenario.characters.map(c => (c as Character).id));
-  for (let i = 0; i < scenario.characters.length; i++) {
-    const relationships = (scenario.characters[i] as Record<string, unknown>).relationships as unknown[];
-    for (let j = 0; j < relationships.length; j++) {
-      const rel = relationships[j];
-      if (!rel || typeof rel !== 'object') {
-        throw new ScenarioValidationError('relationship must be an object', `characters[${i}].relationships[${j}]`);
-      }
-      const targetId = (rel as Record<string, unknown>).characterId;
-      if (typeof targetId !== 'string' || !targetId) {
-        throw new ScenarioValidationError('relationship must have a characterId string', `characters[${i}].relationships[${j}].characterId`);
-      }
-      if (!characterIds.has(targetId)) {
-        throw new ScenarioValidationError(`relationship references unknown character id "${targetId}"`, `characters[${i}].relationships[${j}].characterId`);
-      }
-    }
-  }
-
-  // Locations
-  if (!Array.isArray(scenario.locations) || scenario.locations.length === 0) {
-    throw new ScenarioValidationError('locations must be a non-empty array', 'locations');
-  }
-  for (let i = 0; i < scenario.locations.length; i++) {
-    validateLocation(scenario.locations[i], `locations[${i}]`);
-  }
-
-  // D6: cross-location clue prerequisite graph (global id uniqueness + valid, acyclic prereq edges).
-  validateCluePrerequisiteGraph(scenario.locations as InvestigationLocation[]);
-
-  // Phases
-  if (!Array.isArray(scenario.phases)) {
-    throw new ScenarioValidationError('phases must be an array', 'phases');
-  }
-
-  // Timeline
-  if (!Array.isArray(scenario.timeline)) {
-    throw new ScenarioValidationError('timeline must be an array', 'timeline');
-  }
-
-  return scenario as unknown as Scenario;
-}
-
-function validateSetting(setting: unknown): void {
-  if (!setting || typeof setting !== 'object') {
-    throw new ScenarioValidationError('Missing setting object', 'setting');
-  }
-  const s = setting as Record<string, unknown>;
-  const required = ['era', 'location', 'atmosphere', 'backgroundStory'];
-  for (const field of required) {
-    if (typeof s[field] !== 'string') {
-      throw new ScenarioValidationError(`Missing or invalid ${field}`, `setting.${field}`);
-    }
-  }
-
-  if (s.images !== undefined) {
-    if (!s.images || typeof s.images !== 'object' || Array.isArray(s.images)) {
-      throw new ScenarioValidationError('images must be an object', 'setting.images');
-    }
-
-    const images = s.images as Record<string, unknown>;
-    const optionalFields = ['exterior', 'crimeScene', 'livingRoom', 'diningHall'];
-
-    for (const field of optionalFields) {
-      if (images[field] !== undefined && typeof images[field] !== 'string') {
-        throw new ScenarioValidationError(`${field} must be a string`, `setting.images.${field}`);
+  for (const [i, { lines = [] }] of characters.entries()) {
+    for (const [j, line] of lines.entries()) {
+      for (const [k, clue] of line.needs.entries()) {
+        if (!needs.has(clue)) yield [['characters', i, 'lines', j, 'needs', k], '没有这个 id 的线索'];
       }
     }
   }
 }
 
-function validateCase(caseInfo: unknown): void {
-  if (!caseInfo || typeof caseInfo !== 'object') {
-    throw new ScenarioValidationError('Missing case object', 'case');
-  }
-  const c = caseInfo as Record<string, unknown>;
-  const required = ['victim', 'causeOfDeath', 'timeOfDeath', 'crimeScene', 'truth', 'murderMethod', 'motive'];
-  for (const field of required) {
-    if (typeof c[field] !== 'string') {
-      throw new ScenarioValidationError(`Missing or invalid ${field}`, `case.${field}`);
-    }
+function* repeated(entries: [string, Path][]): Generator<[Path, string]> {
+  const seen = new Set<string>();
+  for (const [id, path] of entries) {
+    if (seen.has(id)) yield [path, '和前面的重了，要各不相同'];
+    seen.add(id);
   }
 }
 
-function validateCharacter(char: unknown, path: string): void {
-  if (!char || typeof char !== 'object') {
-    throw new ScenarioValidationError('Character must be an object', path);
+function isNeededFor(id: string, other: string, needs: ReadonlyMap<string, string | undefined>): boolean {
+  const passed = new Set<string>();
+  for (let next: string | undefined = other; next !== undefined && !passed.has(next); next = needs.get(next)) {
+    if (next === id) return true;
+    passed.add(next);
   }
-  const c = char as Record<string, unknown>;
-
-  // Required strings
-  const requiredStrings = ['id', 'name', 'occupation', 'personality', 'speakingStyle', 'publicInfo', 'privateScript'];
-  for (const field of requiredStrings) {
-    if (typeof c[field] !== 'string' || !c[field]) {
-      throw new ScenarioValidationError(`Missing or invalid ${field}`, `${path}.${field}`);
-    }
-  }
-
-  if (c.avatar !== undefined && typeof c.avatar !== 'string') {
-    throw new ScenarioValidationError('avatar must be a string', `${path}.avatar`);
-  }
-
-  // Age
-  if (typeof c.age !== 'number') {
-    throw new ScenarioValidationError('age must be a number', `${path}.age`);
-  }
-
-  // isKiller
-  if (typeof c.isKiller !== 'boolean') {
-    throw new ScenarioValidationError('isKiller must be a boolean', `${path}.isKiller`);
-  }
-
-  // Validate minimum content length for scripts
-  if ((c.publicInfo as string).length < 50) {
-    throw new ScenarioValidationError('publicInfo should be at least 50 characters', `${path}.publicInfo`);
-  }
-  if ((c.privateScript as string).length < 100) {
-    throw new ScenarioValidationError('privateScript should be at least 100 characters', `${path}.privateScript`);
-  }
-
-  // Relationships
-  if (!Array.isArray(c.relationships)) {
-    throw new ScenarioValidationError('relationships must be an array', `${path}.relationships`);
-  }
-
-  // Objectives
-  if (!Array.isArray(c.objectives) || c.objectives.length === 0) {
-    throw new ScenarioValidationError('objectives must be a non-empty array', `${path}.objectives`);
-  }
-
-  // Alibi
-  if (!c.alibi || typeof c.alibi !== 'object') {
-    throw new ScenarioValidationError('Missing alibi object', `${path}.alibi`);
-  }
-  const alibi = c.alibi as Record<string, unknown>;
-  if (typeof alibi.claimed !== 'string' || typeof alibi.truth !== 'string') {
-    throw new ScenarioValidationError('alibi must have claimed and truth strings', `${path}.alibi`);
-  }
-
-  // Secrets
-  if (!Array.isArray(c.secrets)) {
-    throw new ScenarioValidationError('secrets must be an array', `${path}.secrets`);
-  }
+  return false;
 }
 
-function validateLocation(loc: unknown, path: string): void {
-  if (!loc || typeof loc !== 'object') {
-    throw new ScenarioValidationError('Location must be an object', path);
-  }
-  const l = loc as Record<string, unknown>;
+const COUNTED: Record<string, string> = {
+  characters: '个人物', relationships: '条关系', objectives: '个目标', secrets: '个秘密', lines: '句台词', locations: '个地点', clues: '条线索', timeline: '条时间线',
+};
 
-  if (typeof l.id !== 'string' || !l.id) {
-    throw new ScenarioValidationError('Missing id', `${path}.id`);
-  }
-  if (typeof l.name !== 'string' || !l.name) {
-    throw new ScenarioValidationError('Missing name', `${path}.name`);
-  }
-  if (typeof l.description !== 'string') {
-    throw new ScenarioValidationError('Missing description', `${path}.description`);
-  }
-
-  if (!Array.isArray(l.clues)) {
-    throw new ScenarioValidationError('clues must be an array', `${path}.clues`);
-  }
-
-  for (let i = 0; i < l.clues.length; i++) {
-    validateClue(l.clues[i], `${path}.clues[${i}]`);
-  }
+/** `['characters', 1, 'age']` → 第 2 个人物的 age */
+export function placeOf(path: readonly PropertyKey[]): string {
+  const words = path.flatMap((step, i) => {
+    if (typeof step === 'number') return `第${step + 1}${COUNTED[String(path[i - 1])] ?? '项'}`;
+    return typeof path[i + 1] === 'number' && COUNTED[String(step)] ? [] : String(step);
+  });
+  return words.join('的').replace(/(?<=\w)(?=\p{Script=Han})|(?<=\p{Script=Han})(?=\w)/gu, ' ') || '剧本';
 }
 
-function validateClue(clue: unknown, path: string): void {
-  if (!clue || typeof clue !== 'object') {
-    throw new ScenarioValidationError('Clue must be an object', path);
-  }
-  const c = clue as Record<string, unknown>;
-
-  if (typeof c.id !== 'string' || !c.id) {
-    throw new ScenarioValidationError('Missing id', `${path}.id`);
-  }
-  if (typeof c.content !== 'string' || !c.content) {
-    throw new ScenarioValidationError('Missing content', `${path}.content`);
-  }
-  if (!['public', 'private'].includes(c.type as string)) {
-    throw new ScenarioValidationError('type must be public or private', `${path}.type`);
-  }
-  if (typeof c.significance !== 'string') {
-    throw new ScenarioValidationError('Missing significance', `${path}.significance`);
-  }
-  if (
-    typeof c.availableInRound !== 'number' ||
-    !Number.isInteger(c.availableInRound) ||
-    (c.availableInRound as number) < 1
-  ) {
-    throw new ScenarioValidationError('availableInRound must be a positive integer (>= 1)', `${path}.availableInRound`);
-  }
-  if (c.prerequisite !== undefined && typeof c.prerequisite !== 'string') {
-    throw new ScenarioValidationError('prerequisite must be a string', `${path}.prerequisite`);
-  }
-}
-
-/**
- * D6: validate the cross-location clue prerequisite graph. Enforces GLOBAL clue-id uniqueness, that every
- * prerequisite references an existing clue id, and that the prerequisite edges form no cycle (WHITE/GRAY/
- * BLACK DFS). Runs after per-location validation so every clue is already shape-checked.
- */
-function validateCluePrerequisiteGraph(locations: InvestigationLocation[]): void {
-  // Flatten all clues, enforcing global id uniqueness.
-  const clueById = new Map<string, Clue>();
-  for (let i = 0; i < locations.length; i++) {
-    const clues = locations[i].clues;
-    for (let j = 0; j < clues.length; j++) {
-      const clue = clues[j];
-      if (clueById.has(clue.id)) {
-        throw new ScenarioValidationError(
-          `duplicate clue id "${clue.id}"`,
-          `locations[${i}].clues[${j}].id`,
-        );
-      }
-      clueById.set(clue.id, clue);
-    }
-  }
-
-  // Every non-undefined prerequisite must reference an existing clue id.
-  for (const clue of clueById.values()) {
-    if (clue.prerequisite !== undefined && !clueById.has(clue.prerequisite)) {
-      throw new ScenarioValidationError(
-        `prerequisite "${clue.prerequisite}" references an unknown clue id`,
-        `clues.${clue.id}.prerequisite`,
-      );
-    }
-  }
-
-  // Cycle detection over prerequisite edges via a WHITE/GRAY/BLACK color map.
-  const WHITE = 0;
-  const GRAY = 1;
-  const BLACK = 2;
-  const color = new Map<string, number>();
-  for (const id of clueById.keys()) {
-    color.set(id, WHITE);
-  }
-
-  const visit = (id: string): void => {
-    color.set(id, GRAY);
-    const prereq = clueById.get(id)?.prerequisite;
-    if (prereq !== undefined) {
-      const prereqColor = color.get(prereq);
-      if (prereqColor === GRAY) {
-        throw new ScenarioValidationError(
-          `prerequisite graph has a cycle involving clue "${id}"`,
-          `clues.${id}.prerequisite`,
-        );
-      }
-      if (prereqColor === WHITE) {
-        visit(prereq);
-      }
-    }
-    color.set(id, BLACK);
-  };
-
-  for (const id of clueById.keys()) {
-    if (color.get(id) === WHITE) {
-      visit(id);
-    }
-  }
-}
-
-/**
- * Quick summary of scenario for logging
- */
-export function summarizeScenario(scenario: Scenario): string {
-  const killerCount = scenario.characters.filter(c => c.isKiller).length;
-  const totalClues = scenario.locations.reduce((sum, loc) => sum + loc.clues.length, 0);
-  
-  return `"${scenario.title}" - ${scenario.characters.length} characters (${killerCount} killer), ${scenario.locations.length} locations, ${totalClues} clues`;
+/** Reads a scenario, or finds everything that is wrong with it. `at` is the place for programs, `message` for people. */
+export function parseScenario(data: unknown): { scenario?: Scenario; problems: { at: string; message: string }[] } {
+  const { data: scenario, error } = scenarioSchema.safeParse(data);
+  return { scenario, problems: (error?.issues ?? []).map(({ path, message }) => ({ at: path.join('.'), message: `${placeOf(path)}：${message}` })) };
 }

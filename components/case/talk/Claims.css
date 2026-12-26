@@ -1,0 +1,47 @@
+@layer components {
+  .talk-claims > ul {
+    display: grid;
+    gap: 11px;
+    padding-top: 8px;
+  }
+  .talk-claims button {
+    position: relative;
+    display: block;
+    width: 100%;
+    text-align: start;
+    transition: transform .26s var(--settle);
+  }
+  .talk-claims button:active { transform: translateY(2px) scale(.985); }
+  .talk-claims button[aria-pressed='true'] { transform: rotate(-.8deg) scale(1.02); }
+  .claim {
+    display: grid;
+    align-items: center;
+    min-height: 52px;
+    padding: 12px 16px 14px 20px;
+    font-size: var(--t-body);
+    font-weight: 600;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  [aria-pressed='true'] > .claim { font-weight: 700; }
+  /* What has been disproved stays on the page, but nobody has to deal with it any more. */
+  .claim[data-broken] { padding-right: 78px; color: var(--ink-soft); }
+  .claim-pin { top: calc(100% - 4px); left: 50%; }
+  /* beside the tray instead of above it: the cord must not run across the words */
+  [data-layout='short'] .claim-pin { top: 50%; left: 2px; }
+  [data-layout='tall'][data-size='compact'] .talk-claims > [data-settled] { display: none; }
+  /* There the page grows with the chosen sentence, so nothing has to scroll or fade, and the tack may stick out. */
+  [data-layout='tall'] .talk-claims:has([aria-pressed='true']) {
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  @container talk (height < 720px) {
+    [data-layout='tall'] .talk-claims:has([aria-pressed='true']) { padding-block: 2px; }
+    [data-layout='tall'] [aria-pressed='true'] > .claim {
+      padding: 7px 14px 9px 18px;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+  }
+}

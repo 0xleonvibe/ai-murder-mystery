@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
@@ -20,7 +24,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": [
+        "./*"
+      ]
     }
   },
   "include": [
@@ -29,7 +35,52 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "**/*.mts",
+    ".next-w1/types/**/*.ts",
+    ".next-w1/dev/types/**/*.ts",
+    ".next-w2/types/**/*.ts",
+    ".next-w2/dev/types/**/*.ts",
+    ".next-w3/types/**/*.ts",
+    ".next-w3/dev/types/**/*.ts",
+    ".next-w4/types/**/*.ts",
+    ".next-w4/dev/types/**/*.ts",
+    ".next-w5/types/**/*.ts",
+    ".next-w5/dev/types/**/*.ts",
+    ".next-w6/types/**/*.ts",
+    ".next-w6/dev/types/**/*.ts",
+    ".next-w7/types/**/*.ts",
+    ".next-w7/dev/types/**/*.ts",
+    ".next-w8/types/**/*.ts",
+    ".next-w8/dev/types/**/*.ts",
+    ".next-w9/types/**/*.ts",
+    ".next-w9/dev/types/**/*.ts",
+    ".next-w10/types/**/*.ts",
+    ".next-w10/dev/types/**/*.ts",
+    ".next-w11/types/**/*.ts",
+    ".next-w11/dev/types/**/*.ts",
+    ".next-w12/types/**/*.ts",
+    ".next-w12/dev/types/**/*.ts",
+    ".next-w13/types/**/*.ts",
+    ".next-w13/dev/types/**/*.ts",
+    ".next-w14/types/**/*.ts",
+    ".next-w14/dev/types/**/*.ts",
+    ".next-w15/types/**/*.ts",
+    ".next-w15/dev/types/**/*.ts",
+    ".next-w16/types/**/*.ts",
+    ".next-w16/dev/types/**/*.ts",
+    ".next-w17/types/**/*.ts",
+    ".next-w17/dev/types/**/*.ts",
+    ".next-w18/types/**/*.ts",
+    ".next-w18/dev/types/**/*.ts",
+    ".next-w19/types/**/*.ts",
+    ".next-w19/dev/types/**/*.ts",
+    ".next-w20/types/**/*.ts",
+    ".next-w20/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    ".next-*",
+    ".agy-runs",
+    ".asset-runs"
+  ]
 }

@@ -1,0 +1,44 @@
+@layer components {
+  .change {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #000;
+    color: var(--core);
+  }
+
+  /* The cover of the file: cloth, a sewn spine on the right, the title slip in its upper left corner. */
+  .change[data-look='file'] {
+    --spine: calc(30px + 2vw);
+    inset: -2%;
+    background:
+      radial-gradient(90% 80% at 24% 12%, rgb(var(--lamplight) / .16), transparent 60%),
+      linear-gradient(200deg, transparent 40%, rgb(4 3 4 / .55)),
+      var(--img-cover) 0 0 / 512px var(--cover);
+    box-shadow: 0 0 40px rgb(0 0 0 / .8);
+  }
+  [data-size='regular'] .change[data-look='file'] { --spine: calc(48px + 2vw); }
+  .change-slip {
+    position: absolute;
+    top: calc(6% + var(--safe-t, 0px));
+    left: calc(7% + var(--safe-l, 0px));
+  }
+
+  .change-title {
+    font-size: min(112px, 24vh, 28vw);
+    font-weight: 900;
+    letter-spacing: .16em;
+    text-indent: .16em;
+    white-space: nowrap;
+    animation: change-title 1.4s var(--slide);
+  }
+  @keyframes change-title { from { transform: scale(1.14); opacity: 0; } }
+
+  .change-lamp {
+    position: absolute;
+    bottom: 12%;
+    animation: change-lamp .5s .5s linear backwards;
+  }
+  @keyframes change-lamp { from { opacity: 0; } }
+}

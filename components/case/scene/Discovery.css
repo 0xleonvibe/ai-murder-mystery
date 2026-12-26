@@ -1,0 +1,81 @@
+@layer components {
+  .discovery {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    outline: none !important;
+    /* around the tag, the picture can still be touched */
+    pointer-events: none;
+  }
+  .discovery-tag { pointer-events: auto; }
+
+  /* On the other side when it would hang over the place it came from. */
+  [data-layout='wide'] .discovery[data-side='left'] > .discovery-tag {
+    right: auto;
+    left: calc(var(--rail-l) + 40px);
+    rotate: -1.6deg;
+  }
+  [data-layout='short'] .discovery[data-side='left'] > .discovery-tag {
+    top: calc(6px + var(--safe-t, 0px));
+    right: auto;
+    left: calc(var(--rail-l) + 16px);
+  }
+
+  .discovery-back {
+    --corner: inherit !important;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The photograph on the left with the words round it. The tall tag has them one below the other. */
+  .discovery-face { container-type: inline-size; }
+  .discovery-photo {
+    float: left;
+    width: 44%;
+    max-height: 220px;
+    margin: 3px 18px 8px 0;
+  }
+  .discovery-title {
+    margin-bottom: .06em;
+    font-size: clamp(22px, 48cqw / var(--letters), 36px);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .discovery-origin {
+    display: flow-root;
+    clear: both;
+    margin-top: 10px;
+    padding-top: 7px;
+    border-top: 1px solid rgb(31 22 17 / .4);
+    color: var(--ink-soft);
+    font-size: var(--t-small);
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .discovery-origin > b {
+    margin-right: 12px;
+    color: var(--print-type);
+  }
+
+  [data-layout='wide'] .discovery-face {
+    display: flex;
+    flex-direction: column;
+  }
+  [data-layout='wide'] .discovery-photo {
+    order: -1;
+    float: none;
+    width: 100%;
+    max-height: min(220px, 23vh);
+    margin: 0 0 14px;
+  }
+  [data-layout='wide'] .discovery-title {
+    order: -2;
+    margin-bottom: .16em;
+    font-size: clamp(26px, 96cqw / var(--letters), 52px);
+    text-align: center;
+  }
+  [data-layout='wide'] .discovery-origin { margin-top: 14px; }
+}

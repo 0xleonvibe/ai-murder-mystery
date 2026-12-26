@@ -1,0 +1,15 @@
+@layer components {
+  .performance-night {
+    position: absolute;
+    inset: 0;
+    background: rgb(6 4 3);
+  }
+  .stage-overlay > .performance-night { pointer-events: none; }
+  /* Never seen. The cloth of the file is loaded with it, and there when a change of stage brings the cover down. */
+  .performance-cloth {
+    position: absolute;
+    width: 0;
+    height: 0;
+    background: var(--img-cover);
+  }
+}

@@ -1,0 +1,17 @@
+@layer components {
+  .photo.id-photo {
+    --border: 4px;
+    aspect-ratio: 5 / 6 !important;
+    width: 100%;
+  }
+  .id-photo-plate {
+    position: absolute;
+    inset: var(--border);
+    bottom: calc(var(--border) + 2px);
+    overflow: hidden;
+    overflow: clip;
+    background: radial-gradient(100% 88% at 46% 30%, #a2957e, #6b5f50 58%, #393028);
+  }
+  /* where the face is on a portrait */
+  .id-photo > img { object-position: 50% 20%; }
+}

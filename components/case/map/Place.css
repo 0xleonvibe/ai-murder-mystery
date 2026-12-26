@@ -1,0 +1,56 @@
+@layer components {
+  .place {
+    display: grid;
+    justify-content: center;
+    align-content: start;
+    width: calc(var(--pitch) * 1px);
+    translate: calc(var(--right) * var(--sway) * 1px) calc(var(--lower) * var(--drop) * 1px);
+    animation: place .34s var(--settle) calc(.06s + var(--order) * .03s) backwards;
+  }
+  /* With a row to itself, what is in the way gets all the width. */
+  .place[data-alone] { width: calc(var(--columns) * var(--pitch) * 1px); }
+  .place[data-alone] .place-name { max-width: calc(var(--columns) * var(--pitch) * 1px - 8px); }
+  .place[data-alone] .place-hint { max-width: 23em; }
+  @keyframes place { from { transform: translateY(-16px) scale(1.07); opacity: 0; } }
+
+  .place-button {
+    display: grid;
+    justify-items: center;
+    transition: transform .2s var(--slide);
+  }
+  .place-button:active {
+    transform: translateY(2px) scale(.965);
+    transition-duration: .05s;
+  }
+
+  .place-photo {
+    position: relative;
+    width: calc(var(--wide) * 1px);
+    height: calc(var(--high) * 1px);
+  }
+  .place-people {
+    position: absolute;
+    right: -7px;
+    bottom: clamp(12px, var(--high) * 1px - 44px, 26px);
+    display: flex;
+    filter: drop-shadow(0 3px 4px rgb(20 10 4 / .5));
+  }
+
+  .place-name {
+    z-index: 2;
+    display: grid;
+    justify-items: center;
+    max-width: calc(var(--pitch) * 1px - 8px);
+    margin-top: -20px;
+  }
+  .place-hint {
+    max-width: 17em;
+    padding-top: 2px;
+    color: var(--print-type);
+    font-size: max(16px, calc(16px * var(--fs, 1)));
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    text-wrap: balance;
+  }
+}

@@ -1,0 +1,88 @@
+@layer components {
+  [data-layout='wide'] .people-page {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 44px;
+  }
+  [data-layout='short'] .people-page {
+    display: grid;
+    grid-template-columns: 138px minmax(0, 1fr);
+    gap: 24px;
+  }
+  /* up to the edges of the paper, where the next one shows */
+  [data-layout='tall'] .people-page > .scroll-fade {
+    margin: -8px -18px 14px -20px;
+    padding: 8px 18px 6px 20px;
+  }
+
+  .people-roster {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    align-items: start;
+    gap: 16px;
+  }
+  [data-layout='wide'] .people-roster { position: sticky; top: 0; }
+  [data-layout='short'] .people-roster { gap: 8px 10px; }
+  /* The room at the end is for the corner of the last photograph: hanging out, it would count as something to scroll to. */
+  [data-layout='tall'] .people-roster { display: flex; gap: 12px; width: max-content; min-width: 100%; padding-right: 8px; }
+
+  .people-roster-face {
+    display: block;
+    min-width: 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    transition: transform .2s var(--settle);
+  }
+  .people-roster-face:active { transform: scale(.96); transition-duration: .05s; }
+  .people-roster-face > span { display: block; padding-top: 7px; }
+  .people-roster-face:not([aria-current]) .id-photo > :is(img, .id-photo-plate) { filter: brightness(.7) saturate(.72); }
+  .people-roster-face[aria-current] { font-weight: 900; }
+  .people-roster-face[aria-current] .people-roster-name {
+    display: inline-block;
+    padding-bottom: 7px;
+    background: url(/ui/pencil-line.webp) 50% 100% / 300px 8px no-repeat;
+  }
+  /* WebKit measures the row by the widths, not by the flex-basis. */
+  [data-layout='tall'] .people-roster-face { flex: 1 0 auto; width: 78px; max-width: 128px; }
+
+  .people-record {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    gap: 14px 32px;
+    align-content: start;
+    animation: dossier-page .34s var(--slide);
+  }
+  .people-record > * { grid-column: 2; min-width: 0; }
+  .people-record > .people-record-photo { position: relative; grid-column: 1; grid-row: 1 / span 3; align-self: start; }
+  .people-record-photo > .people-record-pin { top: 2px; left: 50%; }
+  .people-record-head > p { color: var(--ink-soft); font-size: var(--t-small); font-weight: 600; }
+  .people-record-head > h2 {
+    font-size: var(--t-title);
+    line-height: 1.15;
+    letter-spacing: .06em;
+    overflow-wrap: anywhere;
+  }
+  .people-record-head > .people-record-role { margin-top: 5px; color: var(--ink); font-size: var(--t-label); font-weight: 800; }
+  .people-record-intro { font-size: var(--t-body); font-weight: 600; line-height: 1.75; }
+  .people-record-nothing { margin-top: 4px; color: var(--ink-soft); font-size: var(--t-body); font-weight: 600; }
+  .people-record-facts > div {
+    display: grid;
+    grid-template-columns: 3.4em minmax(0, 1fr);
+    padding: 7px 4px 8px;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--t-body);
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .people-record-facts dt { color: var(--print-type); font-weight: 800; }
+
+  [data-layout='short'] .people-record { grid-template-columns: 132px minmax(0, 1fr); gap: 10px 22px; }
+  [data-layout='tall'][data-size='compact'] .people-record { grid-template-columns: 116px minmax(0, 1fr); gap: 12px 18px; }
+  [data-layout='tall'][data-size='compact'] .people-record > .people-record-photo { grid-row: 1; }
+  [data-layout='tall'][data-size='compact'] .people-record > :not(.people-record-photo, .people-record-head) { grid-column: 1 / -1; }
+}

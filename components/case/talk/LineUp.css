@@ -1,0 +1,84 @@
+@layer components {
+  .talk-lineup {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    overflow: clip;
+    container-type: size;
+  }
+  .talk-lineup > ul {
+    position: absolute;
+    top: calc(var(--safe-t, 0px) + 34px);
+    right: var(--safe-r, 0px);
+    bottom: 0;
+    left: var(--rail-l);
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 340px));
+    justify-content: center;
+  }
+  /* One after the other they step out of the dark. */
+  .suspect-figure { animation: suspect .42s calc(var(--n) * 45ms) var(--slide) backwards; }
+  @keyframes suspect { from { transform: translateY(2.5%); opacity: 0; } }
+
+  .suspect {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  /* Above whoever stands next to them. As narrow as its longest row, in as few rows as there is room for: a box around
+     words that had to be divided would take all the room there is. A letter is 17px wide. */
+  .suspect-name {
+    --margin: 20px;
+    --room: 100% - 11px;
+    --w1: calc(var(--one) * 17px + 2 * var(--margin));
+    --w2: calc(var(--two) * 17px + 2 * var(--margin));
+    position: absolute;
+    z-index: 1;
+    bottom: calc(var(--safe-b, 0px) + 34px);
+    left: 50%;
+    display: grid;
+    width: max(
+      min(var(--w1), (var(--room) - var(--w1)) * 9999),
+      min(var(--w2), (var(--room) - var(--w2)) * 9999),
+      min(var(--three) * 17px + 2 * var(--margin), var(--room))
+    );
+    transform: translateX(-50%);
+    transition: transform .2s var(--settle), opacity .3s;
+  }
+  [data-size='compact'] .suspect-name { --margin: 16px; }
+  .talk-lineup:has(.suspect[data-lit]) .suspect:not([data-lit]) > .suspect-name { opacity: .22; }
+  .suspect:active > .suspect-name {
+    transform: translateX(-50%) translateY(3px) scale(.97);
+    transition-duration: 0s;
+  }
+  /* a stranger's lies in the dark like themselves, and both step into the light under the finger */
+  .suspect-slip {
+    padding-inline: var(--margin);
+    text-wrap: balance;
+    transition: filter .25s linear;
+  }
+  .suspect[data-stranger]:not(:active, :focus-visible) .suspect-slip { filter: brightness(.66) saturate(.75); }
+  .suspect:focus-visible { outline: none; }
+  .suspect:focus-visible > .suspect-name { outline: 2px solid var(--brass-hi); outline-offset: 3px; }
+  [data-layout='short'] .suspect-name { bottom: calc(var(--safe-b, 0px) + 12px); }
+
+  [data-layout='tall'] .talk-lineup > ul {
+    top: calc(var(--safe-t, 0px) + var(--plate-h) + 18px);
+    bottom: calc(var(--rail-b) + 12px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  [data-layout='tall'] .talk-lineup li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 50%;
+  }
+  /* Those in front hide a little of those behind them, as in a group photograph. The box is wide enough for all
+     shoulders, and higher than its cell: the less room, the more of it is left to the face. */
+  [data-layout='tall'] .suspect-figure {
+    inset: 0 -32% auto;
+    height: calc(110% + 25cqw);
+  }
+  [data-layout='tall'] .suspect-name { bottom: 4px; }
+}

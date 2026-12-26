@@ -1,0 +1,191 @@
+@layer components {
+  /* The cover of the volume serves as the desk. No navigation up here, so the tag gets its room. */
+  .closeup {
+    --rail-l: 0px;
+    --rail-b: 0px;
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    overflow: hidden;
+    overflow: clip;
+    touch-action: none; /* the finger turns the thing */
+    outline: none !important;
+    --lamp-x: 24%;
+    --lamp-y: 26%;
+    background:
+      radial-gradient(58% 66% at var(--lamp-x) var(--lamp-y), rgb(var(--lamplight) / .36), rgb(var(--lamplight) / .15) 38%, transparent 74%),
+      radial-gradient(100% 108% at var(--lamp-x) var(--lamp-y), transparent 12%, rgb(8 5 3 / .6) 55%, rgb(6 4 3 / .95)),
+      var(--img-cover) 0 0 / 420px var(--cover);
+  }
+  [data-layout='tall'] .closeup { --lamp-x: 30%; --lamp-y: 17%; }
+
+  .closeup-title {
+    font-size: calc(var(--t-title) * .92);
+    line-height: 1.2;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .closeup-title[data-long] { font-size: calc(var(--t-title) * .68); }
+  [data-layout='tall'] .closeup .sheet { max-height: 46%; }
+  [data-layout='short'] .closeup .sheet {
+    height: fit-content;
+    max-height: calc(100% - 26px);
+    margin-block: auto;
+  }
+
+  /* ── the thing ── */
+  .specimen {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+  }
+  .specimen:active { cursor: grabbing; }
+  .specimen:focus-visible { outline-offset: -6px; }
+
+  /* The free part of the desk, where the thing lies. */
+  .specimen-frame {
+    position: absolute;
+    inset: calc(var(--safe-t, 0px) + 40px) calc(100% - 48px - 344px + 26px) 40px calc(var(--safe-l, 0px) + 40px);
+    right: calc(48px + 344px + 34px + var(--safe-r, 0px));
+    z-index: 7;
+    cursor: auto;
+    pointer-events: none;
+  }
+  [data-layout='short'] .specimen-frame {
+    inset: 18px calc(max(46%, 330px) + var(--edge) + 26px) calc(18px + var(--safe-b, 0px)) calc(20px + var(--safe-l, 0px));
+  }
+  [data-layout='tall'] .specimen-frame {
+    inset: calc(var(--safe-t, 0px) + 22px) 20px calc(var(--tag-height, 40%) + var(--safe-b, 0px) + 42px);
+  }
+
+  .specimen-shadow,
+  .specimen-picture {
+    position: absolute;
+    top: var(--thing-top);
+    left: var(--thing-left);
+    width: var(--thing-width);
+    height: var(--thing-height);
+    pointer-events: none;
+  }
+  .specimen-shadow { opacity: 0; }
+  .specimen-picture,
+  .specimen-relief { z-index: 6; }
+  .specimen-picture > * { width: 100%; height: 100%; }
+  /* One side at a time. It is told which one: not every browser keeps the far side of a flat thing hidden. */
+  .specimen-picture:not([data-turned]) > .specimen-back,
+  .specimen-picture[data-turned] > img { display: none; }
+  .specimen-back {
+    display: block;
+    /* what reverse.ts paints, cut out like the picture on the other side */
+    background:
+      radial-gradient(74% 88% at 46% 44%, rgb(150 112 62 / .16), rgb(94 60 26 / .52)),
+      var(--img-paper) 0 0 / 512px var(--paper);
+    -webkit-mask: var(--outline, none) 0 0 / 100% 100% no-repeat;
+    mask: var(--outline, none) 0 0 / 100% 100% no-repeat;
+  }
+  .specimen:has(> .specimen-relief > canvas) .specimen-picture { visibility: hidden; }
+  .specimen-relief,
+  .specimen-relief > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .specimen-knot { position: absolute; top: 0; left: 0; }
+
+  /* Close by, the thing slides under its tag, which stays readable, and the cord is out of the way. */
+  .closeup[data-near] :is(.specimen-picture, .specimen-relief) { z-index: 1; }
+  .closeup[data-near] .detail { z-index: 2; }
+  .closeup > .cord { transition: opacity .16s linear; }
+  .closeup[data-near] > .cord { opacity: 0; }
+
+  /* ── pencil rings ── */
+  .detail {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 7;
+    width: var(--ring-w);
+    height: var(--ring-h);
+    margin: calc(var(--ring-h) / -2) 0 0 calc(var(--ring-w) / -2);
+    transition: opacity .2s linear;
+  }
+  .detail[data-hidden] { visibility: hidden; opacity: 0; }
+  .detail-ring {
+    position: absolute;
+    inset: 0 5px;
+    width: calc(100% - 10px);
+    height: 100%;
+    /* Red pencil on dark red lacquer: a pale edge under the stroke keeps it visible on everything. */
+    filter: drop-shadow(1.4px 1.4px rgb(255 238 206 / .66));
+    transform: rotate(-8deg) scale(var(--grown, 1));
+  }
+  .detail:nth-of-type(even) .detail-ring { scale: -1 1; }
+  .detail:active .detail-ring { transform: rotate(-8deg) scale(calc(var(--grown, 1) * .92)); }
+  /* Two classes wherever a material of the kit is moved: its styles may be loaded after these. */
+  .detail .detail-label {
+    position: absolute;
+    top: calc(50% + 48% * var(--grown, 1));
+    left: 50%;
+    padding: 5px 11px 6px;
+    font-size: var(--t-small);
+    font-weight: 800;
+    line-height: 1.25;
+    white-space: nowrap;
+    translate: -50% 0;
+  }
+  .detail[data-lean='-1'] .detail-label { left: 0; translate: 0 0; }
+  .detail[data-lean='1'] .detail-label { right: 0; left: auto; translate: 0 0; }
+  .detail[data-open] .detail-label { visibility: hidden; }
+  .detail[data-done] .detail-label { color: var(--ink-soft); }
+
+  /* ── what was found there ── */
+  .finding {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    max-height: 100%;
+    padding: 14px 18px 6px;
+    pointer-events: auto;
+    animation: finding .42s var(--slide) .16s backwards;
+  }
+  @keyframes finding {
+    from { transform: translate(-16px, 10px) rotate(-3deg); opacity: 0; }
+  }
+  .specimen-frame > .finding {
+    position: absolute;
+    top: 50%;
+    left: var(--note-at);
+    width: min(330px, 100% - var(--note-at));
+    translate: 0 -50%;
+  }
+  [data-layout='tall'] .specimen-frame > .finding {
+    top: var(--note-at);
+    left: 50%;
+    width: min(400px, 100%);
+    /* into the gap above the tag, where the cord was */
+    max-height: calc(100% - var(--note-at) + 42px);
+    translate: -50% 0;
+  }
+  .just-noted { animation: just-noted .5s var(--settle) .12s backwards; }
+  @keyframes just-noted {
+    from { opacity: 0; }
+  }
+  /* a pencil stroke from the ring to the chit */
+  .specimen-frame > .finding > .finding-stroke {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 1px);
+    width: 30px;
+    height: 7px;
+    background: url(/ui/pencil-line.webp) 0 50% / 330px 100%;
+    rotate: -3deg;
+  }
+  [data-layout='tall'] .specimen-frame > .finding > .finding-stroke {
+    top: -19px;
+    right: auto;
+    left: 50%;
+    width: 26px;
+    rotate: 86deg;
+  }
+}

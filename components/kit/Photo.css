@@ -1,0 +1,61 @@
+.photo {
+  --border: 6px;
+  position: relative;
+  aspect-ratio: var(--shape, 4 / 3);
+  min-width: 0;
+  min-height: 0;
+  background: linear-gradient(140deg, #f8efdb, #dccfae);
+  box-shadow: 0 1px 2px rgb(40 20 8 / .6), 0 5px 9px rgb(40 20 8 / .34);
+}
+.photo > img,
+.photo-blank,
+.photo::after {
+  position: absolute;
+  top: var(--border);
+  left: var(--border);
+  width: calc(100% - 2 * var(--border));
+  height: calc(100% - 2 * var(--border) - 2px);
+}
+.photo > img {
+  object-fit: cover;
+  background: #2a231c;
+}
+/* Never developed: silver grey, darker towards the corners. */
+.photo-blank {
+  background:
+    linear-gradient(115deg, transparent 40%, rgb(255 250 230 / .1) 47%, transparent 56%),
+    radial-gradient(120% 130% at 42% 40%, #857a68, #4d443a 58%, #2c2620);
+}
+.photo::after {
+  content: '';
+  box-shadow: inset 0 0 0 1px rgb(20 12 6 / .4);
+}
+/* A plate for letterpress: colour mostly gone, dots of ink. */
+.photo[data-tone='print']::after {
+  background:
+    radial-gradient(circle, rgb(18 11 6 / .6) .5px, transparent .95px) 0 0 / 3px 3px,
+    radial-gradient(circle, rgb(18 11 6 / .6) .5px, transparent .95px) 1.5px 1.5px / 3px 3px;
+}
+.photo[data-tone='print'] > img {
+  filter: grayscale(.55) contrast(1.06) brightness(1.08);
+}
+.photo:is([data-dim], [data-sealed]) > :is(img, .photo-blank) {
+  filter: brightness(.6) saturate(.66);
+}
+/* A cord either way round it, their shadow, and a strip of paper where they cross. */
+.photo-cords {
+  position: absolute;
+  z-index: 1;
+  inset: -2px;
+  background:
+    var(--img-cord-y) 50% 0 / 14px repeat-y,
+    var(--img-cord) 0 50% / auto 16px repeat-x,
+    linear-gradient(90deg, transparent calc(50% + 1px), rgb(0 0 0 / .5) calc(50% + 3px), transparent calc(50% + 8px)),
+    linear-gradient(transparent calc(50% + 1px), rgb(0 0 0 / .5) calc(50% + 3px), transparent calc(50% + 9px));
+}
+.stage .photo-strip {
+  --stamp: 34px;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}

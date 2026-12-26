@@ -1,0 +1,133 @@
+.slip {
+  display: inline-grid;
+  place-items: center;
+  padding: 13px 20px 14px;
+}
+.slip:not([data-size='large']) {
+  --frame: 6px;
+}
+.slip:not([data-size='large'])::after {
+  inset: 5px 6px 6px;
+}
+.slip-type {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.slip-title {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: .06em;
+  text-indent: .06em;
+  text-align: center;
+  text-wrap: balance;
+}
+.slip-sub {
+  color: var(--print-type);
+  font-size: var(--t-small);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: .06em;
+}
+
+.slip[data-size='caption'] .slip-sub {
+  white-space: nowrap;
+}
+[data-size='compact'] .slip[data-size='caption'] {
+  --frame: 4px;
+  padding: 9px 15px 10px;
+}
+[data-size='compact'] .slip[data-size='caption'] .paper-frame {
+  border-width: 1.5px;
+}
+[data-size='compact'] .slip[data-size='caption'] .slip-type {
+  gap: 0;
+}
+[data-size='compact'] .slip[data-size='caption'] .slip-title {
+  font-size: 17px;
+}
+
+/*
+ * --run is the length left for the words, --max the largest size of the title and --sub-max that of what stands below it.
+ * No letter spacing: in vertical text WebKit puts it in front of the letters, not behind them.
+ */
+.slip[data-vertical] {
+  --run: 110px;
+  --max: 27px;
+  --sub-max: var(--t-small);
+  min-height: calc(var(--run) + 48px);
+  padding: 24px 15px;
+}
+.slip[data-vertical] .slip-type {
+  writing-mode: vertical-rl;
+  align-items: start;
+  gap: 5px;
+}
+/* As long as the title may be: first it gets smaller, and then a second column. */
+.slip[data-vertical] .slip-sub {
+  --sub-columns: clamp(1, tan(atan2(14px * var(--sub), var(--run))) + .49, 2);
+  max-inline-size: var(--run);
+  font-size: clamp(14px, var(--run) * var(--sub-columns) / (var(--sub) + var(--sub-columns) - 1), var(--sub-max));
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.slip[data-vertical] .slip-title {
+  inline-size: calc(var(--letters) * 1em + 1px);
+  font-size: clamp(18px, calc(var(--run) / var(--letters)), var(--max));
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-indent: 0;
+  text-align: start;
+  text-wrap: wrap;
+}
+.slip[data-vertical] .paper-frame {
+  border-width: 2.5px;
+}
+.slip[data-vertical] .paper-frame::after {
+  inset: 2px;
+}
+/* On phones it shares the upper edge with the plate, so a second column has to be narrow. */
+[data-size='compact'] .slip[data-vertical][data-size='small'] {
+  --max: min(27px, 36px / var(--columns));
+  --frame: 7px 5px;
+  padding-inline: 12px;
+}
+[data-size='compact'] .slip[data-vertical] .slip-sub {
+  display: none;
+}
+[data-size='regular'] .slip[data-vertical] {
+  --run: 158px;
+  --max: 31px;
+}
+[data-layout='short'] .slip[data-vertical] {
+  --run: 96px;
+}
+
+.slip[data-size='large']:not([data-vertical]) .slip-title {
+  font-size: var(--t-title);
+}
+.slip[data-size='large'][data-vertical] {
+  --run: 232px;
+  --max: 60px;
+  --frame: 11px 10px;
+  padding: 32px 22px;
+}
+.slip[data-size='large'][data-vertical] .paper-frame {
+  border-width: 3px;
+}
+[data-size='regular'] .slip[data-size='large'][data-vertical] {
+  --run: 372px;
+  --max: 88px;
+  --sub-max: 18px;
+  padding: 34px 28px;
+}
+[data-size='regular'] .slip[data-size='large'][data-vertical] .slip-type {
+  gap: 10px;
+}
+[data-layout='short'] .slip[data-size='large'][data-vertical] {
+  --run: 170px;
+  --max: 48px;
+  padding: 26px 20px;
+}

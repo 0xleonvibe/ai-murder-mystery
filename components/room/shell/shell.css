@@ -1,0 +1,145 @@
+@layer components {
+  /* What there is room for depends on its height. */
+  .classic-screen {
+    position: absolute;
+    inset: 0;
+    container: classic / size;
+  }
+  .classic-picture {
+    position: absolute;
+    inset: 0;
+  }
+  /* No picture: the lamp lights an empty wall. */
+  .classic-backdrop-bare {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(70% 60% at 36% 34%, rgb(var(--lamplight) / .13), transparent 72%),
+      linear-gradient(rgb(28 21 16), var(--night) 78%);
+  }
+
+  /* Running text of the scripts. It may be quoted in the talk. */
+  .classic-prose {
+    font-size: var(--t-body);
+    font-weight: 600;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .classic-prose + .classic-prose {
+    margin-top: .7em;
+  }
+
+  .classic-waiting {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    animation: classic-waiting .4s .4s linear backwards;
+  }
+  @keyframes classic-waiting {
+    from { opacity: 0; }
+  }
+}
+
+@layer components {
+  /* ── on the plate ── on phones it leaves the other corner to a title slip */
+  [data-layout='tall'][data-size='compact'] .classic-room-plate:has(.classic-phase-key) {
+    max-width: calc(100% - 152px);
+  }
+  .classic-phase-key {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+    height: 100%;
+    min-height: 44px;
+  }
+  .classic-phase-key > b {
+    font-size: var(--t-label);
+    font-weight: 800;
+    letter-spacing: .04em;
+  }
+  .classic-phase-clock {
+    margin-right: 6px;
+    font-size: 22px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .02em;
+  }
+  .classic-phase-clock[data-hurry] {
+    color: #f0a487;
+  }
+  .classic-phase-key:active > * {
+    opacity: .7;
+  }
+
+  /* ── this game ── */
+  .classic-agenda {
+    display: grid;
+    gap: 22px;
+  }
+  .classic-agenda-phases li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    padding-inline: 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--t-label);
+    font-weight: 700;
+  }
+  .classic-agenda-phases li[data-over] {
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+  /* a ring in red pencil around the one it is */
+  .classic-agenda-phases li[aria-current] {
+    font-weight: 900;
+  }
+  .classic-agenda-phases li[aria-current] > :first-child {
+    position: relative;
+  }
+  .classic-agenda-phases li[aria-current] > :first-child::after {
+    content: '';
+    position: absolute;
+    inset: -5px -13px -4px;
+    background: url(/ui/pencil-ring.webp) center / 100% 100% no-repeat;
+  }
+  .classic-agenda-minutes {
+    margin-left: auto;
+    color: var(--ink-soft);
+    font-size: var(--t-small);
+    font-weight: 600;
+  }
+  .classic-agenda-person {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 7px 2px;
+    border-bottom: 1px solid var(--line);
+  }
+  .classic-agenda-person b {
+    display: block;
+    font-size: var(--t-label);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .classic-agenda-person b + span,
+  .classic-agenda-player {
+    color: var(--ink-soft);
+    font-size: var(--t-small);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .classic-agenda-player {
+    max-width: 9em;
+    overflow-wrap: anywhere;
+    text-align: end;
+  }
+}

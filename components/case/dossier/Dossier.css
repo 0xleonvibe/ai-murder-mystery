@@ -1,0 +1,28 @@
+@layer components {
+  .dossier-page { animation: dossier-page .34s var(--slide); }
+  @keyframes dossier-page {
+    from { transform: translateY(18px); opacity: 0; }
+  }
+
+  .dossier-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin-bottom: 18px;
+  }
+  [data-layout='short'] .dossier-head { margin-bottom: 12px; }
+  .dossier-head h2 {
+    font-size: calc(var(--t-title) * .8);
+    line-height: 1.15;
+    letter-spacing: .06em;
+  }
+  .dossier-head p {
+    color: var(--ink-soft);
+    font-size: var(--t-small);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .dossier-head .rule { grid-column: 1 / -1; }
+  .dossier-head .text-button { margin-block: -8px -10px; }
+}

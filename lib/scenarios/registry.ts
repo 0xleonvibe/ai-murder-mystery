@@ -1,50 +1,32 @@
-// Single source of truth for scenarios at runtime. Validates each scenario at module load
-// (previously validation only ran in a dead script — KI-005/KI-028).
+// The scenarios of classic mode: every full case of detective mode, and those that hosts bring along themselves.
+// SERVER-ONLY: they hold the solutions. Players get what projection.ts picks from them.
 
-import stormMansion from '@/data/scenarios/storm-mansion.json';
-import type { Room, Scenario, ScenarioCard } from '@/types/game';
-import { validateScenario } from './schema';
+import type { Room, Scenario } from '@/types/game';
 
-const scenarios: Record<string, Scenario> = {};
+import { toScenario } from '../case-engine/classic-adapter.ts';
+import { listCases } from '../cases/registry.ts';
+import type { CaseBundle } from '../cases/registry.ts';
 
-function register(raw: unknown): void {
-  const scenario = validateScenario(raw);
-  scenarios[scenario.id] = scenario;
+/** Tutorials teach detective mode, so they are left out. */
+export function classicScenarios(cases: CaseBundle[]): Scenario[] {
+  return cases.filter(({ file }) => file.theme !== 'tutorial').map(({ file, assets }) => toScenario(file, assets));
 }
 
-register(stormMansion);
+const scenarios = classicScenarios(listCases());
 
 export function getScenarioById(scenarioId: string): Scenario | undefined {
-  return scenarios[scenarioId];
+  return scenarios.find(scenario => scenario.id === scenarioId);
 }
 
-// F2-tail (UGC): resolve the scenario a room actually runs. A room that imported a custom scenario
-// carries the full object on `room.customScenario` (server-only, incl. secrets); prefer it. Built-in
-// rooms have customScenario undefined and fall back to the registry — byte-for-byte identical to before.
-// Callers pass the RESULT into projectRoomForPlayer, so custom scenarios get the SAME per-player
-// isolation as built-ins.
+/**
+ * The scenario a room plays. A room with an imported scenario carries it along, with all its secrets. undefined: the case
+ * is gone, or it has other characters than when the game began, and somebody would look for their own in vain.
+ */
 export function getRoomScenario(room: Room): Scenario | undefined {
-  return room.customScenario ?? getScenarioById(room.scenarioId);
+  const scenario = room.customScenario ?? getScenarioById(room.scenarioId);
+  return scenario && (room.status === 'lobby' || hasCast(room, scenario)) ? scenario : undefined;
 }
 
-export function listScenarios(): Scenario[] {
-  return Object.values(scenarios);
-}
-
-// Project a scenario to its public catalog card. Built field-by-field ON PURPOSE — never spread the
-// scenario, which would leak characters / case.truth / isKiller / secrets / clues into the catalog.
-export function toScenarioCard(scenario: Scenario): ScenarioCard {
-  return {
-    id: scenario.id,
-    title: scenario.title,
-    description: scenario.description,
-    playerCount: scenario.playerCount,
-    difficulty: scenario.difficulty,
-    estimatedDuration: scenario.estimatedDuration,
-    atmosphere: scenario.setting.atmosphere,
-  };
-}
-
-export function listScenarioCards(): ScenarioCard[] {
-  return listScenarios().map(toScenarioCard);
+function hasCast({ characterControl }: Room, { characters }: Scenario): boolean {
+  return Object.keys(characterControl).length === characters.length && characters.every(({ id }) => characterControl[id]);
 }

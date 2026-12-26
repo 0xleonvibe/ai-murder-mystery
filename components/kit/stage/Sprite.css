@@ -1,0 +1,107 @@
+@layer kit {
+  .sprite {
+    --head-at: 50cqw;
+    --fade: .3s;
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    pointer-events: none;
+  }
+  /* No more specific than one class: a screen may put the head somewhere else. */
+  :where([data-layout='wide']) .sprite:where([data-align='aside']) { --head-at: 38.5cqw; }
+  :where([data-layout='short']) .sprite:where([data-align='aside']) { --head-at: 29cqw; }
+  .sprite:not([data-crop='full']) { overflow: hidden; overflow: clip; }
+  /* One of a group: the box takes in the shoulders, and reaches down behind whoever stands in the next row. */
+  .sprite[data-small][data-crop='half'] { inset: 0 -32%; margin-bottom: -60%; }
+
+  .sprite-pose,
+  .sprite-breath {
+    position: absolute;
+    inset: 0;
+    transform-origin: var(--head-at) 100%;
+  }
+
+  .sprite-layer {
+    --h: 100cqh;
+    --top: 0px;
+    position: absolute;
+    top: var(--top);
+    left: calc(var(--head-at) - var(--head-x) * var(--h) * var(--ratio));
+    width: calc(var(--h) * var(--ratio));
+    height: var(--h);
+    opacity: 0;
+    transition: opacity var(--fade) linear;
+  }
+  .sprite[data-crop='full'] .sprite-layer { left: calc(var(--head-at) - .5 * var(--h) * var(--ratio)); }
+  .sprite[data-crop='half'] .sprite-layer { --h: min(126cqh, 250cqw); --top: 1.6cqh; }
+  .sprite[data-small][data-crop='half'] .sprite-layer { --h: min(126cqh, 150cqw); }
+  .sprite[data-crop='face'] .sprite-layer { --h: min(300cqh, 480cqw); --top: calc(46cqh - var(--face-y) * var(--h)); }
+
+  /* The new expression is laid over the old one, which stays solid until it is hidden: the outline never thins out. */
+  .sprite-layer:is([data-arrival='prompt'], [data-arrival='ready']) { opacity: 1; }
+  .sprite-layer:has(~ :is([data-arrival='prompt'], [data-arrival='ready'])) { opacity: 0; transition: opacity .14s linear var(--fade); }
+
+  .sprite-layer > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+  }
+  .sprite-night {
+    background: #07080b;
+    mask: center / 100% 100% no-repeat;
+    opacity: var(--dim);
+    transition: opacity .5s linear;
+  }
+  .sprite[data-lit] .sprite-night { transition-duration: .25s; }
+  :is(button, a):is(:active, :focus-visible) .sprite[data-lit] .sprite-night {
+    opacity: 0;
+    transition-duration: .05s;
+  }
+  @media (hover: hover) {
+    :is(button, a):hover .sprite[data-lit] .sprite-night { opacity: 0; }
+  }
+
+  .sprite:not([data-small]) .sprite-breath { animation: sprite-breath 5.2s ease-in-out infinite; }
+  @keyframes sprite-breath {
+    0%, 100% { transform: none; }
+    46% { transform: scale(1.004, 1.007); }
+  }
+
+  /* The light does not reach down to the hands, and the cut-off edge of the picture never shows. */
+  .sprite:not([data-crop='full'], [data-small])::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 58%, rgb(9 7 6 / .8));
+  }
+  [data-layout='tall'] .sprite::after { background: linear-gradient(transparent 46%, rgb(9 7 6 / .94) 76%); }
+
+  /* Next to others on one backdrop, that shadow would draw a box around everybody. */
+  .sprite[data-small][data-crop='half'] .sprite-pose { mask: linear-gradient(#000 62%, transparent); }
+
+  /* Poses change slowly; only a fright comes at once. */
+  .sprite-pose { transition: scale .55s var(--slide), translate .7s var(--slide), rotate .7s var(--slide); }
+  .sprite[data-speaking] .sprite-pose { scale: 1.022; translate: 0 .5%; }
+  .sprite[data-emotion='shock'] { --fade: .08s; }
+  .sprite[data-emotion='shock'] .sprite-pose { animation: sprite-shock .52s var(--rip); }
+  .sprite[data-emotion='angry'] .sprite-pose { animation: sprite-angry .44s var(--slide); }
+  .sprite[data-emotion='broken'] .sprite-pose { translate: 0 2.4%; rotate: -.9deg; animation: sprite-broken 1.1s linear; }
+
+  @keyframes sprite-shock {
+    0% { transform: none; }
+    16% { transform: translateY(-1.4%) scale(1.035); }
+    100% { transform: none; }
+  }
+  @keyframes sprite-angry {
+    0% { transform: none; }
+    30% { transform: translateY(1%) scale(1.03); }
+    100% { transform: none; }
+  }
+  @keyframes sprite-broken {
+    0%, 100% { transform: none; }
+    12%, 36%, 60%, 84% { transform: translateX(-.22%); }
+    24%, 48%, 72% { transform: translateX(.22%); }
+  }
+}

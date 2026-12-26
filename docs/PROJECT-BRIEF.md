@@ -1,5 +1,8 @@
 # AI 剧本杀 (AI Murder Mystery) - Project Brief
 
+> 历史文件：立项时的设想，留作背景。现在的游戏以 `docs/design/GDD.md`（玩法）、`docs/design/ENGINEERING.md`（工程）和
+> `docs/agent/ARCHITECTURE.md`（现状）为准，和本文不一致时一律以它们为准。
+
 ## 项目概述
 
 一个实时AI驱动的剧本杀游戏，玩家（1人或多人）与多个AI角色进行互动，体验完整的剧本杀流程。AI角色各自持有独立的剧本信息和记忆，能够根据规则进行推理、隐瞒、暗示和社交互动。

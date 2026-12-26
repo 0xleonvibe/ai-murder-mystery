@@ -1,0 +1,108 @@
+@layer components {
+  /*
+   * A page always has the same size: nothing jumps when something is found on it. The chit with that lies at its foot
+   * and takes its room from the text. Upright it lies on the tag as well, down to the stubs, or there would be no room
+   * for both: --over is how much of the tag that is.
+   */
+  .readable {
+    --over: 0px;
+    --hem: 0px; /* the foot of the page has no text where the pin is */
+    position: absolute;
+    inset: calc(34px + var(--safe-t, 0px)) calc(var(--tag-w) + 88px + var(--safe-r, 0px)) 34px calc(44px + var(--safe-l, 0px));
+    z-index: 2;
+    display: grid;
+    grid-template: minmax(96px, 1fr) minmax(calc(var(--over) + var(--hem)), auto) / minmax(0, 1fr);
+    max-width: 680px;
+    max-height: 860px;
+    margin: auto;
+  }
+  .readable-leaf,
+  .readable-sheet {
+    grid-area: 1 / 1 / -1 / -1;
+    margin-bottom: var(--over);
+  }
+  .readable-leaf {
+    --print-on: linear-gradient(rgb(34 20 10 / .17), rgb(34 20 10 / .17));
+    transform: rotate(-.8deg) translate(-3px, 2px);
+  }
+  .readable-sheet {
+    display: grid;
+    grid-template: subgrid / minmax(0, 1fr);
+  }
+  .readable-text {
+    --lh-say: calc(var(--t-body) * 2.1);
+    padding: 40px 46px 34px;
+    font-size: calc(var(--t-body) * 1.12);
+    font-weight: 600;
+  }
+  /* A line drawn from one edge to the other: as many dashes as the paper is wide. */
+  .readable-text > .ruled { overflow-x: clip; }
+  /* Where the cord of the tag comes from: the side that is turned to it, so that it does not cross the text. */
+  .readable-pin { top: 20px; left: calc(100% - 18px); }
+
+  .readable > .finding { grid-area: 2 / 1; align-self: end; margin: 0 46px 26px; }
+  .readable:has(> .finding) { z-index: 5; }
+  .closeup:has(> .readable > .finding) > .cord { opacity: 0; }
+
+  [data-size='compact'] .readable-text {
+    --lh-say: calc(var(--t-body) * 1.9);
+    padding: 24px 24px 20px;
+    font-size: calc(var(--t-body) * 1.03);
+  }
+  [data-layout='tall'] .readable {
+    --stubs: calc(82px + var(--safe-b, 0px));
+    --over: calc(var(--tag-height, 40%) + 40px + var(--safe-b, 0px) - var(--stubs));
+    --hem: 34px;
+    inset: calc(16px + var(--safe-t, 0px)) 16px var(--stubs);
+  }
+  [data-layout='tall'] .readable-text { padding-bottom: 6px; }
+  [data-layout='tall'] .readable-pin { top: calc(100% - 17px); left: 50%; }
+  [data-layout='tall'] .readable > .finding { margin: 0; }
+  /* Low, there is no room at its foot. The chit lies next to it on the tag. */
+  [data-layout='short'] .readable { inset: 10px calc(var(--page-w) + var(--edge) + 20px) calc(10px + var(--safe-b, 0px)) calc(14px + var(--safe-l, 0px)); }
+  [data-layout='short'] .readable > .finding {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 27px);
+    width: 318px;
+    margin: 0;
+    translate: 0 -50%;
+  }
+
+  .ringed {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 96px;
+    min-height: 56px;
+    padding: 0 28px;
+    background: url(/ui/pencil-ring.webp) center / 100% 100% no-repeat;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .ringed:active { scale: .96; }
+
+  .rings-below {
+    position: absolute;
+    right: 18px;
+    bottom: -14px;
+    display: grid;
+    align-items: center;
+    min-height: 48px;
+    animation: rings-below .4s var(--slide) .5s backwards;
+  }
+  @keyframes rings-below {
+    from { transform: translateY(-26px); opacity: 0; }
+  }
+  .rings-below-chit {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px 7px 16px;
+    color: var(--print-type);
+    font-size: var(--t-small);
+    font-weight: 800;
+  }
+  .rings-below:active { translate: 0 2px; }
+}

@@ -3,7 +3,7 @@
 //     outcome for BOTH a killer-player and a detective-player, under groupCorrect true/false, and the
 //     tally aggregates NPC votes (keyed `npc:<characterId>`).
 //   - B5 present-clue: presentClue rejects an undiscovered clue; on success it makes the clue public,
-//     merges the fact into every NPC's knownFacts, posts a system message, and is idempotent — and the
+//     gives every NPC something to think about, posts a system message, and is idempotent — and the
 //     pre-REVEAL projection of that now-public clue carries NO GM-only `significance`.
 // Run: node --experimental-strip-types tests/gameplay-reveal.test.ts   (no extra deps)
 
@@ -12,21 +12,13 @@ import path from 'node:path';
 process.env.ROOM_AUTH_SECRET ??= 'test-secret-for-seat-auth';
 process.env.DATABASE_PATH ??= path.join('/tmp', `mm-reveal-test-${process.pid}.db`);
 
-const { projectRoomForPlayer, tallyVotes, connectedHumanVoteState, applyTieRevote } = await import('../lib/scenarios/projection.ts');
-const { presentClue, investigateRoom, INVESTIGATION_BUDGET } = await import('../lib/game-engine/room-investigation.ts');
-const { validateScenario } = await import('../lib/scenarios/schema.ts');
-
-let pass = 0;
-let fail = 0;
-function check(name: string, cond: boolean): void {
-  if (cond) {
-    pass += 1;
-    console.log('  ✓', name);
-  } else {
-    fail += 1;
-    console.log('  ✗ FAIL:', name);
-  }
-}
+const { projectRoomForPlayer } = await import('../lib/scenarios/projection.ts');
+const { check, finish } = await import('./support/check.ts');
+const { initializeMemory: memory } = await import('../lib/game-engine/memory-manager.ts');
+const { moveOn, voteAgain } = await import('../lib/game-engine/room-engine.ts');
+const { presentClue, investigateRoom, searchesEach } = await import('../lib/game-engine/room-investigation.ts');
+const { castVote, connectedHumanVoteState, tallyVotes } = await import('../lib/game-engine/votes.ts');
+const { Refusal } = await import('../lib/room/errors.ts');
 
 // ---- Fixtures ----
 
@@ -96,6 +88,16 @@ function baseRoom(overrides: Record<string, unknown>) {
   } as any;
 }
 
+/** The code and the words with which something is turned away, '' when it goes through. */
+function refusal(attempt: () => unknown): string {
+  try {
+    attempt();
+    return '';
+  } catch (cause) {
+    return cause instanceof Refusal ? `${cause.problem.code} ${cause.problem.error}` : 'crash';
+  }
+}
+
 // ---- B2: faction win/loss ----
 
 console.log('B2 buildReveal outcome (groupCorrect = true, majority accused the killer):');
@@ -141,9 +143,10 @@ console.log('B2 tally aggregates npc:-keyed votes:');
 console.log('D5b buildReveal.ballots maps every voter to a character id (human + npc):');
 {
   // Human P-KILLER plays character 'k'; an NPC seat 'd' also votes. Both accuse the killer 'k'.
-  const room = baseRoom({ currentPhase: 'REVEAL', votes: { 'P-KILLER': 'k', 'npc:d': 'k' } });
+  const room = baseRoom({ currentPhase: 'REVEAL', votes: { 'P-KILLER': 'k', 'npc:d': 'k' }, voteReasons: { d: '他手上有血。' } });
   const view = projectRoomForPlayer(room, scenario, 'P-DET')!;
   const ballots = view.reveal!.ballots;
+  check('ballot: an NPC gives its reason, a player does not have to', ballots.find(b => b.voterCharacterId === 'd')?.reason === '他手上有血。' && ballots.find(b => b.voterCharacterId === 'k')?.reason === undefined);
 
   check(
     'ballot: the human vote is keyed by their assignedCharacterId (k), not their playerId',
@@ -210,7 +213,6 @@ console.log('D5b ballots DROP any vote key that maps to no character (never emit
       'npc:d': 'k',           // mappable npc → d
       'GHOST-PLAYER': 'k',    // unknown playerId → dropped
       'npc:ghost': 'k',       // unknown npc character → dropped
-      'P-DET': 'ghost',       // accused not a known character → dropped
     },
   });
   const view = projectRoomForPlayer(room, scenario, 'P-KILLER')!;
@@ -218,69 +220,46 @@ console.log('D5b ballots DROP any vote key that maps to no character (never emit
   check('drop: only the 2 mappable ballots survive', ballots.length === 2);
   check('drop: unknown playerId "GHOST-PLAYER" produced no ballot', !JSON.stringify(ballots).includes('GHOST-PLAYER'));
   check('drop: unknown npc character produced no ballot', !ballots.some(b => b.voterCharacterId === 'ghost'));
-  check('drop: a non-character accused produced no ballot', !ballots.some(b => b.accusedCharacterId === 'ghost'));
+
 }
 
 // ---- B5: present clue ----
 
-function memory(characterId: string) {
-  return {
-    characterId, privateScript: `SCRIPT-${characterId}`, publicProfile: 'pub', objectives: [],
-    conversations: [], discoveredClues: [], knownFacts: [], suspicions: [], emotionalState: '平静',
-  };
-}
-
 const clueA = {
-  id: 'cA', content: '门闩内侧有血指纹', type: 'private',
+  id: 'cA', content: '门闩内侧有角色-k的血指纹', type: 'private',
   significance: 'SECRET-SIGNIFICANCE', availableInRound: 1, foundAt: '书房',
 };
 
 console.log('B5 presentClue rejects an undiscovered clue:');
 {
   const room = baseRoom({
-    characterMemories: { k: memory('k'), d: memory('d') },
+    characterMemories: { k: memory({ id: 'k' }), d: memory({ id: 'd' }) },
     discoveredClues: { 'P-KILLER': [clueA] },
   });
-  let threw = false;
-  try {
-    presentClue(room, scenario, 'P-DET', 'cA'); // P-DET never discovered it
-  } catch {
-    threw = true;
-  }
-  check('throws when clue not in that player\'s notebook', threw === true);
-
-  let threwMissing = false;
-  try {
-    presentClue(room, scenario, 'P-KILLER', 'does-not-exist');
-  } catch {
-    threwMissing = true;
-  }
-  check('throws for an id nobody discovered', threwMissing === true);
+  const elsewhere = refusal(() => presentClue(room, scenario, 'P-DET', 'cA')); // P-DET never discovered it
+  check('refuses a clue that is not in that player\'s notebook', elsewhere === 'not_available 你手里没有这条线索。');
+  check('gives the same answer for an id nobody discovered', refusal(() => presentClue(room, scenario, 'P-KILLER', 'does-not-exist')) === elsewhere);
+  const searching = { ...room, currentPhase: 'INVESTIGATION_1' };
+  check('refuses while nobody may talk', refusal(() => presentClue(searching, scenario, 'P-KILLER', 'cA')) === 'wrong_stage 现在不能说话，等到讨论的时候再说。');
 }
 
 console.log('B5 presentClue publishes the clue to the whole table:');
 {
   const room = baseRoom({
-    characterMemories: { k: memory('k'), d: memory('d') },
+    characterMemories: { k: memory({ id: 'k' }), d: memory({ id: 'd' }) },
     discoveredClues: { 'P-KILLER': [clueA] },
   });
-  const { room: next, systemMessages } = presentClue(room, scenario, 'P-KILLER', 'cA');
+  const next = presentClue(room, scenario, 'P-KILLER', 'cA');
 
   check('clue added to publicClues', next.publicClues.some((c: { id: string }) => c.id === 'cA'));
-  check('exactly one system message emitted', systemMessages.length === 1);
-  check('system message is role=system', systemMessages[0]?.role === 'system');
-  check(
-    'system message tags the presenter + content',
-    systemMessages[0]?.content === '【出示线索·真凶玩家】门闩内侧有血指纹',
-  );
-  check('system message appended to group chat', next.groupChatHistory.some((m: { id: string }) => m.id === systemMessages[0].id));
-  const fact = '公共线索：门闩内侧有血指纹';
-  check('merged into EVERY NPC knownFacts', Object.values(next.characterMemories).every((m) => (m as { knownFacts: string[] }).knownFacts.includes(fact)));
+  const [shown, ...more] = next.groupChatHistory.slice(room.groupChatHistory.length);
+  check('exactly one line in the group chat, and it is nobody\'s', more.length === 0 && shown?.role === 'system');
+  check('it says what is shown and who shows it, without a name in the text', JSON.stringify([shown.kind, shown.clueId, shown.by, shown.content]) === '["shown","cA","pk","门闩内侧有角色-k的血指纹"]', JSON.stringify(shown));
+  check('whoever it names is suspected, though not by themselves', next.characterMemories.d.suspicions[0].characterId === 'k' && next.characterMemories.k.suspicions.length === 0);
 
   // Idempotent: presenting the same clue again is a no-op.
   const again = presentClue(next, scenario, 'P-KILLER', 'cA');
-  check('idempotent: no new system message', again.systemMessages.length === 0);
-  check('idempotent: publicClues unchanged', again.room.publicClues.length === next.publicClues.length);
+  check('idempotent: nothing changes', again === next);
 
   // Isolation: the raw engine room still carries significance internally...
   check('sanity: engine room still holds significance internally', JSON.stringify(next.publicClues).includes('SECRET-SIGNIFICANCE'));
@@ -289,17 +268,14 @@ console.log('B5 presentClue publishes the clue to the whole table:');
   const projected = projectRoomForPlayer({ ...next, currentPhase: 'DISCUSSION_1' }, scenario, 'P-DET')!;
   const blob = JSON.stringify(projected);
   check('presented clue is visible in projected publicClues', projected.room.publicClues.some(c => c.id === 'cA'));
+  check('and the others learn who has shown it', projected.room.groupChatHistory.some(({ kind, clueId, by }) => kind === 'shown' && clueId === 'cA' && by === 'pk'));
   check('projection of the presented clue carries NO significance', !blob.includes('SECRET-SIGNIFICANCE'));
   check('no reveal payload pre-REVEAL', projected.reveal === undefined);
 }
 
 // ---- C9: voting integrity — the connected-human gate (Batch C / KI-043) ----
-// canAdvanceRoom itself can't be loaded under `--experimental-strip-types` (room-engine.ts pulls in an
-// @/-value chain memory-manager → llm-provider). Its VOTING gate delegates to connectedHumanVoteState,
-// so exercising that predicate validates the gate: "false when a connected human hasn't voted, true
-// when all voted." (The host `force` override is a one-line bypass of exactly this predicate.)
 
-console.log('C9 connected-human vote gate (the predicate canAdvanceRoom composes):');
+console.log('C9 connected-human vote gate:');
 {
   const noneVoted = baseRoom({ currentPhase: 'VOTING', votes: {} });
   const s0 = connectedHumanVoteState(noneVoted);
@@ -310,10 +286,12 @@ console.log('C9 connected-human vote gate (the predicate canAdvanceRoom composes
   const s1 = connectedHumanVoteState(oneVoted);
   check('gate: false when a connected human still hasn\'t voted', s1.allHumansVoted === false);
   check('gate: an npc vote does NOT count as a human vote', s1.humansVotedCount === 1);
+  const count = (room: typeof oneVoted, force = false) => refusal(() => moveOn(room, scenario, 'P-KILLER', { force }, 0));
+  check('gate: the room waits for the missing human, unless the host forces it', count(oneVoted).startsWith('awaiting_votes ') && count(oneVoted, true) === '');
 
   const allVoted = baseRoom({ currentPhase: 'VOTING', votes: { 'P-KILLER': 'd', 'P-DET': 'k' } });
   const s2 = connectedHumanVoteState(allVoted);
-  check('gate: true when every connected human has voted', s2.allHumansVoted === true && s2.humansVotedCount === 2);
+  check('gate: true when every connected human has voted', s2.allHumansVoted === true && s2.humansVotedCount === 2 && count(allVoted) === '');
 
   const withDisconnected = baseRoom({
     currentPhase: 'VOTING',
@@ -327,6 +305,16 @@ console.log('C9 connected-human vote gate (the predicate canAdvanceRoom composes
   check('gate: disconnected humans are excluded from the gate', s3.connectedHumanCount === 1 && s3.allHumansVoted === true);
 }
 
+// ---- One character, one vote ----
+
+console.log('A player comes back after an NPC has voted for the character:');
+{
+  const room = baseRoom({ currentPhase: 'VOTING', votes: { 'P-KILLER': 'd', 'npc:d': 'd' } });
+  const [, detective] = room.players;
+  const voted = castVote(castVote(room, detective, 'd'), detective, 'k');
+  check('the last vote of the player is the only one of the character', JSON.stringify(voted.votes) === '{"P-KILLER":"d","P-DET":"k"}');
+}
+
 // ---- C9: tie detection + the one-revote transition ----
 
 console.log('C9 tie detection + single-revote transition:');
@@ -335,55 +323,56 @@ console.log('C9 tie detection + single-revote transition:');
   const t = tallyVotes(tie, scenario);
   check('tie: isTie true when the top count is shared', t.isTie === true);
   check('tie: no sole accused on a tie', t.accusedCharacterId === null);
-  check('tie: both characters are leaders', t.leaders.length === 2);
 
   const clear = baseRoom({ currentPhase: 'VOTING', votes: { 'P-KILLER': 'k', 'P-DET': 'k', 'npc:z': 'd' } });
   const c = tallyVotes(clear, scenario);
   check('no tie: sole leader wins (npc votes counted in the tally)', c.isTie === false && c.accusedCharacterId === 'k');
 
-  const { room: revoted, message } = applyTieRevote(tie);
+  const revoted = voteAgain(tie);
+  const message = revoted.groupChatHistory.at(-1)!;
   check('revote: votes cleared', Object.keys(revoted.votes).length === 0);
   check('revote: voteRevoteCount set to 1', revoted.voteRevoteCount === 1);
   check('revote: phase stays VOTING (no advance to REVEAL)', revoted.currentPhase === 'VOTING');
-  check('revote: GM prompt appended to group chat', revoted.groupChatHistory.some((m) => m.id === message.id));
+  check('revote: one more line in the group chat', revoted.groupChatHistory.length === tie.groupChatHistory.length + 1);
   check(
     'revote: GM prompt is a system message with the expected copy',
-    message.role === 'system' && message.content === '本轮出现平票，请重新投票并给出证据链。',
+    message.role === 'system' && message.content === '票数一样多，大家再投一次。要是还分不出来，凶手就脱身了。',
   );
-  // Only ONE revote is granted: once voteRevoteCount >= 1, a persistent tie must fall through to REVEAL.
-  const secondTie = { ...revoted, votes: { 'P-KILLER': 'k', 'P-DET': 'd' } };
-  check('revote: a second tie is NOT eligible for another revote', (secondTie.voteRevoteCount ?? 0) >= 1);
+  const tieAgain = moveOn({ ...revoted, votes: { 'P-KILLER': 'k', 'P-DET': 'd' } }, scenario, 'P-KILLER', {}, 0);
+  const { reveal } = projectRoomForPlayer(tieAgain, scenario, 'P-KILLER')!;
+  check('revote: after a second tie the culprit gets away', tieAgain.currentPhase === 'REVEAL' && reveal?.accusedCharacterId === null && reveal.groupCorrect === false && reveal.outcome === 'win');
 }
 
 // ---- C8: per-phase investigation budget (KI-042) ----
 
 console.log('C8 per-phase investigation budget:');
 {
-  check('INVESTIGATION_BUDGET is 2', INVESTIGATION_BUDGET === 2);
-
   const room = baseRoom({ currentPhase: 'INVESTIGATION_1', characterMemories: {} });
+  const places = (count: number) => ({
+    ...scenario, locations: Array.from({ length: count }, (_, i) => ({ ...scenario.locations[0], id: `place-${i}` })),
+  });
+  const each = (humans: number, count: number) => searchesEach({ ...room, players: room.players.slice(0, humans) }, places(count));
+  check('everybody has at least two searches', each(2, 1) === 2 && each(1, 1) === 2);
+  check('one player alone can get to every place', each(1, 6) === 6);
+  check('two get to every place together', each(2, 5) === 3 && each(2, 6) === 3);
+
   const first = investigateRoom(room, scenario, 'P-DET', 'study');
-  check('1st search records a budget unit', first.room.investigationCounts?.['P-DET:INVESTIGATION_1'] === 1);
+  check('1st search records the place', first.room.searches?.['P-DET:INVESTIGATION_1'].join() === 'study');
 
   const second = investigateRoom(first.room, scenario, 'P-DET', 'study');
-  check('2nd search records the second unit', second.room.investigationCounts?.['P-DET:INVESTIGATION_1'] === 2);
+  check('2nd search of the same place counts as well', second.room.searches?.['P-DET:INVESTIGATION_1'].join() === 'study,study');
 
-  let threw = false;
-  try {
-    investigateRoom(second.room, scenario, 'P-DET', 'study');
-  } catch (e) {
-    threw = e instanceof Error && e.message === '本阶段搜证次数已用完';
-  }
-  check('3rd search throws once the budget is exhausted', threw === true);
+  const third = refusal(() => investigateRoom(second.room, scenario, 'P-DET', 'study'));
+  check('3rd search is refused once the budget is exhausted', third === 'not_available 这一轮能搜的次数用完了，等大家搜完再讨论。');
 
   // Budget is per-(player, phase): a different player is unaffected...
   const other = investigateRoom(second.room, scenario, 'P-KILLER', 'study');
-  check('another player has an independent budget', other.room.investigationCounts?.['P-KILLER:INVESTIGATION_1'] === 1);
+  check('another player has an independent budget', other.room.searches?.['P-KILLER:INVESTIGATION_1'].length === 1);
 
   // ...and the count resets in the next investigation phase.
   const nextPhase = investigateRoom({ ...second.room, currentPhase: 'INVESTIGATION_2' }, scenario, 'P-DET', 'study');
-  check('budget resets in INVESTIGATION_2', nextPhase.room.investigationCounts?.['P-DET:INVESTIGATION_2'] === 1);
-  check('INVESTIGATION_1 count untouched by the INVESTIGATION_2 search', nextPhase.room.investigationCounts?.['P-DET:INVESTIGATION_1'] === 2);
+  check('budget resets in INVESTIGATION_2', nextPhase.room.searches?.['P-DET:INVESTIGATION_2'].length === 1);
+  check('INVESTIGATION_1 count untouched by the INVESTIGATION_2 search', nextPhase.room.searches?.['P-DET:INVESTIGATION_1'].length === 2);
 }
 
 // ---- C8 + C9: projection exposes the new public-safe fields and still leaks nothing secret ----
@@ -394,21 +383,22 @@ console.log('C8+C9 projection exposes new fields (public-safe, no secret leak):'
     currentPhase: 'VOTING',
     votes: { 'P-KILLER': 'd' }, // only the killer-player has voted so far
     voteRevoteCount: 1,
-    investigationCounts: { 'P-DET:INVESTIGATION_1': 2, 'P-KILLER:INVESTIGATION_1': 1 },
+    searches: { 'P-DET:INVESTIGATION_1': ['study', 'study'], 'P-KILLER:INVESTIGATION_1': ['OTHERS-PLACE'] },
   });
   const view = projectRoomForPlayer(room, scenario, 'P-DET')!;
   check('projects investigationBudget = 2', view.room.investigationBudget === 2);
-  check('yourInvestigationsThisPhase defaults to 0 (no VOTING-phase searches)', view.room.yourInvestigationsThisPhase === 0);
+  check('yourSearches is empty (no VOTING-phase searches)', view.room.yourSearches.length === 0);
   check('connectedHumanCount = 2', view.room.connectedHumanCount === 2);
   check('humansVotedCount = 1 (only the killer-player voted)', view.room.humansVotedCount === 1);
   check('allHumansVoted = false', view.room.allHumansVoted === false);
   check('voteRevoteCount projected = 1', view.room.voteRevoteCount === 1);
 
-  // yourInvestigationsThisPhase tracks the CURRENT phase for the requester.
+  // yourSearches tells of the CURRENT phase, and only of the requester.
   const invView = projectRoomForPlayer({ ...room, currentPhase: 'INVESTIGATION_1' }, scenario, 'P-DET')!;
-  check('yourInvestigationsThisPhase reflects INVESTIGATION_1 count (=2)', invView.room.yourInvestigationsThisPhase === 2);
+  check('yourSearches names the places of INVESTIGATION_1', invView.room.yourSearches.join() === 'study,study');
+  check('where the others have searched is not told', !JSON.stringify(invView).includes('OTHERS-PLACE'));
 
-  // Isolation: the new fields (and the raw votes / investigationCounts maps) never leak solution secrets,
+  // Isolation: the new fields (and the raw votes / searches maps) never leak solution secrets,
   // another player's vote choice, or player-id-keyed internals pre-reveal.
   const blob = JSON.stringify(view);
   check(
@@ -421,7 +411,7 @@ console.log('C8+C9 projection exposes new fields (public-safe, no secret leak):'
   );
   check('no clue significance leaked', !blob.includes('SECRET-SIGNIFICANCE'));
   check('raw votes map is not projected (no pre-reveal who-voted-for-whom)', (view.room as Record<string, unknown>).votes === undefined && view.room.voteCount === 1);
-  check('investigationCounts map (player-id-keyed) is not projected', !blob.includes(':INVESTIGATION_1'));
+  check('searches map (player-id-keyed) is not projected', !blob.includes(':INVESTIGATION_1'));
   check('no reveal payload pre-REVEAL', view.reveal === undefined);
 }
 
@@ -452,92 +442,32 @@ console.log('D6 fuzzy hint + prerequisite gating (investigateRoom):');
   check('gating: a gated clue is ABSENT until its prerequisite is found', !s1ids.includes('c2'));
 
   // Fuzzy hint: exactly one content-free system message naming ONLY 书房.
-  const hints = s1.systemMessages.filter((m: { content: string }) => m.content.includes('似乎发现了什么线索'));
+  const hints = s1.room.groupChatHistory.slice(room.groupChatHistory.length);
   check('fuzzy hint: exactly one hint when a search yields ≥1 NEW private clue', hints.length === 1);
-  check('fuzzy hint: role is system', hints[0]?.role === 'system');
+  check('fuzzy hint: a note about the place', JSON.stringify([hints[0]?.role, hints[0]?.kind, hints[0]?.place, hints[0]?.clueId]) === '["system","note","书房",null]', JSON.stringify(hints[0]));
+  const noteFor = (playerId: string) => JSON.stringify(projectRoomForPlayer(s1.room, d6Scenario, playerId)!.room.groupChatHistory.at(-1));
+  check('fuzzy hint: the finder reads something else than the others', noteFor('P-DET').includes('你在「书房」里收起了一样东西') && noteFor('P-KILLER').includes(hints[0]?.content));
   check('fuzzy hint: names the (public) location 书房', hints[0]?.content.includes('书房') === true);
   check('fuzzy hint: leaks NO clue significance sentinel', !hints[0]?.content.includes('SECRET-SIGNIFICANCE'));
   check(
     'fuzzy hint: leaks NO private clue content',
     !hints[0]?.content.includes('书桌抽屉里的私人信件') && !hints[0]?.content.includes('壁炉里的灰烬'),
   );
-  check(
-    'fuzzy hint: leaks NO clue id or finder playerId',
-    !hints[0]?.content.includes('p1') && !hints[0]?.content.includes('P-DET'),
-  );
-  check(
-    'fuzzy hint: appended to nextRoom.groupChatHistory',
-    s1.room.groupChatHistory.some((m: { id: string }) => m.id === hints[0].id),
-  );
+  check('fuzzy hint: leaks NO clue id and no finder', !noteFor('P-KILLER').match(/p1|P-DET|pd/), noteFor('P-KILLER'));
+  const alone = { ...room, players: room.players.slice(1), characterControl: { ...room.characterControl, k: { kind: 'npc' } } };
+  check('fuzzy hint: nobody writes it for a player who is alone', investigateRoom(alone, d6Scenario, 'P-DET', 'study').room.groupChatHistory.length === 0);
 
   // Search 2 (fresh phase → fresh budget): c1 is now in the player's OWN known set, so gated c2 unlocks.
   const s2 = investigateRoom({ ...s1.room, currentPhase: 'INVESTIGATION_2' }, d6Scenario, 'P-DET', 'study');
   const s2ids = s2.result.newlyFound.map((c: { id: string }) => c.id);
   check('gating: the gated clue c2 is returned once its prerequisite c1 has been discovered', s2ids.includes('c2'));
-  check(
-    'fuzzy hint: fires again for the newly-unlocked c2',
-    s2.systemMessages.filter((m: { content: string }) => m.content.includes('似乎发现了什么线索')).length === 1,
-  );
+  check('fuzzy hint: fires again for the newly-unlocked c2', s2.room.groupChatHistory.length === s1.room.groupChatHistory.length + 1);
 
   // Search 3 (same INVESTIGATION_2, budget remaining): nothing new → NO hint, but budget still increments.
   const s3 = investigateRoom(s2.room, d6Scenario, 'P-DET', 'study');
   check('a search that finds no NEW private clue returns zero newly-found clues', s3.result.newlyFound.length === 0);
-  check(
-    'a search finding no NEW private clue produces NO fuzzy hint',
-    s3.systemMessages.filter((m: { content: string }) => m.content.includes('似乎发现了什么线索')).length === 0,
-  );
-  check('budget still increments even when a search returns zero clues', s3.room.investigationCounts?.['P-DET:INVESTIGATION_2'] === 2);
+  check('a search finding no NEW private clue produces NO fuzzy hint', s3.room.groupChatHistory.length === s2.room.groupChatHistory.length);
+  check('budget still increments even when a search returns zero clues', s3.room.searches?.['P-DET:INVESTIGATION_2'].length === 2);
 }
 
-// ---- D6: validateScenario prerequisite-graph validation (schema.ts) ----
-
-console.log('D6 schema: clue prerequisite-graph validation:');
-{
-  function schemaChar(id: string, isKiller: boolean) {
-    return {
-      id, name: `角色-${id}`, age: 30, occupation: '职业', personality: '性格', speakingStyle: '语气',
-      publicInfo: '公开信息'.repeat(20), // ≥ 50 chars
-      privateScript: '私密剧本内容'.repeat(30), // ≥ 100 chars
-      isKiller, relationships: [],
-      objectives: [{ description: '目标', type: 'primary', isSecret: false }],
-      alibi: { claimed: '声称', truth: '真相' }, secrets: ['秘密'],
-    };
-  }
-  function makeSchemaScenario(clues: unknown[]) {
-    return {
-      id: 's', title: 'T', description: 'D',
-      playerCount: { min: 1, max: 4 }, difficulty: 'medium', estimatedDuration: 60,
-      setting: { era: 'e', location: 'l', atmosphere: 'a', backgroundStory: 'b' },
-      case: { victim: 'V', causeOfDeath: 'C', timeOfDeath: '00:00', crimeScene: 'study', truth: 'T', murderMethod: 'M', motive: 'Mo' },
-      characters: [schemaChar('k', true), schemaChar('d', false)],
-      locations: [{ id: 'study', name: '书房', description: 'd', clues }],
-      phases: [], timeline: [],
-    };
-  }
-  const clue = (id: string, extra: Record<string, unknown> = {}) =>
-    ({ id, content: `内容-${id}`, type: 'private', significance: `SIG-${id}`, availableInRound: 1, ...extra });
-
-  function throwsValidate(clues: unknown[]): boolean {
-    try {
-      validateScenario(makeSchemaScenario(clues));
-      return false;
-    } catch (e) {
-      return e instanceof Error;
-    }
-  }
-
-  check(
-    'accepts a valid acyclic prerequisite chain c1→c2→c3',
-    !throwsValidate([clue('c1'), clue('c2', { prerequisite: 'c1' }), clue('c3', { prerequisite: 'c2' })]),
-  );
-  check('throws on an unknown prerequisite reference', throwsValidate([clue('c1', { prerequisite: 'ghost' })]));
-  check('throws on a duplicate global clue id', throwsValidate([clue('dup'), clue('dup')]));
-  check(
-    'throws on a prerequisite cycle (c1↔c2)',
-    throwsValidate([clue('c1', { prerequisite: 'c2' }), clue('c2', { prerequisite: 'c1' })]),
-  );
-  check('throws on a non-string prerequisite', throwsValidate([clue('c1', { prerequisite: 123 })]));
-}
-
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+finish();

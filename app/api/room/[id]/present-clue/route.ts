@@ -1,86 +1,22 @@
-import { getPhaseConfig } from '@/lib/game-engine/phase-manager';
+import { answerRemark } from '@/lib/agents/room-group-chat';
 import { presentClue } from '@/lib/game-engine/room-investigation';
-import { getAuthedPlayerId } from '@/lib/room/auth';
-import { getRoomScenario } from '@/lib/scenarios/registry';
-import { projectRoomForPlayer } from '@/lib/scenarios/projection';
-import { getRoom, updateRoom } from '@/lib/store/rooms';
 import { publish } from '@/lib/realtime/room-bus';
-import type { ChatMessage } from '@/types/game';
+import { takeClassicRequest } from '@/lib/room/access';
+import { inBackground, roomNotFound, route } from '@/lib/room/errors';
+import { tellLines } from '@/lib/room/news';
+import { presentRequest } from '@/lib/room/requests';
+import { projectRoomForPlayer } from '@/lib/scenarios/projection';
+import { changeRoom } from '@/lib/store/rooms';
 
-interface PresentClueBody {
-  clueId?: string;
-}
-
-interface RouteContext {
-  params: Promise<{ id: string }>;
-}
-
-export async function POST(req: Request, context: RouteContext): Promise<Response> {
-  try {
-    const { id } = await context.params;
-
-    let body: PresentClueBody;
-    try {
-      body = (await req.json()) as PresentClueBody;
-    } catch {
-      body = {};
-    }
-
-    const playerId = getAuthedPlayerId(req, id);
-    if (!playerId) {
-      return Response.json({ error: 'Not authenticated for this room' }, { status: 403 });
-    }
-    const clueId = body.clueId?.trim() ?? '';
-    if (!clueId) {
-      return Response.json({ error: 'clueId is required' }, { status: 400 });
-    }
-
-    const room = getRoom(id);
-    if (!room) {
-      return Response.json({ error: 'Room not found' }, { status: 404 });
-    }
-
-    const scenario = getRoomScenario(room);
-    if (!scenario) {
-      return Response.json({ error: 'Scenario not found' }, { status: 404 });
-    }
-
-    if (!room.players.some(item => item.id === playerId)) {
-      return Response.json({ error: 'Not a member of this room' }, { status: 403 });
-    }
-
-    // Presenting a clue is a discussion act — gate it exactly like group chat.
-    if (!getPhaseConfig(room.currentPhase).allowsChat) {
-      return Response.json({ error: `当前阶段不能出示线索：${room.currentPhase}` }, { status: 403 });
-    }
-
-    let systemMessages: ChatMessage[] = [];
-    try {
-      updateRoom(id, current => {
-        const outcome = presentClue(current, scenario, playerId, clueId);
-        systemMessages = outcome.systemMessages;
-        return outcome.room;
-      });
-    } catch (error) {
-      return Response.json(
-        { error: error instanceof Error ? error.message : 'Present clue failed' },
-        { status: 400 },
-      );
-    }
-
-    // Broadcast the "clue presented" system message + a state signal so notebooks/facts refresh.
-    for (const systemMessage of systemMessages) {
-      publish(id, { type: 'group_message', message: systemMessage });
-    }
-    if (systemMessages.length > 0) {
-      publish(id, { type: 'room_state' });
-    }
-
-    const updated = getRoom(id);
-    const projection = updated ? projectRoomForPlayer(updated, scenario, playerId) : null;
-    return Response.json({ view: projection });
-  } catch (error) {
-    console.error('Room present-clue failed:', error);
-    return Response.json({ error: 'Internal server error' }, { status: 500 });
-  }
-}
+/** Shows everybody a clue out of one's own notebook. */
+export const POST = route('Present clue', async (req, { id }: { id: string }) => {
+  const { player, scenario, body: { clueId } } = await takeClassicRequest(req, id, presentRequest);
+  const change = changeRoom(id, current => ({ next: presentClue(current, scenario, player.id, clueId) }));
+  if (!change) throw roomNotFound();
+  const { before, room } = change;
+  tellLines(change);
+  publish(id, { type: 'room_state' });
+  const isNew = room.publicClues.length > before.publicClues.length;
+  if (isNew) inBackground('An answer to a clue', answerRemark(id, { phase: room.currentPhase, words: '', characterId: player.assignedCharacterId, clueId }));
+  return Response.json({ view: projectRoomForPlayer(room, scenario, player.id) });
+});

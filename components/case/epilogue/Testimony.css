@@ -1,0 +1,9 @@
+@layer components {
+  .testimony {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+  [data-layout='short'] .testimony .testimony-figure { --head-at: 27cqw; }
+}

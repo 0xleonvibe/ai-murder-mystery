@@ -1,0 +1,107 @@
+.ink-button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-content: center;
+  place-items: center;
+  width: 100%;
+  min-height: 66px;
+  padding: 8px 22px 9px;
+  color: var(--core);
+  text-shadow: 0 1px 1px rgb(60 8 4 / .7);
+  transition: transform .2s var(--settle);
+}
+[data-size='regular'] .ink-button {
+  min-height: 72px;
+}
+[data-layout='short'] .ink-button {
+  min-height: 56px;
+}
+/* Outside of any page the block brings the slip of paper it is printed on. */
+.ink-button:not(.paper *)::after {
+  content: '';
+  position: absolute;
+  inset: -7px -8px;
+  z-index: -2;
+  clip-path: var(--cut-chit);
+  background: linear-gradient(192deg, transparent 34%, rgb(66 38 16 / .2)), var(--img-paper) 0 0 / 512px var(--paper);
+}
+.ink-button:not(.paper *) {
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / .7)) drop-shadow(0 7px 9px rgb(0 0 0 / .45));
+}
+/* knocked-out rule inside the block, as on a printed seal label */
+.ink-button::before {
+  content: '';
+  position: absolute;
+  inset: 6px 7px;
+  border: 1.5px solid var(--core);
+  opacity: .72;
+  pointer-events: none;
+}
+.ink-button-label {
+  font-size: 25px;
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: .16em;
+  text-indent: .16em;
+  text-align: center;
+  text-wrap: balance;
+}
+[data-size='regular'] .ink-button-label {
+  font-size: 28px;
+}
+[data-layout='short'] .ink-button-label {
+  font-size: 22px;
+}
+.ink-button-note {
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.ink-button:not([aria-disabled], [data-press]):active {
+  transform: translateY(2px) scale(.985);
+  transition: transform .06s;
+}
+
+/*
+ * A seal to be held down: wet ink spreads from the middle, first with the touch, then with the full weight, and the
+ * block sinks into the page for as long as --inking says. Let go too early, and all of it springs back.
+ */
+.ink-button[data-press='up'] {
+  transition-duration: .42s;
+}
+.ink-button[data-press='touched']:not([aria-disabled]) {
+  transform: translateY(3px) scale(.985);
+  transition: transform .05s linear;
+}
+.ink-button:is([data-press='held'], [data-press='done']):not([aria-disabled]) {
+  transform: translateY(4px) scale(.965);
+  transition: transform var(--inking) linear;
+}
+.ink-wet {
+  position: absolute;
+  inset: -90% -24%; /* its even part covers the corners in the end */
+  z-index: 1;
+  background: radial-gradient(closest-side, rgb(198 46 28 / .84) 66%, rgb(198 46 28 / .4) 84%, transparent); /* the grain of the block shows through */
+  transform: scale(0);
+  transition: transform .22s var(--slide);
+}
+.ink-button[data-press='touched']:not([aria-disabled]) .ink-wet {
+  transform: scale(.42);
+  transition: transform .45s linear;
+}
+.ink-button:is([data-press='held'], [data-press='done']):not([aria-disabled]) .ink-wet {
+  transform: scale(1);
+  transition: transform var(--inking) linear;
+}
+
+.ink-button[aria-disabled] {
+  color: var(--blind);
+  text-shadow: 0 -1px 0 rgb(58 34 14 / .28), 0 1px 0 rgb(255 250 234 / .85);
+}
+.ink-button[aria-disabled]::before {
+  border-color: rgb(58 34 14 / .45);
+}
+.ink-button[aria-disabled] .ink-button-label {
+  font-weight: 800;
+}

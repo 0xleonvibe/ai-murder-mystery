@@ -1,0 +1,225 @@
+/* Cards stand in a groove: the lip in front hides their lower edge until one is drawn. */
+.tray {
+  --air: 26px; /* a drawn card needs it */
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+[data-layout='short'] .tray {
+  --air: 22px;
+}
+.tray::before {
+  content: '';
+  position: absolute;
+  inset: 26px 0 0;
+  background: linear-gradient(transparent, rgb(9 7 6 / .72) 34%, rgb(9 7 6 / .94));
+  pointer-events: none;
+}
+/* cut into paper, not into the dark */
+.paper .tray::before {
+  background: linear-gradient(transparent, rgb(46 26 10 / .3) 34%, rgb(46 26 10 / .58));
+}
+.tray-cards {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: var(--air) 18px 6px;
+  container-type: inline-size; /* no card is wider than what can be seen at once */
+  touch-action: pan-x;
+  scroll-padding-inline: 36px; /* clear of the fade, when the focus moves along */
+}
+/* The hand comes up behind the lip, in one piece. */
+.tray[data-dealt] .tray-cards {
+  animation: tray-deal .3s var(--slide) backwards;
+}
+@keyframes tray-deal {
+  from { opacity: 0; transform: translateY(34%); }
+}
+[data-layout='short'] .tray-cards {
+  gap: 10px;
+}
+/* Upright there may be room for several rows. They are filled from top to bottom, so that what is new is in sight. */
+[data-layout='tall'] .tray-cards {
+  display: grid;
+  grid-template-rows: repeat(var(--rows, 1), var(--card-h));
+  grid-auto-flow: column;
+  justify-content: start;
+}
+[data-layout='tall'] .tray-cards > .card {
+  min-width: 100%;
+}
+/* One card below the other, on the way down and not along: whoever pulls one out does so sideways. */
+.tray[data-wall] {
+  --air: 12px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+.tray[data-wall]::before {
+  inset: 0;
+}
+.tray[data-wall] > .tray-cards {
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: stretch;
+  padding: var(--air) 12px 16px;
+  touch-action: pan-y;
+}
+/* the mark below them: a row of its own, which must not add another gap */
+.tray[data-wall] > .tray-cards::after {
+  margin-top: -26px;
+}
+.tray[data-wall] > .tray-lip {
+  margin-top: 0;
+}
+/* not drawn, but gone */
+.tray .card[data-dim][data-selected] {
+  transform: none;
+}
+/* clear of the lip */
+.tray .card[data-kind='evidence'] .card-paper {
+  padding-bottom: 18px;
+}
+.tray .card[data-kind='fact'] .card-paper {
+  --frame: 8px 7px 18px;
+  padding-bottom: 55px;
+}
+.tray .card[data-kind='fact'] .card-stamp {
+  bottom: 24px;
+}
+.tray-lip {
+  position: relative;
+  z-index: 2;
+  min-height: 15px;
+  margin-top: -14px;
+  border-radius: 0;
+  container-type: inline-size;
+}
+/* the shadow of the groove on the cards behind the lip */
+.tray-lip::before {
+  content: '';
+  position: absolute;
+  inset: -9px 0 auto;
+  height: 9px;
+  background: linear-gradient(transparent, rgb(12 6 2 / .5));
+  pointer-events: none;
+}
+/* All four fit on every phone. On one that shows everything larger they can be scrolled. */
+.tray-keys {
+  --reach: 8px; /* room for a finger above them, whatever the tray stands on */
+  position: relative;
+  display: flex;
+  gap: 4px;
+  margin-top: calc(var(--reach) * -1);
+  padding: var(--reach) calc(8px + var(--safe-r, 0px)) 0 calc(8px + var(--safe-l, 0px));
+  pointer-events: none;
+  touch-action: pan-x;
+}
+/* in the middle, and still all within reach when there is not enough room (`justify-content: center` would cut some off) */
+.tray-keys > :first-child {
+  margin-left: auto;
+}
+.tray-keys > :last-child {
+  margin-right: auto;
+}
+.tray-key {
+  position: relative;
+  flex: none;
+  height: 44px;
+  pointer-events: auto;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  opacity: .78;
+}
+/* Next to each other without a gap: a finger that came down in one could not move the row. */
+.tray-key::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--reach) * -1) -2px 0;
+}
+.tray-key:is([aria-pressed='true'], [data-open]) {
+  color: var(--brass-hi);
+  opacity: 1;
+}
+.tray-filter {
+  flex-basis: min(104px, (100cqw - 28px - var(--safe-l, 0px) - var(--safe-r, 0px)) / 4);
+  min-width: max-content;
+}
+.tray-filter::after {
+  content: '';
+  position: absolute;
+  right: 18%;
+  bottom: 5px;
+  left: 18%;
+  height: 3px;
+  background: url(/ui/brass.webp) 0 0 / 512px;
+  box-shadow: 0 -1px 0 rgb(0 0 0 / .8);
+  opacity: 0;
+  transform: scaleX(.3);
+  transition: transform .22s var(--slide), opacity .1s;
+}
+.tray-filter[aria-pressed='true']::after {
+  opacity: 1;
+  transform: none;
+}
+.tray-key:active {
+  translate: 0 1.5px;
+}
+.tray-count {
+  margin-left: 5px;
+  font-size: 16px;
+  font-weight: 600;
+}
+/*
+ * Whose statements: index tabs that stand behind the cards, as in a card file. Nothing else moves when they come up. A
+ * finger between two cards is meant for them.
+ */
+.tray-names {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  gap: 5px;
+  padding-inline: 18px;
+  touch-action: pan-x;
+}
+.tray:has(> .tray-names) {
+  padding-top: calc(38px - var(--air));
+}
+.tray:has(> .tray-names) > .tray-cards {
+  pointer-events: none;
+}
+.tray:has(> .tray-names) > .tray-cards > * {
+  pointer-events: auto;
+}
+.tray-name {
+  height: 54px;
+  padding: 0 14px 17px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(rgb(255 246 222 / .2), transparent 8px), linear-gradient(rgb(46 28 12 / .3) 0 0), url(/ui/kraft.webp) 0 0 / 512px;
+  box-shadow: 0 1px 4px rgb(0 0 0 / .7);
+  color: #1c110a;
+  opacity: 1;
+  animation: tray-name .26s var(--slide) backwards;
+}
+.tray-name[aria-pressed='true'] {
+  background: linear-gradient(rgb(255 246 222 / .5), transparent 8px), url(/ui/kraft.webp) 0 0 / 512px;
+}
+@keyframes tray-name {
+  from { transform: translateY(100%); }
+}
+/* As high as the cards: the tray keeps its height when there is nothing of a kind. */
+.tray-empty {
+  display: grid;
+  grid-row: 1 / -1;
+  place-content: center;
+  width: 100cqw;
+  min-height: var(--card-h);
+  padding-bottom: 14px;
+  color: #b8a88a;
+  font-size: var(--t-body);
+  font-weight: 600;
+}

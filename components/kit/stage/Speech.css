@@ -1,0 +1,89 @@
+@layer kit {
+  .spoken {
+    --foot: 40px; /* what comes below the text: the arrow, or the stamp as well */
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    font-size: var(--t-say);
+    font-weight: 600;
+    line-height: var(--lh-say);
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .spoken[data-sealed] { --foot: 76px; }
+  .spoken[data-aside] { color: var(--ink-soft); }
+  .spoken > b {
+    grid-area: 1 / 1;
+    width: 1.5em;
+    font-weight: 800;
+    color: var(--print-type);
+  }
+  .spoken-line,
+  .spoken-room {
+    grid-area: 1 / 2;
+    align-self: start;
+    overflow-wrap: anywhere;
+  }
+  .spoken-line > p { position: relative; }
+  .spoken-line > p:last-child { margin-bottom: 40px; }
+
+  /* Where the sheet is only as tall as the text, it would jump up and down with every line. So there is room for the
+     longest one from the start: 70 characters, five rows on a phone. */
+  .spoken-room {
+    display: none;
+    max-height: calc(5lh + var(--foot));
+    padding-bottom: var(--foot);
+    overflow: hidden;
+    visibility: hidden;
+  }
+  [data-layout='tall'] .spoken-room { display: block; }
+
+  .spoken-rest { visibility: hidden; }
+
+  .spoken-pencil {
+    position: absolute;
+    height: 9px;
+    margin-top: -7px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .spoken-pencil > i {
+    position: absolute;
+    inset: 0;
+    background: url(/ui/pencil-line.webp) 0 0 / auto 100% repeat-x;
+    animation: spoken-pencil .26s ease-in-out backwards;
+  }
+  @keyframes spoken-pencil { from { transform: translateX(-101%); } }
+
+  .spoken-seal {
+    display: flex;
+    justify-content: flex-end;
+    height: 76px;
+    padding: 6px 42px 0 0;
+  }
+  .spoken-seal .stamp { width: auto; height: 66px; } /* long or square, it has to fit between text and edge */
+
+  /* Stays in view while there is more of the line below. */
+  .spoken-next {
+    position: sticky;
+    bottom: 6px;
+    display: grid;
+    grid-area: 1 / 1 / auto / -1;
+    place-items: center;
+    place-self: end;
+    width: 44px;
+    height: 44px;
+    margin-right: -8px;
+    opacity: 0;
+    transition: opacity .2s linear;
+  }
+  .spoken-next[data-ready],
+  .spoken-next:focus-visible { opacity: 1; }
+  .spoken-next > i {
+    border: 7px solid transparent;
+    border-right-width: 0;
+    border-left: 10px solid var(--zhu);
+    animation: spoken-next 1.6s ease-in-out infinite;
+  }
+  @keyframes spoken-next { 50% { transform: translateX(4px); } }
+}

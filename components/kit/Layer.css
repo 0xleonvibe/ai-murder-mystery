@@ -1,0 +1,116 @@
+.layer {
+  position: absolute;
+  inset: 0;
+}
+.layer-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(6 4 3 / .72);
+}
+.layer-panel {
+  position: absolute;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  outline: none !important;
+}
+.layer-pulled {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.layer-sheet {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  min-height: 0;
+}
+.layer[data-side='bottom'] .layer-panel {
+  right: 0;
+  bottom: var(--kb, 0px);
+  left: 0;
+  max-width: 660px;
+  max-height: calc(100% - 54px - var(--safe-t, 0px) - var(--kb, 0px));
+  margin-inline: auto;
+}
+.layer[data-side='right'] .layer-panel {
+  top: 0;
+  right: 0;
+  bottom: var(--kb, 0px);
+  width: min(460px, 100% - 56px);
+}
+[data-layout='short'] .layer[data-side='right'] .layer-panel {
+  width: max(56%, 380px);
+  max-width: calc(100% - 44px);
+}
+/* runs off the screen on the side it came from */
+.layer[data-side='bottom'] .layer-sheet {
+  margin-bottom: -6px;
+  padding: 0 calc(6px + var(--safe-r, 0px)) calc(12px + var(--safe-b, 0px)) calc(6px + var(--safe-l, 0px));
+}
+.layer[data-side='right'] .layer-sheet {
+  margin: -6px -6px -6px 0;
+  padding: calc(6px + var(--safe-t, 0px)) calc(10px + var(--safe-r, 0px)) calc(12px + var(--safe-b, 0px)) 4px;
+}
+.layer-head {
+  position: relative;
+  z-index: 1; /* the cards of a tray in the foot have room to rise in, and in a low window that reaches up here */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 14px 14px 0 22px;
+  touch-action: none; /* to be pulled by */
+}
+[data-layout='short'] .layer-head {
+  padding-top: 6px;
+}
+.layer-close {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+.layer-close .icon {
+  transition: transform .14s var(--slide);
+}
+.layer-close:active .icon {
+  transform: scale(.82);
+}
+.layer-rule {
+  grid-column: 1 / -1;
+  margin: 4px 8px 0 0;
+}
+.layer-body {
+  padding: 14px 22px 20px;
+}
+.layer-footer {
+  min-width: 0;
+}
+[data-layout='short'] .layer[data-footer-beside] .layer-panel {
+  width: calc(100% - 60px);
+}
+[data-layout='short'] .layer[data-footer-beside] .layer-sheet {
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(290px, 46%);
+}
+[data-layout='short'] .layer[data-footer-beside] .layer-head {
+  grid-column: 1 / -1;
+}
+[data-layout='short'] .layer[data-footer-beside] .layer-footer {
+  align-self: end;
+}
+
+/* a panel of blackened brass: a milled edge inside the plate */
+.layer-sheet.brass {
+  border-radius: 0;
+}
+.layer-sheet.brass::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgb(0 0 0 / .75);
+  box-shadow: 0 1px 0 rgb(240 210 146 / .26), inset 0 1px 0 rgb(240 210 146 / .16);
+  pointer-events: none;
+}
+.layer[data-side='right'] .layer-sheet.brass::before {
+  right: calc(14px + var(--safe-r, 0px));
+}
+.layer-sheet.brass .layer-body {
+  font-weight: 600;
+}

@@ -1,0 +1,14 @@
+@layer components {
+  .setback {
+    position: absolute;
+    top: calc(var(--safe-t, 0px) + var(--plate-h) + 26px);
+    right: calc(var(--edge) + 14px + var(--safe-r, 0px));
+    width: min(372px, 100% - 2 * var(--edge) - 28px);
+    padding: 15px 22px 17px;
+    pointer-events: none;
+    animation: setback .46s .16s var(--slide) backwards;
+  }
+  .setback b { font-size: calc(var(--t-label) + 3px); font-weight: 900; }
+  .setback p { margin-top: 2px; font-weight: 600; text-wrap: balance; }
+  @keyframes setback { from { transform: translate(18%, -30%) rotate(5deg); opacity: 0; } }
+}

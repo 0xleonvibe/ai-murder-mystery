@@ -1,0 +1,23 @@
+@layer components {
+  .cutscene {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #000;
+    color: var(--engrave);
+  }
+  .cutscene-on,
+  .cutscene-wait { animation: cutscene-late .4s .4s linear backwards; }
+  .cutscene-on { width: 240px; }
+  .cutscene-wait {
+    display: grid;
+    justify-items: center;
+    gap: 18px;
+    padding: 0 28px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-align: center;
+  }
+  @keyframes cutscene-late { from { opacity: 0; } }
+}

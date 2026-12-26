@@ -1,0 +1,105 @@
+@layer components {
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+  .backdrop-painting {
+    --melt: linear-gradient(90deg, #000 calc(100% - 90px), transparent);
+    position: absolute;
+    inset: 0 calc(var(--leaf) - 40px) 0 0;
+    container-type: size;
+    -webkit-mask-image: var(--melt);
+    mask-image: var(--melt);
+  }
+  [data-layout='tall'] .backdrop-painting {
+    --melt: linear-gradient(#000 74%, transparent);
+    inset: 0 0 calc(100% - var(--leaf-top) - 60px);
+  }
+  /* What the soft version would show below its end: a second person, or in `tall` quite another part of the picture. */
+  [data-layout='tall'] .backdrop-painting,
+  .backdrop-painting[data-portrait] { background: var(--night); }
+  /* Any higher, it would lose its sides, for the sake of a floor that lies in the dark. */
+  :is([data-layout='wide'], [data-layout='tall']) .backdrop-painting > .art {
+    --melt: linear-gradient(#000 72%, transparent);
+    bottom: auto;
+    height: max(80cqh, 100cqw / 1.5);
+    -webkit-mask-image: var(--melt);
+    mask-image: var(--melt);
+  }
+
+  /* Somebody alone has the whole stage, with the head in the middle of what the page and its index labels leave free. */
+  .backdrop-people {
+    position: absolute;
+    inset: 0;
+  }
+  [data-layout='wide'] .backdrop { --free: calc(100% - var(--leaf) - 46px); }
+  [data-layout='short'] .backdrop { --free: calc(100% - var(--leaf) - 62px); }
+  :is([data-layout='wide'], [data-layout='short']) .backdrop .sprite { --head-at: calc(var(--free) / 2); }
+
+  /* Several have to share that part, below the brass plate and beside the slip with the name of the place. */
+  [data-layout='wide'] [data-group] { top: 4%; right: calc(100% - var(--free)); }
+  [data-layout='short'] [data-group] { right: calc(100% - var(--free)); }
+  [data-layout='tall'] [data-group] { top: calc(34px + var(--safe-t, 0px)); bottom: calc(100% - var(--leaf-top) - 26px); }
+  :is([data-size='compact'], [data-layout='short']) [data-group] { left: calc(52px + max(var(--safe-l, 0px), var(--wc-left, 0px))); }
+  [data-layout] [data-group] .sprite { --head-at: 50cqw; }
+
+  /* Without any picture there is at least light. */
+  .backdrop-lamp {
+    position: absolute;
+    inset: 0 calc(100% - var(--free)) 12% 0;
+    display: grid;
+    place-items: end center;
+  }
+  .backdrop-lamp > .lamp { max-height: 52%; }
+  [data-layout='tall'] .backdrop-lamp { inset: auto 0 calc(100% - var(--leaf-top) + 40px); height: calc(var(--leaf-top) * .6); }
+  [data-layout='tall'] .backdrop-lamp > .lamp { max-height: none; }
+
+  .backdrop-figures,
+  .backdrop-names {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+  .backdrop-figures > * { position: relative; }
+  /* They leave some of the place to be seen, stand shoulder to shoulder and go into the dark together. */
+  [data-group] > .backdrop-figures {
+    -webkit-mask-image: linear-gradient(#000 64%, transparent 98%);
+    mask-image: linear-gradient(#000 64%, transparent 98%);
+  }
+  [data-group] .sprite-layer { --h: min(106cqh, 310cqw); --top: max(8cqh, 100cqh - var(--h)); }
+  [data-group] .sprite .sprite-breath { animation: none; }
+
+  .backdrop-names {
+    align-items: end;
+    justify-items: center;
+    padding-bottom: 82px; /* above the index labels of the page */
+  }
+  .backdrop-names > * {
+    margin: 0 4px;
+    padding: 3px 13px 5px;
+    rotate: -1deg;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.3;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  [data-layout='wide'] .backdrop-names { padding-bottom: 9%; }
+  [data-layout='wide'] .backdrop-names > * { padding: 5px 18px 7px; font-size: 20px; }
+  [data-layout='short'] .backdrop-names { padding-bottom: 14px; }
+  .backdrop-names > [data-long][data-long] { padding: 3px 8px 4px; font-size: 14px; }
+
+  .backdrop-place {
+    position: absolute;
+    top: calc(-8px + var(--safe-t, 0px));
+    left: calc(14px + max(var(--safe-l, 0px), var(--wc-left, 0px)));
+    animation: backdrop-place .42s var(--slide);
+  }
+  [data-layout='wide'] .backdrop-place { left: calc(30px + var(--safe-l, 0px)); }
+  @keyframes backdrop-place { from { transform: translateY(-104%); } }
+}

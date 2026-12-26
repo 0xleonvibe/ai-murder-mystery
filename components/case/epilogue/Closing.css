@@ -1,0 +1,76 @@
+@layer components {
+  .closing {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    overflow: clip;
+    container-type: size;
+  }
+  .closing-night {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(70% 60% at 50% 44%, rgb(10 7 5 / .34), rgb(8 6 5 / .9));
+  }
+  .closing-night::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #06070b;
+    opacity: 0;
+    transition: opacity .5s linear;
+  }
+  .closing[data-dark] .closing-night::after { opacity: .84; }
+
+  /* The lamp stands behind the book, whose upper edge hides its foot. */
+  .closing-table {
+    --book: min(64cqh, 126cqw);
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    padding-top: calc(var(--book) * .2);
+    padding-bottom: 72px;
+    pointer-events: none;
+  }
+  .closing-lamp {
+    position: absolute;
+    left: 50%;
+    translate: 34% calc(-100% + var(--book) * .035);
+    top: calc(50% + var(--book) * -.4 - 36px);
+    max-height: calc(var(--book) * .36);
+  }
+  :is([data-layout='wide'], [data-layout='short']) .closing-table {
+    --book: 74cqh;
+    padding-top: 0;
+    padding-bottom: 64px;
+  }
+  [data-layout='short'] .closing-table { --book: 80cqh; padding-bottom: 0; }
+  /* Beside it there is room for all of the lamp. */
+  :is([data-layout='wide'], [data-layout='short']) .closing-lamp {
+    top: auto;
+    bottom: calc(50% - var(--book) / 2 + 26px);
+    left: calc(50% + var(--book) * .35);
+    max-height: calc(var(--book) * .62);
+    translate: 14% 0;
+  }
+  [data-layout='short'] .closing-lamp { bottom: 10cqh; }
+
+  /* The light no longer reaches the book, nor the band that sticks out of it. */
+  .closing[data-dark] .case-book { filter: brightness(.5); }
+
+  .closing-key {
+    position: absolute;
+    z-index: 6;
+    right: 0;
+    bottom: calc(26px + var(--safe-b, 0px));
+    left: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    animation: closing-key .4s var(--slide);
+  }
+  .closing-key > * { pointer-events: auto; }
+  @keyframes closing-key { from { transform: translateY(14px); opacity: 0; } }
+  [data-layout='short'] .closing-key { right: calc(28px + var(--safe-r, 0px)); bottom: calc(20px + var(--safe-b, 0px)); left: auto; }
+}

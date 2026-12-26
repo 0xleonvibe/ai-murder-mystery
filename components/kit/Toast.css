@@ -1,0 +1,32 @@
+/* Above every layer, below <Remark>. */
+.toast {
+  position: absolute;
+  z-index: 55;
+  top: calc(14px + max(var(--safe-t, 0px), var(--wc-top, 0px)));
+  left: calc(var(--rail-l) + 12px + var(--safe-l, 0px));
+  max-width: min(360px, 100% - var(--rail-l) - 24px);
+}
+[data-layout='tall'] .toast {
+  top: calc(8px + var(--safe-t, 0px) + var(--plate-h) + 12px);
+}
+/* in the gap above a layer, clear of its title */
+[data-layout='tall']:has(.layer) > .toast {
+  top: calc(2px + var(--safe-t, 0px));
+}
+/* beside the title slip in the corner */
+[data-layout='wide'] .toast {
+  left: calc(var(--rail-l) + 34px);
+}
+.stage:not(:has(.rail)) > .toast {
+  --rail-l: 0px;
+}
+/* One is enough, even if a layer has brought its own. */
+.toast ~ .toast {
+  display: none;
+}
+.toast-note {
+  padding: 9px 18px 10px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+}

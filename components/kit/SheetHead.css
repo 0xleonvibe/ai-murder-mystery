@@ -1,0 +1,34 @@
+.sheet-head {
+  --line: calc(var(--t-title) * 1.18);
+  display: flow-root;
+  margin-bottom: 16px;
+}
+.sheet-head[data-size='head'] {
+  --line: calc(var(--t-head) * 1.2);
+}
+[data-layout='short'] .sheet-head {
+  margin-bottom: 10px;
+}
+.sheet-head > .woodtype {
+  display: inline-block;
+  margin-right: calc(16px - .12em);
+}
+/* After the title, or below it, but in one piece. */
+.sheet-head > p {
+  display: inline-block;
+  color: var(--ink-soft);
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1.4;
+}
+/* As high as a line of the title. What is higher stands out evenly above and below. */
+.sheet-head-end {
+  float: right;
+  display: flex;
+  align-items: center;
+  height: var(--line);
+}
+.sheet-head > .rule {
+  clear: both;
+  margin-top: 8px;
+}

@@ -1,0 +1,50 @@
+.shelf {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0a0807;
+  perspective: 1500px;
+  perspective-origin: 50% 44%;
+  touch-action: pan-y;
+}
+/* --peek is how much of its neighbours can be seen: at least enough for a finger. */
+.shelf-panel {
+  position: absolute;
+  inset: 0 var(--peek, 44px);
+}
+[data-layout='tall'][data-size='regular'] .shelf-panel,
+[data-layout='short'] .shelf-panel {
+  inset-inline: var(--peek, 64px);
+}
+[data-layout='wide'] .shelf-panel {
+  inset-inline: var(--peek, 116px);
+}
+/* What is turned away from the lamp. It follows the finger: on a layer of its own, or the whole cover is painted anew
+   with every frame. */
+.shelf-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(270deg, rgb(6 4 4 / .16), rgb(6 4 4 / .74) 34%);
+  will-change: opacity;
+  pointer-events: none;
+}
+.volume[data-turn='right'] + .shelf-shade {
+  background: linear-gradient(90deg, rgb(6 4 4 / .26), rgb(6 4 4 / .78) 34%);
+}
+/* Of its neighbours only a strip can be seen: what would be cut in half by the edge of the picture is not laid out. */
+[data-layout='tall'] .shelf .volume-cover {
+  opacity: 0;
+}
+.shelf .volume-verdict {
+  display: none;
+}
+@media (min-width: 1060px) {
+  [data-layout='wide'] .shelf .volume-verdict {
+    display: grid;
+  }
+}
+@media (max-width: 759px) {
+  [data-layout='short'] .shelf .volume-cover {
+    opacity: 0;
+  }
+}

@@ -1,0 +1,111 @@
+@layer components {
+  /* The drawing of the tear is as wide as the box and 2/7 as high, flatter on a single strip; it runs along the middle. */
+  .rip {
+    --m: min(28.571cqw, 88cqh);
+    --upper: calc(50cqh - var(--m) / 2);
+    --gap: calc(26px + 6cqh);
+    position: absolute;
+    inset: 0;
+    container-type: size;
+  }
+  .rip-piece {
+    position: absolute;
+    inset: 0;
+  }
+  .rip-piece[data-part='up'] {
+    animation: rip-up .46s .07s var(--rip) both, rip-leave-up .34s .86s ease-in forwards;
+  }
+  .rip-piece[data-part='down'] {
+    animation: rip-down .46s .07s var(--rip) both, rip-leave-down .4s .8s ease-in forwards;
+  }
+  @keyframes rip-up {
+    from { transform: none; }
+    to { transform: translate(-6px, calc(var(--gap) * -1)) rotate(-3deg); }
+  }
+  @keyframes rip-down {
+    from { transform: none; }
+    to { transform: translate(8px, var(--gap)) rotate(2.6deg); }
+  }
+  @keyframes rip-leave-up { to { transform: translate(-22%, calc(var(--gap) * -1 - 60px)) rotate(-16deg); opacity: 0; } }
+  @keyframes rip-leave-down { to { transform: translate(14%, calc(var(--gap) + 170px)) rotate(17deg); opacity: 0; } }
+
+  .rip-skin {
+    --solid: linear-gradient(#000, #000);
+    position: absolute;
+    inset: 0 -14px;
+    padding: 0 14px;
+    overflow: hidden;
+    overflow: clip;
+  }
+  .rip-piece[data-part='up'] > .rip-skin {
+    mask:
+      var(--solid) 0 0 / 100% max(0px, var(--upper) + 1px) no-repeat,
+      url(/ui/tear-top-mask.webp) 0 var(--upper) / 100% var(--m) no-repeat;
+  }
+  .rip-piece[data-part='down'] > .rip-skin {
+    mask:
+      url(/ui/tear-bot-mask.webp) 0 var(--upper) / 100% var(--m) no-repeat,
+      var(--solid) 0 calc(var(--upper) + var(--m) - 1px) / 100% 100cqh no-repeat;
+  }
+  /* The white core at the lip, and what the curling edge casts. The strips do not reach the sides of the box. */
+  .rip-core,
+  .rip-cast {
+    --sides: linear-gradient(90deg, transparent 1.5%, #000 5%, #000 94%, transparent 98%);
+    position: absolute;
+    left: -14px;
+    width: calc(100% + 28px);
+    background: 0 0 / 100% 100% no-repeat;
+    mask: var(--sides);
+  }
+  .rip-core { top: var(--upper); height: var(--m); }
+  .rip-piece[data-part='up'] > .rip-core { background-image: url(/ui/tear-top-core.webp); }
+  .rip-piece[data-part='down'] > .rip-core { background-image: url(/ui/tear-bot-core.webp); }
+  /* There is a shadow only where the pieces have parted. */
+  .rip-cast {
+    top: var(--upper);
+    height: calc(var(--m) * 1.35);
+    mask: var(--sides), linear-gradient(var(--away), #000 40%, transparent);
+    mask-composite: intersect;
+    opacity: .6;
+    animation: rip-cast .3s .07s linear backwards;
+  }
+  @keyframes rip-cast { from { opacity: 0; } }
+  .rip-piece[data-part='up'] > .rip-cast { --away: to bottom; background-image: url(/ui/tear-top-cast.webp); }
+  .rip-piece[data-part='down'] > .rip-cast { --away: to top; top: calc(var(--upper) - var(--m) * .35); background-image: url(/ui/tear-bot-cast.webp); }
+
+  .rip-flash {
+    position: absolute;
+    inset: -40px;
+    background: radial-gradient(closest-side, #fff7e2, rgb(255 247 226 / .5) 55%, transparent);
+    opacity: 0;
+    animation: rip-flash .2s .06s linear;
+  }
+  @keyframes rip-flash { 30% { opacity: .7; } }
+
+  .rip-scrap {
+    position: absolute;
+    top: 50%;
+    left: var(--x);
+    width: var(--w);
+    aspect-ratio: 1;
+    margin: calc(var(--w) / -2);
+    background: 0 0 / 100% 100%;
+    opacity: 0;
+    animation: rip-fly .95s .1s cubic-bezier(.1, .7, .5, 1) backwards;
+  }
+  @keyframes rip-fly {
+    0% { transform: scale(.4); opacity: 0; }
+    8% { opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)); opacity: 0; }
+  }
+  .rip-scrap[data-n='1'] { --x: 30%; --w: 34px; --dx: -90px; --dy: -120px; --r: -210deg; }
+  .rip-scrap[data-n='2'] { --x: 58%; --w: 24px; --dx: 40px; --dy: -160px; --r: 260deg; }
+  .rip-scrap[data-n='3'] { --x: 74%; --w: 28px; --dx: 130px; --dy: -70px; --r: 180deg; }
+  .rip-scrap[data-n='4'] { --x: 44%; --w: 18px; --dx: -30px; --dy: 130px; --r: -300deg; }
+  .rip-scrap[data-n='5'] { --x: 82%; --w: 20px; --dx: 90px; --dy: 110px; --r: 240deg; }
+  .rip-scrap[data-n='6'] { --x: 18%; --w: 22px; --dx: -120px; --dy: 60px; --r: 160deg; }
+
+  .rip-over { animation: rip-over 1.24s linear; }
+  @keyframes rip-over { to { opacity: .99; } }
+}

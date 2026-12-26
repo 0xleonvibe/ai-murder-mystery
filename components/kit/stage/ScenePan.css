@@ -1,0 +1,38 @@
+@layer kit {
+  .scene {
+    position: absolute;
+    inset: 0;
+    background: var(--night, #0c0a09);
+  }
+  .scene-view {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    overflow: hidden;
+    scrollbar-width: none;
+    touch-action: none;
+    /* The camera is on its way: Safari takes that for a page that jumps, and scrolls against it. */
+    overflow-anchor: none;
+    /* What the keyboard goes to comes out from behind the navigation as well. */
+    scroll-padding-left: calc(var(--rail-l, 0px) + 14px);
+  }
+  .scene-view::-webkit-scrollbar { display: none; }
+  .scene-view[data-axis='x'] { overflow-x: auto; touch-action: pan-x; }
+  .scene-view[data-axis='y'] { overflow-y: auto; touch-action: pan-y; }
+  .scene-view[data-axis='xy'] { overflow: auto; touch-action: pan-x pan-y; }
+
+  /* Rests behind the navigation, which leaves some of it to be seen, and begins beside it where that covers everything. */
+  .scene-picture {
+    --wide: 100cqw;
+    /* in px, also for what lies on it and is placed by percent */
+    --picture-w: max(var(--wide), 100cqh * var(--ratio));
+    --picture-h: max(100cqh, var(--wide) / var(--ratio));
+    position: relative;
+    width: var(--picture-w);
+    height: var(--picture-h);
+    margin-left: var(--rail-l, 0px);
+    overflow: hidden;
+    overflow: clip;
+  }
+  [data-layout='short'] .scene-picture { --wide: calc(100cqw - var(--rail-l, 0px)); }
+}

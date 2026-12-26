@@ -1,0 +1,31 @@
+@layer components {
+  .ways-on { grid-auto-columns: minmax(0, 1fr); }
+  .ways-on .stub { min-height: 76px; }
+  /* What it costs is written out, in two lines where it has to be. */
+  .ways-on .stub-note { white-space: normal; text-align: center; text-wrap: balance; }
+  .ways-on .stub .stub-piece { padding: 9px 8px 8px; }
+  [data-layout='short'] .ways-on .stub { min-height: 60px; }
+  [data-layout='short'] .ways-on .stub .stub-piece { padding-block: 5px; }
+
+  .ways-wait {
+    display: grid;
+    gap: 2px;
+    margin: 0 20px;
+    padding: 11px 0 16px;
+    border-top: 1.5px solid rgb(135 40 26 / .5);
+    line-height: 1.5;
+  }
+  .ways-wait > b { font-size: 1.1em; font-weight: 900; overflow-wrap: anywhere; }
+
+  .ways-giving {
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+    padding: 10px 20px 6px;
+    animation: ways-giving .24s var(--slide);
+  }
+  .ways-giving > p { font-weight: 700; line-height: 1.5; text-align: center; text-wrap: balance; }
+  [data-layout='short'] .ways-giving { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 4px 14px 8px; }
+  [data-layout='short'] .ways-giving > p { grid-column: 1 / -1; }
+  @keyframes ways-giving { from { transform: translateY(12px); opacity: 0; } }
+}

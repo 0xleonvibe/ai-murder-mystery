@@ -1,0 +1,27 @@
+@layer components {
+  .map-onward {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 2px 14px 12px;
+  }
+  [data-layout='short'] .map-onward { padding: 0 16px 9px; }
+  .map-onward > p {
+    font-size: var(--t-label);
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: right;
+    text-wrap: balance;
+  }
+
+  .map-waiting {
+    padding: 4px 20px 16px;
+    color: var(--print-type);
+    font-size: var(--t-label);
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    text-wrap: balance;
+  }
+}

@@ -1,0 +1,15 @@
+@layer components {
+  /* What takes the place of the transcript. It reaches to the edges of the page, so that shadows are not cut off. */
+  .talk-list {
+    flex: 1;
+    margin: 0 -14px 0 -4px;
+    padding: 10px 14px 10px 4px;
+    animation: talk-list .24s var(--slide);
+  }
+  [data-layout='short'] .talk-list { padding-block: 7px; }
+  @keyframes talk-list { from { transform: translateY(14px); opacity: 0; } }
+  .talk-topics {
+    display: grid;
+    gap: 9px;
+  }
+}

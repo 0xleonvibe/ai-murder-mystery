@@ -1,0 +1,16 @@
+.remark {
+  position: absolute;
+  z-index: 60;
+  width: max-content;
+  max-width: min(300px, 100% - 20px);
+  padding: 7px 15px 8px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-wrap: balance;
+  pointer-events: none;
+  animation: remark .24s var(--settle);
+}
+@keyframes remark {
+  from { transform: translateY(12px) rotate(-2.5deg); opacity: 0; }
+}

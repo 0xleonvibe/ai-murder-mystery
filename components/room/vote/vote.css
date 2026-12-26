@@ -1,0 +1,175 @@
+@layer components {
+  .classic-vote {
+    --words: var(--t-body);
+  }
+  .classic-vote-head h1 {
+    font-size: calc(var(--t-title) * 1.5);
+    line-height: 1.2;
+    letter-spacing: .3em;
+    text-align: center;
+    text-indent: .3em;
+  }
+  .classic-vote-head > :last-child {
+    margin-top: 8px;
+  }
+  .classic-vote-case {
+    padding: 12px 0 10px;
+    font-size: var(--words);
+    font-weight: 600;
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+  .classic-vote-case b {
+    font-weight: 900;
+  }
+
+  .classic-vote-accused {
+    --side: 104px;
+    --border: 5px;
+    display: flex;
+    flex: 1 0 auto; /* the photograph gets what height there is */
+    align-items: center;
+    gap: 20px;
+    padding: 14px 4px 15px;
+    border-block: 2px solid var(--print);
+  }
+  .classic-vote-photo {
+    position: relative;
+    flex: none;
+    width: var(--side);
+    rotate: -2deg;
+  }
+  .classic-vote-photo.dashed {
+    display: grid;
+    place-content: center;
+    height: calc(1.2 * var(--side) - .4 * var(--border)); /* of the photograph that goes there */
+    color: var(--print-type);
+    font-size: var(--t-small);
+    font-weight: 700;
+    rotate: none;
+  }
+  .classic-vote-photo > .classic-face {
+    --side: inherit;
+    --border: inherit;
+  }
+  /* Pasted over the lower corner, half on the photograph and half on the paper: neither can be changed any more. */
+  .classic-vote-stamp {
+    --stamp: 42px;
+    right: -22px;
+    bottom: -7px;
+  }
+  .classic-vote-accused p {
+    min-width: 0;
+    color: var(--ink-soft);
+    font-size: var(--words);
+    font-weight: 600;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .classic-vote-accused p b {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  .classic-vote-accused small {
+    font-size: inherit;
+  }
+  /* pressed onto the paper like type */
+  .classic-vote-accused :is(p, .classic-face):not([data-empty] *) {
+    animation: classic-press .3s var(--settle);
+  }
+  @keyframes classic-press {
+    from { transform: scale(1.09) translateY(-4px); opacity: 0; }
+  }
+
+  .classic-vote-end {
+    display: grid;
+    gap: 4px;
+    padding: 16px 0 8px 2px;
+    font-size: var(--t-label);
+    line-height: 1.4;
+  }
+  .classic-vote-end > p:first-child {
+    font-size: var(--t-sub);
+    letter-spacing: .04em;
+  }
+  .classic-vote-end > p + p {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .classic-vote-end b {
+    font-size: var(--t-say);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .classic-vote-seal {
+    padding: 4px 16px 14px;
+  }
+  .classic-vote-news {
+    margin-top: 8px;
+    color: var(--ink-soft);
+    font-size: var(--t-small);
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+  }
+  .classic-vote-news:empty {
+    display: none;
+  }
+
+  [data-layout='wide'] .classic-vote-accused {
+    --side: 144px;
+  }
+  [data-size='compact'] .classic-vote-head h1 {
+    font-size: calc(var(--t-title) * 1.15);
+  }
+  [data-size='compact'] .classic-vote-accused {
+    --side: 74px;
+    --border: 4px;
+    padding-block: 10px 11px;
+  }
+  [data-size='compact'] .classic-vote-stamp {
+    --stamp: 30px;
+    right: -10px;
+  }
+  [data-size='compact'] .classic-vote-case {
+    padding: 8px 0 7px;
+  }
+  [data-size='compact'] .classic-vote-end {
+    padding: 10px 0 4px;
+  }
+  /* In a low window the photograph is smaller, and on an upright one the heading moves up beside the number. */
+  @container classic (max-height: 740px) {
+    [data-layout='wide'] .classic-vote-accused {
+      --side: 100px;
+    }
+    [data-layout='tall'] .classic-vote-head {
+      display: flex;
+      flex-flow: row-reverse wrap;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    [data-layout='tall'] .classic-vote-head h1 {
+      font-size: 27px;
+      letter-spacing: .12em;
+      text-indent: 0;
+    }
+    [data-layout='tall'] .classic-vote-head > :last-child {
+      flex: 1 0 100%;
+      margin-top: 2px;
+    }
+  }
+  [data-layout='short'] .classic-vote-head {
+    display: none;
+  }
+  @container classic (max-height: 340px) {
+    [data-layout='short'] .classic-vote-case {
+      display: none;
+    }
+    [data-layout='short'] .classic-vote-accused {
+      border-top: 0;
+      padding-top: 2px;
+    }
+  }
+}

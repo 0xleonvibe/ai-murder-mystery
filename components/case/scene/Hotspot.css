@@ -1,0 +1,64 @@
+@layer components {
+  .hotspot {
+    /* the place in the picture, in px */
+    --left: calc(var(--x) / 100 * var(--picture-w));
+    --top: calc(var(--y) / 100 * var(--picture-h));
+    --width: calc(var(--w) / 100 * var(--picture-w));
+    --height: calc(var(--h) / 100 * var(--picture-h));
+    /* from the middle of the thing to its mark */
+    --aside-x: calc((var(--mark-x) - var(--x) - var(--w) / 2) / 100 * var(--picture-w));
+    --aside-y: calc((var(--mark-y) - var(--y) - var(--h) / 2) / 100 * var(--picture-h));
+    position: absolute;
+    top: var(--top);
+    left: var(--left);
+    width: var(--width);
+    height: var(--height);
+    pointer-events: none;
+  }
+  .hotspot > button {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  .hotspot .spot { translate: var(--aside-x) var(--aside-y); }
+
+  /* While the lamp is up, it comes out of the dark: the same piece of the picture once more, above the night. */
+  .hotspot-glow {
+    --reach: .16;
+    position: absolute;
+    inset: calc(var(--height) * -1 * var(--reach)) calc(var(--width) * -1 * var(--reach));
+    background:
+      linear-gradient(rgb(var(--lamplight) / .2) 0 0),
+      var(--art) calc(var(--width) * var(--reach) - var(--left)) calc(var(--height) * var(--reach) - var(--top)) / var(--picture-w) var(--picture-h) no-repeat;
+    -webkit-mask-image: radial-gradient(closest-side, #000 46%, transparent);
+    mask-image: radial-gradient(closest-side, #000 46%, transparent);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s ease-out, visibility 0s .3s;
+  }
+  .search[data-dark] .hotspot-glow {
+    opacity: .9;
+    visibility: visible;
+    transition: opacity .3s ease-out .06s, visibility 0s;
+  }
+
+  /* When the answer takes a while, the flame hops. */
+  .hotspot[data-searching] .spot::after { animation: hotspot-flicker .9s ease-in-out .4s infinite; }
+  @keyframes hotspot-flicker {
+    22% { transform: scale(.82, .74); opacity: .5; }
+    45% { transform: scale(1.12); opacity: 1; }
+    70% { transform: scale(.9, .84); opacity: .66; }
+  }
+
+  /* drawn round it, put down in its place */
+  .hotspot .spot[data-state='seen']::before { animation: hotspot-ring .32s var(--slide); }
+  @keyframes hotspot-ring { from { transform: rotate(-24deg) scale(1.3); opacity: 0; } }
+  .hotspot .spot b { animation: hotspot-marker .34s var(--settle); }
+  @keyframes hotspot-marker { from { transform: translateY(-22px) rotate(-9deg); opacity: 0; } }
+}

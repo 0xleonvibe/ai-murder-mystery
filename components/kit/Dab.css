@@ -1,0 +1,16 @@
+/* A dab of cinnabar: something new. */
+.dab {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #ef8d73, #bd3321 45%, #74150c);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .8);
+  animation: dab .36s var(--settle);
+}
+@keyframes dab {
+  from { transform: scale(0); }
+}

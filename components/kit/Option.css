@@ -1,0 +1,91 @@
+.option {
+  display: block;
+  width: 100%;
+  text-align: start;
+}
+.option-paper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 52px;
+  padding: 11px 16px 12px;
+  rotate: -.3deg;
+  transition: transform .14s var(--slide);
+}
+/* No two next to each other were cut alike or lie alike, whether they are siblings or each in an <li> of its own. */
+:where(.option, li:has(> .option)):nth-child(3n + 2) .option-paper {
+  --cut: var(--cut-chit-b);
+  --raised: .3;
+  rotate: .35deg;
+}
+:where(.option, li:has(> .option)):nth-child(3n) .option-paper {
+  --cut: var(--cut-chit-c);
+  --raised: .12;
+  rotate: -.1deg;
+}
+.option:active .option-paper {
+  --print-on: linear-gradient(rgb(66 38 16 / .16), rgb(66 38 16 / .16));
+  transform: translateY(2px) scale(.985);
+  transition-duration: .05s;
+}
+.option-label {
+  grid-column: 2;
+  font-size: var(--t-body);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.option-note {
+  grid-column: 2;
+  color: var(--ink-soft);
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.option-mark {
+  align-self: baseline;
+  color: var(--print-type);
+  font-size: var(--t-body);
+  font-weight: 900;
+  line-height: 1.5;
+}
+/* a printed box, ticked in red pencil that does not keep inside it */
+.option-box {
+  position: relative;
+  width: 21px;
+  height: 21px;
+  border: 1.5px solid var(--ink);
+}
+.option-box .icon {
+  position: absolute;
+  bottom: -2px;
+  left: -5px;
+  width: 36px;
+  height: 36px;
+  color: var(--zhu);
+  animation: tick .24s var(--settle);
+}
+@keyframes tick {
+  from { transform: scale(1.7) rotate(-12deg); opacity: 0; }
+}
+.option[aria-pressed='true'] .option-paper {
+  --print-on: linear-gradient(rgb(255 250 234 / .36), rgb(255 250 234 / .36));
+}
+/* asked before: it has become a part of the page, only its outline is left */
+.option[data-used] .option-paper {
+  --lit: 0;
+  --shaded: 0;
+  --raised: 0;
+  --stock: none;
+  --paper: transparent;
+  rotate: none;
+}
+.option[data-used] .option-label {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.option-tick {
+  grid-column: 3;
+  grid-row: 1;
+  color: var(--print);
+}

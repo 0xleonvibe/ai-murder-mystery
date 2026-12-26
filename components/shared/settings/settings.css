@@ -1,0 +1,55 @@
+@layer components {
+  .settings {
+    display: grid;
+    gap: 26px;
+  }
+  .settings-group {
+    display: grid;
+    gap: 12px;
+  }
+  .settings-group > h3 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--brass-hi);
+    font-size: var(--t-label);
+    font-weight: 900;
+    line-height: 1.3;
+    letter-spacing: .12em;
+  }
+  /* milled into the plate */
+  .settings-group > h3::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgb(0 0 0 / .8);
+    box-shadow: 0 1px 0 rgb(240 210 146 / .26);
+  }
+  .settings-sample {
+    margin-top: 4px;
+    padding: 12px 12px 0 22px;
+  }
+  .settings-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 52px;
+  }
+  .settings-line p { min-width: 0; overflow-wrap: anywhere; }
+  .settings-line small {
+    margin-left: .8em;
+    color: #b8a88a;
+    font-size: var(--t-small);
+    font-weight: 600;
+  }
+  .settings-code {
+    color: var(--brass-hi);
+    font-size: var(--t-head);
+    font-weight: 900;
+    letter-spacing: .22em;
+    margin-right: -.22em;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+}

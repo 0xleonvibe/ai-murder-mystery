@@ -1,0 +1,66 @@
+@layer kit {
+  .lamp-beam {
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    overflow: hidden;
+    overflow: clip;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .24s ease-out, visibility 0s .24s;
+  }
+  .lamp-beam[data-active] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .16s ease-out, visibility 0s;
+  }
+  .lamp-beam-spot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+  }
+  .lamp-beam[data-active] :is(.lamp-beam-spot, .lamp-beam-lens > canvas) { will-change: transform; }
+  /* Twice the longer side of the screen: wherever the finger is, the dark reaches every corner. */
+  .lamp-beam-night {
+    position: absolute;
+    top: -100vmax;
+    left: -100vmax;
+    width: 200vmax;
+    max-width: none;
+    height: 200vmax;
+  }
+  .lamp-beam[data-active] .lamp-beam-night { animation: lamp-beam-sway 4.3s ease-in-out infinite; }
+  @keyframes lamp-beam-sway {
+    0%, 100% { transform: none; }
+    13% { transform: translate(.12%, -.08%) scale(1.012); }
+    29% { transform: translate(-.1%, .1%) scale(.986); }
+    44% { transform: translate(-.16%, -.04%) scale(1.006); }
+    58% { transform: translate(.08%, .12%) scale(1.018); }
+    71% { transform: translate(.15%, .02%) scale(.99); }
+    86% { transform: translate(-.05%, -.1%) scale(1.008); }
+  }
+
+  .lamp-beam-lens {
+    --wide: 60vmax;
+    position: absolute;
+    top: calc(var(--wide) / -2);
+    left: calc(var(--wide) / -2);
+    width: var(--wide);
+    height: var(--wide);
+    overflow: hidden;
+    overflow: clip;
+    mask: url(/ui/stage/halo.webp) 0 0 / 100% 100%;
+  }
+  /* as large as the container, wherever the lens is */
+  .lamp-beam-lens > canvas {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100cqw;
+    max-width: none;
+    height: 100cqh;
+  }
+}

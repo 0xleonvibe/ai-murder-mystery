@@ -1,0 +1,94 @@
+@layer components {
+  .replay {
+    position: relative;
+    padding: 2px 0 10px;
+  }
+  /* the thread they hang on */
+  .replay::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    bottom: 40px;
+    left: 5px;
+    width: 2px;
+    background: rgb(135 40 26 / .42);
+  }
+  .replay > li { position: relative; }
+  .replay > li::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 17px;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--print);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .replay > li::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: 20px;
+    left: 3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--print);
+    opacity: 0;
+    transform: scale(.2);
+    transition: transform .3s var(--settle), opacity .1s linear;
+  }
+  .replay > li[data-told]::after { opacity: 1; transform: scale(1.5); }
+
+  .replay > li > button {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template: auto 1fr / 92px minmax(0, 1fr);
+    column-gap: 14px;
+    width: 100%;
+    padding: 9px 6px 11px 26px;
+    text-align: start;
+  }
+  [data-size='regular'] .replay > li > button { grid-template-columns: 112px minmax(0, 1fr); padding: 11px 8px 14px 30px; }
+  /* The light of the lamp lies on the one that is being told. */
+  .replay > li > button::before {
+    content: '';
+    position: absolute;
+    inset: -6px -14px -6px 0;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgb(var(--lamplight) / .95), rgb(var(--lamplight) / .6) 55%, transparent);
+    opacity: 0;
+    transition: opacity .5s linear;
+  }
+  .replay > li[data-now] > button::before { opacity: 1; }
+
+  .replay-photo {
+    grid-row: 1 / 3;
+    align-self: start;
+    aspect-ratio: 3 / 2; /* also of the print that has not been exposed yet */
+    transition: transform .5s var(--settle);
+  }
+  .replay > li:not([data-told]) .replay-photo { opacity: .5; }
+  .replay > li[data-now] .replay-photo { transform: scale(1.06); }
+  .replay-when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 9px;
+    line-height: 1.35;
+  }
+  .replay-when > b { font-size: 18px; }
+  .replay-when > small { color: var(--ink-soft); font-size: 16px; font-weight: 600; }
+  .replay-text {
+    font-size: calc(17px * var(--fs, 1));
+    font-weight: 600;
+    line-height: 1.5;
+    transition: opacity .45s linear;
+  }
+  [data-size='regular'] .replay-text { font-size: calc(20px * var(--fs, 1)); }
+  /* Not told yet: the paper is still blank there. */
+  .replay > li:not([data-told]) .replay-text { opacity: 0; }
+}

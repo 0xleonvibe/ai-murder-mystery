@@ -1,0 +1,87 @@
+/* 线装: fills whatever holds it. */
+.volume {
+  --edge-l: 5px;
+  --spine: 16px;
+  position: absolute;
+  inset: 0;
+  padding: 0 var(--spine) 0 var(--edge-l);
+  background: var(--img-cover) 0 0 / 256px var(--cover);
+}
+/* 90 ms at most: after that <Art> shows what it has. */
+.volume[data-stand-in]:has([data-arrival='waiting']) {
+  visibility: hidden;
+}
+[data-layout='wide'] .volume {
+  --edge-l: 13px;
+  --spine: 34px;
+}
+[data-layout='tall'][data-size='regular'] .volume {
+  --edge-l: 9px;
+  --spine: 26px;
+}
+.volume-art {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgb(8 5 4 / .95), 1px 0 0 1px rgb(150 160 170 / .16);
+}
+/* the painting sinks into the cover at its edges, and into the dark where the page is going to lie */
+.volume-art > .art::after {
+  content: none;
+}
+.volume-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(8 6 6 / .55), transparent 6%, transparent 94%, rgb(8 6 6 / .55)),
+    linear-gradient(transparent 60%, rgb(10 8 7 / .74));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .7);
+}
+[data-layout='tall'] .volume-art::after {
+  background:
+    linear-gradient(90deg, rgb(8 6 6 / .5), transparent 7%, transparent 93%, rgb(8 6 6 / .5)),
+    linear-gradient(transparent 46%, rgb(10 8 7 / .96) 80%);
+}
+.volume-pages {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--edge-l);
+  background: linear-gradient(90deg, rgb(24 14 6 / .78), rgb(40 24 10 / .18) 60%, rgb(20 10 4 / .5)), url(/ui/pages.webp) 0 0 / 28px 512px #9c927b;
+}
+.volume-cover {
+  position: absolute;
+  inset: 0 calc(var(--spine) + 18px) 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  z-index: 1; /* above the shelf's shade: the slip is what is to be read from the side */
+  transition: opacity .3s;
+}
+.volume[data-turn='facing'] .volume-cover {
+  opacity: 0;
+}
+.volume-cover .slip {
+  margin-top: calc(-8px + var(--safe-t, 0px));
+}
+.volume-cover > .paper {
+  filter: brightness(.86);
+}
+/* Seal paste needs paper to be read on. */
+.volume-verdict {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  padding: 9px 9px 10px;
+  rotate: -2deg;
+}
+.volume-verdict > .stamp {
+  --stamp: 56px;
+}
+.volume-press {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  outline-offset: -8px;
+}

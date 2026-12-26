@@ -1,0 +1,117 @@
+/* Sorts of type locked in a composing stick. */
+.rail {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  display: grid;
+  gap: 2px;
+  border-radius: 0;
+}
+.sort {
+  position: relative;
+  display: grid;
+  place-content: center;
+  min-width: 0;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-indent: .08em;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgb(240 210 146 / .34),
+    inset 1px 0 0 rgb(240 210 146 / .12),
+    inset -1px 0 0 rgb(0 0 0 / .7),
+    inset 0 -2px 2px rgb(0 0 0 / .7);
+}
+/* The one in use is worn bright and stands proud of the rest. */
+.sort[aria-current] {
+  z-index: 1;
+  animation: sort-out .3s var(--settle);
+  box-shadow:
+    inset 0 1px 0 #fff0c4,
+    inset 1px 0 0 rgb(255 240 200 / .5),
+    inset -1px 0 0 rgb(70 42 12 / .7),
+    inset 0 -2px 2px rgb(70 42 12 / .6),
+    0 0 0 1px #17100a,
+    0 6px 14px rgb(0 0 0 / .6);
+}
+.sort > span:first-child {
+  transition: transform .12s var(--slide);
+}
+.sort:active > span:first-child {
+  transform: translateY(1.5px) scale(.96);
+}
+.sort::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(rgb(0 0 0 / .6), rgb(0 0 0 / .2) 40%);
+  transition: opacity .16s;
+}
+.sort:active::after {
+  opacity: 1;
+  transition-duration: 0s;
+}
+
+[data-layout='tall'] .rail {
+  right: 0;
+  bottom: 0;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  height: var(--rail-b);
+  padding: 3px 4px calc(3px + var(--safe-b, 0px));
+}
+[data-layout='tall'] .sort[aria-current] {
+  margin-top: -6px;
+}
+[data-layout='wide'] .rail {
+  /* below the title slip in the corner, a little under the middle of the screen */
+  --top: calc(208px + var(--safe-t, 0px));
+  top: max(var(--top), 50% - 211px);
+  width: var(--rail-l);
+  height: min(490px, 100% - var(--top) - 8px);
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 3px;
+  padding: 14px 4px 14px var(--safe-l, 0px);
+  border-radius: 0 2px 2px 0;
+}
+[data-layout='wide'] .sort {
+  font-size: 22px;
+  letter-spacing: 0;
+  text-indent: 0;
+}
+/* one letter to a line */
+[data-layout='wide'] .sort > span:first-child {
+  width: 1em;
+  line-height: 1.16;
+  white-space: normal;
+  word-break: break-all;
+}
+[data-layout='wide'] .sort[aria-current] {
+  width: calc(100% + 13px);
+}
+[data-layout='short'] .rail {
+  top: 0;
+  bottom: 0;
+  width: var(--rail-l);
+  grid-auto-rows: minmax(44px, 1fr);
+  padding: calc(3px + max(var(--safe-t, 0px), var(--wc-top, 0px))) 4px calc(3px + var(--safe-b, 0px)) var(--safe-l, 0px);
+}
+[data-layout='short'] .sort {
+  font-size: 18px;
+  letter-spacing: .04em;
+  text-indent: .04em;
+}
+[data-layout='short'] .sort[aria-current] {
+  width: calc(100% + 9px);
+}
+@keyframes sort-out {
+  from { transform: translate(-7px, 0); }
+}
+[data-layout='tall'] .sort[aria-current] {
+  animation-name: sort-up;
+}
+@keyframes sort-up {
+  from { transform: translate(0, 6px); }
+}

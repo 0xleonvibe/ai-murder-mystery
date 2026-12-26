@@ -1,0 +1,55 @@
+@layer components {
+  /* Stands behind the page, which hides its foot: at the upper edge in `tall`, beside it otherwise. */
+  .chances {
+    --lamp: 116px;
+    position: absolute;
+    right: 6px;
+    bottom: calc(100% - 15px);
+    left: 8px;
+    z-index: -1;
+    height: var(--lamp);
+  }
+  .chances > .lamp {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+  [data-layout='tall'][data-size='regular'] .chances { --lamp: 186px; right: 14px; bottom: calc(100% - 20px); }
+  @media (max-height: 760px) {
+    [data-layout='tall'][data-size='compact'] .chances { --lamp: 92px; }
+  }
+  :is([data-layout='wide'], [data-layout='short']) .chances {
+    right: calc(100% - 26px);
+    bottom: -8px;
+    left: auto;
+    transition: transform .5s var(--slide);
+  }
+  [data-layout='wide'] .chances { --lamp: 226px; }
+  [data-layout='short'] .chances { --lamp: 108px; right: calc(100% - 12px); bottom: -4px; }
+  /* Whatever lies in front pushes it back: the cards, or the paper with the answer. */
+  :is([data-layout='wide'], [data-layout='short']) .showdown[data-scene='answer'] .chances { transform: translateY(calc(var(--hand) * -1 + 18px)); }
+  [data-layout='wide'] .showdown[data-scene='reply'] .chances { transform: translateY(calc(var(--retort, 0px) * -1 + 14px)); }
+  [data-layout='short'] .showdown[data-scene='reply'] .chances { transform: translateY(calc(var(--retort, 0px) * -1 - 4px)); }
+
+  .chances-tag {
+    position: absolute;
+    padding: 3px 12px 4px;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.5;
+    letter-spacing: .04em;
+    white-space: nowrap;
+    transition: opacity .3s linear;
+    animation: chances-tag .5s var(--settle);
+  }
+  @keyframes chances-tag { from { transform: scale(1.5); } }
+  /* Clear of the face, at the other end of the edge. Only its foot goes behind the page, never the words. */
+  [data-layout='tall'] .chances-tag { bottom: 10px; left: 0; padding-bottom: 12px; }
+  [data-layout='tall'][data-size='regular'] .chances-tag { bottom: 14px; font-size: 20px; }
+  [data-layout='wide'] .chances-tag { right: calc(var(--lamp) * .56); bottom: 92px; font-size: 19px; }
+  [data-layout='short'] .chances-tag { right: calc(var(--lamp) * .62); bottom: 34px; }
+  [data-layout='short'] .showdown:not([data-scene='rebuttal']) .chances-tag { bottom: 6px; } /* below the face */
+  .chances[data-left='1'] .chances-tag { color: #f6b59b; }
+  /* Nothing can go wrong any more. */
+  .showdown[data-scene='over'] .chances-tag { opacity: 0; }
+}

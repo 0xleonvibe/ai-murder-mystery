@@ -1,0 +1,41 @@
+.brass-button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 17px;
+  font-size: var(--t-label);
+  font-weight: 800;
+  letter-spacing: .1em;
+  white-space: nowrap;
+  transition: transform .16s var(--slide);
+}
+.brass-button > span {
+  margin-right: -.1em;
+}
+.brass-button[data-bare] {
+  width: 48px;
+  padding: 0;
+}
+.brass-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(rgb(0 0 0 / .62), rgb(0 0 0 / .22) 45%);
+  opacity: 0;
+  transition: opacity .18s;
+}
+.brass-button:active {
+  transform: translateY(1.5px);
+  transition-duration: 0s;
+}
+.brass-button:active::after {
+  opacity: 1;
+  transition-duration: 0s;
+}
+/* the engraving has lost its infill */

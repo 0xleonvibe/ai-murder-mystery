@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-*/
 /out/
 
 # production
@@ -45,3 +46,15 @@ next-env.d.ts
 /data/*.db
 /data/*.db-shm
 /data/*.db-wal
+/data/seat-secret
+
+# agent run logs, drafts and raw generated media (final assets live in public/ and data/)
+/.agy-runs/
+/.asset-runs/
+
+# what the writers' scripts leave behind in a case: earlier drafts, pairs and votes of the polishing passes, the mark of
+# whoever is writing at the moment
+/content/cases/*/parts.before-*/
+/content/cases/*/voice/
+/content/cases/*/voice.earlier/
+/content/cases/*/.writing/

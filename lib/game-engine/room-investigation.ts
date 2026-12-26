@@ -1,236 +1,108 @@
-// Per-player investigation for rooms. Returns ONLY the clues found in this search (closes the
-// "investigate returns all clues" leak). Public clues become shared; private clues stay with the player.
+// Searching for clues, and laying them on the table. Public clues are there for everybody as soon as somebody finds them.
+// Private ones go into the notebook of the finder, who may show them later.
 
-import { randomUUID } from 'node:crypto';
+import type { ChatMessage, Clue, GamePhase, InvestigationLocation, Room, Scenario } from '@/types/game';
 
-import type { ChatMessage, Clue, GamePhase, Room, Scenario } from '@/types/game';
-
-// Relative + explicit `.ts` so the strip-types test runner resolves this value import at runtime
-// (`@/` aliases resolve only for type-only imports there). See tests/gameplay-reveal.test.ts.
+import { Refusal } from '../room/errors.ts';
 import { FLOWS } from './flow.ts';
+import { weighClues } from './memory-manager.ts';
+import { requirePhase } from './phase-gate.ts';
+import { getPhaseConfig } from './phase-manager.ts';
+import { systemMessage } from './system-message.ts';
+import { sayAloud } from './table-talk.ts';
 
-// C8 / KI-042: how many independent searches a single player may run within one investigation phase.
-// One investigateRoom() call = one unit, regardless of how many clues that search turned up. The budget
-// is tracked per (playerId, phase) in room.investigationCounts and resets naturally each phase (the key
-// embeds the phase). Enforced inside investigateRoom() so the atomic updateRoom() transaction rolls the
-// whole search back when the budget is exhausted.
-export const INVESTIGATION_BUDGET = 2;
+const isSearch = (phase: GamePhase): boolean => getPhaseConfig(phase).allowsInvestigation;
 
-// F4-b: flow- + scenario-aware investigation ceiling. Replaces the old fixed INVESTIGATION_1→1 /
-// INVESTIGATION_2→2 map so a room can carry a shorter `phaseSequence` (the 'quick' flow) without
-// stranding round-2 clues. Rule: the LAST investigation phase in the room's flow exposes EVERY clue
-// round the scenario authored; earlier investigation phases expose only their ordinal.
-//
-// Standard flow (investigation phases = [INVESTIGATION_1, INVESTIGATION_2]) is unchanged:
-//   INVESTIGATION_1 → idx 0, not last → 1.  INVESTIGATION_2 → idx 1, last → max(clueMax=2, 2) = 2.
-// Quick flow (investigation phases = [INVESTIGATION_1]):
-//   INVESTIGATION_1 → idx 0, last → max(clueMax=2, 1) = 2, so all clues stay reachable.
-function investigationCeiling(room: Room, scenario: Scenario): number | null {
-  const seq = room.phaseSequence ?? FLOWS.standard;
-  const invPhases: GamePhase[] = seq.filter(p => p === 'INVESTIGATION_1' || p === 'INVESTIGATION_2');
-  const idx = invPhases.indexOf(room.currentPhase);
-  if (idx === -1) {
-    return null; // current phase is not an investigation phase
+/**
+ * The clue round that is open by now: the first one until the second search begins, and so on. The last search of a
+ * flow opens every round, so that a flow with a single search (quick) still leads to all clues.
+ */
+export function openRound(room: Room, scenario: Scenario): number {
+  const sequence = room.phaseSequence ?? FLOWS.standard;
+  const begun = sequence.slice(0, sequence.indexOf(room.currentPhase) + 1).filter(isSearch).length;
+  if (begun < sequence.filter(isSearch).length) {
+    return Math.max(1, begun);
   }
-  const ordinal = idx + 1;
-  const isLast = idx === invPhases.length - 1;
-  if (!isLast) {
-    return ordinal;
-  }
-  // Last investigation phase: expose every clue round the scenario authored (never strand a clue).
-  return scenario.locations
-    .flatMap(l => l.clues.map(c => c.availableInRound))
-    .reduce((m, r) => Math.max(m, r), ordinal);
+  return Math.max(begun, ...scenario.locations.flatMap(location => location.clues.map(clue => clue.availableInRound)));
 }
 
-// D6: a clue is gated behind an optional `prerequisite` clue id. It becomes offerable only once that
-// prerequisite is in `knownClueIds` — the requesting player's OWN known set (their discovered clues ∪
-// the room's public clues). Never consults another player's private discoveries.
-function cluePrerequisiteMet(clue: Clue, knownClueIds: Set<string>): boolean {
-  return clue.prerequisite === undefined || knownClueIds.has(clue.prerequisite);
-}
-
-export interface RoomInvestigationResult {
-  locationName: string;
-  round: number;
-  newlyFound: Clue[];
+/** The places the players know by now. One where everything belongs to a later round would give away what is coming. */
+export function openLocations(room: Room, scenario: Scenario): InvestigationLocation[] {
+  const round = openRound(room, scenario);
+  return scenario.locations.filter(
+    location => location.clues.length === 0 || location.clues.some(clue => clue.availableInRound <= round),
+  );
 }
 
 /**
- * Apply an investigation by `playerId` at `locationId`. Returns the updated room plus the clues this
- * player newly found. Public clues are appended to room.publicClues + NPC knownFacts + a system
- * message in group chat; private clues go only to that player's notebook.
+ * How often each player may search within one phase, whatever a search turns up. Between them the players can get to every
+ * open place, so a small party does not lose the case for want of hands.
  */
-export function investigateRoom(
-  room: Room,
-  scenario: Scenario,
-  playerId: string,
-  locationId: string,
-): { room: Room; result: RoomInvestigationResult; systemMessages: ChatMessage[] } {
-  const location = scenario.locations.find(item => item.id === locationId);
-  if (!location) {
-    throw new Error(`Location not found: ${locationId}`);
-  }
+export function searchesEach(room: Room, scenario: Scenario): number {
+  return Math.max(2, Math.ceil(openLocations(room, scenario).length / Math.max(1, room.players.length)));
+}
 
-  const round = investigationCeiling(room, scenario);
-  if (!round) {
-    throw new Error(`Investigation is not allowed during phase ${room.currentPhase}`);
-  }
+const searchKey = (room: Room, playerId: string): string => `${playerId}:${room.currentPhase}`;
 
-  // C8 / KI-042: enforce the per-phase search budget BEFORE doing any work. The key embeds the current
-  // phase so INVESTIGATION_1 and INVESTIGATION_2 have independent budgets.
-  const budgetKey = `${playerId}:${room.currentPhase}`;
-  const usedThisPhase = room.investigationCounts?.[budgetKey] ?? 0;
-  if (usedThisPhase >= INVESTIGATION_BUDGET) {
-    throw new Error('本阶段搜证次数已用完');
-  }
+/** The places this player has searched since the phase began, one entry for every search. */
+export const searchesOf = (room: Room, playerId: string): string[] => room.searches?.[searchKey(room, playerId)] ?? [];
 
-  const playerFound = room.discoveredClues[playerId] ?? [];
-  const playerFoundIds = new Set(playerFound.map(clue => clue.id));
-  const publicFoundIds = new Set(room.publicClues.map(clue => clue.id));
+interface Search {
+  room: Room;
+  result: { locationName: string; round: number; newlyFound: Clue[] };
+}
 
-  // D6 prerequisite gating: the player's OWN known set = their discovered clues ∪ the room's public
-  // clues. A gated clue is only offered once its prerequisite is in this set (the pinned decision).
-  const knownClueIds = new Set([...playerFoundIds, ...publicFoundIds]);
+/** Searches a place. The player finds what is open by now, and what a clue leads to that the player knows of already. */
+export function investigateRoom(room: Room, scenario: Scenario, playerId: string, locationId: string): Search {
+  requirePhase(room, 'allowsInvestigation');
+  // A place that is not open yet gets the same answer as one that does not exist.
+  const location = openLocations(room, scenario).find(({ id }) => id === locationId);
+  if (!location) throw new Refusal('not_available', '没有这个地方。');
 
-  const available = location.clues.filter(
-    clue => clue.availableInRound <= round && cluePrerequisiteMet(clue, knownClueIds),
-  );
+  const before = searchesOf(room, playerId);
+  if (before.length >= searchesEach(room, scenario)) throw new Refusal('not_available', '这一轮能搜的次数用完了，等大家搜完再讨论。');
 
-  // New to THIS player (public clues already revealed publicly are not "new" findings for them).
-  const newlyFound = available
-    .filter(clue => !playerFoundIds.has(clue.id) && !(clue.type === 'public' && publicFoundIds.has(clue.id)))
+  const round = openRound(room, scenario);
+  const notebook = room.discoveredClues[playerId] ?? [];
+  const own = new Set(notebook.map(({ id }) => id));
+  const onTable = new Set(room.publicClues.map(({ id }) => id));
+  const newlyFound = location.clues
+    .filter(({ availableInRound, prerequisite }) =>
+      availableInRound <= round && (prerequisite === undefined || own.has(prerequisite) || onTable.has(prerequisite)))
+    .filter(({ id, type }) => !own.has(id) && !(type === 'public' && onTable.has(id)))
     .map(clue => ({ ...clue, foundBy: playerId, foundAt: location.name }));
 
-  const newPublic = newlyFound.filter(clue => clue.type === 'public');
-  const newPrivate = newlyFound.filter(clue => clue.type === 'private');
-
-  // Public clues: add to shared pool (dedup) + NPC memory facts + a system message for everyone.
-  const nextPublicClues = [...room.publicClues];
-  for (const clue of newPublic) {
-    if (!nextPublicClues.some(item => item.id === clue.id)) {
-      nextPublicClues.push(clue);
-    }
+  const forAll = newlyFound.filter(({ type }) => type === 'public');
+  const place = location.name;
+  const lines = forAll.map(({ id, content }) => systemMessage(content, { kind: 'found', clueId: id, place }));
+  const hasCompany = Object.values(room.characterControl).filter(({ kind }) => kind === 'human').length > 1;
+  if (hasCompany && forAll.length < newlyFound.length) {
+    // The others notice, but not what it is, nor how much, nor who has it. To the finder, toPublicMessage says something else.
+    lines.push(systemMessage(`有人在「${place}」里似乎发现了什么线索…`, { kind: 'note', place, playerId }));
   }
-
-  const publicFacts = newPublic.map(clue => `公共线索：${clue.content}`);
-  const nextMemories = Object.fromEntries(
-    Object.entries(room.characterMemories).map(([characterId, memory]) => {
-      const mergedFacts = [...memory.knownFacts];
-      for (const fact of publicFacts) {
-        if (!mergedFacts.includes(fact)) {
-          mergedFacts.push(fact);
-        }
-      }
-      return [characterId, { ...memory, knownFacts: mergedFacts }];
-    }),
-  );
-
-  const systemMessages = newPublic.map(clue => ({
-    id: randomUUID(),
-    role: 'system' as const,
-    content: `【公共线索·${location.name}】${clue.content}`,
-    timestamp: Date.now(),
-  }));
-
-  // D6 fuzzy hint: if this search turned up ≥1 NEW private clue, broadcast a SINGLE content-free hint
-  // to the whole table. It names ONLY the (already public) location — never the clue content,
-  // significance, id, count, or the finder's playerId. One hint per search, not one per clue.
-  if (newPrivate.length > 0) {
-    systemMessages.push({
-      id: randomUUID(),
-      role: 'system' as const,
-      content: `【搜证】有人在「${location.name}」里似乎发现了什么线索…`,
-      timestamp: Date.now(),
-    });
-  }
-
-  // Private clues: only this player's notebook.
-  const nextPlayerClues = [...playerFound];
-  for (const clue of newPrivate) {
-    if (!nextPlayerClues.some(item => item.id === clue.id)) {
-      nextPlayerClues.push(clue);
-    }
-  }
-  // Public clues are also visible in the player's own notebook for convenience.
-  for (const clue of newPublic) {
-    if (!nextPlayerClues.some(item => item.id === clue.id)) {
-      nextPlayerClues.push(clue);
-    }
-  }
-
-  const nextRoom: Room = {
-    ...room,
-    publicClues: nextPublicClues,
-    characterMemories: nextMemories,
-    discoveredClues: { ...room.discoveredClues, [playerId]: nextPlayerClues },
-    groupChatHistory: [...room.groupChatHistory, ...systemMessages],
-    // C8: consume one budget unit for this successful search.
-    investigationCounts: { ...(room.investigationCounts ?? {}), [budgetKey]: usedThisPhase + 1 },
-  };
-
   return {
-    room: nextRoom,
-    result: { locationName: location.name, round, newlyFound },
-    systemMessages,
+    room: {
+      ...layOut(room, scenario, forAll, lines),
+      discoveredClues: { ...room.discoveredClues, [playerId]: [...notebook, ...newlyFound] },
+      searches: { ...room.searches, [searchKey(room, playerId)]: [...before, locationId] },
+    },
+    result: { locationName: place, round, newlyFound },
   };
 }
 
-/**
- * Present a clue the player already discovered to the whole table, making it public. Mirrors the
- * public-clue path of `investigateRoom`: the clue joins `room.publicClues` (dedup by id), the fact is
- * merged into every NPC's `knownFacts`, and a `system` message is posted to group chat. Idempotent —
- * presenting an already-public clue is a no-op. Throws if the player never discovered the clue.
- *
- * NEVER exposes `clue.significance`: only `clue.content` is surfaced to NPC memory + group chat.
- */
-export function presentClue(
-  room: Room,
-  scenario: Scenario,
-  playerId: string,
-  clueId: string,
-): { room: Room; systemMessages: ChatMessage[] } {
-  const playerClues = room.discoveredClues[playerId] ?? [];
-  const clue = playerClues.find(item => item.id === clueId);
-  if (!clue) {
-    throw new Error(`未在你的笔记中找到该线索：${clueId}`);
-  }
+/** Shows everybody a clue out of the player's own notebook. Nothing happens when it is on the table already. */
+export function presentClue(room: Room, scenario: Scenario, playerId: string, clueId: string): Room {
+  requirePhase(room, 'allowsChat');
+  const clue = room.discoveredClues[playerId]?.find(({ id }) => id === clueId);
+  if (!clue) throw new Refusal('not_available', '你手里没有这条线索。');
+  if (room.publicClues.some(({ id }) => id === clueId)) return room;
 
-  // Idempotent: already public → nothing to do.
-  if (room.publicClues.some(item => item.id === clue.id)) {
-    return { room, systemMessages: [] };
-  }
+  const by = room.players.find(({ id }) => id === playerId)?.publicId;
+  return layOut(room, scenario, [clue], [systemMessage(clue.content, { kind: 'shown', clueId, by })]);
+}
 
-  const presenter = room.players.find(item => item.id === playerId);
-  const presenterName = presenter?.name ?? '玩家';
-
-  // Add to the shared public pool.
-  const nextPublicClues = [...room.publicClues, clue];
-
-  // Merge the public fact into every NPC's known facts (never the GM-only significance).
-  const publicFact = `公共线索：${clue.content}`;
-  const nextMemories = Object.fromEntries(
-    Object.entries(room.characterMemories).map(([characterId, memory]) => {
-      const mergedFacts = memory.knownFacts.includes(publicFact)
-        ? memory.knownFacts
-        : [...memory.knownFacts, publicFact];
-      return [characterId, { ...memory, knownFacts: mergedFacts }];
-    }),
-  );
-
-  const systemMessage: ChatMessage = {
-    id: randomUUID(),
-    role: 'system',
-    content: `【出示线索·${presenterName}】${clue.content}`,
-    timestamp: Date.now(),
-  };
-
-  const nextRoom: Room = {
-    ...room,
-    publicClues: nextPublicClues,
-    characterMemories: nextMemories,
-    groupChatHistory: [...room.groupChatHistory, systemMessage],
-  };
-
-  return { room: nextRoom, systemMessages: [systemMessage] };
+/** Clues on the table are read by every NPC. */
+function layOut(room: Room, { characters }: Scenario, clues: Clue[], messages: ChatMessage[]): Room {
+  const characterMemories = Object.fromEntries(Object.entries(room.characterMemories).map(([id, memory]) => [id, weighClues(memory, clues, characters)]));
+  return sayAloud({ ...room, publicClues: [...room.publicClues, ...clues], characterMemories }, ...messages);
 }

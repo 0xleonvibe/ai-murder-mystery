@@ -3,15 +3,20 @@ services:
     build: .
     image: ai-murder-mystery
     ports:
+      # Behind a proxy on the same machine better "127.0.0.1:3000:3000", so that nobody gets around it.
       - "3000:3000"
-    # Put your keys in .env.local (copied from .env.local.example).
+    # The key for a language model, if there is one: a copy of .env.local.example.
     env_file:
-      - .env.local
+      - path: .env.local
+        required: false
     environment:
+      # .env.local may name another place, for games without Docker.
       - DATABASE_PATH=/app/data/game.db
     volumes:
-      # Persist the SQLite database across restarts / redeploys.
       - game-data:/app/data
+    # When asked to stop, the server waits for every tablet that has the game open. Nothing is lost by not waiting: each
+    # move is saved as it is made.
+    stop_grace_period: 3s
     restart: unless-stopped
 
 volumes:

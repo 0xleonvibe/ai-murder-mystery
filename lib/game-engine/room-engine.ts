@@ -1,25 +1,16 @@
-// Pure room transitions: joining the lobby and starting the game with random character assignment.
-// Kept pure (no I/O) so routes can run them inside an atomic updateRoom() and so they're testable.
+// What becomes of a classic room: how it starts, how it moves on, and who plays for somebody who has left. Pure, so that
+// routes can run it inside changeRoom.
 
-import { randomUUID } from 'node:crypto';
+import type { Player, Room, Scenario } from '@/types/game';
 
-import { initializeMemory } from '@/lib/game-engine/memory-manager';
-import { FLOWS } from './flow.ts';
-import { getNextPhase, roundForPhase } from './phase-manager.ts';
-import { generatePublicId } from '@/lib/room/auth';
-import { connectedHumanVoteState, reassignHost, seatsToTakeOver } from '@/lib/scenarios/projection';
-import type { CharacterControl, Player, Room, Scenario } from '@/types/game';
-
-// F4-d: phaseDeadlineFor is a PURE helper, but it lives in projection.ts (the documented home for pure
-// room helpers) so the `--experimental-strip-types` test runner can load it — room-engine.ts pulls in an
-// @/-value chain (memory-manager → llm-provider) that runner can't resolve. Re-export it here so the
-// start/advance routes keep importing it from `@/lib/game-engine/room-engine` (their natural home).
-export { phaseDeadlineFor } from '@/lib/scenarios/projection';
-
-// D2: how long a human's seat may sit disconnected before an NPC takes it over and (if it was the
-// host's seat) the host role is handed off. Pinned at 90s — long enough to survive a refresh/reconnect,
-// short enough that the table isn't stuck waiting on someone who left.
-export const SEAT_TAKEOVER_IDLE_MS = 90_000;
+import { Refusal } from '../room/errors.ts';
+import { FLOWS, minutesOf } from './flow.ts';
+import { initializeMemory, weighClues } from './memory-manager.ts';
+import { requirePlaying } from './phase-gate.ts';
+import { getNextPhase, narrationForPhase, roundForPhase } from './phase-manager.ts';
+import { systemMessage } from './system-message.ts';
+import { sayAloud } from './table-talk.ts';
+import { connectedHumanVoteState, tallyVotes } from './votes.ts';
 
 function shuffle<T>(input: T[]): T[] {
   const items = [...input];
@@ -30,178 +21,105 @@ function shuffle<T>(input: T[]): T[] {
   return items;
 }
 
-export function addPlayer(room: Room, name: string): { room: Room; player: Player } {
-  const player: Player = {
-    id: randomUUID(),
-    publicId: generatePublicId(),
-    name: name.trim() || `玩家${room.players.length + 1}`,
-    isHost: false,
-    connected: true,
-    joinedAt: Date.now(),
-  };
-
-  return {
-    room: { ...room, players: [...room.players, player] },
-    player,
-  };
-}
-
-export function maxHumanPlayers(scenario: Scenario): number {
-  return scenario.characters.length;
-}
-
-/**
- * Randomly assign characters to the human players (join order, shuffled characters). Any character
- * not taken by a human becomes an NPC with initialized memory. The killer may land on a human or NPC.
- */
-export function startGame(room: Room, scenario: Scenario): Room {
-  const shuffledCharacterIds = shuffle(scenario.characters.map(character => character.id));
-
-  const assignedPlayers: Player[] = room.players.map((player, index) => ({
-    ...player,
-    assignedCharacterId: shuffledCharacterIds[index],
-  }));
-
-  const characterControl: Record<string, CharacterControl> = {};
+/** Every player draws a character, the culprit being one of them. NPCs play the rest. */
+export function startGame(room: Room, scenario: Scenario, now: number): Room {
+  const drawn = shuffle(scenario.characters.map(({ id }) => id));
+  const players = room.players.map((player, i) => ({ ...player, assignedCharacterId: drawn[i] }));
+  const characterControl: Room['characterControl'] = {};
   const characterMemories: Room['characterMemories'] = {};
-
   for (const character of scenario.characters) {
-    const humanPlayer = assignedPlayers.find(player => player.assignedCharacterId === character.id);
-
-    if (humanPlayer) {
-      characterControl[character.id] = { kind: 'human', playerId: humanPlayer.id };
-    } else {
-      characterControl[character.id] = { kind: 'npc' };
-      characterMemories[character.id] = initializeMemory(character);
-    }
+    const player = players.find(({ assignedCharacterId }) => assignedCharacterId === character.id);
+    characterControl[character.id] = player ? { kind: 'human', playerId: player.id } : { kind: 'npc' };
+    if (!player) characterMemories[character.id] = initializeMemory(character);
   }
-
-  return {
-    ...room,
-    players: assignedPlayers,
-    characterControl,
-    characterMemories,
-    status: 'in_progress',
-    currentPhase: 'READING',
-    round: 1,
-  };
+  const started: Room = { ...room, players, characterControl, characterMemories, status: 'in_progress', currentPhase: 'READING', round: 1 };
+  return withClock(started, scenario, now);
 }
 
-export function canAdvanceRoom(room: Room, opts?: { force?: boolean }): boolean {
-  if (room.status !== 'in_progress') {
-    return false;
+// ───────────────────────── phases ─────────────────────────
+
+/** When the phase a room is in ends by itself. Never, unless the host has chosen that and the phase has a length. */
+export function phaseDeadlineFor({ autoAdvance, currentPhase, phaseSequence = FLOWS.standard }: Room, scenario: Scenario, now: number): number | undefined {
+  const minutes = minutesOf(scenario, phaseSequence)[currentPhase] ?? 0;
+  return autoAdvance && currentPhase !== 'REVEAL' && minutes > 0 ? now + minutes * 60_000 : undefined;
+}
+
+const withClock = (room: Room, scenario: Scenario, now: number): Room => ({ ...room, phaseDeadline: phaseDeadlineFor(room, scenario, now) });
+
+/** The next phase, whatever may speak against it. */
+export function advanceRoom(room: Room): Room {
+  const next = getNextPhase(room.currentPhase, room.phaseSequence);
+  if (!next) return room;
+  return { ...room, currentPhase: next, round: roundForPhase(next, room.round), status: next === 'REVEAL' ? 'finished' : room.status };
+}
+
+interface Step {
+  /** The phase that is to end. Without it, two requests at the same time would skip one. */
+  expectedPhase?: string;
+  /** Does not wait for the votes that are missing. */
+  force?: boolean;
+  /** The time is up. Any player may say so, and then nothing is waited for. */
+  auto?: boolean;
+}
+
+/**
+ * Moves a game on, with the words that go with it. After a tie everybody votes once more instead; when that does not
+ * decide it either, the culprit gets away.
+ */
+export function moveOn(room: Room, scenario: Scenario, playerId: string, { expectedPhase, force, auto }: Step, now: number): Room {
+  if (auto) {
+    if (!room.autoAdvance || room.phaseDeadline === undefined || now < room.phaseDeadline) throw new Refusal('deadline_not_reached', '时间还没到。');
+  } else if (room.hostPlayerId !== playerId) {
+    throw new Refusal('host_only', '只有房主可以往下推进。');
   }
-  const next = getNextPhase(room.currentPhase, room.phaseSequence ?? FLOWS.standard);
-  if (!next) {
-    return false;
-  }
-  // VOTING → REVEAL requires at least one vote AND — unless the host forces it — that every connected
-  // human has voted (C9 / KI-043). NPC votes (keyed `npc:<id>`) count toward the tally but not the gate.
+  if (expectedPhase !== undefined && expectedPhase !== room.currentPhase) throw new Refusal('stale_phase', '已经进入下一个阶段了。');
+  requirePlaying(room);
+
   if (room.currentPhase === 'VOTING') {
-    if (Object.keys(room.votes).length === 0) {
-      return false;
+    if (!auto && !Object.keys(room.votes).length) throw new Refusal('not_available', '还没有人投票，至少要有一票才能揭晓。');
+    if (!auto && !force && !connectedHumanVoteState(room).allHumansVoted) {
+      throw new Refusal('awaiting_votes', '还有人没投票。可以再等等，也可以不等他们，直接揭晓。');
     }
-    if (!opts?.force && !connectedHumanVoteState(room).allHumansVoted) {
-      return false;
-    }
+    if (!room.voteRevoteCount && tallyVotes(room, scenario).isTie) return withClock(voteAgain(room), scenario, now);
   }
-  return true;
+
+  const next = advanceRoom(room);
+  return withClock(sayAloud(next, systemMessage(narrationForPhase(next.currentPhase, scenario))), scenario, now);
 }
 
-export function advanceRoom(room: Room, opts?: { force?: boolean }): Room | null {
-  if (!canAdvanceRoom(room, opts)) {
-    return null;
-  }
-  const next = getNextPhase(room.currentPhase, room.phaseSequence ?? FLOWS.standard);
-  if (!next) {
-    return null;
-  }
-  return {
-    ...room,
-    currentPhase: next,
-    round: roundForPhase(next, room.round),
-    status: next === 'REVEAL' ? 'finished' : room.status,
-  };
+/** After a tie, for the one time that this is done. */
+export function voteAgain(room: Room): Room {
+  return sayAloud({ ...room, votes: {}, voteReasons: {}, voteRevoteCount: 1 }, systemMessage('票数一样多，大家再投一次。要是还分不出来，凶手就脱身了。'));
 }
 
-/**
- * Hand a single seat to an NPC (D2). The seat's control becomes `{ kind: 'npc', takenOverFromPlayerId }`
- * remembering the departed human (server-only, used only for reveal attribution). The NPC gets a FRESH
- * memory (`initializeMemory`) seeded with the room's existing PUBLIC clues — content only, exactly like
- * `investigateRoom`'s public-clue merge — so the takeover NPC knows what the table already knows. It
- * NEVER inherits the departed human's private discovered clues, and NEVER sees any `clue.significance`.
- */
+// ───────────────────────── players who are away ─────────────────────────
+
+/** An NPC takes over a character. It knows what is on the table, but nothing out of the notebook of the player. */
 export function takeOverSeatAsNpc(room: Room, scenario: Scenario, characterId: string): Room {
-  const character = scenario.characters.find(item => item.id === characterId);
-  if (!character) {
-    return room; // Unknown character — nothing to take over.
-  }
-
+  const character = scenario.characters.find(({ id }) => id === characterId);
   const control = room.characterControl[characterId];
-  const takenOverFromPlayerId = control?.kind === 'human' ? control.playerId : undefined;
-
-  // Fresh shared NPC memory seeded with public clues only (mirror investigateRoom's public-clue merge).
-  const memory = initializeMemory(character);
-  const knownFacts = [...memory.knownFacts];
-  for (const clue of room.publicClues) {
-    const fact = `公共线索：${clue.content}`;
-    if (!knownFacts.includes(fact)) {
-      knownFacts.push(fact);
-    }
-  }
-
+  if (!character || control?.kind !== 'human') return room;
   return {
     ...room,
-    characterControl: {
-      ...room.characterControl,
-      [characterId]: { kind: 'npc', takenOverFromPlayerId },
-    },
-    characterMemories: {
-      ...room.characterMemories,
-      [characterId]: { ...memory, knownFacts },
-    },
+    characterControl: { ...room.characterControl, [characterId]: { kind: 'npc', takenOverFromPlayerId: control.playerId } },
+    characterMemories: { ...room.characterMemories, [characterId]: weighClues(initializeMemory(character), room.publicClues, scenario.characters) },
   };
 }
 
-/**
- * Compose the pure takeover predicate (`seatsToTakeOver`) with `takeOverSeatAsNpc`: every seat whose
- * human controller has been disconnected past `idleMs` is handed to an NPC. Pure — routes call this
- * inside an atomic `updateRoom`.
- */
-export function applyDisconnectTakeovers(room: Room, scenario: Scenario, now: number, idleMs: number): Room {
-  let next = room;
-  for (const characterId of seatsToTakeOver(room, now, idleMs)) {
-    next = takeOverSeatAsNpc(next, scenario, characterId);
-  }
-  return next;
+/** Hands the characters of these players to NPCs. Returns the same object when there is nothing to hand over. */
+export function replacePlayers(room: Room, scenario: Scenario, gone: (player: Player) => boolean): Room {
+  return room.players.filter(gone).reduce((next, { id }) => {
+    const seat = Object.entries(next.characterControl).find(([, control]) => control.kind === 'human' && control.playerId === id);
+    return seat ? takeOverSeatAsNpc(next, scenario, seat[0]) : next;
+  }, room);
 }
 
-/**
- * Hand off the host role when the current host has been disconnected past `idleMs` (wraps the pure
- * `reassignHost`). Only acts when the host is actually disconnected AND idle beyond the threshold;
- * otherwise returns the room unchanged (including when there's no connected human to promote).
- */
-export function reassignHostIfNeeded(room: Room, now: number, idleMs: number): Room {
-  const host = room.players.find(player => player.id === room.hostPlayerId);
-  if (host) {
-    const disconnected = host.connected === false || host.disconnectedAt !== undefined;
-    if (!disconnected) {
-      return room; // Host is connected — keep them.
-    }
-    if (host.disconnectedAt === undefined || now - host.disconnectedAt < idleMs) {
-      return room; // No measurable idle yet, or still within the grace window.
-    }
-  }
-  // Host is absent from the roster, or disconnected past the idle threshold → try to hand off.
-  return reassignHost(room) ?? room;
-}
-
-export function isNpcCharacter(room: Room, characterId: string): boolean {
-  return room.characterControl[characterId]?.kind === 'npc';
+/** Gives a returning player the character back that an NPC has been playing meanwhile. */
+export function reclaimSeat(room: Room, playerId: string): Room {
+  const seat = Object.entries(room.characterControl).find(([, control]) => control.kind === 'npc' && control.takenOverFromPlayerId === playerId);
+  return seat ? { ...room, characterControl: { ...room.characterControl, [seat[0]]: { kind: 'human', playerId } } } : room;
 }
 
 export function npcCharacterIds(room: Room): string[] {
-  return Object.entries(room.characterControl)
-    .filter(([, control]) => control.kind === 'npc')
-    .map(([characterId]) => characterId);
+  return Object.entries(room.characterControl).filter(([, control]) => control.kind === 'npc').map(([characterId]) => characterId);
 }

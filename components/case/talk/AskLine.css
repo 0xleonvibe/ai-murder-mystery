@@ -1,0 +1,24 @@
+@layer components {
+  /* as high as a row of <Stubs>, so that the perforation stays where it is */
+  .talk-ask {
+    position: relative;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: center;
+    height: 60px;
+    margin: 5px 14px 5px 6px;
+  }
+  [data-size='regular'] .talk-ask { height: 66px; }
+  [data-layout='short'] .talk-ask { align-items: end; height: 52px; }
+  .talk-ask-edge {
+    position: absolute;
+    inset: -4px -7px auto 1px;
+  }
+  .talk-ask > button {
+    display: grid;
+    place-items: center;
+    height: 48px;
+    transition: transform .14s var(--slide);
+  }
+  .talk-ask > button:active { transform: scale(.84); }
+}

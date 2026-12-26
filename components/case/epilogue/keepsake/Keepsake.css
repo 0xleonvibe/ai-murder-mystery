@@ -1,0 +1,55 @@
+@layer components {
+  .keepsake {
+    --margins: 18px 20px 12px;
+    top: auto;
+    width: var(--leaf);
+    height: fit-content;
+    max-height: none;
+  }
+  [data-layout='tall'] .keepsake { width: auto; }
+  .keepsake-hint { font-size: var(--t-say); font-weight: 600; line-height: 1.6; }
+
+  .keepsake-table {
+    position: absolute;
+    inset: calc(var(--plate-h) + var(--safe-t, 0px) + 18px) var(--edge) calc(188px + var(--safe-b, 0px));
+    display: grid;
+    place-items: center;
+    container-type: size;
+    pointer-events: none;
+  }
+  [data-layout='tall'][data-size='regular'] .keepsake-table { bottom: calc(214px + var(--safe-b, 0px)); }
+  :is([data-layout='wide'], [data-layout='short']) .keepsake-table {
+    inset: calc(20px + var(--safe-t, 0px)) calc(var(--leaf) + var(--edge) + 20px) calc(20px + var(--safe-b, 0px)) calc(20px + var(--safe-l, 0px));
+  }
+  [data-layout='short'] .keepsake-table { inset-block: calc(10px + var(--safe-t, 0px)) calc(10px + var(--safe-b, 0px)); }
+
+  /* Behind the slip on the right, where there is room for it. */
+  .keepsake-lamp { display: none; }
+  :is([data-layout='wide'], [data-layout='short']) .keepsake-lamp {
+    position: absolute;
+    right: calc(var(--edge) + var(--leaf) / 2);
+    bottom: 186px;
+    display: block;
+    max-height: 330px;
+    translate: 50% 0;
+  }
+  [data-layout='short'] .keepsake-lamp { bottom: 148px; max-height: 170px; }
+
+  /* Laid down on the table. It can be held to save it, which nothing else on the stage allows. */
+  .keepsake-card {
+    width: min(100cqw - 8px, (100cqh - 8px) * .75);
+    height: auto;
+    aspect-ratio: 3 / 4;
+    rotate: -1.6deg;
+    box-shadow: 0 2px 3px rgb(0 0 0 / .6), 0 20px 50px 6px rgb(0 0 0 / .66);
+    pointer-events: auto;
+    user-select: auto;
+    -webkit-user-select: auto;
+    -webkit-touch-callout: default;
+    animation: keepsake-card .5s;
+  }
+  @keyframes keepsake-card {
+    from { transform: translateY(-9%) scale(1.16) rotate(4deg); opacity: 0; animation-timing-function: var(--drop); }
+    50% { transform: scale(.99); opacity: 1; animation-timing-function: var(--settle); }
+  }
+}

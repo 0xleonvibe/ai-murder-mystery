@@ -1,0 +1,135 @@
+@layer components {
+  /* Nobody goes anywhere yet: the page takes the place of the navigation. */
+  [data-layout='tall'] .classic-lobby-sheet {
+    --floor: calc(10px + var(--safe-b, 0px));
+  }
+  [data-heads].classic-lobby-cast {
+    --rail-b: calc(9px + var(--safe-b, 0px));
+  }
+  /* The room is sharp here. Its floor must not shine through people who fade into the dark. */
+  .classic-lobby-cast::before {
+    --row: calc(var(--rows) - 1);
+    content: '';
+    inset: 0 -100vw;
+    background: linear-gradient(transparent calc(var(--head) + .4 * var(--h)), #060504 calc(var(--head) + .86 * var(--h)));
+  }
+
+  .classic-lobby-person b {
+    margin-right: .6em;
+    font-weight: 900;
+  }
+  .classic-lobby-wait {
+    padding: 14px 8px;
+    font-size: var(--t-label);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .classic-lobby-person + .classic-sign-in {
+    margin-top: 16px;
+  }
+  /* One ruled line for every seat. */
+  .classic-sign-in-line {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    min-height: 48px;
+    padding-top: 9px;
+    border-bottom: 1px solid var(--line);
+  }
+  .classic-sign-in-name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--t-say);
+    font-weight: 700;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    animation: classic-sign .7s var(--slide);
+  }
+  .classic-sign-in-note {
+    flex: none;
+    margin-left: auto;
+    color: var(--ink-soft);
+    font-size: var(--t-small);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .classic-sign-in-hint {
+    margin-top: 8px;
+    color: var(--ink-soft);
+    font-size: var(--t-small);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .classic-sign-in-key {
+    margin-block: -9px -2px;
+    margin-left: 10px;
+  }
+  @keyframes classic-sign { from { transform: translateX(-14px); opacity: 0; } }
+
+  .classic-invite-key {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    height: 100%;
+    min-height: 44px;
+    font-weight: 700;
+  }
+  .classic-invite-key b {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: .14em;
+  }
+  .classic-invite-key:active > * {
+    opacity: .7;
+  }
+  .classic-invite {
+    display: grid;
+    align-items: center;
+    gap: 14px 26px;
+    padding-top: 6px;
+  }
+  [data-layout='tall'][data-size='regular'] .classic-invite,
+  [data-layout='short'] .classic-invite {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  [data-layout='short'] .classic-invite {
+    container-type: size; /* its height decides how large the picture to scan can be */
+    align-items: start;
+    height: calc(100% + 20px);
+    margin-block: -6px -14px; /* the layer keeps more distance from its edges than a low window has to spare */
+    padding-top: 0;
+  }
+  .classic-invite-code {
+    --side: 240px;
+    width: var(--side);
+    margin-inline: auto;
+    padding: 14px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(40 20 8 / .6), 0 5px 9px rgb(40 20 8 / .34);
+    rotate: -1deg;
+  }
+  [data-layout='wide'] .classic-invite-code {
+    --side: 320px;
+    margin-block: 14px 10px;
+  }
+  [data-layout='short'] .classic-invite-code {
+    --side: clamp(150px, 100cqh, 220px);
+    padding: 11px;
+  }
+  .classic-invite-code svg {
+    display: block;
+    width: 100%;
+    fill: #17100a;
+  }
+  .classic-invite-letters {
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1.3;
+    letter-spacing: .16em;
+  }
+  [data-layout='short'] .classic-invite-letters {
+    font-size: 36px;
+  }
+}

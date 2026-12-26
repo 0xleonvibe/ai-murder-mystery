@@ -1,0 +1,10 @@
+.pin {
+  position: absolute;
+  z-index: 2;
+  width: 17px;
+  height: 17px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 28%, #fff3cd 0 7%, #e4bf78 26%, #a87d3d 58%, #4a3214 100%);
+  box-shadow: 0 1px 1px rgb(0 0 0 / .8), 3px 5px 5px rgb(20 10 4 / .5);
+}

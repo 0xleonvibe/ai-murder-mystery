@@ -1,0 +1,22 @@
+@layer components {
+  .search-note {
+    position: absolute;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    width: max-content;
+    outline: none !important;
+    cursor: pointer;
+    animation: search-note .3s var(--settle);
+  }
+  @keyframes search-note { from { transform: translateY(14px) rotate(-3deg) scale(.94); opacity: 0; } }
+
+  .search-note-paper {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 0;
+    padding: 11px 20px 15px;
+    rotate: -.8deg;
+  }
+}

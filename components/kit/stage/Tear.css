@@ -1,0 +1,582 @@
+@layer kit {
+  .tear {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    overflow: clip;
+    container-type: size;
+    transition: opacity .22s linear;
+  }
+  .tear[data-leaving] { opacity: 0; }
+
+  /*
+   * Everything is measured from the middle of the tear (--x, --y). It runs across the page, and the pieces part by
+   * --gap to either side of it. On a phone held sideways the page lies on its side: the same pieces, a quarter turn
+   * round, with only the type turned back. The drawing of the tear is 1400 units long.
+   */
+  .tear-set {
+    --more: 0px; /* what the statement needs beyond the room there is for it, see Tear.tsx */
+    --u: calc(max(1400px, 102cqw, 94cqh) / 1400);
+    --x: 50cqw;
+    --y: calc(48.4cqh + var(--more) / 2);
+    --turn: 0deg;
+    --gap: calc(17.3cqh - var(--more) / 2);
+    --reach: 50cqw; /* from the middle to either end of the tear */
+    --above: var(--y); /* from the tear to the edges of the screen */
+    --below: calc(100cqh - var(--y));
+    --bound: 48px; /* the margin that is sewn in */
+    --oath: min(10.7cqw, 11cqh);
+    --over: .7; /* how much of the oath is above the tear, in its own size */
+    --figure: min(318cqw, 143cqh);
+    --raise: .054; /* how far the face is above the middle, in figures */
+    --away: 0 calc(var(--gap) * -1); /* where the card lands, seen from where it ends up */
+    --tag: min(34cqw, 17.5cqh); /* the card, see Proof.css */
+    --tall: min(var(--tag) * 1.22, 18.7cqh);
+    --strip: 44cqw;
+    --words: 4;
+    position: absolute;
+    inset: 0;
+    animation: tear-enter .3s var(--slide) backwards;
+  }
+  @container (max-height: 720px) { .tear-set { --words: 3; } }
+  @container (max-height: 340px) { .tear-set { --words: 2; } }
+  [data-size='regular'] .tear-set { --bound: 72px; }
+  /* Upright there is no width for the oath, but height for two lines of it, with the tear between them. */
+  @container (max-aspect-ratio: 4 / 5) {
+    .tear-set {
+      --y: calc(37.8cqh + 97px + var(--more) / 2); /* the lower the screen, the sooner the tear gives way to the words */
+      --gap: calc(min(38.5cqw, 23.6cqh - 58px) - var(--more) / 2);
+      --oath: min(21.1cqw, 12.4cqh - 28px);
+      --over: 1.4;
+      --slack: max(0px, (var(--reach) - var(--bound)) * .15 + 10px - var(--oath) * .26); /* the tear is lower at the left, where the second line begins */
+    }
+    [data-size='regular'] .tear-set {
+      --y: calc(46.8cqh + var(--more) / 2);
+      --gap: calc(16.2cqh - var(--more) / 2);
+      --oath: min(18cqw, 12.5cqh);
+      --strip: 36cqw;
+    }
+  }
+  [data-layout='wide'] .tear-set {
+    --y: calc(49.3cqh + var(--more) / 2);
+    --gap: calc(22.4cqh - var(--more) / 2);
+    --bound: 104px;
+    --oath: min(11.1cqw, 21cqh);
+    --figure: 207cqh;
+    --raise: .03;
+    --tag: 27.5cqh;
+    --tall: 29.7cqh;
+    --strip: 25cqw;
+  }
+  [data-layout='short'] .tear-set {
+    --rim: calc(22px + max(var(--safe-l, 0px), var(--safe-r, 0px)));
+    --y: 50cqh;
+    --turn: -90deg;
+    --gap: min(16cqw, 34cqh);
+    --reach: 50cqh;
+    --above: 50cqw;
+    --below: 50cqw;
+    --bound: calc(40px + var(--safe-b, 0px));
+    /* The type stays upright, so it is the oath that gives way: it gets lower and smaller. */
+    --oath: calc(min((50cqw - var(--gap) - var(--rim)) / 4, 19cqh) - var(--more) * .5);
+    --line: calc(46cqh + var(--more) * .69); /* its middle, from the top of the screen */
+    --figure: 365cqh;
+    --raise: .02;
+    --away: var(--gap) -14cqh;
+    --tag: min(14cqw, 34cqh);
+    --tall: min(var(--tag) * 1.22, 35cqh);
+    --strip: 25cqw;
+  }
+  @keyframes tear-enter { from { transform: translateY(104%) rotate(2deg); } }
+
+  /* The page is in place at once, and waits there for the pictures. Then the clock starts. */
+  .tear:not([data-playing]) .tear-set * { animation-play-state: paused; }
+  /* Not even that where nothing is to move. A tap still counts. */
+  [data-motion='reduced'] .tear:not([data-playing]) { opacity: 0; }
+  /* Gone, or there, from the middle of the animation on. Its end would not do: that waits for the main thread. */
+  @keyframes tear-vanish { 0%, 49.99% { opacity: .999; } 50%, 100% { opacity: 0; } }
+  @keyframes tear-appear { 0%, 49.99% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+  /* ── behind the page ── */
+  .tear-room {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    overflow: clip;
+    background: #0a0809;
+  }
+  .tear-room > .art { inset: -6% -18%; }
+  .tear-dust {
+    position: absolute;
+    top: calc(var(--y) - 430px);
+    left: calc(var(--x) - 645px);
+    width: 1290px;
+    height: 860px;
+    background: url(/ui/dust.webp) 0 0 / 100% 100%;
+  }
+  .tear-figure {
+    position: absolute;
+    top: calc(var(--y) - (var(--face-y) + var(--raise)) * var(--figure));
+    left: calc(var(--x) - var(--head-x, .5) * var(--ratio) * var(--figure));
+    width: calc(var(--ratio) * var(--figure));
+    max-width: none;
+    height: var(--figure);
+    transform-origin: calc(var(--head-x, .5) * 100%) calc(var(--face-y) * 100%);
+    animation: tear-recoil .62s .22s var(--rip) backwards;
+  }
+  @keyframes tear-recoil { from { transform: scale(1.1) translateY(.5%); } }
+  .tear-room::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(70% 36% at 46% 46%, transparent 52%, rgb(6 4 6 / .55));
+  }
+  [data-layout='wide'] .tear-room::after {
+    background:
+      linear-gradient(90deg, transparent 66%, rgb(7 5 6 / .72) 96%),
+      radial-gradient(64% 62% at 44% 48%, transparent 50%, rgb(6 4 6 / .55));
+  }
+  [data-layout='short'] .tear-room::after { background: linear-gradient(transparent 62%, rgb(6 4 6 / .6)); }
+
+  /* ── the page and its pieces ── */
+  .tear-page {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: 0;
+    height: 0;
+    rotate: var(--turn);
+  }
+  .tear-piece {
+    position: absolute;
+    left: calc(var(--u) * -700);
+    width: calc(var(--u) * 1400);
+    height: calc(var(--u) * 1000);
+    transition: translate .24s ease-in;
+  }
+  .tear:not([data-over]) .tear-piece { will-change: transform; }
+  .tear-piece[data-part='up'] {
+    top: calc(var(--u) * -800);
+    transform: translateY(calc(var(--gap) * -1)) rotate(-1.5deg);
+    animation: tear-up .46s .22s var(--rip) backwards;
+  }
+  .tear-piece[data-part='down'] {
+    top: calc(var(--u) * -200);
+    transform: translateY(var(--gap)) rotate(1deg);
+    animation: tear-down .46s .22s var(--rip) backwards;
+  }
+  @keyframes tear-up { from { transform: none; } }
+  @keyframes tear-down { from { transform: none; } }
+  .tear[data-leaving] [data-part='up'] { translate: 0 calc(var(--gap) * -1); }
+  .tear[data-leaving] [data-part='down'] { translate: 0 var(--gap); }
+
+  /* It hides the torn ones, which are drawn in time underneath. Not quite opaque, or a browser would put that off. */
+  .tear-piece[data-part='whole'] {
+    top: calc(var(--u) * -800);
+    height: calc(var(--u) * 1600);
+    opacity: 0;
+    animation: tear-vanish .44s;
+  }
+
+  .tear-skin {
+    /* folded twice, darker towards the edges of the screen */
+    --folds:
+      linear-gradient(90deg, transparent calc(50% - var(--reach) * .38), rgb(92 58 28 / .15) calc(50% - var(--reach) * .33), rgb(255 250 232 / .26) calc(50% - var(--reach) * .326), transparent calc(50% - var(--reach) * .14)),
+      linear-gradient(90deg, transparent calc(50% + var(--reach) * .18), rgb(92 58 28 / .16) calc(50% + var(--reach) * .33), rgb(255 250 232 / .22) calc(50% + var(--reach) * .334), transparent calc(50% + var(--reach) * .5));
+    --top: calc(var(--u) * 800 - var(--above) + var(--gap));
+    --bottom: calc(var(--u) * 800 - var(--below) + var(--gap));
+    --dark-top: linear-gradient(rgb(70 40 18 / .3) var(--top), rgb(70 40 18 / .15) calc(var(--top) + 120px), transparent calc(var(--top) + 260px));
+    --dark-bottom: linear-gradient(0deg, rgb(70 40 18 / .34) var(--bottom), rgb(70 40 18 / .13) calc(var(--bottom) + 110px), transparent calc(var(--bottom) + 230px));
+    --solid: linear-gradient(#000, #000);
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    overflow: clip;
+    color: var(--ink);
+    text-shadow: 0 1px 0 rgb(255 250 234 / .6);
+  }
+  [data-part='whole'] > .tear-skin { background: var(--folds), var(--dark-top), var(--dark-bottom), var(--transcript), var(--img-paper) 0 0 / 512px; }
+  [data-part='up'] > .tear-skin {
+    background: var(--folds), var(--dark-top), var(--transcript), var(--img-paper) 0 0 / 512px;
+    mask: var(--solid) 0 0 / 100% 60.1% no-repeat, url(/ui/tear-top-mask.webp) 0 100% / 100% 40% no-repeat;
+  }
+  [data-part='down'] > .tear-skin {
+    background: var(--folds), var(--dark-bottom), var(--img-paper) 0 calc(var(--u) * -600) / 512px;
+    mask: url(/ui/tear-bot-mask.webp) 0 0 / 100% 40% no-repeat, var(--solid) 0 100% / 100% 60.1% no-repeat;
+  }
+  /* The printed lines go on where those of the upper part end, so they have to start where those do. */
+  [data-part='down'] > .tear-skin::before {
+    content: '';
+    position: absolute;
+    inset: calc(var(--u) * -600) 0 0;
+    z-index: -1;
+    background: var(--transcript);
+  }
+
+  /* What the curling edge casts on the room, and the white core at the lip. */
+  .tear-cast,
+  .tear-core {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    background: 0 0 / 100% 100% no-repeat;
+  }
+  .tear-cast { height: 54%; }
+  .tear-core { height: 40%; }
+  [data-part='up'] > .tear-cast { top: 60%; background-image: url(/ui/tear-top-cast.webp); }
+  [data-part='down'] > .tear-cast { top: -14%; background-image: url(/ui/tear-bot-cast.webp); }
+  [data-part='up'] > .tear-core {
+    bottom: 0;
+    background-image: url(/ui/tear-top-core.webp);
+    mask: linear-gradient(transparent, #000 16%);
+  }
+  [data-part='down'] > .tear-core {
+    top: 0;
+    background-image: url(/ui/tear-bot-core.webp);
+    mask: linear-gradient(0deg, transparent, #000 16%);
+  }
+
+  /* ── what is printed on it ── */
+  .tear-margin {
+    position: absolute;
+    top: 0;
+    left: calc(50% - var(--reach) + var(--bound));
+    width: 1.5px;
+    height: 100%;
+    background: repeating-linear-gradient(var(--print) 0 9px, transparent 9px 18px);
+    opacity: .7;
+  }
+  .tear-print {
+    position: absolute;
+    top: calc(var(--u) * 800);
+    left: 50%;
+    width: 0;
+    height: 0;
+    rotate: calc(var(--turn) * -1);
+  }
+  [data-part='down'] .tear-print { top: calc(var(--u) * 200); }
+  .tear-print > * { position: absolute; }
+
+  .tear-oath {
+    top: -.64em;
+    left: calc(var(--bound) + 4px - var(--reach));
+    font-size: var(--oath);
+    line-height: 1.24;
+    white-space: nowrap;
+  }
+  .tear-rule {
+    top: calc(var(--oath) * -.7);
+    left: calc(var(--bound) + 6px - var(--reach));
+    width: calc(var(--reach) * 2 - var(--bound) - 22px);
+    height: calc(var(--oath) * 1.34);
+    border: solid var(--print);
+    border-width: 1.5px 0;
+    opacity: .42;
+  }
+  @container (max-aspect-ratio: 4 / 5) {
+    .tear-oath { top: -1.4em; }
+    .tear-oath > span { display: block; margin-bottom: calc(.25em + var(--slack)); }
+    .tear-rule { top: calc(var(--oath) * -.23); height: calc(var(--oath) * 1.5 + var(--slack)); }
+    /* a serif left behind above the tear would look like dirt */
+    [data-part='up'] .tear-oath > span + span { visibility: hidden; }
+  }
+  [data-layout='short'] .tear-oath { top: calc(var(--line) - 50cqh - .62em); left: -4em; }
+  [data-layout='short'] .tear-rule { display: none; }
+
+  /* Halfway between the plate and the oath once the page has parted. Tear.tsx finds the size at which it fits. */
+  .tear-lie {
+    --head: calc(58px + var(--safe-t, 0px) + var(--reach) * .026); /* below the plate, and the piece hangs askew */
+    top: calc(var(--gap) - var(--above) + var(--head));
+    left: calc(var(--bound) + 8px - var(--reach));
+    display: grid;
+    grid-template-rows: max-content;
+    align-content: center;
+    width: calc(var(--reach) * 2 - var(--bound) - 20px);
+    height: calc(var(--above) - var(--gap) - var(--oath) * var(--over) - var(--head));
+    font-size: var(--say, calc(19px * var(--fs, 1)));
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  [data-size='regular'] .tear-lie { font-size: var(--say, calc(27px * var(--fs, 1))); }
+  [data-layout='wide'] .tear-lie {
+    --head: calc(22px + var(--safe-t, 0px));
+    width: min(760px, 60cqw);
+  }
+  [data-layout='short'] .tear-lie {
+    --head: calc(10px + var(--safe-t, 0px));
+    top: calc(-50cqh + var(--head));
+    left: calc(var(--gap) + var(--rim) - 50cqw);
+    width: calc(50cqw - var(--gap) - var(--rim) - 10cqh);
+    height: calc(var(--line) - var(--oath) * .62 - var(--head));
+    line-height: 1.45;
+  }
+  .tear-lie > p {
+    display: -webkit-box;
+    overflow: hidden;
+    padding-left: 1.45em;
+    text-indent: -1.45em;
+    text-wrap: balance; /* `pretty` spends more rows on it in Safari, and there are none to spare */
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--rows, none);
+  }
+  .tear-lie b {
+    display: inline-block;
+    width: 1.45em;
+    font-weight: 900;
+    text-indent: 0;
+    color: var(--print-type);
+  }
+  .tear-lie .struck { -webkit-box-decoration-break: slice; box-decoration-break: slice; } /* cloned, Safari would not balance its rows */
+
+  .tear-count {
+    top: calc(var(--gap) - var(--above) + 72px + var(--safe-t, 0px));
+    left: calc(13px - var(--reach));
+    font-size: var(--t-small);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: .1em;
+    color: var(--print-type);
+    writing-mode: vertical-rl;
+  }
+  [data-layout='wide'] .tear-count {
+    top: calc(var(--gap) - var(--above) + 48px + var(--safe-t, 0px));
+    left: calc(38px - var(--reach));
+    font-size: 18px;
+  }
+  [data-layout='short'] .tear-count { display: none; }
+
+  /*
+   * ── 装订线 ──
+   * Three threads hold the page together where it is going to tear. When it lets go they are pulled tight; at .37s two
+   * of them snap, the third one holds.
+   */
+  .tear-thread {
+    --thin: 1;
+    --d: calc(var(--reach) - var(--at)); /* from the middle of the tear */
+    --lip: calc(var(--d) * .15 + 14px); /* the tear is that much lower here */
+    --hold: 50px; /* from the lip to the hole */
+    position: absolute;
+  }
+  .tear-thread[data-n='1'] { --at: calc(var(--bound) - 14px); }
+  .tear-thread[data-n='2'] { --at: calc(var(--bound) * .5); }
+  .tear-thread[data-n='3'] { --at: calc(var(--bound) * .22); }
+  /* A narrow margin holds two of them, and thinner ones. */
+  [data-size='compact'] .tear-thread { --thin: .6; --hold: 40px; }
+  [data-size='compact'] .tear-thread[data-n='1'] { --at: calc(var(--bound) - 12px); }
+  [data-size='compact'] .tear-thread[data-n='2'] { --at: calc(var(--bound) - 37px); }
+  [data-size='compact'] .tear-thread[data-n='3'] { display: none; }
+
+  /* The holes are 8 px from either end of it. */
+  .tear-piece > .stitch {
+    --long: calc(var(--hold) * 2 / var(--thin) + 16px);
+    top: calc(var(--u) * 800 + var(--lip) - var(--long) / 2);
+    left: calc(var(--u) * 700 - var(--d) - 20px);
+    height: var(--long);
+    max-height: none;
+    scale: var(--thin);
+  }
+  /* Only its middle is stretched, or the holes would not stay round. They are 13 px from the ends of the picture. */
+  .tear-cord {
+    top: calc(var(--lip) - var(--gap) - var(--hold) - 13px * var(--thin) + var(--d) * .026);
+    left: calc(var(--d) * -1 - 30px * var(--thin));
+    width: calc(60px * var(--thin));
+    height: calc((var(--gap) + var(--hold) + 13px * var(--thin)) * 2 - var(--d) * .044);
+    border: 0 solid transparent;
+    border-image: 84 0 fill / calc(28px * var(--thin)) 0 stretch;
+    animation: tear-pull .46s .22s var(--rip) backwards, tear-twang .07s .37s linear 7 alternate;
+  }
+  .tear-cord:not([data-n='1']) {
+    opacity: 0;
+    animation: tear-pull .46s .22s var(--rip) backwards, tear-vanish .74s;
+  }
+  @keyframes tear-pull { from { scale: 1 .2; } }
+  @keyframes tear-twang { from { translate: -2.2px; } to { translate: 2.2px; } }
+
+  .tear-end {
+    left: calc(var(--u) * 700 - var(--d) - var(--hole-x));
+    background: 0 0 / 100% 100%;
+    transform-origin: var(--hole-x) var(--hole-y);
+    scale: var(--thin);
+    animation: tear-appear .74s, tear-whip .5s .37s var(--settle) backwards;
+  }
+  @keyframes tear-whip { from { transform: scaleY(1.7) rotate(14deg); } }
+  [data-part='up'] > .tear-end { top: calc(var(--u) * 800 + var(--lip) - var(--hold) - var(--hole-y)); }
+  [data-part='down'] > .tear-end { top: calc(var(--u) * 200 + var(--lip) + var(--hold) - var(--hole-y)); }
+  [data-part='up'] > .tear-end[data-n='2'] { --hole-x: 34px; --hole-y: 11px; width: 90px; height: 140px; }
+  [data-part='up'] > .tear-end[data-n='3'] { --hole-x: 30px; --hole-y: 13px; width: 110px; height: 160px; }
+  [data-part='down'] > .tear-end[data-n='2'] { --hole-x: 60px; --hole-y: 78px; width: 100px; height: 94px; }
+  [data-part='down'] > .tear-end[data-n='3'] { --hole-x: 30px; --hole-y: 85px; width: 110px; height: 100px; }
+  .tear-end[data-n='3'] { scale: -1 1; } /* drawn the other way round: all of them hang to the outside */
+
+  .tear-scrap {
+    position: absolute;
+    width: var(--w);
+    aspect-ratio: 1;
+    background: 0 0 / 100% 100%;
+    animation: tear-fly .7s .22s var(--rip) backwards;
+  }
+  @keyframes tear-fly {
+    from { transform: translate(var(--dx), var(--dy)) rotate(-160deg) scale(.4); opacity: 0; }
+    20% { opacity: 1; }
+  }
+  .tear-scrap:nth-of-type(1) { --w: 44px; --dx: -150px; --dy: 60px; top: 33.5%; left: 85%; rotate: 24deg; }
+  .tear-scrap:nth-of-type(2) { --w: 28px; --dx: -90px; --dy: -60px; top: 57.5%; left: 89%; rotate: -40deg; }
+  .tear-scrap:nth-of-type(3) { --w: 24px; --dx: 90px; --dy: 10px; top: 49%; left: 17%; rotate: 70deg; }
+  .tear-scrap:nth-of-type(4) { --w: 18px; --dx: -110px; --dy: -40px; top: 47%; left: 93%; rotate: 10deg; }
+  .tear-scrap:nth-of-type(5) { --w: 16px; --dx: 70px; --dy: -70px; top: 58%; left: 25%; rotate: -20deg; }
+  .tear-scrap:nth-of-type(6) { --w: 18px; --dx: -60px; --dy: 80px; top: 36.5%; left: 13%; rotate: 130deg; }
+  [data-layout='wide'] .tear-scrap:nth-of-type(1) { --w: 68px; top: 38%; left: 79%; }
+  [data-layout='wide'] .tear-scrap:nth-of-type(2) { --w: 42px; top: 60%; left: 70.5%; }
+  [data-layout='wide'] .tear-scrap:nth-of-type(3) { --w: 36px; top: 47%; left: 29%; }
+  [data-layout='wide'] .tear-scrap:nth-of-type(4) { --w: 28px; top: 52%; left: 88%; }
+  [data-layout='wide'] .tear-scrap:nth-of-type(5) { --w: 22px; top: 60%; left: 35.5%; }
+  [data-layout='wide'] .tear-scrap:nth-of-type(6) { --w: 26px; top: 30.5%; left: 74.5%; }
+  /* The face fills the gap from side to side: they are at its edges and below the chin. */
+  [data-layout='short'] .tear-scrap:nth-of-type(1) { --w: 40px; --dy: -90px; top: 74%; left: 64%; }
+  [data-layout='short'] .tear-scrap:nth-of-type(2) { --w: 22px; top: 7%; left: 65%; }
+  [data-layout='short'] .tear-scrap:nth-of-type(3) { --w: 24px; top: 6%; left: 30.5%; }
+  [data-layout='short'] .tear-scrap:nth-of-type(4) { --w: 16px; top: 90%; left: 60%; }
+  [data-layout='short'] .tear-scrap:nth-of-type(5) { --w: 15px; top: 72%; left: 35%; }
+  [data-layout='short'] .tear-scrap:nth-of-type(6) { --w: 14px; top: 20%; left: 34%; }
+
+  /* ── the card that did it ── */
+  /* It lands on the oath itself, then goes down with the lower piece. */
+  .tear-card {
+    position: absolute;
+    bottom: calc(clamp(10px, 2cqh, 20px) + var(--safe-b, 0px));
+    left: 46px;
+    rotate: -6deg;
+    font-size: 16px;
+    animation: tear-ride .46s .22s var(--rip) backwards;
+  }
+  .tear-card:has([data-kind='statement'], [data-kind='fact']) { left: 20px; }
+  [data-size='regular'] .tear-card {
+    left: calc(var(--bound) + 44px);
+    font-size: clamp(16px, 2cqh, 21px);
+    rotate: -7deg;
+  }
+  [data-layout='wide'] .tear-card { font-size: clamp(16px, 2.6cqh, 21px); }
+  [data-layout='short'] .tear-card {
+    bottom: calc(10px + var(--safe-b, 0px));
+    left: calc(var(--rim) + 4px);
+    rotate: -5deg;
+  }
+  @keyframes tear-ride { from { translate: var(--away); } }
+  .tear-card > div { animation: tear-slap .15s var(--drop) backwards; }
+  @keyframes tear-slap {
+    from { transform: translate(-30px, -46px) scale(1.55) rotate(11deg); opacity: 0; }
+    30% { opacity: 1; }
+  }
+
+  /* --broad is less than 1 where the seal of the theme is square: it would reach up into the oath. */
+  .tear-stamp {
+    --broad: 1;
+    --stamp: calc(min(42cqw, 18.4cqh) * var(--broad));
+    position: absolute;
+    right: 10px;
+    bottom: calc(46px + var(--safe-b, 0px));
+  }
+  [data-theme='tang'] .tear-stamp { --broad: .85; }
+  [data-theme='tutorial'] .tear-stamp { --broad: .95; }
+  [data-size='regular'] .tear-stamp {
+    --stamp: calc(min(25cqw, 17.4cqh) * var(--broad));
+    right: 44px;
+    bottom: 58px;
+  }
+  [data-layout='wide'] .tear-stamp {
+    --stamp: calc(min(19.6cqw, 29cqh) * var(--broad));
+    right: 40px;
+    bottom: 10px;
+  }
+  [data-layout='short'] .tear-stamp {
+    --stamp: calc(32cqh * var(--broad));
+    right: calc(var(--rim) + 5cqw);
+    bottom: calc(52px - var(--more) * .4 + var(--safe-b, 0px));
+  }
+
+  /* ── without the pictures ── */
+  [data-plain] .tear-piece[data-part='whole'] { opacity: 1; animation: none; }
+  [data-plain] :is(.tear-card, .tear-card > div) { animation: none; }
+  .tear-seal {
+    margin-bottom: calc(var(--stamp) * .08); /* its corners hang lower than those of the picture */
+    padding: .08em .24em .14em;
+    border: .08em double var(--zhu);
+    font-size: calc(var(--stamp) * .42);
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: .06em;
+    text-indent: .06em;
+    color: var(--zhu);
+    rotate: -9deg;
+    animation: slam .32s;
+  }
+
+  .tear-plate {
+    position: absolute;
+    top: calc(8px + var(--safe-t, 0px));
+    right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 46px;
+    padding: 0 15px 0 13px;
+    font-size: 16px;
+  }
+  :is([data-layout='wide'], [data-layout='short']) .tear-plate {
+    top: 0;
+    right: 30px;
+    height: calc(50px + var(--safe-t, 0px));
+    padding: var(--safe-t, 0px) 22px 0 20px;
+    border-radius: 0 0 2px 2px;
+  }
+  [data-layout='short'] .tear-plate { right: var(--rim); height: calc(44px + var(--safe-t, 0px)); }
+
+  /* One blink of white as the sheet lets go: over before the gap is a hand wide. */
+  .tear-flash {
+    position: absolute;
+    inset: 0;
+    background: #fff6e2;
+    opacity: 0;
+    animation: tear-flash .11s .21s linear;
+  }
+  @keyframes tear-flash { 22% { opacity: .7; } }
+
+  /* Nothing to see. Tear.tsx waits for these to start: the stamp comes down, credibility returns, the player may go on. */
+  .tear-clock { animation: tear-cue-stamp 1ms .8s, tear-cue-credit 1ms 1.06s, tear-cue-over 1ms 1.5s; }
+  @keyframes tear-cue-stamp { to { opacity: 0; } }
+  @keyframes tear-cue-credit { to { opacity: 0; } }
+  @keyframes tear-cue-over { to { opacity: 0; } }
+
+  .tear-next {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+  .tear .tear-next:focus-visible { outline: none; }
+  .tear-next:focus-visible > span { outline: 2px solid var(--zhu); outline-offset: 6px; }
+  .tear-next > span {
+    position: absolute;
+    right: 16px;
+    bottom: calc(10px + var(--safe-b, 0px));
+    font-size: var(--t-small);
+    font-weight: 800;
+    letter-spacing: .08em;
+    color: var(--ink);
+    animation: tear-hint .3s linear;
+  }
+  [data-size='regular'] .tear-next > span { right: 36px; bottom: 26px; font-size: 18px; }
+  [data-layout='wide'] .tear-next > span { right: 50%; }
+  [data-layout='short'] .tear-next > span { right: calc(22px + max(var(--safe-l, 0px), var(--safe-r, 0px))); }
+  @keyframes tear-hint { from { opacity: 0; } }
+  .tear:not([data-over]) .tear-next > span { animation: tear-hint .3s 1.2s linear backwards; }
+  .tear-next > span::after {
+    content: '';
+    display: inline-block;
+    margin-left: 9px;
+    border: 6px solid transparent;
+    border-right-width: 0;
+    border-left: 9px solid var(--zhu);
+    animation: tear-wait 1.8s ease-in-out infinite;
+  }
+  @keyframes tear-wait { 50% { transform: translateX(4px); } }
+}

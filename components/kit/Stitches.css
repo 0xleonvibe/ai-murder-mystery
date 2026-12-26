@@ -1,0 +1,93 @@
+.stitches {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  width: 40px;
+  height: 100%;
+  min-height: 0;
+}
+.stitch {
+  --upper-end: var(--img-stitch-top) 0 0 / 40px 44px;
+  --lower-end: var(--img-stitch-bottom) 0 100% / 40px 36px;
+  position: relative;
+  flex: 1;
+  width: 40px;
+  min-height: 0;
+  max-height: 96px;
+  /* the two holes, 8 px from either end */
+  background:
+    url(/ui/hole.webp) 50% 0 / 16px no-repeat,
+    url(/ui/hole.webp) 50% 100% / 16px no-repeat;
+}
+/* On a lower page the stitches are shorter, and so are the ends that hang out of the holes: they never meet. */
+@container (max-height: 480px) {
+  .stitch {
+    --upper-end: var(--img-stitch-top-short) 0 0 / 40px 26px;
+    --lower-end: var(--img-stitch-bottom-short) 0 100% / 40px 18px;
+  }
+}
+/* The last one never snaps, so it has to stay. */
+@container (max-height: 264px) {
+  .stitch:nth-last-child(2) {
+    display: none;
+  }
+}
+/* a taut length of thread from hole to hole, and what it casts on the page */
+.stitch b {
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: 50%;
+  width: 14px;
+  translate: -50% 0;
+  background: var(--img-cord-y) 50% 0 / 14px repeat-y;
+}
+.stitch b::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4px 2px 0 7px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgb(40 20 8 / .5), rgb(40 20 8 / .22) 45%, transparent);
+}
+/* It comes up out of the dark, and goes down into it. */
+.stitch b::after {
+  content: '';
+  position: absolute;
+  inset: 0 4.2px;
+  background: linear-gradient(rgb(12 6 4) 1px, transparent 7px calc(100% - 7px), rgb(12 6 4) calc(100% - 1px));
+}
+.stitch::before,
+.stitch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.stitch::before {
+  background: var(--upper-end) no-repeat;
+  transform-origin: 50% 8px;
+}
+.stitch::after {
+  background: var(--lower-end) no-repeat;
+  transform-origin: 50% calc(100% - 8px);
+}
+/* The thread is gone at once, its two ends whip back. */
+.stitch[data-snapped] {
+  background: none;
+}
+.stitch[data-snapped] b {
+  opacity: 0;
+}
+.stitch[data-snapped]::before,
+.stitch[data-snapped]::after {
+  opacity: 1;
+  transition: transform .5s var(--settle);
+}
+@starting-style {
+  .stitch[data-snapped]::before { transform: scaleY(1.6) rotate(-14deg); }
+  .stitch[data-snapped]::after { transform: scaleY(1.7) rotate(16deg); }
+}

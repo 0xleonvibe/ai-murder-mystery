@@ -1,0 +1,371 @@
+@layer components {
+  .book-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    outline: none;
+  }
+  .book-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(6 4 3 / .78);
+  }
+  .book-back {
+    position: absolute;
+    z-index: 3;
+  }
+
+  /* The writing line stands near the foot of the page. The keyboard pushes the whole volume up, the actions under the
+     line may disappear behind it. */
+  .book-lift {
+    position: absolute;
+    inset: 0;
+    transform: translateY(min(0px, 60px - var(--kb)));
+    transition: transform .22s var(--slide);
+    pointer-events: none;
+  }
+  .book-lift > * { pointer-events: auto; }
+  /* The start comes to lie where the finger has just taken the volume: the second tap of two must not reach it. */
+  .book-lift[data-opening] { pointer-events: auto; }
+  .book-lift[data-opening] > * { pointer-events: none; }
+
+  /* Put back on the shelf, which can be used at once. */
+  .book-layer:has(> .book-lift[data-closing]) { pointer-events: none; }
+  .book-lift[data-closing] > * { pointer-events: none; }
+  .book-lift[data-closing] ~ .book-back { visibility: hidden; }
+  .book-lift[data-closing] .book-page > * { opacity: 0; transition: opacity .1s linear; }
+  .book-lift[data-closing] .book-lining { animation: book-lining-shut .15s cubic-bezier(.5, 0, .9, .7) .1s forwards; }
+  .book-lift[data-closing] .book-front { animation: book-shut .17s cubic-bezier(.2, .5, .3, 1) backwards; }
+  :is([data-layout='wide'], [data-layout='short']) .book-lift[data-closing] .book-front { animation-delay: .25s; }
+  [data-layout='tall'] .book-lift[data-closing] .book-front { animation: book-shut .32s cubic-bezier(.45, .05, .4, 1) .1s backwards; }
+  @keyframes book-lining-shut { to { transform: rotateY(-90deg); } }
+  @keyframes book-shut { from { transform: rotateY(90deg); } }
+
+  /* ── the open volume ── */
+  .book {
+    --lying: 0 18px 40px rgb(0 0 0 / .7);
+    position: absolute;
+    perspective: 2600px;
+  }
+  .book-half { position: relative; }
+  .book-binding {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    box-shadow: var(--lying);
+  }
+  .book-page {
+    position: absolute;
+    inset: 9px 0 10px;
+    z-index: 1;
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  /* With large letters the form scrolls as well. The start stays where it is. */
+  .book-page:has(> .application) { grid-template-rows: minmax(0, 1fr) auto; }
+  .book-page:has(> .book-text + .application) { grid-template-rows: minmax(36%, 1fr) minmax(0, auto) auto; }
+  .book-text { padding: 20px 20px 14px; }
+  .book-content { display: grid; gap: 12px; }
+  /* The story comes last. It alone may go on below the edge: what it is about has been read on the shelf. */
+  .book-story { order: 1; }
+
+  .book-front {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    transform-origin: 100% 50%;
+    box-shadow: var(--lying);
+  }
+  /* the inside of the cover, with the cloth turned in at its edges */
+  .book-lining {
+    transform-origin: 0 50%;
+    background: var(--img-cover) 0 0 / 256px var(--cover);
+    box-shadow: var(--lying), inset 0 0 0 1px rgb(255 255 255 / .08);
+  }
+
+  /* ── first page ── */
+  .book-subtitle {
+    margin-top: 2px;
+    color: var(--print-type);
+    font-size: var(--t-label);
+    font-weight: 700;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  /* ── 涉案人员 ── */
+  /* A line for everybody: the photograph, the name, and in full who that is. */
+  .suspects > li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    column-gap: 14px;
+    min-height: var(--row);
+    font-size: var(--t-small);
+    line-height: 1.2;
+  }
+  .suspect-photo { --border: 3px; grid-row: 1 / span 2; width: calc((var(--row) - 6px) * 5 / 6); }
+  .suspects > li:nth-child(odd) .suspect-photo { rotate: -1.3deg; }
+  .suspects > li:nth-child(even) .suspect-photo { rotate: 1.1deg; }
+  .suspects b { align-self: end; font-size: clamp(var(--t-label), var(--row) * .3, 24px); font-weight: 900; }
+  .suspect-title { color: var(--ink-soft); font-weight: 600; }
+
+  /* ── the form ── */
+  .application-form {
+    display: grid;
+    gap: 8px;
+    padding: 6px 16px 8px;
+  }
+  .application-problem { grid-column: 1 / -1; color: var(--print-type); font-weight: 700; line-height: 1.5; }
+  .application-actions {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    padding: 0 16px 12px;
+  }
+  .tickets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ticket { display: grid; text-align: start; transition: transform .24s var(--settle); }
+  .ticket-paper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 9px 13px 11px;
+    font-size: var(--t-small);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .ticket-text { display: grid; }
+  .ticket-label {
+    position: relative;
+    align-self: start;
+    font-size: var(--t-sub);
+    font-weight: 900;
+    line-height: 1.3;
+    letter-spacing: .08em;
+  }
+  .ticket-tear { margin: 5px -8px; }
+  .ticket-tear-side { display: none; }
+  .ticket-more { color: var(--ink-soft); }
+  .ticket-who { margin-top: auto; padding-top: 2px; color: var(--print-type); font-weight: 800; }
+  .ticket[aria-checked='true'] { transform: translateY(-3px) rotate(-.9deg); }
+  .ticket[aria-checked='false'] .ticket-paper { --print-on: linear-gradient(rgb(66 48 28 / .16), rgb(66 48 28 / .16)); }
+  .ticket[aria-checked='true'] .ticket-label::after {
+    content: '';
+    position: absolute;
+    inset: -5px -12px -4px -13px;
+    background: url(/ui/pencil-ring.webp) center / 100% 100% no-repeat;
+    animation: ticket-ring .22s var(--slide);
+  }
+  @keyframes ticket-ring { from { opacity: 0; transform: scale(1.3) rotate(-8deg); } }
+  .ticket:not([aria-disabled]):active { transform: translateY(2px) scale(.98); transition-duration: .05s; }
+  .ticket[aria-disabled] { color: var(--blind); }
+  .ticket[aria-disabled] .ticket-paper { color: inherit; }
+  .ticket[aria-disabled] .ticket-who { color: inherit; }
+  /* beside the name of the way to play, and a little beyond the edge */
+  .ticket-stamp { --stamp: 46px; position: absolute; top: 1px; right: -3px; }
+  .one-truth { color: var(--print-type); font-size: var(--t-small); font-weight: 700; line-height: 1.5; text-align: center; }
+
+  /* ── 入局的规矩 ── */
+  .tick {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 6px 0;
+    text-align: start;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .tick b { font-weight: 900; }
+  .tick-box {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-top: 1px;
+    border: 2px solid var(--print);
+  }
+  .tick[role='radio'] .tick-box { border-radius: 50%; }
+  .tick-mark { width: 34px; height: 34px; margin: -8px 0 0 6px; color: var(--zhu); }
+  .tick:active .tick-box { background: rgb(60 36 16 / .22); }
+  .own-scenario {
+    display: block;
+    width: 100%;
+    padding: 6px 10px;
+    border: 1.5px solid var(--line);
+    background: rgb(255 251 238 / .36);
+    color: var(--ink);
+    font-size: var(--t-small);
+    line-height: 1.5;
+    resize: none;
+  }
+
+  /* ── tall: one page, held upright ── */
+  [data-layout='tall'] .book {
+    top: calc(68px + max(var(--safe-t), var(--wc-top)));
+    right: 6px;
+    bottom: calc(8px + var(--safe-b));
+    left: 6px;
+    max-width: 740px;
+    margin-inline: auto;
+  }
+  [data-layout='tall'] .book-page { right: 16px; left: 5px; }
+  [data-layout='tall'] .book-back { top: calc(12px + max(var(--safe-t), var(--wc-top))); left: calc(12px + var(--safe-l)); }
+  [data-layout='tall'][data-size='compact'] .book-plate { display: none; }
+  [data-layout='tall'][data-size='compact'] .book-text { padding-inline: 16px; }
+  [data-layout='tall'][data-size='compact'] .suspects { --row: clamp(41px, (50dvh - 172px) / var(--people), 84px); }
+  [data-layout='tall'][data-size='compact'] .suspects > li { column-gap: 8px; }
+  [data-layout='tall'][data-size='compact'] .one-truth { margin-inline: -8px; }
+  [data-layout='tall'][data-size='compact'] .ticket-more { display: none; }
+  [data-layout='tall'][data-size='compact'] .ticket-who { position: absolute; top: 15px; right: 5px; padding: 0; line-height: 1.3; }
+  [data-layout='tall'][data-size='compact'] .ticket-who:has(+ .ticket-stamp) { display: none; } /* that is where the stamp goes */
+  @media (max-height: 759px) {
+    [data-layout='tall'][data-size='compact'] .book-head > :not(.book-title) { display: none; }
+    [data-layout='tall'][data-size='compact'] .book-text { padding-block: 12px 6px; }
+  }
+
+  [data-layout='tall'][data-size='regular'] .book-page { right: 26px; left: 9px; }
+  [data-layout='tall'][data-size='regular'] .book-text { padding: 30px 36px 18px; }
+  [data-layout='tall'][data-size='regular'] .book-content { gap: 20px 28px; }
+  [data-layout='tall'][data-size='regular'] .book-content:has(.book-plate) { grid-template-columns: minmax(0, 1fr) 46%; }
+  [data-layout='tall'][data-size='regular'] .book-content > :not(.book-head, .book-plate) { grid-column: 1 / -1; }
+  [data-layout='tall'][data-size='regular'] .book-plate { grid-area: 1 / 2; }
+  /* Upright on a tablet there is room for everybody side by side. */
+  [data-layout='tall'][data-size='regular'] .suspects {
+    display: grid;
+    grid-auto-columns: minmax(0, var(--photo));
+    grid-auto-flow: column;
+    justify-content: space-evenly;
+    gap: 10px;
+    margin-top: 6px;
+    --photo: 128px;
+  }
+  [data-layout='tall'][data-size='regular'] .suspects > li { grid-template-columns: minmax(0, 1fr); align-content: start; line-height: 1.35; text-align: center; }
+  [data-layout='tall'][data-size='regular'] .suspect-photo { --border: 5px; --shape: 3 / 4; grid-row: auto; width: 100%; margin-bottom: 7px; }
+  [data-layout='tall'][data-size='regular'] .suspects b { font-size: var(--t-label); }
+  [data-layout='tall'][data-size='regular'] .suspect-title { text-wrap: balance; }
+  [data-layout='tall'][data-size='regular'] .book-story > p { font-size: calc(19px * var(--fs)); line-height: 1.75; }
+  [data-layout='tall'][data-size='regular'] .application-form { gap: 10px; padding: 8px 32px 16px; }
+  [data-layout='tall'][data-size='regular'] .application-actions { padding: 0 32px 26px; }
+  [data-layout='tall'][data-size='regular'] .ticket-paper { padding: 14px 18px 17px; font-size: calc(var(--t-label) - 2px); }
+  @media (max-height: 1159px) {
+    [data-layout='tall'][data-size='regular'] .suspects { --photo: clamp(96px, 30dvh - 200px, 128px); }
+    [data-layout='tall'][data-size='regular'] .ticket-more { display: none; }
+  }
+  @media (max-height: 899px) {
+    [data-layout='tall'][data-size='regular'] :is(.book-plate, .book-head > :not(.book-title)) { display: none; }
+    [data-layout='tall'][data-size='regular'] .suspects { --photo: 76px; }
+  }
+
+  /* ── wide and short: both sides ── */
+  :is([data-layout='wide'], [data-layout='short']) .book { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is([data-layout='wide'], [data-layout='short']) .book-lining { container: lining / size; }
+  /* the page bends down into the spine */
+  :is([data-layout='wide'], [data-layout='short']) .book-half:first-child .book-page {
+    --print-on: linear-gradient(270deg, rgb(48 28 14 / .5), rgb(48 28 14 / .12) 4%, transparent 11%);
+    left: var(--fore);
+    right: var(--spine);
+  }
+  :is([data-layout='wide'], [data-layout='short']) .book-lining .book-page {
+    --print-on: linear-gradient(90deg, rgb(48 28 14 / .42), rgb(48 28 14 / .1) 3%, transparent 9%);
+    right: 12px;
+    left: 4px;
+  }
+
+  [data-layout='wide'] .book {
+    --fore: 13px;
+    --spine: 34px;
+    top: calc(38px + var(--safe-t));
+    right: 90px;
+    bottom: calc(34px + var(--safe-b));
+    left: 90px;
+    max-width: 1160px;
+    margin-inline: auto;
+  }
+  [data-layout='wide'] .book-back { top: calc(20px + var(--safe-t)); left: calc(20px + var(--wc-left)); }
+  [data-layout='wide'] .book-text { padding: 30px 34px 16px; }
+  [data-layout='wide'] .book-content { display: flex; flex-direction: column; min-height: 100%; }
+  [data-layout='wide'] .book-plate { flex: 1 0 120px; aspect-ratio: auto; }
+  [data-layout='wide'] .application-form { gap: 6px; padding: 8px 32px 10px 34px; }
+  [data-layout='wide'] .application-actions { padding: 0 32px 26px 34px; }
+  [data-layout='wide'] .ticket-paper { padding: 14px 14px 17px; font-size: var(--t-label); }
+  /* The second page shows everything at once: the lines are as high as the form below leaves room for. */
+  [data-layout='wide'] .book-page:has(> .book-text + .application) { grid-template-rows: minmax(min-content, 1fr) minmax(0, auto) auto; }
+  [data-layout='wide'] .book-lining .book-text { padding-block: 22px 6px; }
+  [data-layout='wide'] .involved { display: flex; flex-direction: column; height: 100%; }
+  [data-layout='wide'] .suspects { --least: 44px; container-type: size; flex: 1; display: grid; align-content: space-evenly; min-height: calc(var(--people) * var(--least)); margin-top: 4px; }
+  [data-layout='wide'] .suspects > li { --row: clamp(var(--least), 100cqh / var(--people), 88px); }
+  @container lining (max-height: 799px) {
+    [data-layout='wide'] .ticket-more { display: none; }
+  }
+  @container lining (max-height: 719px) {
+    [data-layout='wide'] .involved > :not(.suspects) { display: none; }
+  }
+  @container lining (max-height: 639px) {
+    [data-layout='wide'] .book-lining .book-text { padding-block: 16px 4px; }
+    [data-layout='wide'] .ticket-paper { padding: 9px 13px 11px; font-size: var(--t-small); }
+    [data-layout='wide'] .ticket-who { position: absolute; top: 18px; right: 12px; padding: 0; line-height: 1.3; }
+    [data-layout='wide'] .ticket-who:has(+ .ticket-stamp) { display: none; }
+    [data-layout='wide'] .application-form { padding-block: 5px 6px; }
+    [data-layout='wide'] .application-actions { padding-bottom: 14px; }
+  }
+  /* Name and title side by side. */
+  @container lining (max-height: 579px) {
+    [data-layout='wide'] .book-lining .book-text { padding-inline: 24px; }
+    [data-layout='wide'] .suspects { --least: 31px; }
+    [data-layout='wide'] .suspects > li { grid-template-columns: auto auto minmax(0, 1fr); align-items: center; column-gap: 9px; }
+    [data-layout='wide'] .suspect-photo { grid-row: auto; }
+    [data-layout='wide'] .suspects b { align-self: center; }
+  }
+  @media (max-height: 679px) {
+    [data-layout='wide'] .book-half:first-child .book-text { padding-block: 22px 8px; }
+    [data-layout='wide'] .book-plate { flex-basis: 108px; }
+  }
+
+  [data-layout='short'] .book {
+    --fore: 5px;
+    --spine: 16px;
+    top: 8px;
+    right: calc(10px + var(--safe-r));
+    bottom: 8px;
+    left: calc(68px + var(--safe-l));
+  }
+  [data-layout='short'] .book-back { top: 10px; left: calc(10px + var(--safe-l)); }
+  [data-layout='short'] .book-text { padding: 12px 18px 10px; }
+  [data-layout='short'] .book-content { gap: 6px; }
+  [data-layout='short'] .book-plate { display: none; }
+  [data-layout='short'] .book-title,
+  [data-layout='short'] .book-subtitle { display: inline-block; margin: 0 12px 0 0; }
+  [data-layout='short'] .suspects { --row: 44px; }
+  /* the tickets take the room there is */
+  [data-layout='short'] .application-form { grid-template-rows: minmax(min-content, 1fr); gap: 5px; min-height: 100%; padding: 11px 16px 5px; }
+  [data-layout='short'] .application-actions { padding-bottom: 7px; }
+  @container lining (max-height: 359px) {
+    [data-layout='short'] .ticket-more { display: none; }
+  }
+  @container lining (max-height: 319px) {
+    [data-layout='short'] .application-form { gap: 2px; padding-block: 4px 0; }
+    [data-layout='short'] .ticket-label { line-height: 1.1; }
+    [data-layout='short'] .ticket-who { padding: 0; line-height: 1.3; }
+  }
+  /* Too narrow or too low for two tickets side by side: one above the other, torn off at the left. */
+  @container lining ((max-width: 399px) or (max-height: 359px)) {
+    .tickets { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .ticket-paper { display: grid; grid-template-columns: auto 8px minmax(0, 1fr) auto; align-content: center; column-gap: 8px; }
+    .ticket-tear { display: none; }
+    .ticket-tear-side { display: block; grid-area: 1 / 2 / span 2; margin: -2px 0; }
+    .ticket-text { grid-area: 1 / 3 / span 2; align-self: center; }
+    .stage .ticket-who { position: static; grid-area: 2 / 1; }
+    .ticket-stamp { position: static; grid-area: 1 / 4 / span 2; align-self: center; }
+    [data-layout='short'] .ticket-paper { padding: 4px 10px 5px 12px; }
+    [data-layout='wide'] .ticket-paper { column-gap: 14px; padding-block: 8px 9px; }
+  }
+  /* No room beside the words: the stamp goes where it says for how many. */
+  @container lining (max-width: 349px) {
+    .ticket-stamp { grid-area: 2 / 1; }
+    .ticket-who:has(+ .ticket-stamp) { display: none; }
+  }
+}

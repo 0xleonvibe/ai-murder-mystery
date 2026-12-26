@@ -1,0 +1,52 @@
+/*
+ * What the device needs, on every page. Colours, type and layout are in globals.css. In the base layer, so that
+ * components can still decide otherwise for a single element.
+ */
+
+:root {
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+
+  /* Written by <DeviceRoot>: reading size from the settings, on-screen keyboard, window buttons of iPad apps. */
+  --fs: 1;
+  --kb: 0px;
+  --wc-top: 0px;
+  --wc-left: 0px;
+}
+
+@layer base {
+  /* Fingers scroll and nothing else: no zooming, no pull-to-refresh, no swipe that leaves the page. */
+  html,
+  body {
+    touch-action: pan-x pan-y;
+    overscroll-behavior: none;
+  }
+
+  /* A long press belongs to the game: no selection, no callout. */
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  html:has(.stage),
+  html:has(.stage) body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* iPadOS lifts a picture off the page on a long press. Taps belong on the element around it. */
+  img {
+    pointer-events: none;
+  }
+
+  /* Safari cannot type into a field that must not be selected, and zooms into fields below 16px. */
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
+    font-size: max(16px, 1em);
+  }
+}

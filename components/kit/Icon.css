@@ -1,0 +1,25 @@
+.icon {
+  display: block;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  overflow: visible;
+  fill: currentColor;
+}
+/* the groove: dark under its upper edge, light on the lower one. On paper there is none. */
+.icon-shade,
+.icon-lip {
+  fill: none;
+}
+.brass .icon-shade {
+  fill: rgb(0 0 0 / .85);
+}
+.brass .icon-lip {
+  fill: rgb(255 232 180 / .2);
+}
+.brass-bright .icon-shade {
+  fill: none;
+}
+.brass-bright .icon-lip {
+  fill: rgb(255 240 200 / .6);
+}

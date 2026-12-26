@@ -1,0 +1,17 @@
+@layer components {
+  .assistant {
+    position: absolute;
+    inset: 0;
+  }
+  /* Upright, words and page lie below each other between the plate and the navigation. A long sentence takes more of it. */
+  [data-layout='tall'] .assistant {
+    display: grid;
+    grid-template: minmax(46%, auto) minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 2px;
+    padding: calc(var(--plate-h) + var(--safe-t, 0px) + 22px) var(--edge) calc(var(--rail-b) + 9px);
+  }
+  [data-layout='tall'] .assistant-page {
+    justify-self: center;
+    width: min(100%, 640px);
+  }
+}

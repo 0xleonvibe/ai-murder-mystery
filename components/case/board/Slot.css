@@ -1,0 +1,75 @@
+@layer components {
+  /* No lower than a tag with its name and a strip of its photograph. */
+  .slot {
+    --card-h: 100cqh;
+    position: relative;
+    display: grid;
+    flex: 1 1 0;
+    place-items: start center;
+    min-width: 0;
+    max-width: 210px;
+    min-height: 118px;
+    container-type: size;
+  }
+  /* A card on its way passes over the empty places. */
+  .slot[data-kind] { z-index: 1; }
+  .slot-empty { display: grid; }
+  .slot-empty .card-slot { width: min(100cqw, var(--card-h) * .76); height: var(--card-h); transition: background .15s; }
+  .slot[data-over] .card-slot { background: rgb(223 196 143 / .26); }
+  .slot[data-over] .slot-card { opacity: .5; }
+
+  .slot-card { position: relative; max-width: 100cqw; }
+  .slot-card > .card { max-width: 100cqw; }
+  .slot:nth-child(odd) > .slot-card { rotate: -1.4deg; }
+  .slot:nth-child(even) > .slot-card { rotate: 1.1deg; }
+  .slot-card > .slot-pin { top: 12px; left: 50%; }
+
+  /*
+   * What was said is there as a whole, whatever its length: the strip is as high as its words, and the other cards in the
+   * row are as high as the strip. As many letters go into a line as fit in 16px, but no fewer than seven, and fewer when
+   * there are only a few of them. (tan(atan2(a, b)) is how many times one length goes into another.)
+   */
+  .slot[data-kind='statement'] { place-items: stretch center; container-type: inline-size; }
+  .slot[data-kind='statement'] > .slot-card { display: grid; }
+  .slot[data-kind='statement'] > .slot-card > .card {
+    --sides: 28px;
+    --per-row: min(max(7.02, tan(atan2(100cqw - var(--sides), 16px))), var(--letters) / 5 + 1);
+    --type: clamp(13.5px, (100cqw - var(--sides)) / var(--per-row), max(var(--words), 16 * var(--fs, 1)) * 1px);
+    display: grid;
+    width: clamp(132px, var(--per-row) * var(--type) + var(--sides), 100cqw);
+    height: auto;
+  }
+  .slot[data-kind='statement'] .card .card-paper { padding: 24px 10px 12px 18px; }
+  .slot[data-kind='statement'] .card .card-speaker::before { left: 10px; }
+  .slot[data-kind='statement'] .card .card-title { display: block; line-height: 1.38; }
+  /* Clear of the words, next to the name. */
+  .slot[data-kind='statement'] .card .card-stamp { --stamp: 38px; top: 5px; right: 8px; bottom: auto; }
+  [data-size='compact'] .slot[data-kind='statement'] > .slot-card > .card { --sides: 14px; }
+  [data-size='compact'] .slot[data-kind='statement'] .card .card-paper { padding: 19px 6px 9px 8px; }
+  [data-size='compact'] .slot[data-kind='statement'] .card .card-speaker::before { content: none; }
+  /* No room for it. The line through the words says the same. */
+  [data-size='compact'] .slot[data-kind='statement'] .card .card-stamp { display: none; }
+  [data-size='compact'] .slot[data-kind='statement'] .slot-pin { top: 8px; }
+  /* The cord comes from the middle: away from it. */
+  [data-size='compact'] .slot[data-kind='statement']:last-child .card .card-speaker { text-align: end; }
+  @media (max-height: 350px) {
+    [data-size='compact'] .slot[data-kind='statement'] .card .card-paper { padding-block: 17px 7px; }
+    [data-size='compact'] .slot[data-kind='statement'] .card .card-speaker { line-height: 19px; }
+    [data-size='compact'] .slot[data-kind='statement'] .card .card-title { line-height: 1.3; }
+  }
+
+  /* What a question has brought out: its title above the seal. Where four rows of it would reach the seal, there is none. */
+  .slot-card .card[data-size='tray'][data-kind='fact'] .card-paper { padding: 32px 12px 60px; }
+  @container (max-height: 158px) or ((max-width: 140px) and (max-height: 178px)) {
+    .slot-card .card[data-size='tray'][data-kind='fact'] .card-paper { padding: 28px 10px 14px; }
+    .slot-card .card[data-size='tray'][data-kind='fact'] .card-title { font-size: 17px; }
+    .slot-card .card-stamp { display: none; }
+  }
+  /* Five letters to a line, clear of the printed frame and of the seal. */
+  @container (max-width: 120px) {
+    .slot-card .card[data-size='tray'][data-kind='fact'] .card-title { font-size: 16px; }
+  }
+
+  /* The middle one of three hangs from the lower edge of the question. */
+  [data-size='regular'] .slot:nth-child(2):not(:last-child) { translate: 0 16px; }
+}

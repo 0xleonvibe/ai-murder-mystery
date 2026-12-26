@@ -1,0 +1,64 @@
+@layer components {
+  /* The figure makes room for what it says, and keeps its head clear of the plate. */
+  [data-layout='tall'] .company-figure { --head-at: 65cqw; }
+  [data-layout='tall'] .company-figure .sprite-layer { --top: calc(var(--plate-h) + var(--safe-t, 0px) + 10px); }
+  [data-layout='tall'][data-size='compact'] .company-figure { --head-at: 74cqw; }
+  [data-layout='tall'][data-size='compact'] .company-figure .sprite-layer { --h: min(104cqh, 200cqw); }
+  [data-layout='short'] .company-figure { --head-at: calc(100cqw - var(--page-w) - var(--edge) - 19cqh); }
+
+  /* What the page leaves of the picture. A button does not stretch between two edges, it has to be told how wide it is. */
+  .company {
+    --lamp: min(330px, 40vh);
+    position: absolute;
+    left: var(--rail-l);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: calc(100% - var(--rail-l) - var(--page-w) - var(--edge) - var(--safe-r, 0px));
+    height: 100%;
+    padding: 12vh 0 calc(12px + var(--safe-b, 0px)) 26px;
+    text-align: start;
+    outline-offset: -8px !important;
+  }
+  [data-layout='short'] .company {
+    --lamp: 172px;
+    padding-left: 14px;
+  }
+  [data-layout='tall'] .company {
+    --lamp: min(190px, 17vh);
+    position: relative;
+    left: 0;
+    width: 100%;
+    height: auto;
+    padding: 0;
+  }
+
+  .company-note {
+    z-index: 1;
+    max-width: 214px;
+    padding: 13px 20px 15px;
+    font-size: var(--t-body);
+    font-weight: 700;
+    line-height: 1.55;
+    animation: company-note .46s var(--slide);
+  }
+  [data-size='compact'] .company-note { padding: 10px 15px 12px 16px; }
+  [data-layout='short'] .company-note { max-width: min(300px, 100% - 26vh); }
+  [data-layout='tall'] .company-note { max-width: 45%; }
+  [data-layout='tall'][data-size='compact'] .company-note { max-width: 58%; }
+  [data-size='compact'] .company-note[data-long] { font-size: calc(var(--t-small) * (1 + var(--fs, 1)) / 2); }
+  .company:active .company-note { transform: translateY(2px); }
+  @keyframes company-note { from { transform: translate(-20%, 24%) rotate(-6deg); opacity: 0; } }
+
+  /* It stands on the lower edge of the picture, in front of everything, as large as the words leave room for. */
+  .company-light {
+    container-type: size;
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    align-self: stretch;
+    margin: 8px 0 0 8px;
+  }
+  [data-layout='tall'] .company-light { margin: 8px 0 0 max(2px, 50% - 318px); }
+  @container (height < 100px) { .company-lamp { display: none; } }
+}

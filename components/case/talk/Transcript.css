@@ -1,0 +1,148 @@
+@layer components {
+  /* Small print above, the current line below it. The page is written from the top down; once it is full, the current
+     line keeps its place and only the small print is pushed out at the top. */
+  .talk-past {
+    flex: 0 1000 auto;
+    min-height: 0;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+  /* The newest entry stands at the bottom. Whatever does not fit wraps into a second column, which is out of sight: no
+     line is ever cut in half. */
+  .talk-past > div {
+    display: flex;
+    flex-flow: column-reverse wrap;
+    height: 100%;
+  }
+  /* the first in a column stays there even if it is too tall, so that must not be an entry */
+  .talk-past > div::before {
+    width: 100%;
+    height: 0;
+    content: '';
+  }
+  .talk-past .talk-entry { width: 100%; }
+  /* Where there is little room, a line is rather cut short than left out. */
+  .talk-past .talk-entry > span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--most, none);
+  }
+  [data-size='compact'] .talk-past { --most: 2; }
+
+  .talk-entry {
+    display: grid;
+    grid-template-columns: 1.95em minmax(0, 1fr);
+    align-items: baseline;
+    padding-bottom: 4px;
+    color: var(--ink-soft);
+    font-size: calc(var(--t-body) - 1px);
+    font-weight: 500;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  .talk-entry > b { font-size: inherit; }
+  .talk-by { font-weight: 700; }
+
+  .talk-now {
+    --rows: 4;
+    flex: 1 1 auto;
+    min-height: min(100%, var(--rows) * var(--lh-say) + 44px);
+    margin: 6px -13px 0 0;
+    padding-right: 13px; /* the arrow sticks out a little, and there is a ring round it when it has the focus */
+  }
+  [data-layout='wide'] :is(.talk-past, .talk-now) { margin-top: 10px; }
+  [data-layout='wide'] .talk-now { --rows: 6; }
+  /* A low one has room for one row above an answer: the question. */
+  @container talk (height < 720px) {
+    [data-layout] .talk-past { --most: 1; margin-top: 4px; }
+    .talk-past .talk-entry { padding-bottom: 0; line-height: 1.4; }
+    [data-layout] .talk-now { margin-top: 5px; }
+    [data-layout='tall'] .talk-now { --rows: 3; }
+    /* When it was put on record, the page moved up to show the seal. Later on, the red line has to do. */
+    .talk-said:not([data-sealed]) .talk-seal { display: none; }
+  }
+  .talk-writing {
+    position: relative;
+    min-height: 100%;
+  }
+  /* the lines of the form go on where nothing has been written yet */
+  .talk-writing > .ruled {
+    position: absolute;
+    inset: 0 0 0 calc(var(--t-say) * 1.5);
+  }
+  .talk-writing > :not(.ruled, .talk-idle-mark) { position: relative; }
+  /* <Speech>: in every layout there is room for the longest of its lines from the start. */
+  .talk-writing .spoken-room { display: block; }
+
+  .talk-said {
+    --foot: 40px;
+    display: grid;
+    grid-template-columns: 1.5em minmax(0, 1fr);
+    font-size: var(--t-say);
+    font-weight: 600;
+    line-height: var(--lh-say);
+    overflow-wrap: anywhere;
+  }
+  .talk-said[data-sealed] { --foot: 76px; }
+  .talk-said > b { grid-area: 1 / 1; color: var(--print-type); font-weight: 800; }
+  .talk-said > div { display: grid; grid-area: 1 / 2; align-content: start; }
+  .talk-seal {
+    justify-self: end;
+    width: auto;
+    height: 66px;
+    margin: 6px 42px 4px 0;
+  }
+  .talk-room {
+    grid-area: 1 / 2;
+    max-height: calc(5lh + var(--foot));
+    padding-bottom: var(--foot);
+    overflow: hidden;
+    visibility: hidden;
+  }
+  .talk-waiting {
+    margin: .1em 0 0 .3em;
+    animation: talk-waiting .2s .4s backwards;
+  }
+  @keyframes talk-waiting { from { opacity: 0; } }
+
+  /* Said off the cuff: written in pencil, with a note in the margin instead of a seal. */
+  .talk-writing > .talk-idle { color: var(--ink-soft); font-weight: 500; }
+  .talk-idle-mark {
+    position: absolute;
+    top: calc(var(--lh-say) + 2px);
+    left: calc(var(--t-say) * .1);
+    color: var(--ink-soft);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.15;
+    writing-mode: vertical-rl;
+  }
+  .talk-idle-note {
+    margin-left: .5em;
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .talk-idle-note::before { content: '〔'; }
+  .talk-idle-note::after { content: '〕'; }
+
+  .talk-aside {
+    margin: -28px 0 6px; /* where the arrow was */
+    padding-left: calc(var(--t-say) * 1.5);
+    font-size: var(--t-body);
+    font-weight: 600;
+    line-height: 1.5;
+    animation: talk-aside .3s var(--slide);
+  }
+  .talk-aside > b { font-size: inherit; }
+  @keyframes talk-aside { from { transform: translateY(8px); opacity: 0; } }
+
+  .talk-oath {
+    flex: none;
+    padding: 9px 0 4px;
+    border-top: 1px solid var(--print);
+    letter-spacing: .1em;
+  }
+  [data-size='compact'] .talk-page .talk-oath { display: none; }
+}

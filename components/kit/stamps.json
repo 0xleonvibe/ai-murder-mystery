@@ -1,0 +1,54 @@
+{
+  "tutorial": {
+    "recorded": 0.988,
+    "untrue": 1.2,
+    "concluded": 1.202,
+    "closed": 1.202,
+    "cold": 1.202,
+    "seen": 1.202,
+    "sealed": 1,
+    "rank-S": 1,
+    "rank-A": 1,
+    "rank-B": 1,
+    "rank-C": 1
+  },
+  "storm": {
+    "recorded": 2.365,
+    "untrue": 1.511,
+    "concluded": 1.512,
+    "closed": 1.512,
+    "cold": 1.512,
+    "seen": 1.512,
+    "sealed": 1.019,
+    "rank-S": 1,
+    "rank-A": 1,
+    "rank-B": 1,
+    "rank-C": 1
+  },
+  "tang": {
+    "recorded": 1,
+    "untrue": 1.048,
+    "concluded": 1.051,
+    "closed": 1.051,
+    "cold": 1.051,
+    "seen": 1.051,
+    "sealed": 1,
+    "rank-S": 1,
+    "rank-A": 1,
+    "rank-B": 1,
+    "rank-C": 1
+  },
+  "shanghai": {
+    "recorded": 2.515,
+    "untrue": 1.587,
+    "concluded": 1.587,
+    "closed": 1.587,
+    "cold": 1.587,
+    "seen": 1.587,
+    "sealed": 1,
+    "rank-S": 1,
+    "rank-A": 1,
+    "rank-B": 1,
+    "rank-C": 1
+  }
+}

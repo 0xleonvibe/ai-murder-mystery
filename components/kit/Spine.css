@@ -1,0 +1,20 @@
+.spine {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--spine, 34px);
+  background:
+    var(--img-thread-y) 0 0 / 10px auto repeat-y,
+    linear-gradient(90deg, rgb(4 5 8 / .5), transparent 22%, rgb(210 222 236 / .1) 62%, rgb(2 3 5 / .72));
+}
+.spine b {
+  position: absolute;
+  right: 0;
+  width: calc(100% - 1px);
+  height: 14px;
+  translate: 0 -50%;
+  background: var(--img-thread-wrap) 0 50% / auto 14px repeat-x;
+}
+.spine b:nth-child(1) { top: 9%; }
+.spine b:nth-child(2) { top: 36%; }
+.spine b:nth-child(3) { top: 64%; }
+.spine b:nth-child(4) { top: 91%; }

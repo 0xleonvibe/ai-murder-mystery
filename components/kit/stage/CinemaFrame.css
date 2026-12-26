@@ -1,0 +1,126 @@
+@layer kit {
+  .cinema {
+    --bar-top: 9%;
+    --bar-bottom: 21%;
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template: var(--bar-top) minmax(0, 1fr) minmax(var(--bar-bottom), auto) / minmax(0, 1fr);
+    overflow: hidden;
+    overflow: clip;
+    background: #000;
+    color: var(--core);
+    cursor: pointer;
+    transition: opacity .22s linear;
+  }
+  .cinema[data-leaving] { opacity: 0; }
+  [data-layout='tall'] .cinema { --bar-top: 11%; --bar-bottom: 32%; }
+  [data-layout='short'] .cinema { --bar-top: 48px; --bar-bottom: 104px; }
+
+  .cinema-picture {
+    position: relative;
+    grid-row: 2;
+    overflow: hidden;
+    overflow: clip;
+  }
+  .cinema-drift {
+    position: absolute;
+    inset: 0;
+    animation: cinema-drift 24s ease-in-out infinite alternate;
+  }
+  @keyframes cinema-drift {
+    from { transform: scale(1.03) translate(-.8%, .4%); }
+    to { transform: scale(1.13) translate(1.6%, -1.2%); }
+  }
+
+  /* The bars close in like a projector mask. */
+  .cinema-bar {
+    position: relative;
+    background: #000;
+    animation: cinema-bar .6s var(--slide) backwards;
+  }
+  .cinema-top { grid-row: 1; --from: -100%; }
+  /* The arrow has its own place next to the words, or in a tall window below them. */
+  .cinema-bottom {
+    display: grid;
+    grid-row: 3;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 8px calc(60px + var(--safe-r, 0px)) max(14px, var(--safe-b, 0px)) calc(60px + var(--safe-l, 0px));
+    --from: 100%;
+  }
+  [data-layout='tall'] .cinema-bottom { align-items: start; padding: 26px 28px calc(50px + var(--safe-b, 0px)); }
+  @keyframes cinema-bar { from { transform: translateY(var(--from)); } }
+
+  /* All sentences lie on top of each other, so that there is room for the longest. */
+  .cinema-text {
+    grid-area: 1 / 1;
+    max-width: 38em;
+    font-size: max(16px, var(--t-say) * var(--smaller, 1));
+    font-weight: 600;
+    line-height: 1.7;
+    text-align: center;
+    text-wrap: balance;
+    visibility: hidden;
+  }
+  .cinema-text[data-now] {
+    visibility: visible;
+    animation: cinema-text .32s ease-out;
+  }
+  [data-layout='short'] .cinema-text { line-height: 1.5; }
+  .cinema-text b {
+    margin-right: .8em;
+    font-weight: 800;
+    color: var(--engrave);
+  }
+  [data-layout='tall'] .cinema-text b { display: block; margin: 0 0 2px; }
+  @keyframes cinema-text { from { transform: translateY(6px); opacity: 0; } }
+
+  .cinema-skip {
+    position: absolute;
+    right: calc(8px + var(--safe-r, 0px));
+    bottom: 0;
+    min-width: 72px;
+    height: 48px;
+    font-size: var(--t-small);
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: var(--engrave);
+  }
+  .cinema-next {
+    position: absolute;
+    right: calc(10px + var(--safe-r, 0px));
+    bottom: calc(6px + var(--safe-b, 0px));
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .cinema-next > i {
+    border: 6px solid transparent;
+    border-right-width: 0;
+    border-left: 9px solid var(--brass);
+    animation: spoken-next 1.6s ease-in-out infinite;
+  }
+
+  .cinema-title {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #000;
+    transition: opacity .6s linear, visibility 0s .6s;
+  }
+  .cinema-title[data-over] { opacity: 0; visibility: hidden; }
+  .cinema-title > .woodtype {
+    background-color: var(--core);
+    background-image: url(/ui/stage/ink-pale.webp);
+    font-size: min(104px, 22vh, 80vw / var(--letters));
+    letter-spacing: .14em;
+    text-indent: .14em;
+    white-space: nowrap;
+    animation: cinema-title 1.6s var(--slide);
+  }
+  [data-size='regular'] .cinema-title > .woodtype { font-size: min(168px, 24vh, 64vw / var(--letters)); }
+  @keyframes cinema-title { from { transform: scale(1.12); opacity: 0; } }
+}

@@ -1,0 +1,12 @@
+@layer components {
+  .deputy {
+    display: grid;
+    gap: 1px;
+    padding: 8px 2px 4px;
+    font-size: var(--t-body);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .deputy > b { font-size: 1.14em; font-weight: 900; }
+  .deputy-slip { padding: 11px 18px 13px; }
+}

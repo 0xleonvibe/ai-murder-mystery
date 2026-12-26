@@ -1,0 +1,97 @@
+@layer components {
+  /* --book is its height. */
+  .case-book {
+    position: relative;
+    width: calc(var(--book) * .7);
+    height: var(--book);
+    perspective: calc(var(--book) * 3);
+    /* While it is open there are two halves, and the other one lies to the right: as far as there is room. */
+    transform: translateX(calc(-1 * min(34%, 46cqw - var(--book) * .35)));
+    transition: transform .6s var(--slide), filter .5s linear;
+  }
+  .case-book[data-shut] { transform: none; }
+  .case-book::before {
+    content: '';
+    position: absolute;
+    inset: 3% 2% -1%;
+    box-shadow: 0 26px 60px 12px rgb(0 0 0 / .72), 0 6px 14px rgb(0 0 0 / .6);
+  }
+
+  .case-book-page {
+    position: absolute;
+    inset: 4px 3px 4px 5px;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: calc(var(--book) * .02);
+    --seal: calc(var(--book) * .17);
+  }
+  .case-book-page > .woodtype {
+    font-size: calc(var(--book) * .062);
+    line-height: 1.4;
+  }
+  .case-book-page > .woodtype > span { display: block; }
+  .case-book-page > p:nth-child(2) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0 10px;
+    max-width: 86%;
+    font-size: clamp(16px, calc(var(--book) * .042), 24px);
+    line-height: 1.4;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .case-book-page .printed { flex: none; }
+
+  /* Hinged at the spine, on the right. */
+  .case-book-cover {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(174deg);
+    transform-origin: 100% 50%;
+    transform-style: preserve-3d;
+    transition: transform .6s var(--drop);
+  }
+  .case-book[data-shut] .case-book-cover { transform: none; }
+  .case-book-front,
+  .case-book-lining {
+    position: absolute;
+    inset: 0;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .case-book-lining {
+    transform: rotateY(180deg);
+    background: linear-gradient(90deg, rgb(20 10 4 / .5), rgb(40 24 10 / .12) 14%, rgb(40 24 10 / .3)), var(--img-paper) 0 0 / 512px var(--paper);
+    box-shadow: inset 0 0 0 5px var(--cover);
+  }
+  /* On a shelf the volume in hand has its title beside it, and hides its slip. Here the slip is the title. */
+  .case-book .volume-cover { opacity: 1; }
+
+  /* 腰封: slipped over the closed cover. Seal paste needs paper to be read on. */
+  .case-book-band {
+    position: absolute;
+    right: -1.4%;
+    bottom: 8.5%;
+    left: -1.4%;
+    z-index: 3;
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+    height: 27%;
+    padding: 9px 4% 9px 3%;
+    opacity: 0;
+    transform: translateY(-34px) rotate(1.4deg);
+    transition: transform .26s var(--drop), opacity .1s linear;
+  }
+  .case-book[data-banded] .case-book-band { opacity: 1; transform: rotate(-1.1deg); }
+  .case-book-band > div {
+    --stamp: calc(var(--book) * .195);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9%;
+  }
+}

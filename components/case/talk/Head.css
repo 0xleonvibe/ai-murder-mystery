@@ -1,0 +1,8 @@
+@layer components {
+  .talk-head {
+    position: relative;
+    flex: none;
+    margin-bottom: 0; /* what follows keeps its own distance */
+  }
+  .talk-news { top: -3px; right: -3px; }
+}

@@ -1,0 +1,22 @@
+@layer components {
+  .talk-next {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    padding: 12px 16px 6px 12px;
+    font-size: var(--t-body);
+    font-weight: 600;
+    line-height: 1.55;
+  }
+  .talk-next-ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    margin-left: -6px;
+  }
+  @container talk (height < 340px) {
+    .talk-next { grid-template-columns: minmax(0, 1fr); padding: 7px 14px 0; line-height: 1.45; }
+    .talk-next-lamp, .talk-next br { display: none; }
+  }
+}

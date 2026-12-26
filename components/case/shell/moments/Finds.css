@@ -1,0 +1,70 @@
+@layer components {
+  .find {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .find > * { pointer-events: auto; }
+
+  /* The name goes above the picture where the tag is narrow, and next to it where it is low. */
+  .find-body {
+    display: grid;
+    grid-template: auto 1fr / 44% minmax(0, 1fr);
+    gap: 10px 16px;
+  }
+  .find-photo { grid-row: span 2; align-self: start; width: 100%; max-height: 240px; }
+  /* The picture gives way, so that enough of the text can be read before anybody has to scroll. */
+  [data-layout='wide'] .find-photo { flex: 0 1 auto; min-height: 126px; max-height: 260px; margin-block: 14px; }
+  [data-layout='short'] .find-body { grid-template-columns: 50% minmax(0, 1fr); }
+  [data-layout='short'] .find-tag {
+    top: calc(var(--plate-h) + 2px);
+    height: fit-content;
+    max-height: calc(100% - var(--plate-h) - 10px);
+    margin-block: auto;
+  }
+
+  .conclusion {
+    /* The frame ends above the stub, which is torn off. */
+    --foot: 66px;
+    --frame: 11px 10px calc(var(--foot) + 12px);
+    position: absolute;
+    top: 0;
+    right: calc(var(--edge) + 12px + var(--safe-r, 0px));
+    bottom: 0;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto var(--foot) / minmax(0, 1fr);
+    width: 400px;
+    height: fit-content;
+    max-height: calc(100% - 40px);
+    margin-block: auto;
+    animation: conclusion .5s var(--slide);
+  }
+  @keyframes conclusion { from { transform: translate(38%, -8%) rotate(5deg); opacity: 0; } }
+  [data-layout='tall'] .conclusion {
+    top: auto;
+    right: var(--edge);
+    bottom: calc(var(--rail-b) + 14px);
+    left: var(--edge);
+    width: auto;
+    max-width: 560px;
+    margin-inline: auto;
+  }
+  /* The seal goes next to the words, where there is no room below them. */
+  [data-layout='short'] .conclusion {
+    --foot: 54px;
+    right: var(--edge);
+    grid-template: minmax(0, 1fr) var(--foot) / minmax(0, 1fr) auto;
+    width: max(58%, 420px);
+    max-height: calc(100% - 12px);
+  }
+  .conclusion-words { display: grid; align-content: start; gap: 12px; padding: 38px 36px 0; }
+  [data-layout='tall'] .conclusion-words { padding: 30px 30px 0; }
+  [data-layout='short'] .conclusion-words { gap: 8px; padding: 24px 8px 24px 28px; }
+  .conclusion-stamp {
+    --stamp: 104px;
+    justify-self: end;
+    margin: 4px 26px 26px 0;
+  }
+  [data-layout='short'] .conclusion-stamp { align-self: center; margin: 14px 22px 22px 0; }
+  .conclusion-foot { grid-column: 1 / -1; }
+}

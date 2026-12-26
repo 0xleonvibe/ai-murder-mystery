@@ -1,0 +1,9 @@
+@layer components {
+  .cover-next {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    outline: none; /* as large as the screen: what is shown has its own mark for going on */
+  }
+}

@@ -1,0 +1,184 @@
+/*
+ * Placed by the layout; a screen that shows no navigation moves it with `className`. With the on-screen keyboard up it
+ * gets shorter and stands on that.
+ */
+.sheet {
+  --floor: calc(8px + var(--safe-b, 0px));
+  position: absolute;
+  bottom: max(var(--floor), var(--kb, 0px) + 6px);
+  z-index: 4;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.sheet > * {
+  grid-area: 1 / 1;
+}
+[data-layout='wide'] .sheet {
+  top: calc(var(--safe-t, 0px) + var(--plate-h) - 16px);
+  --floor: calc(16px + var(--safe-b, 0px));
+  right: calc(var(--edge) + var(--safe-r, 0px));
+  width: var(--page-w);
+}
+[data-layout='short'] .sheet {
+  top: calc(var(--safe-t, 0px) + var(--plate-h) - 18px);
+  right: var(--edge);
+  width: var(--page-w);
+}
+[data-layout='tall'] .sheet {
+  --floor: calc(var(--rail-b) + 9px);
+  right: var(--edge);
+  left: var(--edge);
+  max-width: 640px;
+  max-height: min(62%, 100% - var(--kb, 0px) - var(--plate-h) - 24px - var(--safe-t, 0px));
+  margin-inline: auto;
+}
+
+/* The screen has a place of its own for it. */
+.stage .sheet[data-flow] {
+  position: relative;
+  inset: auto;
+  width: auto;
+  max-width: none;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+}
+
+/* --beside: the index labels that stick out */
+.sheet[data-spread] {
+  --beside: 0px;
+}
+:is([data-layout='wide'], [data-layout='short']) .sheet[data-spread] {
+  left: calc(var(--rail-l) + 26px + var(--beside));
+  width: auto;
+}
+[data-layout='short'] .sheet[data-spread] {
+  left: calc(var(--rail-l) + 16px + var(--beside));
+}
+[data-layout='wide'] .sheet[data-spread]:has(.sheet-tabs) {
+  --beside: 52px;
+}
+[data-layout='short'] .sheet[data-spread]:has(.sheet-tabs) {
+  --beside: 68px;
+}
+[data-layout='tall'] .sheet[data-spread] {
+  top: calc(var(--safe-t, 0px) + var(--plate-h) + 22px + var(--beside));
+  max-width: 760px;
+  max-height: none;
+}
+[data-layout='tall'] .sheet[data-spread]:has(.sheet-tabs) {
+  --beside: 46px;
+}
+
+/* loose pages of the file, a little out of line and further from the lamp */
+.sheet-leaf {
+  --print-on: linear-gradient(rgb(34 20 10 / .17), rgb(34 20 10 / .17));
+  --cut: var(--cut-sheet-b);
+  transform: rotate(-.8deg) translate(-3px, 2px);
+}
+.sheet-leaf:first-child:not(:nth-last-child(2)) {
+  --print-on: linear-gradient(rgb(34 20 10 / .3), rgb(34 20 10 / .3));
+  --cut: var(--cut-sheet-c);
+  transform: rotate(1.05deg) translate(4px, 1px);
+}
+
+.sheet-face {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  min-height: 0;
+}
+.sheet-face[data-bound] {
+  --print-on: var(--transcript);
+  grid-template-columns: var(--bind) minmax(0, 1fr);
+}
+.sheet-body {
+  padding: var(--margins, 13px 18px 12px 20px);
+}
+[data-layout='wide'] .sheet-body {
+  padding: var(--margins, 34px 20px 14px 24px);
+}
+[data-layout='short'] .sheet-body {
+  padding: var(--margins, 26px 14px 10px 16px);
+}
+.sheet-face[data-bound] .sheet-body {
+  padding-left: 4px;
+}
+.sheet[data-column] .sheet-body {
+  display: flex;
+  flex-direction: column;
+}
+.sheet[data-column] .sheet-body > * {
+  flex: none;
+}
+.sheet-footer {
+  grid-column: 1 / -1;
+}
+.sheet[data-struck] .sheet-face {
+  animation: struck .32s;
+}
+@keyframes struck {
+  24% { transform: translateY(5px) rotate(.3deg); }
+  60% { transform: translateY(-2px); }
+}
+
+/* the sewn margin, set off by a printed dashed line */
+.sheet-binding {
+  position: relative;
+  min-height: 0;
+  padding: 15px 0 9px;
+}
+.sheet-binding::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  right: 2px;
+  bottom: 12px;
+  width: 1px;
+  background: repeating-linear-gradient(var(--print) 0 5px, transparent 5px 10px);
+  opacity: .62;
+}
+[data-layout='wide'] .sheet-binding {
+  padding: 44px 0 20px;
+}
+[data-layout='short'] .sheet-binding {
+  padding: 28px 0 6px;
+}
+
+/* an evidence tag; in `wide` it hangs lower, is narrower and slightly askew */
+.sheet[data-tag] .sheet-face {
+  --corner: 40px;
+}
+.sheet[data-tag] .eyelet {
+  top: 9px;
+}
+.sheet[data-tag] .sheet-body {
+  margin-top: 36px;
+  padding: var(--margins, 6px 18px 12px);
+}
+[data-layout='wide'] .sheet[data-tag] {
+  top: calc(var(--safe-t, 0px) + 100px);
+  --floor: calc(24px + var(--safe-b, 0px));
+  right: calc(48px + var(--safe-r, 0px));
+  width: var(--tag-w);
+  height: fit-content;
+  max-height: calc(100% - 124px);
+  margin-block: auto;
+  rotate: 1.6deg;
+}
+[data-layout='wide'] .sheet[data-tag] .sheet-face {
+  --corner: 56px;
+}
+[data-layout='wide'] .sheet[data-tag] .eyelet {
+  top: 15px;
+}
+[data-layout='wide'] .sheet[data-tag] .sheet-body {
+  margin-top: 44px;
+  padding: var(--margins, 4px 24px 16px);
+}
+[data-layout='short'] .sheet[data-tag] .eyelet {
+  top: 22px; /* below the plate */
+}
+[data-layout='short'] .sheet[data-tag] .sheet-body {
+  margin-top: 46px;
+  padding: var(--margins, 2px 16px 8px);
+}

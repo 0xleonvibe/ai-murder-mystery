@@ -1,173 +1,90 @@
-// Regression tests for offline structural solvability analysis (F2-tail).
-// Proves the SHIPPED storm-mansion scenario is solvable under BOTH flows (standard + quick) — the key
-// F4-b regression (quick mode must not strand round-2 clues) — and that each solvability check fires on
-// a deliberately broken fixture. Solvability BUILDS ON validateScenario; it never re-implements it.
-// Run: npm test   (node --experimental-strip-types; no extra deps)
+// A scenario that hosts may play has to give the players a chance: in both flows every clue can be found, and what is
+// missing in the evidence is noticed before the game.
 
-// VALUE imports must use relative .ts paths — the @/ alias resolves only for `import type`.
-const { validateScenario } = await import('../lib/scenarios/schema.ts');
-const { analyzeSolvability, analyzeAllFlows } = await import('../lib/scenarios/solvability.ts');
-// The shipped scenario is the real-data fixture.
-import scenario from '../data/scenarios/storm-mansion.json' with { type: 'json' };
+import { toScenario } from '../lib/case-engine/classic-adapter.ts';
+import { FLOWS } from '../lib/game-engine/flow.ts';
+import { getPhaseConfig } from '../lib/game-engine/phase-manager.ts';
+import { investigateRoom, openLocations } from '../lib/game-engine/room-investigation.ts';
+import { Refusal } from '../lib/room/errors.ts';
+import { importScenario } from '../lib/scenarios/import.ts';
+import { analyzeSolvability } from '../lib/scenarios/solvability.ts';
+import type { GamePhase, Room, Scenario } from '@/types/game';
+import { miniAssets, miniCase } from './fixtures/mini-case.ts';
+import { check, finish } from './support/check.ts';
 
-let pass = 0;
-let fail = 0;
-function check(name: string, cond: boolean): void {
-  if (cond) {
-    pass += 1;
-    console.log('  ✓', name);
-  } else {
-    fail += 1;
-    console.log('  ✗ FAIL:', name);
+const good = toScenario(miniCase, miniAssets);
+const changed = (change: (draft: Scenario) => void): Scenario => {
+  const draft = structuredClone(good);
+  change(draft);
+  return draft;
+};
+const cluesOf = (scenario: Scenario) => scenario.locations.flatMap(({ clues }) => clues);
+const found = (scenario: Scenario): string => analyzeSolvability(scenario).map(({ severity, code, message }) => `${severity} ${code} ${message}`).join('\n');
+/** The code and the complaints of the server, or 'taken'. */
+const verdict = (scenario: Scenario): string => {
+  try {
+    importScenario(scenario);
+    return 'taken';
+  } catch (cause) {
+    const { code, issues } = (cause as Refusal).problem;
+    return [code, ...(issues ?? []).map(({ message }) => message)].join(' ');
   }
-}
+};
 
-// Deep clone so each mutation starts from the pristine, valid fixture.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function clone(): any {
-  return structuredClone(scenario);
-}
-
-function hasError(report: { issues: { severity: string; code: string }[] }, code: string): boolean {
-  return report.issues.some(i => i.severity === 'error' && i.code === code);
-}
-function hasWarning(report: { issues: { severity: string; code: string }[] }, code: string): boolean {
-  return report.issues.some(i => i.severity === 'warning' && i.code === code);
-}
-
-console.log('Scenario solvability (F2-tail):');
-
-// ---- The REAL shipped scenario is solvable under BOTH flows (the key regression) ---------------
-const validated = validateScenario(clone());
-check('real storm-mansion passes validateScenario (baseline for solvability)', !!validated);
-
-const reports = analyzeAllFlows(validated);
-check('analyzeAllFlows returns exactly two reports (standard + quick)', reports.length === 2);
-check(
-  'analyzeAllFlows covers both flow ids',
-  reports.some(r => r.flowId === 'standard') && reports.some(r => r.flowId === 'quick'),
-);
-check('every flow report is solvable (no error issues)', reports.every(r => r.solvable));
-check('every flow report has zero error-severity issues', reports.every(r => !r.issues.some(i => i.severity === 'error')));
-
-const standard = analyzeSolvability(validated, 'standard');
-const quick = analyzeSolvability(validated, 'quick');
-check('storm-mansion solvable under STANDARD flow', standard.solvable);
-check('storm-mansion solvable under QUICK flow (round-2 clues not stranded)', quick.solvable);
-check('quick flow strands no clue by round (no clue_unreachable_by_round)', !hasError(quick, 'clue_unreachable_by_round'));
-check('standard flow reports no prerequisite_unreachable', !hasError(standard, 'prerequisite_unreachable'));
-
-// ---- error: prerequisite_unreachable — prereq authored in a LATER round than its dependent -----
-check('prerequisite authored in a later round than its dependent → prerequisite_unreachable', (() => {
-  const s = clone();
-  const allClues = s.locations.flatMap((l: { clues: { id: string; availableInRound: number; prerequisite?: string }[] }) => l.clues);
-  const early = allClues.find((c: { availableInRound: number }) => c.availableInRound === 1);
-  const late = allClues.find((c: { availableInRound: number }) => c.availableInRound === 2);
-  early.prerequisite = late.id; // round-1 clue now needs a round-2 clue: chain not walkable
-  // Still passes validateScenario (prereq exists + acyclic); solvability catches the round violation.
-  const v = validateScenario(s);
-  const r = analyzeSolvability(v, 'standard');
-  return hasError(r, 'prerequisite_unreachable') && !r.solvable;
-})());
-
-// ---- error: prerequisite_unreachable — prereq missing (defensive) -------------------------------
-check('prerequisite referencing a non-existent clue → prerequisite_unreachable (defensive)', (() => {
-  const s = clone();
-  s.locations[0].clues[0].prerequisite = 'no-such-clue';
-  const r = analyzeSolvability(s, 'standard'); // bypass validateScenario (which would reject it)
-  return hasError(r, 'prerequisite_unreachable') && !r.solvable;
-})());
-
-// ---- error: dangling_timeline_character (NOT validated upstream — genuine additional check) -----
-check('timeline referencing an unknown character id → dangling_timeline_character', (() => {
-  const s = clone();
-  s.timeline[0].involvedCharacters = ['ghost-who-does-not-exist'];
-  const v = validateScenario(s); // validateScenario does NOT check timeline char refs → passes
-  const r = analyzeSolvability(v, 'standard');
-  return hasError(r, 'dangling_timeline_character') && !r.solvable;
-})());
-
-// ---- error: multiple_killers (defensive; validateScenario would normally reject upstream) -------
-check('two isKiller characters → multiple_killers (defensive)', (() => {
-  const s = clone();
-  const other = s.characters.find((c: { isKiller: boolean }) => !c.isKiller);
-  other.isKiller = true;
-  const r = analyzeSolvability(s, 'standard');
-  return hasError(r, 'multiple_killers') && !r.solvable;
-})());
-
-// ---- error: no_killer (defensive) ---------------------------------------------------------------
-check('zero isKiller characters → no_killer (defensive)', (() => {
-  const s = clone();
-  const killer = s.characters.find((c: { isKiller: boolean }) => c.isKiller);
-  killer.isKiller = false;
-  const r = analyzeSolvability(s, 'standard');
-  return hasError(r, 'no_killer') && !r.solvable;
-})());
-
-// ---- error: dangling_relationship (defensive) ---------------------------------------------------
-check('relationship to unknown character id → dangling_relationship (defensive)', (() => {
-  const s = clone();
-  const withRel = s.characters.find((c: { relationships: unknown[] }) => c.relationships.length > 0);
-  withRel.relationships[0].characterId = 'does-not-exist';
-  const r = analyzeSolvability(s, 'standard');
-  return hasError(r, 'dangling_relationship') && !r.solvable;
-})());
-
-// ---- warning: killer_no_incriminating_clue — WARNING, solvable stays TRUE -----------------------
-check('no clue significance mentions the killer → killer_no_incriminating_clue WARNING, still solvable', (() => {
-  const s = clone();
-  const killer = s.characters.find((c: { isKiller: boolean }) => c.isKiller);
-  // Scrub any mention of the killer's id/name from every clue's significance.
-  for (const loc of s.locations) {
-    for (const cl of loc.clues) {
-      cl.significance = cl.significance.split(killer.id).join('X').split(killer.name).join('X');
+/** What one player finds alone who searches every place in every search phase, as often as there is something new. */
+function findable(scenario: Scenario, phaseSequence: GamePhase[]): string {
+  const player = { id: 'p', publicId: 'P', name: '甲', isHost: true, connected: true, joinedAt: 0 };
+  let room = {
+    status: 'in_progress', phaseSequence, players: [player], characterControl: {}, characterMemories: {}, discoveredClues: {}, publicClues: [], groupChatHistory: [],
+  } as unknown as Room;
+  for (const currentPhase of phaseSequence.filter(phase => getPhaseConfig(phase).allowsInvestigation)) {
+    room = { ...room, currentPhase };
+    for (let known = -1; known < (room.discoveredClues.p?.length ?? 0);) {
+      known = room.discoveredClues.p?.length ?? 0;
+      for (const { id } of openLocations(room, scenario)) room = investigateRoom({ ...room, searches: {} }, scenario, 'p', id).room;
     }
   }
-  const v = validateScenario(s); // still well-formed
-  const r = analyzeSolvability(v, 'standard');
-  return hasWarning(r, 'killer_no_incriminating_clue') && r.solvable; // warnings never block
-})());
+  return (room.discoveredClues.p ?? []).map(({ id }) => id).sort().join();
+}
 
-// ---- warning: character_no_clue_coverage — WARNING, solvable stays TRUE -------------------------
-check('character absent from all clues + timeline → character_no_clue_coverage WARNING, still solvable', (() => {
-  const s = clone();
-  // Add an isolated non-victim character referenced by no clue significance and no timeline event.
-  s.characters.push({
-    id: 'ghost-npc',
-    name: '幽灵',
-    age: 30,
-    occupation: 'nobody',
-    personality: 'x',
-    speakingStyle: 'x',
-    publicInfo: 'x',
-    privateScript: 'x',
-    isKiller: false,
-    relationships: [],
-    objectives: [],
-    alibi: { claimed: 'x', truth: 'x' },
-    secrets: [],
-  });
-  const r = analyzeSolvability(s, 'standard'); // direct (added char is not fully schema-valid)
-  return hasWarning(r, 'character_no_clue_coverage') && r.solvable; // warnings never block
-})());
+console.log('Every clue can be found:');
+const linked = changed(draft => {
+  const [first, second, third] = cluesOf(draft);
+  second.prerequisite = first.id;
+  third.prerequisite = second.id;
+});
+for (const [flowId, phases] of Object.entries(FLOWS)) {
+  check(`in the ${flowId} flow`, findable(good, phases) === 'ev_01,ev_02,ev_03,ev_04,ev_05,ev_06,ev_07,ev_08', findable(good, phases));
+  check(`in the ${flowId} flow, also when one leads to another`, findable(linked, phases) === findable(good, phases), findable(linked, phases));
+}
 
-// ---- warnings alone never flip solvable to false ------------------------------------------------
-check('a report carrying ONLY warnings is still solvable', (() => {
-  const s = clone();
-  s.characters.push({
-    id: 'ghost-npc-2', name: '幽灵二', age: 30, occupation: 'x', personality: 'x', speakingStyle: 'x',
-    publicInfo: 'x', privateScript: 'x', isKiller: false, relationships: [], objectives: [],
-    alibi: { claimed: 'x', truth: 'x' }, secrets: [],
-  });
-  const r = analyzeSolvability(s, 'standard');
-  const onlyWarnings = r.issues.length > 0 && r.issues.every(i => i.severity === 'warning');
-  return onlyWarnings && r.solvable;
-})());
+console.log('Findings:');
+check('nothing to say about a good scenario', found(good) === '' && verdict(good) === 'taken', found(good));
+check('nor when one clue leads to another', found(linked) === '' && verdict(linked) === 'taken', found(linked));
+const empty = changed(draft => {
+  for (const place of draft.locations) place.clues = [];
+  for (const person of draft.characters) delete person.lines;
+});
+check('no clues at all', verdict(empty) === 'unsolvable locations：一条线索都没有，破不了案', verdict(empty));
+const late = changed(draft => { cluesOf(draft)[0].prerequisite = cluesOf(draft).find(({ availableInRound }) => availableInRound === 2)!.id; });
+check('a clue that depends on one of a later round', verdict(late) === 'unsolvable 第 1 个地点的第 1 条线索的 prerequisite：那条线索要到第 2 轮才有，比这一条还晚', verdict(late));
 
-// ---- the shipped scenario raises NO warnings either (well-authored) -----------------------------
-check('shipped storm-mansion raises zero issues at all under standard', standard.issues.length === 0);
-check('shipped storm-mansion raises zero issues at all under quick', quick.issues.length === 0);
+const spared = changed(draft => { for (const clue of cluesOf(draft)) clue.significance = clue.significance.replaceAll('乙二', '？'); });
+check('nothing points to the culprit: a warning, the game can go on', found(spared) === 'warning killer_no_incriminating_clue 第 2 个人物：是凶手，可是没有哪条线索的 significance 提到，大家也许猜不出来' && verdict(spared) === 'taken', found(spared));
+const stranger = changed(draft => { draft.characters.push({ ...draft.characters[0], id: 'extra', name: '路人' }); });
+check('somebody who has nothing to do with it: another warning', found(stranger) === 'warning character_no_clue_coverage 第 4 个人物：线索的 significance 和时间线里都没有提到，查起来像是多出来的人' && verdict(stranger) === 'taken', found(stranger));
+const victim = changed(draft => { draft.characters.push({ ...draft.characters[0], id: 'extra', name: '死者' }); draft.case.victim = '死者'; });
+check('unless it is the victim', found(victim) === '', found(victim));
 
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+console.log('Never taken, whatever the evidence says:');
+for (const [name, change] of Object.entries<(draft: Scenario) => void>({
+  'a clue that depends on nothing there is': draft => { cluesOf(draft)[0].prerequisite = 'ghost'; },
+  'somebody unknown in the timeline': draft => { draft.timeline[0].involvedCharacters = ['ghost']; },
+  'a relation to somebody unknown': draft => { draft.characters[0].relationships[0].characterId = 'ghost'; },
+  'two culprits': draft => { draft.characters[0].isKiller = true; },
+  'no culprit': draft => { draft.characters[1].isKiller = false; },
+})) {
+  check(name, verdict(changed(change)).startsWith('invalid_scenario '), verdict(changed(change)));
+}
+
+finish();

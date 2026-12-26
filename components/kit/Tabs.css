@@ -1,0 +1,126 @@
+.tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+}
+/* A white label with a red printed frame, folded over the edge. The page lies on its lower end. */
+.tab {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 132px;
+  height: 50px;
+  padding: 4px 4px 10px;
+  background: linear-gradient(rgb(255 255 255 / .1), rgb(60 36 16 / .3) 92%), var(--img-paper) 0 0 / 512px var(--paper);
+  box-shadow: 0 -1px 0 rgb(255 250 234 / .5), 0 1px 3px rgb(0 0 0 / .6), 0 6px 12px rgb(0 0 0 / .35);
+  color: var(--ink-soft);
+  transform: translateY(6px);
+  transition: transform .24s var(--settle);
+}
+.tab-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 100%;
+  border: 1.5px solid rgb(135 40 26 / .72);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.tab-count {
+  font-size: 16px;
+  font-weight: 600;
+}
+/* on the corner, clear of the words */
+.tab .dab {
+  top: -2px;
+  right: -2px;
+}
+.tab[aria-selected='true'] {
+  background: linear-gradient(rgb(255 255 255 / .26), transparent 60%), var(--img-paper) 0 0 / 512px var(--paper);
+  color: var(--ink);
+  transform: none;
+}
+.tab[aria-selected='true'] .tab-label {
+  border-color: var(--print);
+  box-shadow: inset 0 0 0 1.5px rgb(255 250 234 / .5), inset 0 0 0 2.5px var(--print);
+  font-weight: 900;
+}
+.tab:active:not([aria-selected='true']) {
+  transform: translateY(2px);
+  transition-duration: .06s;
+}
+
+/* on a page: the upper edge in `tall`, down its left edge otherwise */
+.sheet-tabs {
+  position: absolute;
+}
+/* The page lies on their inner end. What a finger needs, they get at the outer one. */
+.sheet-tabs .tab::before {
+  content: '';
+  position: absolute;
+  inset: -10px 0 0;
+}
+:is([data-layout='wide'], [data-layout='short']) .sheet-tabs .tab::before {
+  inset: 0 0 0 -12px;
+}
+[data-layout='tall'] .sheet-tabs {
+  right: 14px;
+  bottom: calc(100% - 7px);
+  left: 14px;
+}
+[data-layout='tall'] .sheet-tabs .tabs {
+  justify-content: center;
+}
+[data-layout='wide'] .sheet-tabs {
+  top: 34px;
+  right: calc(100% - 8px);
+  bottom: 40px;
+  width: 58px;
+}
+[data-layout='short'] .sheet-tabs {
+  top: 22px;
+  right: calc(100% - 8px);
+  bottom: 10px;
+  width: 80px;
+}
+:is([data-layout='wide'], [data-layout='short']) .sheet-tabs .tabs {
+  flex-direction: column;
+  height: 100%;
+}
+:is([data-layout='wide'], [data-layout='short']) .sheet-tabs .tab {
+  width: 100%;
+  height: auto;
+  max-width: none;
+  max-height: 116px;
+  min-height: 44px;
+  padding: 4px 11px 4px 4px;
+  background: linear-gradient(90deg, rgb(255 255 255 / .1), rgb(60 36 16 / .3) 92%), var(--img-paper) 0 0 / 512px var(--paper);
+  transform: translateX(7px);
+}
+:is([data-layout='wide'], [data-layout='short']) .sheet-tabs .tab[aria-selected='true'] {
+  background: linear-gradient(90deg, rgb(255 255 255 / .26), transparent 60%), var(--img-paper) 0 0 / 512px var(--paper);
+  transform: none;
+}
+:is([data-layout='wide'], [data-layout='short']) .sheet-tabs .tab-label {
+  flex-direction: column;
+}
+:is([data-layout='wide'], [data-layout='short']) .sheet-tabs .dab {
+  right: auto;
+  left: -2px;
+}
+[data-layout='short'] .sheet-tabs .tab {
+  padding-right: 15px;
+}
+[data-layout='short'] .sheet-tabs .tab-label {
+  gap: 0;
+}
+/* one letter to a line */
+[data-layout='wide'] .sheet-tabs .tab-label > span:first-child {
+  width: 1em;
+  line-height: 1.16;
+  white-space: normal;
+  word-break: break-all;
+}

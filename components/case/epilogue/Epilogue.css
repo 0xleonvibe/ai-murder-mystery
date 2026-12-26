@@ -1,0 +1,17 @@
+@layer components {
+  .epilogue {
+    --rail-b: var(--safe-b, 0px); /* there is no navigation any more */
+    --leaf: 440px; /* width of the page beside the painting */
+    --leaf-top: 41%; /* where it begins below the painting */
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+  [data-layout='short'] .epilogue { --leaf: max(50%, 380px); }
+  [data-layout='tall'][data-size='regular'] .epilogue { --leaf-top: 43%; }
+  .epilogue-part {
+    position: absolute;
+    inset: 0;
+  }
+}

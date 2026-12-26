@@ -1,0 +1,202 @@
+@layer components {
+  .lobby-settings { position: absolute; z-index: 3; }
+
+  /* ── 铜牌: the lock everybody else has to set, showing how ── */
+  .plaque {
+    container-type: inline-size;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 62px;
+    margin-inline: -10px;
+    padding: 0 8px 0 16px;
+    font-size: var(--t-small);
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgb(240 210 146 / .55), inset 0 -1px 0 rgb(0 0 0 / .85), 0 2px 2px rgb(40 20 8 / .7), 0 9px 14px rgb(40 20 8 / .45);
+  }
+  .plaque-send {
+    height: 48px;
+    padding: 0 15px;
+    color: var(--brass-hi);
+    font-size: var(--t-label);
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-indent: .1em;
+    transition: transform .12s;
+  }
+  .plaque-send:active { transform: translateY(1.5px); }
+  @container (max-width: 299px) {
+    .plaque-send { padding-inline: 10px; }
+  }
+
+  /* ── the chit pinned below it ── */
+  .invite {
+    display: grid;
+    grid-template-columns: minmax(104px, var(--qr)) minmax(9.1em, 1fr); /* the longest phrase, and 192.168.100.128 */
+    align-items: center;
+    gap: 6px 16px;
+    padding: 22px 14px 18px 20px;
+    font-size: var(--t-small);
+    font-weight: 600;
+    line-height: 1.5;
+    rotate: -.6deg;
+  }
+  .invite-pin { top: 3px; left: 50%; }
+  .invite-code { display: grid; place-items: center; aspect-ratio: 1; container-type: size; }
+  .invite-code > svg { width: min(100cqw, 100cqh); fill: #17100a; }
+  .invite-text { display: grid; gap: 6px; }
+  .invite-more { color: var(--ink-soft); }
+  .invite-address { font-weight: 800; }
+
+  /* ── 名册 ── */
+  .register {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    padding: 0 16px 10px;
+  }
+  .register ol { display: grid; flex: 1; grid-auto-rows: minmax(var(--row, 46px), 1fr); }
+  .register li {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1.5px solid var(--line);
+  }
+  .register-number { color: var(--print-type); font-weight: 800; line-height: 1.5; }
+  .register-next { color: var(--blind); font-weight: 600; line-height: 1.5; }
+  .register small { color: var(--print-type); font-size: var(--t-small); font-weight: 700; line-height: 1.6; }
+  .register li[data-away] :is(.signature, small) { opacity: .62; }
+
+  /* Written from left to right: a window slides open over letters that stay where they are. */
+  .signature { container-type: inline-size; overflow: hidden; }
+  .signature > span { display: block; overflow: hidden; animation: signing .5s cubic-bezier(.4, 0, .4, 1) var(--delay) backwards; }
+  .signature b {
+    display: block;
+    font-size: clamp(16px, 96cqi / var(--letters), var(--pen, 25px));
+    font-weight: 800;
+    line-height: 1.24;
+    text-wrap: balance;
+    animation: signed .5s cubic-bezier(.4, 0, .4, 1) var(--delay) backwards;
+  }
+  @keyframes signing { from { transform: translateX(-100%); } }
+  @keyframes signed { from { transform: translateX(100%); } }
+
+  .lobby-wait {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 64px;
+    font-size: var(--t-label);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  /* ── at the door ── */
+  .door {
+    display: grid;
+    align-content: center;
+    gap: 2px;
+    min-height: 92px;
+    margin: 6px 2px;
+    padding: 20px 20px 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    rotate: -.5deg;
+  }
+  .door b { font-size: var(--t-label); font-weight: 900; }
+  [data-layout='short'] .door { align-self: center; min-height: clamp(92px, 40dvh, 190px); margin-inline: 6px; font-size: var(--t-label); text-align: center; }
+  [data-layout='short'] .door b { font-size: calc(var(--t-label) + 4px); }
+  @container (max-width: 329px) {
+    [data-layout='short'] .door { margin-inline: 2px; padding-inline: 10px; font-size: var(--t-small); }
+    [data-layout='short'] .door b { font-size: var(--t-label); }
+  }
+
+  /* ── tall ── */
+  [data-layout='tall'] .lobby-settings { top: calc(12px + max(var(--safe-t), var(--wc-top))); right: calc(12px + var(--safe-r)); }
+  [data-layout='tall'] .invite { --qr: clamp(104px, 100dvh - 560px, 168px); }
+  [data-layout='tall'] .register { --row: clamp(44px, 5.6dvh, 72px); }
+  [data-layout='tall'][data-size='regular'] .plaque { height: 82px; }
+  [data-layout='tall'][data-size='regular'] .invite { --qr: clamp(150px, 100dvh - 860px, 270px); gap: 32px; padding: 30px 30px 26px 34px; font-size: var(--t-label); }
+  [data-layout='tall'][data-size='regular'] .register { --pen: 34px; padding: 0 32px 24px; }
+  @media (max-height: 999px) {
+    [data-layout='tall'][data-size='regular'] .lobby-head > :not(.book-title) { display: none; }
+    [data-layout='tall'][data-size='regular'] .invite { --qr: clamp(150px, 100dvh - 750px, 210px); font-size: var(--t-small); }
+  }
+  @media (max-height: 859px) {
+    [data-layout='tall'][data-size='compact'] .lobby-head > :not(.book-title) { display: none; }
+  }
+  @media (max-height: 779px) {
+    [data-layout='tall'][data-size='compact'] .book-text:has(.invite) { padding-block: 12px 6px; }
+    [data-layout='tall'][data-size='compact'] .plaque { height: 56px; }
+    [data-layout='tall'][data-size='compact'] .invite { padding-block: 20px 12px; }
+    [data-layout='tall'][data-size='compact'] .invite-more { display: none; }
+  }
+  /* The code to scan is worth more than the numbers of empty lines. */
+  @media (max-height: 679px) {
+    [data-layout='tall'][data-size='compact'] .register { --row: 40px; }
+    [data-layout='tall'][data-size='compact'] .register li:not(:has(.signature, .register-next)) { display: none; }
+  }
+
+  /* Beside a second page the plate is narrower, and what it is stands above the wheels: as long as the code below stays in sight. */
+  @media (min-height: 340px) {
+    :is([data-layout='wide'], [data-layout='short']) .plaque { display: grid; grid-template: auto auto / minmax(0, 1fr) auto; align-content: center; gap: 3px 10px; line-height: 1.2; }
+    :is([data-layout='wide'], [data-layout='short']) .plaque-code { grid-row: 2; }
+    :is([data-layout='wide'], [data-layout='short']) .plaque-send { grid-area: 1 / 2 / span 2; }
+  }
+
+  /* ── wide ── */
+  [data-layout='wide'] .lobby-settings { top: calc(20px + var(--safe-t)); right: calc(20px + var(--safe-r)); }
+  [data-layout='wide'] .plaque { --wheel: 46px; --letter: 29px; height: 86px; }
+  /* The code is as large as the title and the words around it let it be. */
+  [data-layout='wide'] .book-content:has(> .invite) { gap: 16px; }
+  [data-layout='wide'] .invite {
+    flex: 1;
+    grid-template: minmax(120px, 1fr) auto / minmax(0, 1fr);
+    gap: 12px;
+    max-height: 480px;
+    padding: 30px 24px 20px;
+    text-align: center;
+  }
+  [data-layout='wide'] .invite-code { align-self: stretch; aspect-ratio: auto; }
+  [data-layout='wide'] .register { --pen: 36px; padding: 30px 32px 18px 34px; }
+  @media (min-height: 760px) {
+    [data-layout='wide'] .invite { font-size: var(--t-label); }
+  }
+  @media (max-height: 799px) {
+    [data-layout='wide'] .lobby-head > :not(.book-title) { display: none; }
+  }
+  @media (max-height: 679px) {
+    [data-layout='wide'] .invite { padding: 26px 20px 14px; }
+  }
+
+  /* The brass of the furniture is larger on a tablet, and so is what is engraved in it. */
+  [data-layout='tall'][data-size='regular'] .plaque { --wheel: 60px; --letter: 32px; gap: 16px; padding-inline: 20px 12px; font-size: var(--t-label); }
+
+  /* ── short ── */
+  [data-layout='short'] .lobby-settings { bottom: 10px; left: calc(10px + var(--safe-l)); }
+  [data-layout='short'] .plaque { --wheel: 36px; height: 66px; margin-inline: 0; }
+  [data-layout='short'] .invite { --qr: clamp(100px, 100dvh - 212px, 150px); padding-block: 18px 10px; }
+  [data-layout='short'] .invite-more { display: none; }
+  [data-layout='short'] .register { --row: 40px; --pen: 28px; padding-top: 14px; }
+  [data-layout='short'] .lobby-head > :not(.book-title) { display: none; }
+  @media (max-height: 379px) {
+    [data-layout='short'] .lobby-head { display: none; }
+  }
+  @media (max-height: 339px) {
+    [data-layout='short'] .plaque { gap: 8px; height: 50px; padding: 0 2px 0 12px; }
+    @container (max-width: 259px) {
+      [data-layout='short'] .plaque-label { display: none; }
+    }
+  }
+  /* What is left beside the code is too narrow for an address. */
+  [data-layout='short'] .book-content:has(> .invite) { container: words / inline-size; }
+  @container words (max-width: 319px) {
+    [data-layout='short'] .invite { grid-template-columns: minmax(104px, var(--qr)) minmax(6em, 1fr); }
+    [data-layout='short'] .invite-text { display: contents; }
+    [data-layout='short'] .invite-address { grid-column: 1 / -1; }
+  }
+}

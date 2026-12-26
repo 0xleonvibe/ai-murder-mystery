@@ -1,41 +1,36 @@
-// In-process pub/sub for room realtime. One Docker container = one Node process, so a module-level
-// EventEmitter is sufficient (see design/multiplayer-rooms.md). Scaling out later → swap for Redis
-// pub/sub behind this same interface.
+// Tells everybody who has a room open what happens in it. There is only one process, so an emitter in memory is enough.
 //
-// All event payloads are PUBLIC-safe (group chat is shared; phase/roster/vote-count are public).
-// Anything per-player (private chat, your own clues, the reveal truth) is delivered via the projected
-// /state endpoint, never broadcast here.
+// Whatever goes through here is heard by the whole room. What only one player may know, and the truth, are fetched with the
+// state, which is put together for whoever asks.
 
 import { EventEmitter } from 'node:events';
 
-import type { ChatMessage } from '@/types/game';
+import type { CaseChangedEvent } from '@/types/case';
+import type { PublicMessage } from '@/types/game';
 
 export type RoomEvent =
   | { type: 'room_state' } // signal: refetch projected /state (roster / lobby / status changed)
   | { type: 'phase_change'; phase: string; round: number }
-  | { type: 'group_message'; message: ChatMessage }
-  // NPC group-chat streaming. Every event carries `turnId` (one per group-chat POST) + `messageId`
-  // (stable across a single responder's start→chunk→done, and reused as the persisted ChatMessage.id
-  // so the client can key its streaming bubble and dedup it against /state). Each `npc_start` is
-  // eventually followed by exactly one terminal `npc_done` OR `npc_error` for the same `messageId`.
-  | { type: 'npc_start'; turnId: string; messageId: string; characterId: string }
-  | { type: 'npc_chunk'; turnId: string; messageId: string; characterId: string; text: string }
-  | { type: 'npc_done'; turnId: string; messageId: string; characterId: string; message: ChatMessage }
-  | { type: 'npc_error'; turnId: string; messageId: string; characterId: string; reason: 'not_configured' | 'failed' }
-  | { type: 'clue_public'; message: ChatMessage }
+  | { type: 'group_message'; message: PublicMessage }
+  // An NPC speaks in front of everybody, word by word. Asked or not: when a phase of talking begins they start by themselves.
+  // `messageId` becomes the id of the message. What begins ends with `npc_done`, with `npc_error` (nothing came of it), or
+  // with the phase.
+  | { type: 'npc_start'; messageId: string; characterId: string }
+  | { type: 'npc_chunk'; messageId: string; characterId: string; text: string }
+  | { type: 'npc_done'; messageId: string; characterId: string; message: PublicMessage }
+  | { type: 'npc_error'; messageId: string; characterId: string }
+  /** They have been asked too much in a short time: whatever was said last gets no answer. */
+  | { type: 'npc_busy' }
   | { type: 'vote_update'; voteCount: number }
-  // D2 presence / disconnect takeover. Payloads carry ONLY public render ids (publicId / hostPublicId)
-  // and characterId — NEVER a real (secret) playerId. `presence` toggles a member's connected dot;
-  // `seat_takeover` signals a seat flipped controller (NPC took over, or the human reclaimed it);
-  // `host_change` names the new host. Clients also receive a `room_state` alongside these to refetch.
+  // Who is there and who runs the room. Only public ids here, NEVER a real (secret) playerId.
   | { type: 'presence'; publicId: string; connected: boolean }
-  | { type: 'seat_takeover'; characterId: string; publicId: string }
   | { type: 'host_change'; hostPublicId: string }
-  | { type: 'reveal' };
+  | { type: 'reveal' }
+  | CaseChangedEvent;
 
 type RoomEventHandler = (event: RoomEvent) => void;
 
-// Survive Next dev HMR (module reloads) by hanging the registry off globalThis.
+// On globalThis, because modules are loaded again during development while the streams stay open.
 const globalForBus = globalThis as unknown as { __roomEmitters?: Map<string, EventEmitter> };
 const emitters: Map<string, EventEmitter> = (globalForBus.__roomEmitters ??= new Map());
 
@@ -50,15 +45,20 @@ function emitterFor(roomId: string): EventEmitter {
 }
 
 export function publish(roomId: string, event: RoomEvent): void {
-  emitterFor(roomId).emit('event', event);
+  emitters.get(roomId)?.emit('event', event);
 }
 
-export function subscribe(roomId: string, handler: RoomEventHandler): () => void {
+const endOf = (playerId: string): string => `end:${playerId}`;
+
+/** `seat.end` is called when that player has lost the seat. The returned function stops both. */
+export function subscribe(roomId: string, handler: RoomEventHandler, seat?: { playerId: string; end: () => void }): () => void {
   const emitter = emitterFor(roomId);
   emitter.on('event', handler);
+  if (seat) emitter.on(endOf(seat.playerId), seat.end);
 
   return () => {
     emitter.off('event', handler);
+    if (seat) emitter.off(endOf(seat.playerId), seat.end);
     // Drop the emitter once nobody is listening, so empty rooms don't leak.
     if (emitter.listenerCount('event') === 0) {
       emitters.delete(roomId);
@@ -66,13 +66,12 @@ export function subscribe(roomId: string, handler: RoomEventHandler): () => void
   };
 }
 
-// ---- D2 presence: per-(room, player) SSE connection refcount ----
-//
-// A single player may hold several concurrent SSE streams (multi-tab, or a brief reconnect overlap).
-// We only flip a player's presence when their count crosses the 0↔1 boundary, so a second tab opening
-// or a flaky reconnect never falsely marks them offline. Keyed `${roomId}::${playerId}` (both are
-// UUIDs, so `::` can't collide). Like the emitter registry above, this hangs off globalThis to
-// survive Next HMR.
+/** Ends every stream that a player has open. Whoever has no seat any more must not hear another word. */
+export function endStreams(roomId: string, playerId: string): void {
+  emitters.get(roomId)?.emit(endOf(playerId));
+}
+
+// How many streams every player of a room has open. lib/room/presence.ts makes something of it.
 const globalForPresence = globalThis as unknown as { __roomConnCounts?: Map<string, number> };
 const connCounts: Map<string, number> = (globalForPresence.__roomConnCounts ??= new Map());
 
@@ -80,7 +79,6 @@ function presenceKey(roomId: string, playerId: string): string {
   return `${roomId}::${playerId}`;
 }
 
-/** Record a new SSE connection. `firstConnection` is true only when the count goes 0 → 1. */
 export function markConnected(roomId: string, playerId: string): { firstConnection: boolean } {
   const key = presenceKey(roomId, playerId);
   const next = (connCounts.get(key) ?? 0) + 1;
@@ -88,7 +86,6 @@ export function markConnected(roomId: string, playerId: string): { firstConnecti
   return { firstConnection: next === 1 };
 }
 
-/** Record an SSE disconnect. `lastConnection` is true only when the count goes 1 → 0. */
 export function markDisconnected(roomId: string, playerId: string): { lastConnection: boolean } {
   const key = presenceKey(roomId, playerId);
   const next = Math.max(0, (connCounts.get(key) ?? 0) - 1);
@@ -98,4 +95,12 @@ export function markDisconnected(roomId: string, playerId: string): { lastConnec
     connCounts.set(key, next);
   }
   return { lastConnection: next === 0 };
+}
+
+/**
+ * Whether the player has the room open right now. The stored `connected` flag cannot answer this: it stays true after a
+ * server restart, and it is set on join, before the page has opened its stream.
+ */
+export function isOnline(roomId: string, playerId: string): boolean {
+  return connCounts.has(presenceKey(roomId, playerId));
 }

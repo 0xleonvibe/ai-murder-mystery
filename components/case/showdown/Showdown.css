@@ -1,0 +1,57 @@
+@layer components {
+  .showdown {
+    /* how high the cards stand, with the keys below them */
+    --hand: calc(var(--card-h) + 62px);
+    --page: 440px;
+    --photo: 74px; /* of the accused, on the report: as wide as this, and what the first strip has to cover */
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+  [data-size='regular'] .showdown { --photo: 104px; }
+  [data-layout='wide'] .showdown { --photo: 120px; }
+  [data-layout='short'] .showdown {
+    --hand: calc(var(--card-h) + 58px);
+    --page: max(47%, 372px);
+    --photo: 58px;
+  }
+  @media (max-height: 820px) {
+    [data-layout='tall'][data-size='compact'] .showdown { --photo: 56px; }
+  }
+  @media (max-height: 760px) {
+    [data-layout='tall'] .showdown { --card-h: 142px; }
+  }
+
+  .showdown .showdown-hand {
+    right: calc(var(--page) + var(--edge) - 6px);
+    bottom: 0;
+    left: 0;
+    z-index: 4;
+    max-height: none;
+    padding-bottom: var(--safe-b, 0px);
+  }
+  [data-layout='tall'] .showdown .showdown-hand {
+    position: absolute;
+    right: 0;
+    width: auto;
+    max-width: none;
+    margin: 0;
+  }
+  .showdown-hand::before { display: none; }
+  /* The card is not in the hand any more, not even while that is taken away. */
+  .showdown[data-played] .showdown-hand .card[data-selected] { visibility: hidden; }
+
+  /* On top of what goes on everywhere else, because it can be scrolled. */
+  .showdown .showdown-retort { z-index: 6; }
+  [data-layout='wide'] .showdown .showdown-retort { right: calc(var(--page) + var(--edge) + 28px); }
+  [data-layout='tall'] .showdown .showdown-retort {
+    position: absolute;
+    right: var(--edge);
+    bottom: calc(10px + var(--safe-b, 0px));
+    left: var(--edge);
+    width: auto;
+    margin-inline: auto;
+    max-height: calc(var(--hand) + 10px);
+  }
+}

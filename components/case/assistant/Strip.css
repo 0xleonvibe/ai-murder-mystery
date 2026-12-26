@@ -1,0 +1,66 @@
+@layer components {
+  .strip { perspective: 900px; }
+
+  /* Every other fold turns away from the lamp, with a crease in between. */
+  .strip-fold {
+    padding: 12px 20px 13px;
+    font-size: var(--t-body);
+    font-weight: 700;
+    background: linear-gradient(rgb(66 38 16 / .02), rgb(66 38 16 / .1));
+    transform-origin: 50% 0;
+    animation: strip-unfold .52s var(--slide);
+  }
+  .strip-fold:nth-child(even) { background: linear-gradient(rgb(66 38 16 / .17), rgb(66 38 16 / .03)); }
+  .strip-fold + .strip-fold,
+  .strip-end { box-shadow: 0 -1px 0 rgb(74 44 18 / .34), inset 0 1px 0 rgb(255 250 234 / .7); }
+  @keyframes strip-unfold { from { transform: rotateX(-96deg); opacity: .4; } }
+
+  .strip-end {
+    padding: 8px 20px 10px;
+    color: var(--ink-soft);
+    font-size: var(--t-small);
+    font-weight: 700;
+  }
+
+  /* What is still folded: as thick as the folds that are left, and lifting at the lower edge. */
+  .strip-flap {
+    display: block;
+    width: 100%;
+    transform-origin: 50% 0;
+    transition: transform .22s var(--slide);
+  }
+  .strip-flap > span {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 58px;
+    padding: 0 20px;
+    background: linear-gradient(rgb(66 38 16 / .26), rgb(66 38 16 / .1) 20%, rgb(255 250 234 / .28) 88%, rgb(66 38 16 / .16));
+    box-shadow: 0 -1px 0 rgb(74 44 18 / .4), inset 0 1px 0 rgb(255 250 234 / .5);
+  }
+  .strip-flap b {
+    font-size: var(--t-label);
+    font-weight: 900;
+    letter-spacing: .06em;
+  }
+  .strip-flap span span {
+    color: var(--print-type);
+    font-size: var(--t-small);
+    font-weight: 800;
+  }
+  .strip-flap::after {
+    content: '';
+    display: block;
+    height: calc((var(--left) - 1) * 4px);
+    background: repeating-linear-gradient(rgb(60 34 12 / .5) 0 1px, rgb(255 250 234 / .34) 1px 2px, rgb(66 38 16 / .12) 2px 4px);
+  }
+  .strip-flap[data-left='3'] { --left: 3; }
+  .strip-flap[data-left='2'] { --left: 2; }
+  .strip-flap[data-left='1'] { --left: 1; }
+  .strip-flap:active,
+  .strip-flap[aria-busy='true'] {
+    transform: rotateX(24deg);
+    transition-duration: .07s;
+  }
+}

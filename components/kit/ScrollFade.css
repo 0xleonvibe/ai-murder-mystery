@@ -1,0 +1,61 @@
+.scroll-fade {
+  min-width: 0;
+  min-height: 0;
+  scrollbar-width: none;
+}
+.scroll-fade::-webkit-scrollbar {
+  display: none;
+}
+.scroll-fade[data-axis='y'] {
+  overflow: hidden auto;
+  scroll-padding-block: 40px; /* what the keyboard goes to is clear of the fading */
+}
+.scroll-fade[data-axis='x'] {
+  --to: 90deg;
+  overflow: auto hidden;
+}
+/* Not sideways, or Chrome goes back in its history (PITFALLS). While everything fits, the finger moves what this lies in. */
+.scroll-fade[data-axis='y']:is([data-before], [data-after]) {
+  overscroll-behavior-y: contain;
+}
+
+/* --before, --after: how far it fades. --free: an empty margin at the end. */
+.scroll-fade:is([data-before], [data-after]) {
+  --fade: linear-gradient(var(--to, 180deg), transparent, #000 var(--before, 0px), #000 calc(100% - var(--after, 0px)), transparent calc(100% - var(--free, 0px)));
+  -webkit-mask: var(--fade);
+  mask: var(--fade);
+}
+.scroll-fade[data-before] {
+  --before: 34px;
+}
+.scroll-fade[data-after] {
+  --after: 34px;
+}
+
+/*
+ * 鱼尾, the mark at the fold of a thread-bound book: it goes on below. It has the lower margin to itself, so it lies on
+ * no word, and takes up no room among the contents and no tap. The mask cuts it out of the strip of colour below.
+ */
+.scroll-fade[data-axis='y'][data-after] {
+  --after: 40px;
+  --free: 16px;
+  --fishtail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 12'%3E%3Cpath d='M0 0l13 5L26 0v5L13 12 0 5z'/%3E%3C/svg%3E") 50% calc(100% - 3px) / 26px 12px no-repeat;
+  -webkit-mask: var(--fishtail), var(--fade);
+  mask: var(--fishtail), var(--fade);
+}
+.scroll-fade[data-axis='y'][data-after]::after {
+  content: '';
+  position: sticky;
+  bottom: calc(-1 * var(--foot, 0px));
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 16px;
+  margin-top: -16px;
+  background: var(--mark, var(--brass-hi));
+  pointer-events: none;
+}
+/* printed on paper, let into the desk */
+.paper .scroll-fade {
+  --mark: var(--print-type);
+}

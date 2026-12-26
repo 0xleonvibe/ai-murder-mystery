@@ -1,0 +1,59 @@
+@layer components {
+  .at-hand {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    outline: none !important;
+  }
+  [data-layout='wide'] .at-hand {
+    position: absolute;
+    right: calc(var(--page) + var(--edge) + var(--safe-r, 0px) + 34px);
+    bottom: calc(26px + var(--safe-b, 0px));
+    left: calc(26px + var(--safe-l, 0px));
+  }
+  [data-layout='short'] .at-hand {
+    position: absolute;
+    right: calc(var(--page) + var(--edge) + 14px);
+    bottom: calc(8px + var(--safe-b, 0px));
+    left: calc(10px + var(--safe-l, 0px));
+    max-height: calc(100% - 16px);
+  }
+  [data-layout='tall'] .at-hand {
+    position: relative;
+    flex: none;
+    width: 100%;
+    max-width: 700px;
+    max-height: 52%;
+    margin: 14px auto 0;
+  }
+  /* The desk is dark where it lies. */
+  [data-layout='tall'] .at-hand::before {
+    content: '';
+    position: absolute;
+    inset: -34px -50vw -30px; /* from one side of the screen to the other, which cuts it off */
+    background: linear-gradient(transparent, rgb(9 7 6 / .78) 26%, rgb(9 7 6 / .95));
+    pointer-events: none;
+  }
+
+  /* Nothing else is on the desk: what somebody has to say in the end. */
+  .at-hand.at-hand-alone {
+    position: absolute;
+    z-index: 6;
+    right: var(--edge);
+    bottom: calc(30px + var(--safe-b, 0px));
+    left: var(--edge);
+    width: auto;
+    max-width: 760px;
+    max-height: 46%;
+    margin: 0 auto;
+  }
+  .at-hand-alone::before { display: none; }
+  [data-layout='tall'] .at-hand.at-hand-alone { bottom: calc(12px + var(--safe-b, 0px)); max-width: 680px; }
+  [data-layout='short'] .at-hand.at-hand-alone {
+    bottom: calc(10px + var(--safe-b, 0px));
+    left: auto;
+    width: 46%;
+    max-height: calc(100% - 72px);
+  }
+}

@@ -1,10 +1,15 @@
 // Game Types - AI Murder Mystery
 // Based on PROJECT-BRIEF.md specifications
 
+import type { ActionOutcome, CaseState, Id, ImageAsset, ThemeKey, ThreadEntry } from './case';
+
 // ============ SCENARIO TYPES ============
 
+/** A case of this server, or a script that a host has brought along. */
 export interface Scenario {
   id: string;
+  /** Materials and music. A script that a host has brought along may leave it open. */
+  theme?: ThemeKey;
   title: string;
   description: string;
   playerCount: { min: number; max: number };
@@ -15,13 +20,11 @@ export interface Scenario {
   case: CaseInfo;
   characters: Character[];
   locations: InvestigationLocation[];
-  phases: PhaseConfig[];
   timeline: TimelineEvent[];
 
-  // F4-c: scenario-authored GM narration per phase (keyed by GamePhase). Falls back to the generic
-  // PHASE_NARRATIONS defaults when a phase is absent. Public game text — safe to project.
+  /** What is announced when a phase begins. The phases that are missing get general words, see PHASE_NARRATIONS. */
   narrations?: Partial<Record<GamePhase, string>>;
-  // F4-c: per-phase suggested duration in minutes (display only — no auto-advance). Public structure.
+  /** In minutes. Without it `estimatedDuration` is divided up, see minutesOf. */
   phaseDurations?: Partial<Record<GamePhase, number>>;
 }
 
@@ -30,12 +33,7 @@ export interface ScenarioSetting {
   location: string;
   atmosphere: string;
   backgroundStory: string;
-  images?: {
-    exterior?: string;
-    crimeScene?: string;
-    livingRoom?: string;
-    diningHall?: string;
-  };
+  picture?: ImageAsset;
 }
 
 export interface CaseInfo {
@@ -57,16 +55,41 @@ export interface Character {
   occupation: string;
   personality: string;
   speakingStyle: string;
-  avatar?: string;
+  /** A standing figure, cut out. */
+  portrait?: ImageAsset;
 
   publicInfo: string;
   privateScript: string;
+  /** What the character tells the others. Absent where the private script says that as well. */
+  testimony?: CharacterTestimony;
+  /** What an NPC says when there is no language model. SERVER-ONLY: it shows what there is to come. */
+  lines?: PreparedLine[];
   isKiller: boolean;
 
   relationships: CharacterRelationship[];
   objectives: CharacterObjective[];
   alibi: CharacterAlibi;
   secrets: string[];
+}
+
+export interface CharacterTestimony {
+  /** True, and no secret. */
+  open: string[];
+  /** The version for the others, not quite true. */
+  claimed: string[];
+  /** Said only after the lie has been exposed. */
+  admitted: string[];
+}
+
+/** Something that a character says of their own accord, in their own words: anybody could hear it for the asking. */
+export interface PreparedLine {
+  text: string;
+  /** From which clue round on, as with a clue. */
+  availableInRound: number;
+  /** The clues that have to lie on the table before it makes sense. */
+  needs: string[];
+  /** Words of the questions that it answers. */
+  keywords: string[];
 }
 
 export interface CharacterRelationship {
@@ -88,26 +111,23 @@ export interface CharacterAlibi {
 
 // ============ MEMORY TYPES ============
 
+/** What an NPC keeps in mind. SERVER-ONLY. */
 export interface CharacterMemory {
-  // Static - set at initialization
   characterId: string;
-  privateScript: string;
-  publicProfile: string;
-  objectives: string[];
-
-  // Dynamic - updated during game
   conversations: ConversationSummary[];
-  discoveredClues: Clue[];
-  knownFacts: string[];
+  /** Only of those that something speaks against. */
   suspicions: SuspicionRecord[];
   emotionalState: string;
 }
 
+/** Something that an NPC remembers from the table. */
 export interface ConversationSummary {
-  withCharacterId: string;
-  round: number;
+  /** What was said, or what the model has made of earlier entries. In old rooms the speaker is part of it. */
   summary: string;
-  timestamp: number;
+  /** The character who said it. */
+  speaker?: string;
+  /** Said by a player, who can type anything: only a quotation of it goes into a prompt. */
+  byPlayer?: boolean;
 }
 
 export interface SuspicionRecord {
@@ -125,6 +145,7 @@ export interface Clue {
   significance: string;
   availableInRound: number;
   prerequisite?: string;
+  picture?: ImageAsset;
   foundBy?: string;
   foundAt?: string;
 }
@@ -133,7 +154,7 @@ export interface InvestigationLocation {
   id: string;
   name: string;
   description: string;
-  image?: string;
+  picture?: ImageAsset;
   clues: Clue[];
 }
 
@@ -151,14 +172,6 @@ export type GamePhase =
   | 'VOTING'
   | 'REVEAL';
 
-export interface PhaseConfig {
-  type: 'intro' | 'discussion' | 'investigation' | 'vote' | 'reveal';
-  round?: number;
-  duration?: number;
-  description: string;
-  gmScript?: string;
-}
-
 export interface TimelineEvent {
   time: string;
   event: string;
@@ -168,52 +181,44 @@ export interface TimelineEvent {
 
 // ============ GAME STATE TYPES ============
 
-export interface GameSession {
-  id: string;
-  scenarioId: string;
-  currentPhase: GamePhase;
-  round: number;
-  startedAt: number;
-  
-  // Player
-  playerCharacterId?: string;
-  
-  // NPC memories (keyed by character ID)
-  characterMemories: Record<string, CharacterMemory>;
-  
-  // Clues discovered this game
-  discoveredClues: Clue[];
-  
-  // Votes cast (characterId -> votedForId)
-  votes: Record<string, string>;
-  
-  // Chat histories per character
-  chatHistories: Record<string, ChatMessage[]>;
-  
-  // Group chat history (discussion phases)
-  groupChatHistory: ChatMessage[];
-}
-
 export interface ChatMessage {
   id: string;
   role: 'player' | 'npc' | 'gm' | 'system';
   characterId?: string;
-  // In multiplayer, a 'player' message is authored by a human; this is their real (secret) player id.
-  // SERVER-ONLY: `playerId` is the seat auth credential (KI-034) and MUST be stripped before a message is
-  // projected to /state or broadcast over the room bus — a stored group/private message that kept it
-  // leaked the credential to every other member (KI-066). Use `authorPublicId` for client rendering.
+  /** Which player has written it, or found what a note is about. SERVER-ONLY, like everything that contains the id of a player. */
   playerId?: string;
-  // Non-secret public render id of the human author, set by the projection/broadcast sanitizer
-  // (`toPublicMessage`). Safe to expose. Clients detect their own messages via
-  // `authorPublicId === you.publicId`, never via the real `playerId`.
+  /** The same for the players, see toPublicMessage. */
   authorPublicId?: string;
   content: string;
+  /**
+   * What a system message is about: a clue for everybody that was found (`place`) or shown (`by`), or a note that somebody
+   * has found something (`place`). Without a kind, it is told by whoever runs the game.
+   */
+  kind?: 'found' | 'shown' | 'note';
+  /** The clue that this message lays on the table. */
+  clueId?: string;
+  /** The name of a place. */
+  place?: string;
+  /** The public id of a player. */
+  by?: string;
   timestamp: number;
 }
 
+/** A message on its way out of the server, which only toPublicMessage makes out of one that a player has written. */
+export type PublicMessage = Omit<ChatMessage, 'playerId'> & { playerId?: never };
+
 // ============ ROOM / MULTIPLAYER TYPES ============
 
+/** 'detective' = types/case.ts, everybody investigates together. 'classic' = everybody plays a suspect. */
+export type RoomMode = 'detective' | 'classic';
+
 export type RoomStatus = 'lobby' | 'in_progress' | 'finished';
+
+/**
+ * What the characters can do that nobody plays. talk: answer whatever they are asked. lines: say what they have prepared.
+ * vote: say who they are, and vote.
+ */
+export type StandIns = 'talk' | 'lines' | 'vote';
 
 export type CharacterControl =
   | { kind: 'human'; playerId: string }
@@ -238,6 +243,8 @@ export interface Player {
   // seat takeover + host handoff. Projection strips these; clients only see `connected` + `publicId`.
   disconnectedAt?: number;
   lastSeenAt?: number;
+  /** Detective mode: has done something in the game. SERVER-ONLY, see `rosterOf`. */
+  hasActed?: boolean;
 }
 
 export interface Room {
@@ -263,8 +270,14 @@ export interface Room {
   // Absent when auto-advance is off or the phase has no duration (or is terminal REVEAL). PUBLIC.
   phaseDeadline?: number;
   hostPlayerId: string;
+  /** Who opened the room. Gets the host role back on return after somebody else stood in. Absent in old rooms. */
+  ownerPlayerId?: string;
 
   players: Player[];
+  /** Whom the host has sent away, see lib/room/seats.ts. SERVER-ONLY. */
+  removedPlayerIds?: string[];
+  /** Where the players go on together after the end, and the seats they have there by those they have here, see lib/room/again.ts. SERVER-ONLY. */
+  again?: { roomId: string; seats: Record<string, string> };
   // Who controls each character once the game starts (random assignment).
   characterControl: Record<string, CharacterControl>;
   // Memory for NPC-controlled characters only (humans drive their own).
@@ -281,28 +294,47 @@ export interface Room {
 
   // playerId -> accused characterId
   votes: Record<string, string>;
-  // Per-(player, phase) investigation counter, keyed `${playerId}:${phase}` (C8 / KI-042). Bounded by
-  // INVESTIGATION_BUDGET; one investigateRoom() call = one unit. Optional so pre-existing rows default
-  // to "nothing spent".
-  investigationCounts?: Record<string, number>;
+  /** Why the NPCs have voted as they did, by character. SERVER-ONLY until the reveal. */
+  voteReasons?: Record<string, string>;
+  // The places that a player has searched in a phase, keyed `${playerId}:${phase}`, one entry for every search;
+  // searchesEach() says how many there are. Absent as long as nobody has searched.
+  searches?: Record<string, string[]>;
   // How many tie-triggered revotes have already been granted this game (C9 / KI-043). Capped at 1 so a
   // persistent tie eventually resolves to REVEAL (killer escapes) instead of looping forever.
   voteRevoteCount?: number;
+
+  // ---- Detective mode. Everything here is SERVER-ONLY except `mode`; clients get a CaseView instead. ----
+  /** Absent = 'classic' (rooms from before detective mode). `scenarioId` holds the case id in both modes. */
+  mode?: RoomMode;
+  caseState?: CaseState;
+  /** Grows by one with every stored change, see changeRoom. */
+  rev?: number;
+  /** Answers to the latest requests, so that a resend is answered again instead of applied again. */
+  caseReplies?: CaseReply[];
 
   createdAt: number;
   updatedAt: number;
 }
 
+export interface CaseReply {
+  requestId: string;
+  playerId: string;
+  outcome?: ActionOutcome;
+  /** `ask` only: the topic behind `outcome`. A free question is answered with it when it hits an authored topic. */
+  topicId?: Id;
+  /** Free questions only: the improvised answer. */
+  entry?: ThreadEntry;
+}
+
 // ---- Public projections (safe to send to clients pre-reveal) ----
 
+/** Without personality and way of speaking: those are notes for whoever plays the part, and may give something away. */
 export interface CharacterPublic {
   id: string;
   name: string;
   age: number;
   occupation: string;
-  personality: string;
-  speakingStyle: string;
-  avatar?: string;
+  portrait?: ImageAsset;
   publicInfo: string;
   publicRelations: { characterId: string; publicRelation: string }[];
 }
@@ -311,7 +343,7 @@ export interface LocationPublic {
   id: string;
   name: string;
   description: string;
-  image?: string;
+  picture?: ImageAsset;
 }
 
 // Clue as shown to a player: GM-only `significance` and round metadata are stripped (KI-006).
@@ -319,23 +351,13 @@ export interface ClueView {
   id: string;
   content: string;
   type: 'public' | 'private';
+  picture?: ImageAsset;
   foundAt?: string; // human-readable location name
-}
-
-// Public catalog entry for the home-page scenario picker. Contains ONLY public metadata —
-// NEVER solution/private fields (characters, case.truth/method/motive, isKiller, secrets, clues).
-export interface ScenarioCard {
-  id: string;
-  title: string;
-  description: string;
-  playerCount: { min: number; max: number };
-  difficulty: Scenario['difficulty'];
-  estimatedDuration: number;
-  atmosphere: string; // from setting.atmosphere — public flavor only
 }
 
 export interface ScenarioPublic {
   id: string;
+  theme?: ThemeKey;
   title: string;
   description: string;
   playerCount: { min: number; max: number };
@@ -350,6 +372,8 @@ export interface ScenarioPublic {
   };
   characters: CharacterPublic[];
   locations: LocationPublic[];
+  /** One clue may lead to another: a place that has been searched can have more to show later in the same round. */
+  cluesLeadOn: boolean;
   timeline: TimelineEvent[]; // public-knowledge events only
   // F4-c: per-phase suggested duration in minutes (display only). Public — not secret.
   phaseDurations?: Partial<Record<GamePhase, number>>;
@@ -387,17 +411,22 @@ export interface ScoreCard {
   total: number;               // sum of `points` for achieved objectives
 }
 
+export interface Ballot {
+  voterCharacterId: string;
+  accusedCharacterId: string;
+  reason?: string;
+}
+
 export interface RevealInfo {
   truth: string;
   murderMethod: string;
   motive: string;
   killerCharacterId: string;
-  characters: Character[]; // full cast incl. private data — only sent at REVEAL
+  characters: Omit<Character, 'lines'>[]; // full cast incl. private data — only sent at REVEAL
   cast: { characterId: string; playerName: string | null }[]; // who played whom (null = NPC)
   tally: { characterId: string; votes: number }[];
-  // Per-ballot breakdown of who voted for whom, keyed by CHARACTER — never playerId. Every voter (human
-  // or NPC) is resolved to their character id; any vote key that maps to no character is dropped.
-  ballots: { voterCharacterId: string; accusedCharacterId: string }[];
+  /** Who voted for whom, by character. An NPC gives a reason. */
+  ballots: Ballot[];
   accusedCharacterId: string | null; // most-voted character (null if no votes / tie)
   groupCorrect: boolean; // did the group's majority accuse the killer
   youWereKiller: boolean; // did the requesting player play the killer
@@ -414,6 +443,8 @@ export interface PlayerRoomView {
   room: {
     id: string;
     code: string;
+    /** Grows with every change, see CasePingEvent. */
+    rev: number;
     status: RoomStatus;
     currentPhase: GamePhase;
     round: number;
@@ -424,91 +455,54 @@ export interface PlayerRoomView {
     // and the epoch-ms deadline for the CURRENT phase (absent when off / no duration / terminal REVEAL).
     autoAdvance?: boolean;
     phaseDeadline?: number;
+    /** Who has opened the next game already, for those who can follow. */
+    nextGameBy?: string;
     // Non-secret render id of the host (KI-034): shipping the host's real `hostPlayerId` here leaked a
     // seat auth credential to every member. Clients identify the host via `you.isHost` / `player.isHost`.
     hostPublicId: string;
     players: PublicPlayer[];
     publicClues: ClueView[];
     yourClues: ClueView[];
-    groupChatHistory: ChatMessage[];
-    yourPrivateChats: Record<string, ChatMessage[]>; // keyed by NPC characterId
+    groupChatHistory: PublicMessage[];
+    yourPrivateChats: Record<string, PublicMessage[]>; // keyed by NPC characterId
     voteCount: number;
     youVotedFor?: string;
-    // C8 investigation budget (public-safe): the per-phase cap and how many searches THIS player has
-    // already spent in the current phase.
+    // C8 investigation budget (public-safe): the per-phase cap, and where THIS player has searched in the current
+    // phase, one entry for every search spent.
     investigationBudget: number;
-    yourInvestigationsThisPhase: number;
+    yourSearches: string[];
     // C9 voting integrity (public-safe counts only — never who-voted-for-whom pre-reveal): how many
     // connected humans there are, how many have voted, whether all have, and the tie-revote counter.
     connectedHumanCount: number;
     humansVotedCount: number;
     allHumansVoted: boolean;
     voteRevoteCount: number;
+    standIns: StandIns;
+    /** Every NPC has voted. */
+    standInsVoted: boolean;
+    /** The character who still owes this player an answer in private. */
+    awaiting?: string;
   };
-  you: Player;
+  you: Pick<Player, 'publicId' | 'name' | 'assignedCharacterId'>;
   scenario: ScenarioPublic;
-  yourCharacter: Character | null; // full own character (own private script) once assigned
+  /** This player's own script, once the characters are dealt. */
+  yourCharacter: Omit<Character, 'lines'> | null;
   reveal?: RevealInfo; // only when currentPhase === 'REVEAL'
 }
 
-// ============ API TYPES ============
-
-export interface CreateGameRequest {
-  scenarioId: string;
-  playerCharacterId?: string;
+/** What a classic room tells whoever has its code: what the case is about, and what it looks like. */
+export interface ClassicInvitation {
+  playerCount: number;
+  /** One for every character. */
+  seatCount: number;
+  scenarioTitle: string;
+  description: string;
+  theme?: ThemeKey;
+  picture?: ImageAsset;
 }
 
-export interface CreateGameResponse {
-  sessionId: string;
-  scenario: Scenario;
-}
-
-export interface ChatRequest {
-  sessionId: string;
-  targetCharacterId: string;
-  message: string;
-}
-
-export interface InvestigateRequest {
-  sessionId: string;
-  locationId: string;
-}
-
-export interface VoteRequest {
-  accusedCharacterId: string;
-}
-
-export interface VoteResponse {
-  success: true;
-  accusedId: string;
-  isCorrect: boolean;
-}
-
-export interface InvestigationResult {
-  locationId: string;
-  locationName: string;
-  round: number;
-  newlyFound: Clue[];
-  alreadyFound: Clue[];
-  publicClues: Clue[];
-  privateClues: Clue[];
-}
-
-export interface GameStateResponse {
-  session: GameSession;
-  scenario: Scenario;
-}
-
-export interface InvestigateResponse {
-  session: GameSession;
-  scenario: Scenario;
-  result: InvestigationResult;
-}
-
-// ============ GM TYPES ============
-
-export interface GMResponse {
-  narration: string;
-  action: 'none' | 'advance_phase' | 'release_clue' | 'prompt_npc';
-  target?: string;
-}
+/** What the routes of classic mode refuse for reasons of their own, besides `ActionError['code']`. */
+export type ClassicCode =
+  | 'stale_phase' | 'awaiting_votes' | 'deadline_not_reached' | 'outdated' | 'invalid_scenario' | 'unsolvable' | 'too_large'
+  /** An NPC had nothing to say to a private question. It is as if it had not been asked. */
+  | 'no_answer';

@@ -1,456 +1,224 @@
-// Regression tests for the gameplay-loop fixes (B1 chat gate, A5 NPC throttle, B4 NPC voting).
-// Runtime values are imported via RELATIVE `.ts` paths (the `@/` alias only resolves for type-only
-// imports under `node --experimental-strip-types`). Run: node --experimental-strip-types tests/gameplay-chat.test.ts
-//
-// No API key is configured in this environment; we additionally clear any provider key so the
-// NPC-voter deterministically takes its rule-based (no-LLM) path.
+// The table of a classic room: when people may talk, how the NPCs speak first, and how they answer. No language model speaks
+// for them here, so they have what the script gives them to say, and now and then one that fails.
 
-import os from 'node:os';
-import path from 'node:path';
+import './room-setup.ts';
 
-process.env.DATABASE_PATH ??= path.join(os.tmpdir(), `mm-gameplay-test-${Date.now()}.db`);
-process.env.ROOM_AUTH_SECRET ??= 'test-secret-for-seat-auth';
-delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-delete process.env.ANTHROPIC_API_KEY;
+import type { GamePhase, Room, Scenario } from '@/types/game';
 
-import type { Character, CharacterMemory, GamePhase, Room, Scenario, SuspicionRecord } from '@/types/game';
-import type { GroupResponseDeps, NpcTurnEvent } from '../lib/agents/room-group-chat.ts';
+import { FLOWS } from '../lib/game-engine/flow.ts';
+import { getPhaseConfig, narrationForPhase, PHASE_NARRATIONS } from '../lib/game-engine/phase-manager.ts';
+import { presentClue } from '../lib/game-engine/room-investigation.ts';
+import { speakUp } from '../lib/game-engine/table-talk.ts';
+import { markDisconnected, publish } from '../lib/realtime/room-bus.ts';
+import type { RoomEvent } from '../lib/realtime/room-bus.ts';
+import { getRoom, updateRoom } from '../lib/store/rooms.ts';
+import { linesAt, listenTo, openTable, until } from './support/classic-store.ts';
+import { scenario } from './support/classic.ts';
+import { check, finish } from './support/check.ts';
 
-import stormMansionRaw from '../data/scenarios/storm-mansion.json' with { type: 'json' };
+// Eight seconds between two answers become 160 milliseconds.
+process.env.MM_TABLE_PACE = '0.02';
+const { answerRemark, openPhase } = await import('../lib/agents/room-group-chat.ts');
 
-const { getPhaseConfig, narrationForPhase, PHASE_NARRATIONS } = await import('../lib/game-engine/phase-manager.ts');
-const { computeNpcVote, tryReserveNpcTrigger } = await import('../lib/agents/npc-voter.ts');
-// room-group-chat is deliberately strip-types-loadable (it lazy-imports npc-agent), so we can drive
-// the group-turn generator offline. No LLM is configured here (keys deleted above), so the default
-// path takes the not-configured branch; the success/failure paths are exercised via injected deps.
-const { manageRoomGroupResponse, MAX_RESPONDERS_PER_TURN } = await import('../lib/agents/room-group-chat.ts');
+const LULL_MS = 160;
+const [first, second, third] = scenario.characters;
+const linesOf = (id: string): string[] => scenario.characters.find(character => character.id === id)!.lines!.map(({ text }) => text);
 
-let pass = 0;
-let fail = 0;
-function check(name: string, cond: boolean): void {
-  if (cond) {
-    pass += 1;
-    console.log('  ✓', name);
-  } else {
-    fail += 1;
-    console.log('  ✗ FAIL:', name);
-  }
+let ids = 0;
+/** A player says something, and whoever has an answer gives it. */
+async function ask(room: Room, words: string, player = 0): Promise<void> {
+  const { id: playerId, assignedCharacterId: characterId } = room.players[player];
+  const { currentPhase: phase } = updateRoom(room.id, current =>
+    speakUp(current, current.customScenario!, { id: `line-${ids += 1}`, role: 'player', characterId, playerId, content: words, timestamp: Date.now() }))!;
+  await answerRemark(room.id, { phase, words, characterId });
+}
+/** What the NPCs have said since there were `from` lines. */
+const said = (room: Room, from = 0): string[] => linesAt(room).slice(from).filter(line => !line.startsWith(first.id));
+const speakersOf = (lines: string[]): string => lines.map(line => line.slice(0, line.indexOf(' '))).join();
+const count = (heard: RoomEvent[], type: RoomEvent['type']): number => heard.filter(event => event.type === type).length;
+const goTo = (room: Room, phase: GamePhase): void => void updateRoom(room.id, current => ({
+  ...current, currentPhase: phase, groupChatHistory: [...current.groupChatHistory, { id: `phase-${phase}`, role: 'system', content: PHASE_NARRATIONS[phase], timestamp: Date.now() }],
+}));
+
+console.log('The phases:');
+check('people talk in the introductions, in the discussions and while they vote', FLOWS.standard.filter(phase => getPhaseConfig(phase).allowsChat).join() === 'INTRO,DISCUSSION_1,DISCUSSION_2,FINAL_DISCUSSION,VOTING');
+const narrated: Scenario = { ...scenario, narrations: { READING: '暴风雪封了山。', INVESTIGATION_2: '去看看毒物柜。' } };
+const told = (from: Scenario): string => FLOWS.standard.map(phase => narrationForPhase(phase, from)).join('|');
+check('a scenario begins them in its own words, where it has any', told(narrated)
+  === FLOWS.standard.map(phase => narrated.narrations?.[phase] ?? PHASE_NARRATIONS[phase]).join('|'));
+check('there are words for every phase, for people', FLOWS.standard.every(phase => /^[^A-Za-z_]+。$/.test(PHASE_NARRATIONS[phase])) && new Set(Object.values(PHASE_NARRATIONS)).size === FLOWS.standard.length);
+check('which fit any scenario', !/暴风雪|密室|毒物/.test(told(scenario)));
+
+console.log('The introductions:');
+{
+  const room = openTable('INTRO');
+  const heard = listenTo(room);
+  await openPhase(room.id);
+  const lines = said(room);
+  check('everybody whom nobody plays introduces themselves, one after the other, without being asked', speakersOf(lines) === `${second.id},${third.id}`, lines.join(' | '));
+  check('with their name, what they do, and a line of their own', [second, third].every(({ id, name, occupation }, i) =>
+    lines[i].includes(name) && lines[i].includes(occupation) && linesOf(id).some(line => lines[i].endsWith(line))), lines.join(' | '));
+  const spoken = heard.map(event => (event.type === 'npc_chunk' || event.type === 'npc_done' || event.type === 'npc_start' ? `${event.characterId} ${event.type}` : event.type));
+  check('the players hear them word by word', [...new Set(spoken)].join() === [second, third].flatMap(({ id }) => ['npc_start', 'npc_chunk', 'npc_done'].map(type => `${id} ${type}`)).join(), spoken.join());
+  const done = heard.filter(event => event.type === 'npc_done');
+  check('and the finished line is what they have heard', done.every(({ messageId, message }) => message.id === messageId
+    && message.content === heard.map(event => (event.type === 'npc_chunk' && event.messageId === messageId ? event.text : '')).join('')));
+  await openPhase(room.id);
+  check('nobody does so twice', said(room).length === 2);
+}
+{
+  const room = openTable('INTRO');
+  const opening = openPhase(room.id);
+  await ask(room, `${third.name}，你听见什么没有？`);
+  await opening;
+  const lines = said(room);
+  const [answer] = lines.filter(line => line.startsWith(third.id));
+  check('whoever is asked before their turn introduces themselves with the answer', answer.includes(third.occupation) && answer.endsWith('我听见走廊有人跑过去。') && speakersOf(lines).split(',').sort().join() === `${second.id},${third.id}`, lines.join(' | '));
+}
+{
+  const room = openTable('INTRO');
+  markDisconnected(room.id, room.players[0].id);
+  await openPhase(room.id);
+  check('nobody speaks to an empty room', linesAt(room).length === 0);
+}
+{
+  const plain: Scenario = { ...scenario, characters: scenario.characters.map(character => ({ ...character, lines: undefined, testimony: undefined })) };
+  const room = openTable('INTRO', 1, plain);
+  await openPhase(room.id);
+  check('without anything prepared, they say who they are', linesAt(room).join() === `${second.id} 我叫${second.name}，${second.occupation}。,${third.id} ${third.name}，${third.occupation}。`, linesAt(room).join());
+  goTo(room, 'DISCUSSION_1');
+  const before = linesAt(room).length;
+  await openPhase(room.id);
+  await ask(room, `${second.name}，你去过哪里？`);
+  check('and nothing more', linesAt(room).length === before + 1);
 }
 
-function makeCharacter(id: string, name: string, isKiller = false): Character {
-  return {
-    id,
-    name,
-    age: 40,
-    occupation: '职业',
-    personality: '性格',
-    speakingStyle: '语气',
-    publicInfo: '公开信息',
-    privateScript: `SECRET-SCRIPT-${id}`,
-    isKiller,
-    relationships: [],
-    objectives: [],
-    alibi: { claimed: '声称', truth: `SECRET-ALIBI-${id}` },
-    secrets: [`SECRET-${id}`],
+console.log('The discussions:');
+{
+  const room = openTable('INTRO');
+  await openPhase(room.id);
+  goTo(room, 'DISCUSSION_1');
+  const from = linesAt(room).length;
+  await openPhase(room.id);
+  const lines = said(room, from);
+  check('two of them begin', speakersOf(lines) === `${second.id},${third.id}`, lines.join(' | '));
+  check('with something that has not been said', lines.every(line => !said(room).slice(0, 2).some(earlier => earlier.endsWith(line.slice(5)))), lines.join(' | '));
+  await openPhase(room.id);
+  check('then it is up to the players', said(room, from).length === 2);
+}
+{
+  const room = openTable('DISCUSSION_1');
+  goTo(room, 'DISCUSSION_1');
+  updateRoom(room.id, current => speakUp(current, scenario, { id: 'early', role: 'player', characterId: first.id, playerId: room.players[0].id, content: '我先说。', timestamp: 1 }));
+  await openPhase(room.id);
+  check('nobody does so after a player has', linesAt(room).length === 2, linesAt(room).join(' | '));
+  goTo(room, 'VOTING');
+  await openPhase(room.id);
+  check('nor while people vote', linesAt(room).length === 3);
+}
+{
+  const room = openTable('INTRO');
+  const heard = listenTo(room);
+  const opening = openPhase(room.id);
+  await until(() => count(heard, 'npc_chunk') > 1);
+  goTo(room, 'DISCUSSION_1');
+  publish(room.id, { type: 'phase_change', phase: 'DISCUSSION_1', round: 1 });
+  const words = (heard.findLast(event => event.type === 'npc_start') as { messageId: string }).messageId;
+  await opening;
+  check('a phase that ends cuts them short', !getRoom(room.id)!.groupChatHistory.some(({ id }) => id === words)
+    && !heard.slice(heard.findIndex(({ type }) => type === 'phase_change')).some(event => 'messageId' in event && event.messageId === words));
+  check('and they begin the next one', speakersOf(linesAt(room).slice(1)) === `${second.id},${third.id}`, linesAt(room).join(' | '));
+}
+
+console.log('Answers:');
+{
+  const room = openTable('DISCUSSION_1');
+  await openPhase(room.id);
+  let from = linesAt(room).length;
+  await ask(room, `${second.name}，仓库你进去过吗？`);
+  check('whoever is named answers, with what goes with the question', linesAt(room)[from + 1].startsWith(second.id) && linesAt(room)[from + 1].endsWith('我从没进过仓库。') && linesAt(room).length === from + 2, linesAt(room).slice(from).join(' | '));
+  await ask(room, '那钥匙是谁管？');
+  check('a player who is alone gets an answer to the next question as well', linesAt(room).at(-1)!.endsWith('仓库的钥匙一直在甲一那里。'), linesAt(room).at(-1));
+  from = linesAt(room).length;
+  await ask(room, `${second.name}，仓库你到底进去过没有？`);
+  await ask(room, `${second.name}，仓库！`);
+  const again = said(room, from).map(line => line.slice(5));
+  check('nobody has more to say than the script gives them', again.every(line => /^(我说过了：|还是那句话：|刚才就说了：)我从没进过仓库。$/.test(line)) && again.length === 2, again.join(' | '));
+  check('but they do not say it the same way', new Set(again).size === 2, again.join(' | '));
+  from = linesAt(room).length;
+  await ask(room, `${second.name}，你就是凶手。`);
+  check('whoever is accused denies it', /^(不是我。|你找错人了。|这话可不能乱说。)/.test(said(room, from)[0].slice(5)), said(room, from).join(' | '));
+}
+for (const { id, name } of [second, third]) {
+  const room = openTable('DISCUSSION_1');
+  await ask(room, `${name}，你说。`);
+  await ask(room, '为什么？');
+  check(`「为什么？」 is meant for whoever has just spoken (${id})`, speakersOf(said(room)) === `${id},${id}`, said(room).join(' | '));
+}
+{
+  const room = openTable('DISCUSSION_1', 2);
+  const heard = listenTo(room);
+  await ask(room, `玩家2是${second.name}吧？你什么时候来的？`);
+  check('nobody answers for another player', linesAt(room).length === 1, linesAt(room).join(' | '));
+  await ask(room, '走廊里有什么动静？');
+  check('an open question gets an answer', linesAt(room).at(-1)!.endsWith('我听见走廊有人跑过去。'), linesAt(room).at(-1));
+  await ask(room, '底座是怎么回事？', 1);
+  await ask(room, '以前认识吗？', 1);
+  check('between several players, the next one has to wait', said(room, 1).filter(line => line.startsWith(third.id)).length === 1);
+  await until(() => said(room).filter(line => line.startsWith(third.id)).length > 1);
+  await new Promise(resolve => setTimeout(resolve, LULL_MS));
+  const answers = said(room).filter(line => line.startsWith(third.id));
+  check('then the latest is answered, and only that one', answers.length === 2 && answers[1].endsWith('我以前不认识他们俩。'), answers.join(' | '));
+  await ask(room, `${third.name}，你再想想。`);
+  check('somebody who is named does not wait', said(room).filter(line => line.startsWith(third.id)).length === 3);
+  check('and nobody has been told that they were busy', count(heard, 'npc_busy') === 0);
+}
+{
+  const room = openTable('DISCUSSION_1', 1);
+  const heard = listenTo(room);
+  for (let i = 0; i < 11; i += 1) await ask(room, `${second.name}，第${i}次问你。`);
+  check('after ten answers in a minute they have to think, and say so', count(heard, 'npc_done') === 10 && count(heard, 'npc_busy') === 1, `${count(heard, 'npc_done')} ${count(heard, 'npc_busy')}`);
+}
+{
+  // 乙二 is mentioned by the clue, and 丙三 knows something about it.
+  const clue = scenario.locations[0].clues[0];
+  const named: Scenario = { ...scenario, locations: scenario.locations.map((place, i) => (i ? place : { ...place, clues: [{ ...clue, type: 'private', content: `空底座：${second.name}留下的指印。` }] })) };
+  const room = openTable('DISCUSSION_1', 1, named);
+  await openPhase(room.id);
+  const show = async (): Promise<void> => {
+    const { id: playerId } = room.players[0];
+    updateRoom(room.id, current => presentClue({ ...current, discoveredClues: { [playerId]: named.locations[0].clues } }, named, playerId, clue.id));
+    await answerRemark(room.id, { phase: 'DISCUSSION_1', words: '', characterId: first.id, clueId: clue.id });
   };
+  const from = linesAt(room).length;
+  await show();
+  check('somebody answers a clue, whoever has something to say about it', linesAt(room).slice(from + 1).join(' | ') === `${third.id} 底座背面的标签是我贴的。`, linesAt(room).slice(from + 1).join(' | '));
+  for (let i = 0; i < 2; i += 1) await answerRemark(room.id, { phase: 'DISCUSSION_1', words: '', characterId: first.id });
+  const [question, defence] = linesAt(room).slice(-2);
+  check('given the floor, they ask whom it names', question.startsWith(third.id) && question.includes(`「空底座」`) && question.includes(`${second.name}`) && question.endsWith('你怎么说？'), question);
+  check('who answers at once', defence.startsWith(second.id) && /这说明不了什么。|跟我有关，不等于就是我做的。|就凭这个？/.test(defence), defence);
 }
 
-function makeMemory(characterId: string, suspicions: SuspicionRecord[]): CharacterMemory {
-  return {
-    characterId,
-    privateScript: `SECRET-SCRIPT-${characterId}`,
-    publicProfile: '公开信息',
-    objectives: [],
-    conversations: [],
-    discoveredClues: [],
-    knownFacts: [],
-    suspicions,
-    emotionalState: '警惕',
-  };
+console.log('A model that fails:');
+{
+  process.env.MM_FAKE_LLM = 'error';
+  const { warn } = console;
+  console.warn = () => {};
+  const room = openTable('DISCUSSION_1', 2);
+  const heard = listenTo(room);
+  await ask(room, '仓库是谁的？');
+  check('nothing is kept of the answer', linesAt(room).length === 1 && count(heard, 'npc_error') === 1 && count(heard, 'npc_done') === 0, `${linesAt(room).join(' | ')} ${heard.map(({ type }) => type).join()}`);
+  await ask(room, '仓库是谁的？');
+  check('whoever asks again at once is not kept waiting', count(heard, 'npc_start') === 2);
+  process.env.MM_FAKE_LLM = 'reply';
+  await ask(room, '仓库是谁的？');
+  check('and gets the answer when it is back', linesAt(room).at(-1)!.startsWith(third.id) && count(heard, 'npc_done') === 1, linesAt(room).at(-1));
+  process.env.MM_FAKE_LLM = 'error';
+  const silent = openTable('INTRO');
+  await openPhase(silent.id);
+  check('nobody is left without an introduction', speakersOf(said(silent)) === `${second.id},${third.id}`, said(silent).join(' | '));
+  console.warn = warn;
+  delete process.env.MM_FAKE_LLM;
 }
 
-// ── B1: the unified chat gate ────────────────────────────────────────────────
-console.log('Chat gate (getPhaseConfig.allowsChat):');
-check('INTRO allows chat (the KI-036 fix)', getPhaseConfig('INTRO').allowsChat === true);
-check('DISCUSSION_1 allows chat', getPhaseConfig('DISCUSSION_1').allowsChat === true);
-check('DISCUSSION_2 allows chat', getPhaseConfig('DISCUSSION_2').allowsChat === true);
-check('FINAL_DISCUSSION allows chat', getPhaseConfig('FINAL_DISCUSSION').allowsChat === true);
-check(
-  'LOBBY / READING / INVESTIGATION / REVEAL block chat',
-  !getPhaseConfig('LOBBY').allowsChat
-    && !getPhaseConfig('READING').allowsChat
-    && !getPhaseConfig('INVESTIGATION_1').allowsChat
-    && !getPhaseConfig('INVESTIGATION_2').allowsChat
-    && !getPhaseConfig('REVEAL').allowsChat,
-);
-// D5(a): VOTING now OPENS chat (a defense round runs concurrently with balloting) while keeping votes
-// enabled — a single gate read by group-chat / private-chat / present-clue routes and the group turn.
-check('VOTING allows chat (D5(a) defense round)', getPhaseConfig('VOTING').allowsChat === true);
-check('VOTING still allows voting', getPhaseConfig('VOTING').allowsVoting === true);
-
-// ── B4: NPC voting (rule-based fallback, no LLM configured) ───────────────────
-console.log('NPC voting (rule-based, no LLM):');
-const cast = [makeCharacter('killer', '凶手', true), makeCharacter('a', '甲'), makeCharacter('b', '乙')];
-const castIds = new Set(cast.map(character => character.id));
-
-const killerVote = await computeNpcVote(
-  cast[0],
-  makeMemory('killer', [
-    { characterId: 'a', level: 7, reasons: ['当晚的时间线对不上'] },
-    { characterId: 'b', level: 3, reasons: [] },
-  ]),
-  cast,
-);
-check('killer never votes for itself', killerVote.accusedCharacterId !== 'killer');
-check('vote is a valid other character id', castIds.has(killerVote.accusedCharacterId));
-check('killer accuses its highest-suspicion OTHER (甲)', killerVote.accusedCharacterId === 'a');
-check('reason is a non-empty single line', killerVote.reason.length > 0 && !killerVote.reason.includes('\n'));
-check('reason leaks no secret / private script / alibi truth', !killerVote.reason.includes('SECRET-'));
-
-// A suspicion record that (defensively) names self must be ignored — the killer still picks an other.
-const killerSelfSuspVote = await computeNpcVote(
-  cast[0],
-  makeMemory('killer', [
-    { characterId: 'killer', level: 10, reasons: ['自证'] },
-    { characterId: 'b', level: 4, reasons: [] },
-  ]),
-  cast,
-);
-check(
-  'self-suspicion is ignored; killer accuses an other (乙)',
-  killerSelfSuspVote.accusedCharacterId === 'b',
-);
-
-// No suspicion signal at all → still a valid, non-self vote (the "random non-self" fallback).
-const killerNoSignalVote = await computeNpcVote(cast[0], makeMemory('killer', []), cast);
-check(
-  'killer with no suspicions still returns a valid non-self id',
-  castIds.has(killerNoSignalVote.accusedCharacterId) && killerNoSignalVote.accusedCharacterId !== 'killer',
-);
-
-// A non-killer NPC behaves the same way (own top suspicion, never self).
-const innocentVote = await computeNpcVote(
-  cast[1],
-  makeMemory('a', [{ characterId: 'killer', level: 6, reasons: ['神色慌张'] }]),
-  cast,
-);
-check('non-killer accuses its top suspicion (凶手)', innocentVote.accusedCharacterId === 'killer');
-check('non-killer never votes for itself', innocentVote.accusedCharacterId !== 'a');
-
-// ── A5: the per-room NPC trigger throttle ─────────────────────────────────────
-console.log('NPC trigger throttle (cooldown + token bucket):');
-const room = `throttle-room-${Date.now()}`;
-check('first unprompted trigger is allowed', tryReserveNpcTrigger(room, false, 1_000) === true);
-check('cooldown blocks a too-soon second trigger', tryReserveNpcTrigger(room, false, 2_000) === false);
-check('an @-mention bypasses the cooldown', tryReserveNpcTrigger(room, true, 2_500) === true);
-check('cooldown clears after the window elapses', tryReserveNpcTrigger(room, false, 2_500 + 8_001) === true);
-
-const bucket = `bucket-room-${Date.now()}`;
-let allowed = 0;
-for (let i = 0; i < 8; i += 1) {
-  // Same instant + mentioned → cooldown never applies, so only the token bucket limits the burst.
-  if (tryReserveNpcTrigger(bucket, true, 5_000)) {
-    allowed += 1;
-  }
-}
-check('token bucket caps a same-instant burst at capacity (6)', allowed === 6);
-
-// ── C1 / C4 / C6: group-turn generator (turn/message ids + error handling) ────
-// These run fully offline: `manageRoomGroupResponse` owns the gate/throttle/not-configured decisions
-// and per-responder start→chunk→done|error events; the route (not exercised here) owns turnId, the
-// per-room lock, SSE mapping, and persistence.
-console.log('Group-chat turn generator (C1/C4/C6):');
-
-function makeGroupScenario(characters: Character[]): Scenario {
-  return {
-    id: 'scn-test',
-    title: '测试本',
-    description: '用于离线测试的最小剧本',
-    playerCount: { min: 1, max: 6 },
-    difficulty: 'easy',
-    estimatedDuration: 60,
-    setting: { era: '现代', location: '山庄', atmosphere: '紧张', backgroundStory: '暴风雪封山' },
-    case: {
-      victim: '死者',
-      causeOfDeath: '中毒',
-      timeOfDeath: '午夜',
-      crimeScene: '书房',
-      truth: 'SECRET-TRUTH',
-      murderMethod: 'SECRET-METHOD',
-      motive: 'SECRET-MOTIVE',
-    },
-    characters,
-    locations: [],
-    phases: [],
-    timeline: [],
-  };
-}
-
-function makeGroupRoom(id: string, phase: GamePhase, npc: Character): Room {
-  return {
-    id,
-    code: 'CODE',
-    scenarioId: 'scn-test',
-    status: 'in_progress',
-    currentPhase: phase,
-    round: 1,
-    hostPlayerId: 'host',
-    players: [],
-    characterControl: { [npc.id]: { kind: 'npc' } },
-    characterMemories: { [npc.id]: makeMemory(npc.id, []) },
-    discoveredClues: {},
-    publicClues: [],
-    groupChatHistory: [],
-    privateChats: {},
-    votes: {},
-    createdAt: 0,
-    updatedAt: 0,
-  };
-}
-
-async function* gen(chunks: string[]): AsyncIterable<string> {
-  for (const chunk of chunks) {
-    yield chunk;
-  }
-}
-
-async function* throwingGen(): AsyncIterable<string> {
-  yield '开始'; // a partial chunk...
-  throw new Error('simulated provider failure'); // ...then fail mid-generation
-}
-
-async function collectTurn(iter: AsyncIterable<NpcTurnEvent>): Promise<NpcTurnEvent[]> {
-  const out: NpcTurnEvent[] = [];
-  for await (const event of iter) {
-    out.push(event);
-  }
-  return out;
-}
-
-const groupNpc = makeCharacter('npc1', '甲');
-const groupScenario = makeGroupScenario([groupNpc]);
-let roomSeq = 0;
-function freshGroupRoom(phase: GamePhase = 'DISCUSSION_1'): Room {
-  roomSeq += 1;
-  // Unique id per room ⇒ a fresh throttle bucket, so first triggers are always allowed.
-  return makeGroupRoom(`group-room-${Date.now()}-${roomSeq}`, phase, groupNpc);
-}
-
-// C6: with no LLM configured (default deps), a triggered turn is a single terminal error and nothing
-// gets streamed or persisted.
-const notConfigured = await collectTurn(manageRoomGroupResponse(freshGroupRoom(), groupScenario, '大家好'));
-const ncFirst = notConfigured[0];
-check('no-LLM turn yields exactly one event', notConfigured.length === 1);
-check(
-  'no-LLM turn yields a single not_configured error',
-  !!ncFirst && ncFirst.kind === 'error' && ncFirst.reason === 'not_configured',
-);
-check('no-LLM turn yields zero done events', notConfigured.every(event => event.kind !== 'done'));
-check('no-LLM turn emits no per-NPC start (turn-level error only)', notConfigured.every(event => event.kind !== 'start'));
-
-// C1/C4: a successful responder emits start → chunk(s) → exactly one done, all sharing one messageId.
-const okDeps: GroupResponseDeps = {
-  isConfigured: () => true,
-  streamResponse: () => gen(['你好', '，我是', '甲。']),
-};
-const okEvents = await collectTurn(manageRoomGroupResponse(freshGroupRoom(), groupScenario, '大家好', okDeps));
-const okStarts = okEvents.filter(event => event.kind === 'start');
-const okChunks = okEvents.filter(event => event.kind === 'chunk');
-const okDones = okEvents.filter(event => event.kind === 'done');
-const okDone = okDones[0];
-check('success turn: exactly one start', okStarts.length === 1);
-check('success turn: exactly one done and no error', okDones.length === 1 && okEvents.every(event => event.kind !== 'error'));
-check('success turn: every non-empty chunk is streamed', okChunks.length === 3);
-check('messageId is stable across start/chunk/done for a responder', new Set(okEvents.map(event => event.messageId)).size === 1);
-check(
-  'done.content is the concatenation of the streamed chunks',
-  !!okDone && okDone.kind === 'done' && okDone.content === '你好，我是甲。',
-);
-
-// C6/C4: a mid-generation failure yields a terminal error (never a done, never a partial persist).
-const failDeps: GroupResponseDeps = {
-  isConfigured: () => true,
-  streamResponse: () => throwingGen(),
-};
-const failEvents = await collectTurn(manageRoomGroupResponse(freshGroupRoom(), groupScenario, '你说说', failDeps));
-const failStart = failEvents.find(event => event.kind === 'start');
-const failErrors = failEvents.filter(event => event.kind === 'error');
-const failErr = failErrors[0];
-check('failed turn: emits a start then exactly one terminal error', !!failStart && failErrors.length === 1);
-check('failed turn: no done event (never persist a partial message)', failEvents.every(event => event.kind !== 'done'));
-check('failed turn: error reason is "failed"', !!failErr && failErr.kind === 'error' && failErr.reason === 'failed');
-check(
-  'failed turn: terminal error shares the responder messageId with its start',
-  !!failStart && !!failErr && failStart.messageId === failErr.messageId,
-);
-
-// C4: empty/whitespace-only output is still terminal (a done) — the client can always clear the bubble.
-const emptyDeps: GroupResponseDeps = {
-  isConfigured: () => true,
-  streamResponse: () => gen(['   ']),
-};
-const emptyEvents = await collectTurn(manageRoomGroupResponse(freshGroupRoom(), groupScenario, '……', emptyDeps));
-check('empty/whitespace turn still emits a terminal done (C4)', emptyEvents.some(event => event.kind === 'done'));
-check('empty/whitespace turn emits no error', emptyEvents.every(event => event.kind !== 'error'));
-
-// Gate: a chat-blocked phase yields nothing, even when configured.
-const gated = await collectTurn(manageRoomGroupResponse(freshGroupRoom('READING'), groupScenario, '大家好', okDeps));
-check('chat-gated phase (READING) yields nothing', gated.length === 0);
-
-// Throttle: a second immediate unprompted trigger for the same room is suppressed (yields nothing).
-const throttleRoom = makeGroupRoom(`group-throttle-${Date.now()}`, 'DISCUSSION_1', groupNpc);
-const throttleFirst = await collectTurn(manageRoomGroupResponse(throttleRoom, groupScenario, '第一句', okDeps));
-const throttleSecond = await collectTurn(manageRoomGroupResponse(throttleRoom, groupScenario, '第二句', okDeps));
-check('throttle: first unprompted trigger produces a turn', throttleFirst.some(event => event.kind === 'start'));
-check('throttle: second immediate unprompted trigger yields nothing', throttleSecond.length === 0);
-
-// ── D3(b) NPC cross-talk + D3(a) nudge ───────────────────────────────────────
-// Cross-talk: when a responder names another NPC in its OWN line, that NPC is pulled into the SAME
-// turn (bypassing the human trigger, which never named it) — subject to MAX_RESPONDERS_PER_TURN and
-// dedup. Nudge: an empty-triggerText self-prompt still yields a normal turn.
-console.log('NPC cross-talk (D3b) + nudge (D3a):');
-
-function makeMultiNpcRoom(id: string, phase: GamePhase, npcs: Character[]): Room {
-  const characterControl: Record<string, { kind: 'npc' }> = {};
-  const characterMemories: Record<string, CharacterMemory> = {};
-  for (const npc of npcs) {
-    characterControl[npc.id] = { kind: 'npc' };
-    characterMemories[npc.id] = makeMemory(npc.id, []);
-  }
-  return {
-    id,
-    code: 'CODE',
-    scenarioId: 'scn-test',
-    status: 'in_progress',
-    currentPhase: phase,
-    round: 1,
-    hostPlayerId: 'host',
-    players: [],
-    characterControl,
-    characterMemories,
-    discoveredClues: {},
-    publicClues: [],
-    groupChatHistory: [],
-    privateChats: {},
-    votes: {},
-    createdAt: 0,
-    updatedAt: 0,
-  };
-}
-
-// Injected stream whose single line is chosen by the responder's own character id (default: a neutral
-// line that names nobody, so a pulled-in NPC does not itself pull anyone further).
-function scriptedDeps(byId: Record<string, string>, fallback = '我没什么要补充的。'): GroupResponseDeps {
-  return {
-    isConfigured: () => true,
-    streamResponse: params => gen([byId[params.character.id] ?? fallback]),
-  };
-}
-
-let xtSeq = 0;
-function xtRoomId(): string {
-  xtSeq += 1;
-  return `xtalk-${Date.now()}-${xtSeq}`; // unique ⇒ fresh throttle bucket ⇒ first trigger always allowed
-}
-
-const npcA = makeCharacter('ca', '甲');
-const npcB = makeCharacter('cb', '乙');
-const npcC = makeCharacter('cc', '丙');
-const trioScenario = makeGroupScenario([npcA, npcB, npcC]);
-
-// Genuine pull-in: with 3 NPCs the unmentioned base pick is the 2 quietest (甲, 乙); 丙 is NOT picked.
-// The human line names nobody, yet 甲's reply names 丙 → cross-talk must pull 丙 into the same turn.
-const pullRoom = makeMultiNpcRoom(xtRoomId(), 'DISCUSSION_1', [npcA, npcB, npcC]);
-const pullEvents = await collectTurn(
-  manageRoomGroupResponse(pullRoom, trioScenario, '大家好', scriptedDeps({ ca: '我认为丙很可疑。' })),
-);
-const pullStarted = pullEvents.filter(event => event.kind === 'start').map(event => event.characterId);
-check(
-  'cross-talk pulls a named non-base NPC (丙) into the SAME turn though the human never named it',
-  pullStarted.includes('cc'),
-);
-check(
-  'cross-talk: the pulled-in NPC (丙) also gets a terminal done',
-  pullEvents.some(event => event.kind === 'done' && event.characterId === 'cc'),
-);
-
-// Literal 2-NPC case (per task): both NPCs are base-picked, so a responder naming the other must NOT
-// double-schedule it — exactly one start/done for the named NPC.
-const npcDa = makeCharacter('da', '甲');
-const npcDb = makeCharacter('db', '乙');
-const duoScenario = makeGroupScenario([npcDa, npcDb]);
-const duoRoom = makeMultiNpcRoom(xtRoomId(), 'DISCUSSION_1', [npcDa, npcDb]);
-const duoEvents = await collectTurn(
-  manageRoomGroupResponse(duoRoom, duoScenario, '大家好', scriptedDeps({ da: '乙，你昨晚在哪里？' })),
-);
-const dbStarts = duoEvents.filter(event => event.kind === 'start' && event.characterId === 'db');
-const dbDones = duoEvents.filter(event => event.kind === 'done' && event.characterId === 'db');
-check('2-NPC: the named NPC (乙) responds in the same turn', dbStarts.length >= 1 && dbDones.length >= 1);
-check('2-NPC: a named-but-already-scheduled NPC is not double-added', dbStarts.length === 1 && dbDones.length === 1);
-
-// Dedup: 丙 is named twice within 甲's line AND again by 乙 (both base-picked) → still exactly one
-// start/done for 丙 (mentionedNpcIds dedups within a line; the `scheduled` set dedups across responders).
-const dedupRoom = makeMultiNpcRoom(xtRoomId(), 'DISCUSSION_1', [npcA, npcB, npcC]);
-const dedupEvents = await collectTurn(
-  manageRoomGroupResponse(dedupRoom, trioScenario, '大家好', scriptedDeps({ ca: '丙丙最可疑。', cb: '没错，丙的说法有问题。' })),
-);
-const ccStarts = dedupEvents.filter(event => event.kind === 'start' && event.characterId === 'cc');
-const ccDones = dedupEvents.filter(event => event.kind === 'done' && event.characterId === 'cc');
-check('dedup: an NPC named repeatedly (in one line and by two responders) still gets exactly one start', ccStarts.length === 1);
-check('dedup: ...and exactly one done', ccDones.length === 1);
-
-// Cap: 5 NPCs each naming every character (self filtered out). Base pick is 2, cross-talk saturates up
-// to the cap and then stops — distinct responders == MAX_RESPONDERS_PER_TURN, and the loop terminates
-// (the collectTurn resolving at all proves no infinite re-scheduling).
-const fiveNames = ['甲', '乙', '丙', '丁', '戊'];
-const five = fiveNames.map((name, index) => makeCharacter(`p${index + 1}`, name));
-const fiveScenario = makeGroupScenario(five);
-const capRoom = makeMultiNpcRoom(xtRoomId(), 'DISCUSSION_1', five);
-const allNames = fiveNames.join('');
-const capDeps = scriptedDeps(Object.fromEntries(five.map(character => [character.id, allNames])), allNames);
-const capEvents = await collectTurn(manageRoomGroupResponse(capRoom, fiveScenario, '大家好', capDeps));
-const capStarts = capEvents.filter(event => event.kind === 'start');
-const distinctResponders = new Set(capStarts.map(event => event.characterId));
-check(
-  `cap: distinct responders never exceed MAX_RESPONDERS_PER_TURN (${MAX_RESPONDERS_PER_TURN})`,
-  distinctResponders.size <= MAX_RESPONDERS_PER_TURN,
-);
-check('cap: with everyone naming everyone, the turn saturates exactly at the cap', distinctResponders.size === MAX_RESPONDERS_PER_TURN);
-check('cap: no NPC is scheduled twice (one start each) and the turn terminates', capStarts.length === distinctResponders.size);
-
-// D3(a) nudge: the server self-prompt path passes an EMPTY triggerText; it must still yield a normal
-// start→done turn (no mention, no error). Single-NPC room + configured deps.
-const nudgeEvents = await collectTurn(manageRoomGroupResponse(freshGroupRoom(), groupScenario, '', okDeps));
-check('nudge: empty-triggerText self-prompt still yields a start', nudgeEvents.some(event => event.kind === 'start'));
-check('nudge: empty-triggerText self-prompt still yields a terminal done', nudgeEvents.some(event => event.kind === 'done'));
-check('nudge: the self-prompt path emits no error', nudgeEvents.every(event => event.kind !== 'error'));
-
-// F4-c: scenario-driven GM narration. A scenario's own `narrations` win over the generic defaults;
-// scenarios without `narrations` fall back to PHASE_NARRATIONS; and the defaults are now scenario-neutral.
-console.log('F4-c GM narration (narrationForPhase + neutral defaults):');
-const stormScenario = stormMansionRaw as unknown as Scenario;
-check(
-  'narrationForPhase: storm-mansion INVESTIGATION_2 uses its own narration (contains 毒物)',
-  narrationForPhase('INVESTIGATION_2', stormScenario).includes('毒物'),
-);
-check(
-  'narrationForPhase: storm-mansion narration matches the scenario override verbatim',
-  narrationForPhase('READING', stormScenario) === stormScenario.narrations?.READING,
-);
-const noNarrationScenario = { ...stormScenario, narrations: undefined } as Scenario;
-check(
-  'narrationForPhase: a scenario with no narrations falls back to the generic PHASE_NARRATIONS',
-  narrationForPhase('INVESTIGATION_2', noNarrationScenario) === PHASE_NARRATIONS.INVESTIGATION_2,
-);
-check(
-  'narrationForPhase: fallback default is scenario-neutral (no storm-specific 毒物/密室/暴风雪)',
-  !narrationForPhase('INVESTIGATION_2', noNarrationScenario).match(/毒物|密室|暴风雪/),
-);
-const genericJoined = Object.values(PHASE_NARRATIONS).join('');
-check(
-  'PHASE_NARRATIONS defaults contain no storm-specific words (暴风雪/密室)',
-  !genericJoined.includes('暴风雪') && !genericJoined.includes('密室'),
-);
-
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+finish();

@@ -1,0 +1,133 @@
+@layer components {
+  /* --foot: height of what stands at the lower edge of the page. --below: from there to the edge of the screen. */
+  .talk {
+    --foot: 74px;
+    position: absolute;
+    inset: 0;
+    container: talk / size;
+  }
+  [data-size='regular'] .talk { --foot: 84px; }
+  [data-layout='short'] .talk { --foot: 64px; }
+  [data-layout='tall'] .talk { --below: calc(var(--rail-b) + 9px); }
+  [data-layout='wide'] .talk { --below: calc(var(--safe-b, 0px) + 16px); }
+
+  .talk-picture {
+    position: absolute;
+    inset: 0;
+  }
+  /* Upright, the plate lies above the head and not on the hair, and the page begins below the chin. The face is as large
+     as the figure is high, so where the screen is low, the figure ends higher up. */
+  [data-layout='tall'] .talk { --lift: max(0px, (700px - 100cqh) * 1.5); }
+  [data-layout='tall'] .talk-figure {
+    inset: calc(var(--safe-t, 0px) + 8px + var(--plate-h)) 0 calc(var(--rail-b) + var(--lift));
+    overflow: visible;
+  }
+  /* The picture hangs out below, where the shade that comes with it has ended. */
+  [data-layout='tall'] .talk-picture {
+    background: linear-gradient(to top, #090706 calc(var(--rail-b) + var(--lift) + 20px), transparent calc(var(--rail-b) + var(--lift) + 110px));
+  }
+
+  .talk-back {
+    position: absolute;
+    top: calc(var(--safe-t, 0px) + 8px);
+    left: calc(max(var(--safe-l, 0px), var(--wc-left, 0px)) + 8px);
+    z-index: 3;
+  }
+  [data-layout='short'] .talk-back { left: calc(var(--rail-l) + 8px); }
+  [data-layout='wide'] .talk-back {
+    top: calc(max(var(--safe-t, 0px), var(--wc-top, 0px)) + 20px);
+    left: calc(var(--rail-l) + 20px);
+  }
+
+  .talk-page {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .talk-page :focus-visible { outline-offset: 2px; } /* any wider, and the margin of the sheet cuts it off */
+  .talk-foot {
+    display: grid;
+    align-items: end;
+    height: var(--foot);
+  }
+  /* An open panel is marked with red print, which cannot be read on a red block. */
+  .talk-foot .stub[data-tone='zhu'][aria-expanded='true'] .stub-label { color: inherit; }
+  .talk-duel {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    margin: 0 14px 8px 10px;
+  }
+
+  .talk-binding {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+  }
+  .talk-binding > .printed {
+    flex: none;
+    writing-mode: vertical-rl;
+    line-height: 1;
+  }
+  @container talk (height < 340px) {
+    .talk-binding > .printed { display: none; }
+  }
+
+  /* On an upright screen the page keeps one height, whatever is on it. */
+  [data-layout='tall'] .talk { --page: clamp(350px, 46%, 520px); }
+  [data-layout='tall'] .talk-sheet { height: var(--page); }
+
+  /* The tray lies across the page, between the sentence and the button. */
+  .talk-tray {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--below) + var(--foot));
+    left: var(--rail-l);
+    z-index: 5;
+  }
+  /* as much as the tray takes, see CardTray: with many cards, names may come up behind them */
+  .talk[data-holding] .talk-page { padding-bottom: calc(var(--card-h) + 23px); }
+  .talk[data-holding='many'] .talk-page { padding-bottom: calc(var(--card-h) + 64px); }
+  /* There the page is too low for that, and it stands beside it. */
+  [data-layout='short'] .talk-tray { right: calc(var(--page-w) + var(--edge) + 4px); bottom: 0; }
+  [data-layout='short'] .talk[data-holding] .talk-page { padding-bottom: 0; }
+  [data-layout='tall'][data-size='compact'] .talk { --card-h: 142px; }
+  /* Only a long sentence above the tray may need more. One that is to be broken has to be seen as a whole. */
+  [data-layout='tall'] .talk[data-holding] .talk-sheet { height: auto; min-height: var(--page); }
+  [data-layout='tall'] .talk[data-holding][data-panel='break'] .talk-sheet { max-height: 75%; }
+  [data-layout='tall'] .talk[data-holding] .talk-head { display: none; }
+  @container talk (height < 720px) {
+    [data-layout='wide'] .talk[data-holding] .talk-head { display: none; }
+  }
+  /* Next to the page there is nothing for it to lie on, but the light does not reach down there. */
+  [data-layout='wide'] .talk-picture {
+    background: linear-gradient(transparent, rgb(9 7 6 / .95) var(--foot)) 0 100% / 100% calc(var(--below) + 2 * var(--foot)) no-repeat;
+    opacity: 0;
+    transition: opacity .3s linear;
+  }
+  [data-layout='wide'] .talk[data-holding] .talk-picture { opacity: 1; }
+
+  /* So low that a choice needs the room of the name. Its owner stands right next to it. */
+  @container talk (height < 340px) {
+    .talk[data-panel] .talk-head { display: none; }
+  }
+
+  /* While the keyboard is up there is only the face, the last sentence and the line to write on. */
+  .talk[data-typing] .talk-sheet {
+    --margins: 13px 18px 5px;
+    top: auto;
+    height: auto;
+    max-height: calc(100% - var(--kb) - 14px);
+  }
+  .talk[data-typing] :is(.talk-back, .talk-head, .talk-past, .talk-oath, .talk-binding, .talk-seal) { display: none; }
+  .talk[data-typing] .talk-now {
+    min-height: 0;
+    max-height: calc(3 * var(--lh-say));
+    margin-top: 0;
+  }
+  .talk[data-typing] .talk-writing { min-height: calc(2 * var(--lh-say)); }
+  [data-layout='short'] .talk[data-typing] .talk-writing { min-height: 0; }
+}

@@ -1,0 +1,97 @@
+@layer components {
+  .opponent {
+    --head: 50cqw;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    overflow: clip;
+    container-type: size;
+  }
+  [data-layout='wide'] .opponent { --head: 38.5cqw; }
+  /* beside the words about the lamp, which stand at the left edge of the page */
+  [data-layout='tall'][data-size='compact'] .opponent { --head: 55cqw; }
+  [data-layout='short'] .opponent { --head: 25cqw; }
+
+  .opponent-room,
+  .opponent-figure {
+    position: absolute;
+    inset: 0;
+    transition: transform 1.5s var(--slide);
+  }
+  /* The room comes nearer too, but less: that is what makes it a step forward and not a magnifying glass. */
+  .opponent-room {
+    transform-origin: var(--head) 30%;
+    transform: scale(calc(1.02 + var(--near) * .16));
+    will-change: transform; /* without a layer of its own the whole painting is drawn anew for every frame */
+  }
+  .opponent-figure {
+    --step: .62;
+    --rise: 1cqh;
+    transform-origin: var(--head) 21%;
+    transform: translateY(calc(var(--near) * var(--rise))) scale(calc(1 + var(--near) * var(--step)));
+  }
+  /* above the page, whatever its height is */
+  [data-layout='tall'] .opponent-figure { --step: .4; --rise: -1cqh; bottom: 22%; }
+  [data-layout='short'] .opponent-figure { --step: .8; --rise: 6cqh; }
+  .opponent .sprite { --head-at: var(--head); }
+
+  /* The last page is gone, and with it everything there was to hide behind. */
+  .opponent[data-bare] .opponent-figure { transform: translate(calc(50cqw - var(--head)), 17cqh) scale(1.72); transition-duration: 2.4s; }
+  [data-layout='tall'] .opponent[data-bare] .opponent-figure { transform: translate(calc(50cqw - var(--head)), 14cqh) scale(1.8); }
+  [data-layout='short'] .opponent[data-bare] .opponent-figure { transform: translate(3cqw, 24cqh) scale(2.1); }
+
+  .opponent-dust {
+    position: absolute;
+    inset: -10%;
+    background: url(/ui/dust.webp) 50% 40% / 1100px;
+    opacity: .5;
+    animation: opponent-dust 26s ease-in-out infinite alternate;
+  }
+  @keyframes opponent-dust { to { transform: translate(3%, -4%) rotate(1deg); } }
+  /* It gets darker towards us, where the papers lie. */
+  .opponent-shade {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(transparent 52%, rgb(7 5 5 / .72) 86%),
+      radial-gradient(78% 76% at var(--head) 34%, transparent 46%, rgb(6 4 4 / .62));
+    transition: opacity .8s linear;
+  }
+  .opponent[data-left='3'] .opponent-shade { opacity: .82; }
+
+  /* The last chance: the walls close in, in time with a heart that beats too fast. */
+  .opponent-dread {
+    position: absolute;
+    inset: -4%;
+    background:
+      radial-gradient(58% 60% at var(--head) 30%, transparent 34%, rgb(74 8 4 / .5) 68%, rgb(24 2 2 / .92)),
+      linear-gradient(transparent 55%, rgb(40 4 2 / .5));
+    animation: opponent-dread-in 1.4s linear, opponent-heart 1.12s linear infinite;
+  }
+  @keyframes opponent-dread-in { from { opacity: 0; } }
+  @keyframes opponent-heart {
+    0%, 100% { transform: none; }
+    9% { transform: scale(.965); }
+    20% { transform: scale(.992); }
+    29% { transform: scale(.955); }
+    52% { transform: scale(1.004); }
+  }
+  /* The light fails for a moment before it settles that low. */
+  .opponent-failing {
+    position: absolute;
+    inset: 0;
+    background: #050304;
+    opacity: 0;
+    animation: opponent-failing 1.5s linear;
+  }
+  @keyframes opponent-failing {
+    0% { opacity: 0; }
+    5% { opacity: .92; }
+    11% { opacity: .3; }
+    16% { opacity: .97; }
+    52% { opacity: .94; }
+    58% { opacity: .5; }
+    63% { opacity: .9; }
+    100% { opacity: 0; }
+  }
+}

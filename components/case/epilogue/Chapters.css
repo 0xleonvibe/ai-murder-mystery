@@ -1,0 +1,16 @@
+@layer components {
+  /* All of them on the same page, which does not change its size when it is turned. */
+  .chapters { width: var(--leaf); }
+  [data-layout='tall'] .chapters {
+    top: var(--leaf-top);
+    width: auto;
+    max-height: none;
+  }
+  [data-layout='wide'] .chapters { --margins: 38px 20px 14px 24px; }
+
+  .chapters-stubs { grid-template-columns: none; }
+  .chapters-stubs .stub { min-width: 0; }
+  .chapters-stubs .stub-note { overflow: hidden; max-width: 9em; text-overflow: ellipsis; }
+  .chapters-stubs:has(> .pace-keys) { grid-auto-columns: auto; }
+  .chapters-stubs:has(> .pace-keys) .stub-piece { padding-inline: 4px; }
+}

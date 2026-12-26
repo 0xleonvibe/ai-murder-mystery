@@ -1,0 +1,86 @@
+@layer components {
+  .accusation {
+    --page: 500px; /* width of the form where it stands beside the figure */
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  /* ── where things lie ── */
+  .accusation-desk {
+    position: absolute;
+    inset: 0;
+  }
+  .accusation-page {
+    display: grid;
+    min-height: 0;
+    isolation: isolate;
+  }
+  [data-layout='wide'] .accusation-page {
+    position: absolute;
+    top: calc(var(--safe-t, 0px) + var(--plate-h) - 16px);
+    right: calc(var(--edge) + var(--safe-r, 0px));
+    bottom: calc(16px + var(--safe-b, 0px));
+    width: var(--page);
+  }
+  [data-layout='short'] .accusation { --page: max(48%, 380px); }
+  [data-layout='short'] .accusation-page {
+    position: absolute;
+    top: calc(6px + var(--safe-t, 0px));
+    right: var(--edge);
+    bottom: calc(6px + var(--safe-b, 0px));
+    width: var(--page);
+  }
+  /* The form lies above what there is to choose from, and comes down to the lower edge when that is gone. */
+  [data-layout='tall'] .accusation-desk {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: calc(var(--safe-t, 0px) + var(--plate-h) + 20px) var(--edge) calc(10px + var(--safe-b, 0px));
+  }
+  [data-layout='tall'] .accusation-page {
+    position: relative;
+    flex: 0 1 auto;
+    width: 100%;
+    max-width: 680px;
+    margin-inline: auto;
+  }
+
+  /* room for the slip that the bar brings along */
+  .accusation-conclusion { padding: 0 8px 7px; }
+
+  .accusation .accusation-figure { --head-at: 50cqw; overflow: visible; }
+  [data-layout='wide'] .accusation .accusation-figure { --head-at: calc((100cqw - 522px) / 2); }
+  [data-layout='short'] .accusation .accusation-figure { --head-at: 25cqw; }
+
+  /* While the seal is coming down there is nothing else in the world. */
+  .accusation-hush {
+    position: absolute;
+    inset: 0;
+    background: rgb(6 4 4 / .74);
+    opacity: 0;
+    transition: opacity .5s ease-out;
+  }
+  .accusation[data-charging] .accusation-hush { opacity: .8; transition: opacity 1.25s linear; }
+  .accusation-figure { transform-origin: var(--head-at) 22%; transition: transform .6s var(--slide); }
+  /* Above the page there is only room for a head. Without a face it takes the shoulders to be somebody: this one stands
+     farther back, and steps forward when a name is given. */
+  [data-layout='tall'] .accusation[data-faceless] .accusation-figure { transform: translateY(-7%) scale(.68); }
+  .accusation[data-charging] .accusation-figure { transform: scale(1.06); transition: transform 1.25s linear; }
+
+  /* Behind the page: the wick hops if it takes a while until the form has been read. */
+  .accusation-lamp {
+    --lamp: 116px;
+    position: absolute;
+    bottom: calc(100% - 14px);
+    left: 18px;
+    z-index: -1;
+    width: calc(var(--lamp) * .625);
+    height: var(--lamp);
+    animation: accusation-lamp .3s .4s linear backwards;
+  }
+  [data-size='regular'] .accusation-lamp { --lamp: 186px; }
+  :is([data-layout='wide'], [data-layout='short']) .accusation-lamp { right: calc(100% - 16px); bottom: 12px; left: auto; }
+  @keyframes accusation-lamp { from { opacity: 0; } }
+}

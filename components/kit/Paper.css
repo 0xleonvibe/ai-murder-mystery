@@ -1,0 +1,175 @@
+.paper {
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgb(255 250 234 / .6); /* letterpress: type is pressed in, its lower lip catches the light */
+  --cut: var(--cut-sheet);
+  --stock: var(--img-paper);
+  --print-on: linear-gradient(transparent, transparent);
+  /* how much of the lamp's falling off fits on a piece this size */
+  --lit: .34;
+  --shaded: .24;
+  /* how much nearer to the lamp it lies than the page below */
+  --raised: 0;
+}
+.paper:where(:not([data-cut='sheet'], [data-cut='tag'])) {
+  --lit: .22;
+  --shaded: .1;
+}
+/* The same paper on the same paper: only shadow and light can tell them apart. */
+:where(.paper) .paper:where(:not([data-stock='kraft'])) {
+  --shaded: .06;
+  --raised: .2;
+}
+.paper :focus-visible {
+  outline-color: var(--print);
+}
+/* The sheet. Lamp light from the upper left, falling off towards the lower right; edges browned with age. */
+.paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--cut);
+  background:
+    var(--print-on),
+    radial-gradient(130% 70% at 6% 4%, rgb(var(--lamplight) / var(--lit)), transparent 54%),
+    linear-gradient(192deg, transparent 34%, rgb(66 38 16 / var(--shaded)) 100%),
+    linear-gradient(rgb(255 251 240 / var(--raised)) 0 0),
+    var(--stock) 0 0 / 512px var(--paper);
+  box-shadow: inset 0 0 0 1px rgb(108 74 38 / .26), inset 0 0 26px rgb(112 74 34 / .24);
+}
+/* What it casts on whatever lies below. */
+.paper::after {
+  content: '';
+  position: absolute;
+  inset: 4px 5px 5px;
+  z-index: -3;
+  border: 0 solid transparent;
+}
+.paper[data-lift='high']::after {
+  border-image: url(/ui/shadow-high.webp) 108 160 216 160 / 54px 80px 108px 80px / 30px 56px 84px 56px;
+}
+.paper[data-lift='low']::after {
+  border-image: url(/ui/shadow-low.webp) 52 68 80 68 / 26px 34px 40px 34px / 12px 20px 26px 20px;
+}
+
+/* As dark as the ink on it can still be read. Never see-through: it is paper. */
+.paper[data-dim] {
+  filter: brightness(.6) saturate(.7);
+}
+
+.paper[data-stock='kraft'] {
+  --paper: #cdad7b;
+  --stock: url(/ui/kraft.webp);
+}
+.paper[data-stock='form'] {
+  --print-on: var(--form);
+}
+
+.paper[data-cut='chit'] {
+  --cut: var(--cut-chit);
+}
+.paper[data-cut='slip'] {
+  --cut: var(--cut-slip);
+}
+/* its edge is cut deeper, and the dark under it must not show in the notches */
+.paper[data-cut='slip']::after {
+  inset: 9px 10px 10px;
+}
+.paper[data-cut='tag'] {
+  --corner: 40px; /* its outline is in cuts.css */
+}
+.paper[data-cut='tag']::after {
+  --px: calc(var(--corner) / 48); /* The picture grows with its cut corners, or its dark core would show beside a small tag. */
+}
+.paper[data-cut='tag'][data-lift='high']::after {
+  border-image: url(/ui/shadow-tag-high.webp) 180 232 288 232 / calc(var(--px) * 90) calc(var(--px) * 116) calc(var(--px) * 144) calc(var(--px) * 116) / calc(var(--px) * 30) calc(var(--px) * 56) calc(var(--px) * 84) calc(var(--px) * 56);
+}
+.paper[data-cut='tag'][data-lift='low']::after {
+  --px: calc(var(--corner) / 22);
+  border-image: url(/ui/shadow-tag-low.webp) 84 100 112 100 / calc(var(--px) * 42) calc(var(--px) * 50) calc(var(--px) * 56) calc(var(--px) * 50) / calc(var(--px) * 12) calc(var(--px) * 20) calc(var(--px) * 26) calc(var(--px) * 20);
+}
+.paper[data-cut='strip'] {
+  --cut: var(--cut-strip);
+}
+/* Where a sheet was torn, its white core shows beyond the printed skin. */
+.paper-core {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  clip-path: var(--cut-strip-core);
+  background: linear-gradient(#fbf4e4, #ded0b2);
+}
+
+/* 题签: a thick line and a thin one inside it. --frame is how far from the edge. */
+.paper-frame {
+  position: absolute;
+  inset: var(--frame, 8px 7px);
+  border: 2px solid var(--ink);
+  pointer-events: none;
+}
+.paper-frame::after {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  border: 1px solid var(--ink);
+}
+
+/* 木活字: big type cut in wood, unevenly inked. For the names of cases, evidence and people. */
+.woodtype {
+  /* the ink ends with the box, and strokes may reach beyond it */
+  box-sizing: content-box;
+  margin: -.12em;
+  padding: .12em;
+  color: transparent;
+  background: url(/ui/ink.webp) 0 0 / 384px var(--ink);
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-weight: 900;
+  text-shadow: none;
+}
+
+/* Writing lines of a form, one under each line of spoken text. */
+.ruled {
+  background: linear-gradient(transparent calc(100% - 1px), var(--line) 0) 0 -3px / 100% var(--lh-say);
+  line-height: var(--lh-say);
+}
+
+/* Underlined in red pencil: a statement that has been taken down. */
+.kept {
+  padding-bottom: 3px;
+  background: url(/ui/pencil-line.webp) 0 calc(100% - 1px) / 330px 9px repeat-x;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Printed words of a form, as opposed to what was written into it. */
+.printed {
+  color: var(--print-type);
+  font-size: var(--t-small);
+  font-weight: 800;
+  letter-spacing: .06em;
+}
+
+/*
+ * An empty place on a form: something belongs here. Not a border, for that would lose two of its sides in Safari, where a
+ * pixel of the screen is not a whole fraction of one of the page.
+ */
+.dashed {
+  --x: repeating-linear-gradient(90deg, var(--dash, var(--print)) 0 5px, transparent 5px 9px);
+  --y: repeating-linear-gradient(var(--dash, var(--print)) 0 5px, transparent 5px 9px);
+  background: var(--x) 0 0 / 100% 1.5px, var(--x) 0 100% / 100% 1.5px, var(--y) 0 0 / 1.5px 100%, var(--y) 100% 0 / 1.5px 100%;
+  background-repeat: no-repeat;
+}
+
+/* The metal ring in a tag. */
+.eyelet {
+  position: absolute;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0d0906 0 4.6px, #4a3212 5px, #f3d897 6.4px, #a87d3d 9px, #4d3515 11px, rgb(60 34 12 / .5) 11.4px, transparent 12px);
+}

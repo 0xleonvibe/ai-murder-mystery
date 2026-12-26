@@ -1,0 +1,108 @@
+@layer components {
+  .question-list {
+    grid-area: 1 / 1 / -1 / -1;
+    display: grid;
+    min-width: 0;
+    min-height: 0;
+  }
+  .question-list ul {
+    display: grid;
+    align-content: start;
+    gap: 22px;
+    /* the cord they are pinned to */
+    background: var(--img-cord-y) 50% 0 / 13px repeat-y;
+  }
+
+  /* Out of the flow: a long list would make its row higher, and there would be less left for the conclusion. */
+  [data-layout='wide'] .question-list { position: absolute; inset: 0; grid-area: 1 / 1 / 2 / 2; }
+  [data-layout='wide'] .board:has(> .question[data-phase='solved']) > .question-list { grid-row: 1 / -1; }
+  /* What scrolls is larger than its place on the desk. The shadow of a note falls 56px to the sides and 84px down, and would be cut off. */
+  [data-layout='wide'] .question-list > .scroll-fade {
+    margin: max(var(--safe-t, 0px), var(--wc-top, 0px)) -42px 0 -22px;
+    padding: 0 56px;
+  }
+  [data-layout='wide'] .question-list ul { gap: 18px; min-height: 100%; padding: 28px 0 20px; }
+
+  [data-layout='tall'][data-size='compact'] .question-list > .scroll-fade {
+    margin-top: calc(var(--plate-h) + 8px + var(--safe-t, 0px));
+    padding: 0 26px;
+  }
+  [data-layout='tall'][data-size='compact'] .question-list ul { min-height: 100%; padding: 26px 0; }
+
+  /* side by side, like washing on a line */
+  .question-list[data-across] > .scroll-fade { align-self: center; margin-bottom: -60px; }
+  .question-list[data-across] ul {
+    grid-auto-flow: column;
+    grid-auto-columns: 236px;
+    align-content: stretch;
+    gap: 26px;
+    width: max-content;
+    min-width: 100%;
+    padding: 22px 22px 84px;
+    background: var(--img-cord) 0 14px / auto 16px repeat-x;
+  }
+  [data-layout='short'] .question-list { margin-right: calc(0px - var(--edge)); }
+  [data-layout='short'] .question-list ul { padding-right: calc(22px + var(--edge)); }
+  [data-layout='tall'][data-size='regular'] .question-list {
+    grid-area: 1 / 1;
+    margin-top: calc(var(--plate-h) + 14px + var(--safe-t, 0px));
+  }
+
+  .question-note {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-align: start;
+    transition: transform .26s var(--settle);
+    animation: note-pinned .34s var(--settle) calc(var(--turn) * 45ms) backwards;
+  }
+  @keyframes note-pinned {
+    from { transform: translateY(-14px); opacity: 0; }
+  }
+  .question-list li:nth-child(4n + 1) .question-note { rotate: -1.1deg; }
+  .question-list li:nth-child(4n + 2) .question-note { rotate: .8deg; }
+  .question-list li:nth-child(4n + 3) .question-note { rotate: -.4deg; }
+  .question-list li:nth-child(4n) .question-note { rotate: 1.2deg; }
+  .question-note:active { transform: scale(.975); transition-duration: .05s; }
+  .question-note .question-note-pin { top: 2px; left: 50%; }
+  .paper.question-note-paper {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    height: 100%;
+    padding: 21px 18px 13px;
+  }
+  .question-note-text {
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.42;
+  }
+  .question-note-state {
+    display: grid;
+    align-items: end;
+    color: var(--ink-soft);
+    font-size: var(--t-small);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .question-note-state b { margin-right: 10px; color: var(--print-type); font-weight: 800; }
+  /* as high as the seal beside it */
+  .question-note[data-status='solved'] .question-note-state {
+    align-items: center;
+    min-height: 38px;
+    padding-right: 54px;
+    color: var(--ink);
+    font-weight: 800;
+  }
+  /* Room for the conclusion from the start. Otherwise the desk below would move when the seal comes down. */
+  [data-layout='tall'][data-size='regular'] .question-note .question-note-state { min-height: 45px; }
+  .question-note .stamp {
+    --stamp: 48px;
+    position: absolute;
+    right: 10px;
+    bottom: 6px;
+  }
+  .question-note:not([data-lit]) .question-note-paper { --print-on: linear-gradient(rgb(40 24 12 / .2), rgb(40 24 12 / .2)); }
+}

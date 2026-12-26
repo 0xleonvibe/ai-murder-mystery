@@ -1,13 +1,22 @@
 node_modules
 .next
+.next-*
+next-env.d.ts
+*.tsbuildinfo
 .git
 .gitignore
-data
+# Only local databases and what signs their seats. The cases and picture lists next to them are compiled into the build.
+data/*.db*
+data/seat-secret
+# Drafts, logs and test databases of the content tools.
+.agy-runs
+.asset-runs
+content
 *.log
 npm-debug.log*
 .env*
-!.env.local.example
 Dockerfile
 docker-compose.yml
 .dockerignore
-docs/agent/reviews
+docs
+*.md

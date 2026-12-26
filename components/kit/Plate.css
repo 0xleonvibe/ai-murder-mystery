@@ -1,0 +1,143 @@
+.plate {
+  position: absolute;
+  z-index: 6;
+  right: calc(8px + var(--safe-r, 0px));
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: var(--plate-h);
+  padding-left: 13px;
+  font-size: 16px;
+  white-space: nowrap;
+}
+[data-layout='tall'] .plate {
+  top: calc(8px + var(--safe-t, 0px));
+  max-width: calc(100% - 16px - max(var(--wc-left, 0px), var(--safe-l, 0px)));
+}
+[data-layout='tall'][data-size='compact'] .plate {
+  gap: 7px;
+}
+/* the other corner belongs to the title slip */
+[data-layout='tall'][data-size='compact'] .plate:has(.plate-progress) {
+  max-width: calc(100% - 80px);
+}
+/* It hangs from the upper edge of the screen and holds the page down. */
+[data-layout='wide'] .plate,
+[data-layout='short'] .plate {
+  top: 0;
+  height: calc(var(--plate-h) + var(--safe-t, 0px));
+  padding-top: var(--safe-t, 0px);
+  border-radius: 0 0 2px 2px;
+}
+[data-layout='wide'] .plate {
+  right: calc(30px + var(--safe-r, 0px));
+  width: 392px;
+  padding-left: 20px;
+}
+[data-layout='short'] .plate {
+  right: calc(var(--edge) + 9px);
+  width: calc(var(--page-w) - 18px);
+}
+.plate[data-fit] {
+  width: auto;
+  gap: 10px;
+  padding-left: 16px;
+}
+/* only the screw */
+.plate[data-fit]:not(:has(> :nth-child(2))) {
+  padding-left: 4px;
+}
+.plate[data-fit]:has(.plate-key) {
+  padding-left: 0;
+}
+.plate-key {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 100%;
+  min-height: 44px;
+  padding: 0 14px 0 8px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  transition: transform .16s var(--slide);
+}
+.plate-key:active {
+  transform: translateY(1.5px);
+  color: var(--brass-hi);
+  transition-duration: 0s;
+}
+/* the groove between it and the screw */
+.plate-key::after {
+  content: '';
+  position: absolute;
+  inset: 9px 0 9px auto;
+  width: 2px;
+  background: linear-gradient(90deg, rgb(0 0 0 / .85) 50%, rgb(240 210 146 / .24) 50%);
+}
+
+/*
+ * From the right. The scale gets shorter to leave room for the word; where even that is not enough, the word goes into
+ * the next row, which is not to be seen.
+ */
+.plate-progress {
+  display: flex;
+  flex: 1;
+  flex-flow: row-reverse wrap;
+  align-items: center;
+  align-content: start;
+  gap: inherit;
+  min-width: 0;
+  height: 1lh;
+  margin-left: 7px;
+  overflow: hidden;
+}
+.plate-progress .scale {
+  flex: 1 1 34px;
+  min-width: 0;
+  max-width: var(--long);
+}
+[data-layout='short'] .plate-progress {
+  visibility: hidden;
+}
+
+/* trouble: a wick that will not burn steadily */
+.plate-status {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  color: #f0a487;
+}
+.plate-status i {
+  width: 9px;
+  height: 14px;
+  border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+  background: radial-gradient(circle at 50% 74%, #fff3cd 0 14%, #f0a23f 44%, #a4261a 84%);
+  transform-origin: 50% 100%;
+  animation: gutter 1.1s ease-in-out infinite;
+}
+@keyframes gutter {
+  20% { transform: scale(.8, .62) rotate(5deg); opacity: .6; }
+  45% { transform: scale(1, 1.08) rotate(-3deg); opacity: 1; }
+  70% { transform: scale(.86, .74) rotate(-6deg); opacity: .7; }
+}
+
+.knob {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -4px;
+}
+.knob .icon {
+  transition: transform .3s var(--slide);
+}
+.knob:active .icon {
+  transform: rotate(38deg) scale(.95);
+  transition-duration: .1s;
+}
