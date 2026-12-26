@@ -1,0 +1,291 @@
+{
+  "id": "my-case",
+  "title": "剧本的名字",
+  "theme": "storm",
+  "description": "开局之前就看得到的简介，两三句话：什么时候、什么地方、出了什么事。不要写谁是凶手。",
+  "playerCount": {
+    "min": 1,
+    "max": 3
+  },
+  "difficulty": "medium",
+  "estimatedDuration": 60,
+  "setting": {
+    "era": "年代",
+    "location": "地点",
+    "atmosphere": "气氛，几个词",
+    "backgroundStory": "案情。大家坐下来以后先读这一段：出事之前发生过什么，人是怎么聚到一起的，怎么发现出了事。写两三段，段与段之间照这样隔开：\n第二段从这里开始。"
+  },
+  "case": {
+    "victim": "死者的名字",
+    "causeOfDeath": "对外公布的死因",
+    "timeOfDeath": "对外公布的时间",
+    "crimeScene": "出事的地方",
+    "truth": "真相，揭晓时才拿出来：谁做的，从头到尾是怎么回事。写两三段。",
+    "murderMethod": "手法，揭晓时才拿出来。",
+    "motive": "动机，揭晓时才拿出来。"
+  },
+  "characters": [
+    {
+      "id": "person-1",
+      "name": "人物一",
+      "age": 30,
+      "occupation": "身份或职业，几个字",
+      "personality": "性格。没有人演这个角色时，替他说话的人照着来。",
+      "speakingStyle": "说话的样子：句子长短、口头禅、对人客气不客气。",
+      "publicInfo": "人物一的公开简介，人人都看得到，至少五十个字。写他是谁、做什么的、和死者有什么来往、那天为什么会在场。只有他自己知道的事不要写在这里。",
+      "privateScript": "人物一的剧本，只有演他的玩家看得到，用「你」来写。写你和死者的过往、那天从早到晚做了什么、看见了什么、哪些事要瞒着别人。\n第二段从这里开始。谁是凶手不必写在这里，程序会按下面的 isKiller 在第一页写明。这一格连同 testimony 至少要有一百个字，正式的剧本一般是几百到一千字。",
+      "testimony": {
+        "open": [
+          "可以放心说的真话，第一人称，一条一句。",
+          "再写一句真话。"
+        ],
+        "claimed": [
+          "对别人的说法，可以是谎话，第一人称。",
+          "再写一句对别人的说法。"
+        ],
+        "admitted": [
+          "谎话被当面拆穿以后才会承认的事。"
+        ]
+      },
+      "lines": [
+        {
+          "text": "没有人演他时替他说的话，第一人称，一条一句。",
+          "availableInRound": 1,
+          "needs": [],
+          "keywords": [
+            "别人问起这个词",
+            "就先说这一句"
+          ]
+        },
+        {
+          "text": "线索一摆到桌上以后，他才会说的话。",
+          "availableInRound": 1,
+          "needs": [
+            "clue-1"
+          ],
+          "keywords": [
+            "线索一"
+          ]
+        }
+      ],
+      "isKiller": false,
+      "relationships": [
+        {
+          "characterId": "person-2",
+          "publicRelation": "和人物二的关系，人人都知道的那一面。",
+          "privateRelation": "和人物二的关系，只有他自己知道的那一面。"
+        },
+        {
+          "characterId": "person-3",
+          "publicRelation": "和人物三的关系，人人都知道的那一面。",
+          "privateRelation": "和人物三的关系，只有他自己知道的那一面。"
+        }
+      ],
+      "objectives": [
+        {
+          "description": "这一局里最想做到的事。",
+          "type": "primary",
+          "isSecret": false
+        },
+        {
+          "description": "顺带想做到的事，可以不写这一条。",
+          "type": "secondary",
+          "isSecret": true
+        }
+      ],
+      "alibi": {
+        "claimed": "对外怎么说：出事的时候自己在哪里、在做什么。",
+        "truth": "出事的时候其实在哪里、在做什么。"
+      },
+      "secrets": [
+        "不想让别人知道的一件事，一条写一件。"
+      ]
+    },
+    {
+      "id": "person-2",
+      "name": "人物二",
+      "age": 30,
+      "occupation": "身份或职业，几个字",
+      "personality": "性格。没有人演这个角色时，替他说话的人照着来。",
+      "speakingStyle": "说话的样子：句子长短、口头禅、对人客气不客气。",
+      "publicInfo": "人物二的公开简介，人人都看得到，至少五十个字。写他是谁、做什么的、和死者有什么来往、那天为什么会在场。只有他自己知道的事不要写在这里。",
+      "privateScript": "人物二的剧本，只有演他的玩家看得到，用「你」来写。写你和死者的过往、那天从早到晚做了什么、看见了什么、哪些事要瞒着别人。\n第二段从这里开始。谁是凶手不必写在这里，程序会按下面的 isKiller 在第一页写明。这一格连同 testimony 至少要有一百个字，正式的剧本一般是几百到一千字。",
+      "testimony": {
+        "open": [
+          "可以放心说的真话，第一人称，一条一句。",
+          "再写一句真话。"
+        ],
+        "claimed": [
+          "对别人的说法，可以是谎话，第一人称。",
+          "再写一句对别人的说法。"
+        ],
+        "admitted": [
+          "谎话被当面拆穿以后才会承认的事。"
+        ]
+      },
+      "isKiller": true,
+      "relationships": [
+        {
+          "characterId": "person-1",
+          "publicRelation": "和人物一的关系，人人都知道的那一面。",
+          "privateRelation": "和人物一的关系，只有他自己知道的那一面。"
+        },
+        {
+          "characterId": "person-3",
+          "publicRelation": "和人物三的关系，人人都知道的那一面。",
+          "privateRelation": "和人物三的关系，只有他自己知道的那一面。"
+        }
+      ],
+      "objectives": [
+        {
+          "description": "这一局里最想做到的事。",
+          "type": "primary",
+          "isSecret": true
+        },
+        {
+          "description": "顺带想做到的事，可以不写这一条。",
+          "type": "secondary",
+          "isSecret": true
+        }
+      ],
+      "alibi": {
+        "claimed": "对外怎么说：出事的时候自己在哪里、在做什么。",
+        "truth": "出事的时候其实在哪里、在做什么。"
+      },
+      "secrets": [
+        "不想让别人知道的一件事，一条写一件。"
+      ]
+    },
+    {
+      "id": "person-3",
+      "name": "人物三",
+      "age": 30,
+      "occupation": "身份或职业，几个字",
+      "personality": "性格。没有人演这个角色时，替他说话的人照着来。",
+      "speakingStyle": "说话的样子：句子长短、口头禅、对人客气不客气。",
+      "publicInfo": "人物三的公开简介，人人都看得到，至少五十个字。写他是谁、做什么的、和死者有什么来往、那天为什么会在场。只有他自己知道的事不要写在这里。",
+      "privateScript": "人物三的剧本，只有演他的玩家看得到，用「你」来写。写你和死者的过往、那天从早到晚做了什么、看见了什么、哪些事要瞒着别人。\n第二段从这里开始。谁是凶手不必写在这里，程序会按下面的 isKiller 在第一页写明。这一格连同 testimony 至少要有一百个字，正式的剧本一般是几百到一千字。",
+      "testimony": {
+        "open": [
+          "可以放心说的真话，第一人称，一条一句。",
+          "再写一句真话。"
+        ],
+        "claimed": [
+          "对别人的说法，可以是谎话，第一人称。",
+          "再写一句对别人的说法。"
+        ],
+        "admitted": [
+          "谎话被当面拆穿以后才会承认的事。"
+        ]
+      },
+      "isKiller": false,
+      "relationships": [
+        {
+          "characterId": "person-1",
+          "publicRelation": "和人物一的关系，人人都知道的那一面。",
+          "privateRelation": "和人物一的关系，只有他自己知道的那一面。"
+        },
+        {
+          "characterId": "person-2",
+          "publicRelation": "和人物二的关系，人人都知道的那一面。",
+          "privateRelation": "和人物二的关系，只有他自己知道的那一面。"
+        }
+      ],
+      "objectives": [
+        {
+          "description": "这一局里最想做到的事。",
+          "type": "primary",
+          "isSecret": false
+        },
+        {
+          "description": "顺带想做到的事，可以不写这一条。",
+          "type": "secondary",
+          "isSecret": true
+        }
+      ],
+      "alibi": {
+        "claimed": "对外怎么说：出事的时候自己在哪里、在做什么。",
+        "truth": "出事的时候其实在哪里、在做什么。"
+      },
+      "secrets": [
+        "不想让别人知道的一件事，一条写一件。"
+      ]
+    }
+  ],
+  "locations": [
+    {
+      "id": "place-1",
+      "name": "地点一",
+      "description": "这个地方是什么样子，搜之前就看得到。",
+      "clues": [
+        {
+          "id": "clue-1",
+          "content": "线索一的名字：冒号后面是找到它的人看到的文字，写看得见摸得着的东西，不要替玩家下结论。",
+          "type": "public",
+          "significance": "这条线索说明什么、指向谁，写上人物的名字，例如人物二。只给写剧本的人自己核对，玩家看不到。",
+          "availableInRound": 1
+        },
+        {
+          "id": "clue-2",
+          "content": "线索二的名字：冒号后面是找到它的人看到的文字，写看得见摸得着的东西，不要替玩家下结论。",
+          "type": "private",
+          "significance": "指向谁，例如人物三。",
+          "availableInRound": 1
+        }
+      ]
+    },
+    {
+      "id": "place-2",
+      "name": "地点二",
+      "description": "这个地方是什么样子，搜之前就看得到。",
+      "clues": [
+        {
+          "id": "clue-3",
+          "content": "线索三的名字：冒号后面是找到它的人看到的文字，写看得见摸得着的东西，不要替玩家下结论。",
+          "type": "private",
+          "significance": "指向谁，例如人物一。",
+          "availableInRound": 1
+        },
+        {
+          "id": "clue-4",
+          "content": "线索四的名字：冒号后面是找到它的人看到的文字，写看得见摸得着的东西，不要替玩家下结论。",
+          "type": "public",
+          "significance": "指向谁，例如人物二。",
+          "availableInRound": 2
+        },
+        {
+          "id": "clue-5",
+          "content": "线索五的名字：冒号后面是找到它的人看到的文字，写看得见摸得着的东西，不要替玩家下结论。",
+          "type": "private",
+          "significance": "指向谁，例如人物二。",
+          "availableInRound": 2,
+          "prerequisite": "clue-3"
+        }
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "time": "18:00",
+      "event": "那天发生的一件事，人人都知道。",
+      "involvedCharacters": [
+        "person-1",
+        "person-2",
+        "person-3"
+      ],
+      "isPublicKnowledge": true
+    },
+    {
+      "time": "19:00",
+      "event": "那天发生的另一件事，玩家看不到，只给写剧本的人自己核对。",
+      "involvedCharacters": [
+        "person-2"
+      ],
+      "isPublicKnowledge": false
+    }
+  ],
+  "narrations": {
+    "READING": "进入读剧本阶段时的一句旁白。没有写到的阶段用通用的旁白。",
+    "REVEAL": "揭晓时的一句旁白。"
+  }
+}
