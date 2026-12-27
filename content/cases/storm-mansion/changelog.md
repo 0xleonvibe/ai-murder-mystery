@@ -1565,3 +1565,47 @@
 21. **`#21`（P2 · `text`｜`ch_e.phrases.ask.1`）陈述句尾配问号拗口**：**采纳**，同上文 Codex `#42`。
 22. **`#22`（P2 · `text`｜`blurb`）「四位来客」直接跳到「你们五人之中」漏提管家**：**采纳**，同上文 Codex `#1`。
 23. **`#23`（P2 · `text`｜`finds.ev_18`）残留侦探模式「实测走动前」简称**：**采纳**。已将 `"实测走动前"` 改为更直白贴合现场清点的 `"众人入内走动前"`。
+
+
+---
+
+### 四、 定稿前终审（实局巡读意见与说明书第 10 节补订校准）
+
+本轮结合两局实局记录（`storm-mansion-1.md`、`storm-mansion-2.md`）、两位读者对局审读意见（`storm-mansion-classic-codex.{md,json}`、`storm-mansion-classic-neon.{md,json}` 中 `side: "story"` 共 **22 条**）及 `SCRIPT-BRIEF.md` 第 10 节补订要求完成定稿前最后一遍修订。严格遵守文件边界，仅修改 `parts/10-classic.json` 与 `parts/02-characters.json` 允许的六个字段（`privateScript`、`knowledge`、`alibi`、`secrets`、`objectives`、`speakingStyle`）；两份意见中 `side: "program"` 的条目（Codex 5 条：`#2`、`#5`、`#6`、`#11`、`#16`；Neon 6 条：`#1`、`#2`、`#3`、`#6`、`#8`、`#11`）由程序侧处理，剧本不动。
+
+- **意见处理统计**：共核实 `side: "story"` **22 条**（Codex 11 条 + Neon 11 条） ｜ **采纳 15 条**（Codex 7 条 + Neon 8 条） ｜ **驳回 7 条**（Codex 4 条 + Neon 3 条）。
+- **专项补订校准**：
+  - **谎话标记 `lie`**：将常驻 `answers` 中混有真话与谎言的条目彻底拆分或清理，五名角色统一保持每人 **12 条** `answers`、**3 条** `goals`（共 6 分），共为 **9 条**会被本人矛盾戳穿的谎言答句加上 `"lie"`（`ch_a`：`ct_01`、`ct_06`；`ch_b`：`ct_03`、`ct_07`；`ch_c`：`ct_02`、`ct_04`；`ch_d`：`ct_05`、`ct_10`；`ch_e`：`ct_08`）。
+  - **`shrug`、`keywords`、`retreats`、`goals`**：全员 `shrug` 均不否认关联、不推翻已认事实；全员 `answers.keywords` 清零本人姓名与称呼，所有 `about: "event"` 条目补入「在哪」「哪里」「做什么」「当时」等常规行踪问法；全部 10 条 `retreats` 校准为不论前序谎言是否当众说过、其余证物是否已出现均能独立成理；全部 15 条 `goals` 仅写开局已知事项（将高海生原先超越开局认知的 `ev_21` 目标改为本人已知的私开地下库控票目标），并在各自 `privateScript` / `secrets` 中补齐目标证物的确切位置。
+- **构建与生僻字校验**：
+  - `node ../../../scripts/case/build.ts storm-mansion --warnings` → **`0 errors, 0 warnings`**
+  - `node --no-warnings ../../../.asset-runs/review/speed/rare-paths.mjs storm-mansion` → **`0 characters () in 0 fields`**
+  - `node ../../../scripts/case/build.ts storm-mansion --write` → **`0 errors, 0 warnings, written to data\cases\storm-mansion.json`**
+
+#### 1. `storm-mansion-classic-codex`（`side: "story"` 共 11 条：采纳 7 条，驳回 4 条）
+
+1. **`#1`（P1 · `play`｜`publicFacts.background、publicTimeline、victim.intro、ch_a.privateScript / objectives.1、st_03、ev_02、ev_07、ev_09、sight_sc_2_1`）离席见证人无法当面核对**：**采纳**（允许范围内补救）。在允许修改的 `ch_a.privateScript` 与 `ch_a.objectives[0]` 中补救，将「核对唐小满的在场见证」改为引导众人查验一楼吧台留下的口红印茶杯与现场封存的值台手账记录；涉及冻结文件 `01-core.json`、`04-evidence.json`、`05-statements.json` 的全局改名要求按边界不动，以免与冻结的公共时间线和手账附页署名打架。
+2. **`#3`（P1 · `voice`｜`ch_c.answers.3、st_11、ct_02`）常驻回答夹带已被推翻的旧账否认导致改口后翻供**：**采纳**（同 Neon `#7`）。删去 `ch_c` 该条 `about: "ch_v"` 答句中的「事务所那些旧账我不沾」，仅保留始终成立的代送外景样片夹事实；将旧账与 `WG-02` 绒布袋谎言独立拆成单独一条并标上 `"lie": "ct_02"`。
+3. **`#4`（P1 · `spoiler`｜`ch_c.st_24、tp_33、ev_21、ct_04`）建议拆分并改写 `st_24` 与 `tp_33`**：**驳回**。`st_24` 与 `tp_33` 分别位于已定稿冻结的 `parts/05-statements.json` 与 `06-topics-c.json`，按边界「证词、台词一概不动」不可修改；对局中未触发 `ct_04` 即在公开栏见到 `st_24` 系程序侧合并 `truth: "true"` 证词所致（见 Neon `#1`），由程序侧处理。
+4. **`#7`（P1 · `clue`｜`ev_10、ev_11、ev_13，hs_302、hs_304、hs_403`）线索卡缺少热点中的发现位置与 203 鞋格归属**：**采纳**。在不触碰冻结文件 `parts/04-evidence.json` 的前提下，于 `parts/10-classic.json` 的 `classic.finds` 中为 `ev_10`、`ev_11`、`ev_13` 补入入局专用首段描述，明确交代茶水间废纸篓、电水壶底座后及玄关木鞋柜 203 格的发现位置与归属依据。
+5. **`#8`（P1 · `clue`｜`classic.pocketable、ev_12.ex_05、ev_14.ex_06`）建议改写两张私藏卡的 `examine` 复测正文**：**驳回**。`ex_05` 与 `ex_06` 位于冻结的 `parts/04-evidence.json` 不可改动，而 `10-classic.json` 的 `classic.finds` 仅替换证物首段 `text`、无法覆盖或屏蔽 `examine` 子项（`ev_12` 与 `ev_14` 亦须保留在 `pocketable` 中以满足最少 6 张私藏卡及角色目标对抗），允许范围内无法修改检视子项。
+6. **`#9`（P1 · `play`｜`ch_d.privateScript / objectives.2、ct_09、ev_19`）二幕样框上桌即已裁封，温书仪阻拆指令与 `ct_09` 拒拆改口失效**：**采纳**（与 Neon `#4` 合并落实）。重写 `ch_d.privateScript`、`ch_d.objectives[1]` 及 `10-classic.json` 中 `ch_d` 的 `ct_09` 改口词：去掉 `ct_09` 改口中与已裁封样框冲突的「不得拆封」表述，并将角色指引改为未裁封前援引庄规回避、一旦调出裁封则请众人核对 `20:46` 签封钟点并以 `20:38` 倒水两分钟虚带 `201` 房门反咬趁空栽赃。
+7. **`#10`（P1 · `truth`｜`solution.motiveExplained、solution.motives.c`）建议在动机说明末尾续写行凶者即时损失与动手经过**：**驳回**。`solution.motiveExplained` 位于冻结的 `parts/01-core.json`（「真相一概不动」）；且按 `SCRIPT-BRIEF.md` 第 5 节「一件事只说一遍」，行凶者眼前的千万合约作废、旧事公开及趁落笔动手的经过已在 `09-story.json` 招认段交代，`motiveExplained` 专责交代死者翻出回执设局的前因。
+8. **`#12`（P1 · `truth`｜`ch_d.goals.1`）「避免被多数人指认」易被误读为须过半票才算败北**：**采纳**。将 `10-classic.json` 中 `ch_d.goals[0].text` 改为 `"隐藏真凶身份，别让自己成为最终被指认的人。"`，与最高票即被指认的实际判定一致。
+9. **`#13`（P2 · `text`｜`ch_a.st_04、ch_a.answers.4、ev_03`）建议将 `st_04` 的「悬挑玻璃台」统一改为「悬挑台」**：**驳回**。`10-classic.json` 中贺知秋的对应答句本已写作「悬挑台」而不含「玻璃」；出现「悬挑玻璃台」的仅是冻结文件 `parts/05-statements.json` 中的 `st_04`（不可改动），且设计师按真实建筑玻璃悬挑观景台指称沙盘模型对应部位亦合乎职业习惯。
+10. **`#14`（P2 · `text`｜`ch_d.speakingStyle、ch_d.introduction`）「轻拨四两」成语残缺及开场「领住202房」生硬**：**采纳**。将 `02-characters.json` 中 `ch_d.speakingStyle` 的「轻拨四两」修正为「四两拨千斤」；结合 Neon `#15` 一并改写 `10-classic.json` 中 `ch_d.introduction`，将「领住202房」改为口语化的「前台给我的是202房卡」并保留对外行踪。
+11. **`#15`（P2 · `voice`｜`ch_a / ch_b / ch_e.phrases.ask`）质问短语对卡名已标明归属的证物仍追问笼统关联**：**采纳**。按三人各自口吻更新 `ch_a`、`ch_b`、`ch_e` 的 `phrases.ask`，改为追问当事人如何解释该线索、漏了哪一段或把实情交底。
+
+#### 2. `storm-mansion-classic-neon`（`side: "story"` 共 11 条：采纳 8 条，驳回 3 条）
+
+1. **`#4`（P1 · `play`｜`ch_d / ch_e` 的 `objectives`、`privateScript` 与 `ct_09` 改口词）二幕公开裁封样框、直接开放地下库与温书仪及高海生剧本打架**：**采纳**（前半同 Codex `#9`）。同步更新 `ch_d` 的剧本、目标与 `ct_09` 改口词，并将 `ch_e.privateScript` 与 `ch_e.objectives[1]` 中的「等刷卡记录摆到面前再主动交钥匙带路」改为「一旦刷卡流水或库内签字存根曝光，当场认罚并说清出入钟点，提醒众人细核库内离线机柜的连续记录与封存卷宗」。
+2. **`#5`（P1 · `clue`｜`cl ev_12、cl ev_14、ch_c.privateScript、ch_c.objectives.1-2`）`ev_14` 位于 204 桌面读卡器与祝明朗剧本「交出相机原片」矛盾**：**采纳**（允许范围内补救）。在允许修改的 `ch_c.privateScript`、`secrets[1]`、`alibi.truth` 及 `objectives[1..2]` 中补齐回 `204` 后将存储卡插在桌面读卡器准备导片尚未拔回机身、一旦藏不住即公开 `204` 桌面读卡器内存储卡原片的交代；涉及冻结文件 `04-evidence.json` 的 `ex_05`、`ex_06` 按边界不动（理由同 Codex `#8`）。
+3. **`#7`（P1 · `voice`｜`classic.roles[ch_c].answers.2、answers.4，ch_a.answers.5`）常驻 `answers` 夹带谎话导致改口后自打脸**：**采纳**（前半同 Codex `#3`）。将 `ch_c` 与 `ch_a`（及 `ch_b`、`ch_d`、`ch_e`）的常驻真话与会被矛盾推翻的谎言彻底剥离：真话条目只留客观恒真内容，谎言单独成条并逐一加上对应 `"lie": "ct_xx"`。
+4. **`#9`（P1 · `voice`｜全员 `event` 关键词与 `phrases.dodge`）`event` 缺基础行踪问法关键词，且 `dodge` 限定旁人私事导致问自身时答非所问**：**采纳**。为全员所有 `about: "event"` 条目补齐 `"在哪"`、`"哪里"`、`"做什么"`、`"当时"`（主时间段并补 `"行踪"`、`"不在场"`、`"作证"` 等），并将五名角色的 `phrases.dodge` 全部改写为 24 字以内、面向自身或旁人提问均自然贴切的中性推托句。
+5. **`#10`（P1 · `fair`｜建议在 `ch_a / ch_b / ch_e.answers` 新增 `#0` 免提烧哑、201 暗门与微距探头独立存档）**：**驳回**。核查 `classic-adapter.ts` 与 `prepared-lines.ts` 机制：`answers` 全部在第一轮无条件开放（`availableInRound: 1, needs: []`），且 `about: "event"` 会在 `DISCUSSION_1` 被代演主动抢话爆出，违背说明书第 10 节「不能提要搜了才知道的东西」——一旦写入，代演会在首轮搜证前主动剧透二幕免提断路与温书仪在场（直接架空温书仪与高海生围绕 `ev_12` 的 2 分藏/亮对抗目标，亦是上轮审校已修复的 P0 剧透问题），并使仍在隐瞒换房的贺知秋主动自曝 `201` 暗门；况且即便 `ev_12` 被私藏，公开线索 `ev_22`（`20:14:20` 拔塔原流）、`ev_05`（`20:17:42` 免提日志）、`ev_16`/`ev_18`（201 暗门霜印与 20 秒步程）、`ev_19`（当众裁封带墨跨缝残毡与断尖亲签回执）已构成唯一锁凶铁证链，`201` 暗门与微距探头亦均在非私藏公开线索中完整呈现。
+6. **`#12`（P1 · `text`｜`ch_a.testimony.open.11 / st_03`）`st_03` 留有「你们唐助理」**：**驳回**。`st_03` 位于冻结的 `parts/05-statements.json`（「证词、台词一概不动」）；`parts/10-classic.json` 中贺知秋的吧台喝茶答句早已采用无侦探称呼的独立表述，`st_03` 混入入局公开话库属 Neon `#1` 所述程序侧问题。
+7. **`#13`（P2 · `text`｜`ch_a–ch_e.knowledge`）五名角色的 `knowledge` 直呼本人全名呈第三人称旁白腔**：**采纳**。在允许修改的 `parts/02-characters.json` 中，将五名角色 `knowledge` 内指代角色本人的全名统一改为第二人称「你」。
+8. **`#14`（P2 · `text`｜`ch_c.intro、ch_d.intro`）人物简介开头与头衔拼接重复**：**驳回**。`characters[*].intro` 为两种玩法共用且不在本次允许修改的六个角色字段白名单内，`10-classic.json` 亦无对应覆盖字段（头衔前缀裁切位于程序侧 `classic-adapter.ts`）。
+9. **`#15`（P2 · `play`｜`ch_d.introduction、ch_d.answers.3、ch_b.retreats.0`）温书仪开场自报「八点零四抱样框进书房」消解裴世钧改口抵账爆点**：**采纳**。在 `ch_d.introduction` 与对应 `event` 答句中略去「八点零四抱样框」细节，并在 `ch_b` 的 `ct_03` 改口词中明确突出「八点零四我从门缝亲眼瞧见温大姐抱大木框进了书房」的目击筹码。
+10. **`#16`（P2 · `voice`｜`ch_e.answers.2`）封库规程误标 `about: "ch_v"` 导致私谈问与死者关系时答非所问**：**采纳**。将该条封库规程改为 `"about": "event"`，并为高海生新增一条交代早年退下气象站后受乔先生留用照拂的 `"about": "ch_v"` 答句。
+11. **`#17`（P2 · `play`｜`ch_b / ch_c / ch_e` 的 `objectives` 与 `goals` 呼应）角色行动目标与 6 分计分目标关注点脱节**：**采纳**。同步微调 `02-characters.json` 中 `ch_b`、`ch_c`、`ch_d`、`ch_e` 的 `objectives` 与 `privateScript`（并按开局认知边界将 `ch_e` 第三项计分目标校准为私开地下库修包控票目标），使各角色的 `objectives` 与 `10-classic.json` 的 6 分 `goals` 一一呼应。
