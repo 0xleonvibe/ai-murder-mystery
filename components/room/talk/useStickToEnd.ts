@@ -37,9 +37,14 @@ export function useStickToEnd(): { content: RefObject<HTMLDivElement | null>; mi
     const sizes = new ResizeObserver(stick);
     sizes.observe(list);
     sizes.observe(scroller);
+    // Within one frame a line can shrink and the next one come. The browser scrolls back for the first before it tells of
+    // sizes, and that would look like the player going back.
+    const lines = new MutationObserver(stick);
+    lines.observe(list, { childList: true, subtree: true });
     scroller.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       sizes.disconnect();
+      lines.disconnect();
       scroller.removeEventListener('scroll', onScroll);
     };
   }, []);
