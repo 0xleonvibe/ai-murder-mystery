@@ -1344,3 +1344,42 @@
    - 统一县司留存「柒拾肆号过所存根原页」名实（`ev_15`、`ex_07`、`tp_36`、`sd_3`、`sd_4`、`motiveExplained`）；补足车前暗处摸出徒手难解死结硬衬封袋、手头无刃且闻脚步逼近塞袖的事实与封绳毛茬勾带半根焦蜷绯丝的微痕（`ev_23`、`truthReplay[6]`）；补足郑元礼自恃原页已锁入车卷、疑有人夜撬旧櫝而命韩留堂勿取灯的前因并在 `showdown.intro` 收束堂上「册房透亮」诱语；补足韩履端三更遇封案未及续抄并在 `ct_05` 先自认半途搁笔去东耳房；校准高阔将交三更先钻回车底、摸穗后退恰撞上三更头槌响（`st_17`、`st_19`、`tp_17`、`tp_19`）；修正 `tp_05` 守驿二十年与西廊三年改修表述；补齐 `ex_06` 最底层首趟入厢掌印及门外纸沿草券外折边掌弧拼合关系，收束 `fa_07`「进出一趟」；删去 `fa_06` 抢跑的「并归位屏风」并升级 `dd_06` 错项 b；修正 `solution.motives` 为「私粜军粮却谎报沉江」；明确 `dd_02` 题干二更初茶窗前提；收回 `ev_04`、`ev_06`、`hs_205` 过早交底并接顺 `ct_03`；校准铜漏「浮箭爬至亥初三刻、倒回碗水追平真亥正（22:00）」算术闭环（`tp_24`、`st_22`、`truthReplay[10]`）；补明暮鼓绝槌统管西关与隔巷驿铺下栓点卯的救甥机制（`hs_401`、`tp_25`）；补入 `ev_14` 活套麻环紧实未断挂钉上弯与 `ex_09` 私账夹在赴驿备核水损旧折中；剔除 `dd_04` 两组纯讨印漏判并在 `ct_07`、`dd_07` 从宽增收合理卡组；全卷台词按演员念白去 `·` 与生硬破折号、消去四轮对决连用「他赌」及多处重复台词，修订普通结局末句代价。
    - 在 `parts/01-core.json` 紧挨 `blurb` 新增 39 字书架引子 `teaser`。
    - 构建校验 `0 errors, 0 warnings`，`repeats.mjs` 全部重复率指标均为 `0%`。
+
+
+---
+
+## 入局模式
+
+新增 `parts/10-classic.json`（入局模式专有 `blurb`、九阶段 `narrations`、8 件 `pocketable`、4 条 `finds`、覆盖全部七处场景无卡要点的 8 条 `sights`，以及五名嫌疑人数量完全一致的 `roles`），并在允许修改范围内修订 `parts/02-characters.json` 中五名角色的 `privateScript`、`secrets`、`alibi`、`relationships`、`knowledge`、`intro`（补齐角色身份与随身衣履、当夜先后行动、对同席每人的关系与看法、隐瞒事项与缘由及应答边界，真凶私本写明作案全过程与所惧五处死穴，并将允许修改字段中的异体生僻字清理为零）。
+
+两位读者试玩两整局后的意见中，`side` 为 `"story"` 的条目共 **24** 条（`tang-magistrate-classic-codex` 14 条、`tang-magistrate-classic-neon` 10 条；`side` 为 `"program"` 的条目按规则不处理）。逐条核实与处理结果如下（共 **采纳 20 条，驳回 4 条**）：
+
+### 一、`tang-magistrate-classic-codex`（`side: "story"` 共 14 条：采纳 11 条，驳回 3 条）
+
+1. **【采纳】#02 `ch_d.testimony.claimed.0–1 / st_16、st_23`（P1 · play）**：原入局初供将「没去过西廊」与「停在西廊那半宿没点过火」并列导致自相矛盾。已在 `ch_d.privateScript` 与 `ch_d.alibi.claimed` 补明分阶段口径（移车未败露前咬定直入东车棚且锁前门后未点过火；移车败露而未见焦烛芯前仍咬定两支新白蜡未点过火），并在 `10-classic.json` 的 `ch_d.answers` 与 `retreats`（`ct_03`、`ct_08`）中拆清先后辩词（原 `05-statements.json` 按边界规则不动）。
+2. **【采纳】#04 `ch_c.privateScript / secrets.1 / hs_204`（P1 · play）**：已在 `ch_c.privateScript` 与 `ch_c.secrets[1]` 补入其入驿至今未换鞋、脚上乌皮官靴右后跟补皮缺一三角且旁斜钉两枚圆铁钉的特征，以及未当堂验靴前不主动提鞋底、被验出后只认靴归自己并反问留印时辰的应答边界。
+3. **【采纳】#05 `ch_d.privateScript / alibi.truth / ev_12`（P1 · play）**：已在 `ch_d.privateScript`、`ch_d.secrets[0]` 与 `ch_d.alibi.truth` 写明将交三更第二次钻回车底时木楔尚未拔开、蜀锦与飞钱交引包仍原封留在暗轴箱内未取出，起身摸见尾门底缝绯穗即惊呼，与搜查结果严格对齐。
+4. **【采纳】#06 `ch_c.relationships.2.privateRelation`（P1 · spoiler）**：已将韩履端对高阔的私下关系改为基于已知情况的推测与追问（「二更过两刻我扣死车尾离开时书车明明还贴着西廊，如今竟到了东车棚；前院只有高阔和老鼓吏，我倒要先问问高阔，这车是谁挪的？」），不再把未目击之事写成既定事实。
+5. **【采纳】#11 `ch_e.testimony.open.5 / st_21`（P2 · voice）**：原证词在侦探模式自带时间标签与上下文（按边界规则不动）；已在 `10-classic.json` 的 `ch_e.answers` 专用台词中补齐明确时点与第一人称主语（「暮鼓三百杵刚歇，老汉收槌去东箭窗往下望……」）。
+6. **【采纳】#12 `ch_a.testimony.open.9 / st_03`（P1 · voice）**：原证词按边界规则不动；已在 `10-classic.json` 的 `ch_a.answers` 专用台词中补明「二更将响 / 鼓刚敲响」时点及「没看清哪间」的夜色观察限度。
+7. **【采纳】#13 `ch_e.testimony.open.6 / st_27`（P1 · voice）**：已在 `10-classic.json` 的 `ch_e.answers` 中剔除无前文突兀冒出的旧案台词，并在 `ch_e.privateScript` 明定仅当有人查出丙字叁号船或孟大郎旧档时，方告知两年前报十二人溺亡及去年听过路脚夫提过在关外见过孟大郎卖绳的转述来历。
+8. **【采纳】#15 `ev_02.text`（P1 · clue）**：原 `04-evidence.json` 按边界规则不动；已按说明书第 10 节规定，在 `10-classic.json` 的 `classic.finds` 中为含助手动作的 `ev_02` 改写入局模式专用搜证正文，消除「并齐」连读歧义与未介绍的书佐人名。
+9. **【采纳】#17 `ev_13.text / ch_a.objectives.1`（P1 · clue）**：原 `04-evidence.json` 按边界规则不动；已在 `10-classic.json` 的 `classic.finds` 中将 `ev_13` 改写为自中堂北壁茶水间矮凳暗格搜出的客观描述，不提由角色主动交出，并将 `ev_13` 列入 `pocketable` 与 `ch_a` 的藏匿目标联动。
+10. **【驳回】#21 `solution.methodExplained / solution.motiveExplained`（P1 · truth）**：按《剧本创作说明书》第 5 节「一件事只说一遍：手法说明只说怎么做到的」，从证据排除替代解释的推理已由各推演与物证承担，不宜在 `methodExplained` 重复堆叠；且 `solution` 属边界规则禁止改动范围。
+11. **【驳回】#22 `truthReplay.2–3 / publicTimeline.3 / ch_c.testimony.open.2`（P1 · truth）**：`18:00–18:44` 时段内郑元礼自第四间回西厢封卷、在穿堂门内口交高阔锁车收钥再折回同院第四间锁库，动线仅隔十余步，与 `ev_06` 及 `ch_c.knowledge[2]` 完全吻合，并无先后冲突（`10-classic.json` 中 `ch_c.answers` 亦已明确车钥先在腰间、再挂上册房钥）；且时间表与原台词属禁止改动范围。
+12. **【驳回】#23 `truthReplay.6 / publicTimeline.5 / ev_06.document`（P1 · truth）**：`21:14–21:29` 涵盖二更将响耳语诱骗（`21:14`）至二更鼓响入厢行凶搜袋（`21:15–21:29`）的连续画面，铜漏慢一刻致二更落于 `21:15` 的校时依据已在 `ev_06`、`st_22` 与 `dd_02` 完整交代，回放只写画面不重复推导；且时间表与证物属禁止改动范围。
+13. **【采纳】#26 `ch_d.publicInfo / intro`（P2 · text）**：已将 `ch_d.intro` 外貌描写中的混搭词「左颊带旧刮疤，粗门大嗓」修正为「左颊有道旧刮疤，说话粗声大嗓」。
+14. **【采纳】#27 `ch_a.privateScript / testimony.open.5`（P2 · text）**：已将 `ch_a.privateScript` 中邻字重复的「隔屏隔隐约听见」改为「隔着屏风和木隔扇，隐约听见」，并将 `ch_a.knowledge[5]` 中的「屏隔」统一为场景中的「屏风和木隔扇」。
+
+### 二、`tang-magistrate-classic-neon`（`side: "story"` 共 10 条：采纳 9 条，驳回 1 条）
+
+1. **【采纳】#03 `ch_a.secrets.1, ch_a.alibi.claimed, ch_a.alibi.truth`（P0 · spoiler）**：已将无辜角色窦奉先私密字段中三处提前泄露真假册房诡计的「真册房」全部替换为中性的「第四间册房」。
+2. **【采纳】#05 `blurb`（P1 · play）**：保留 `01-core.json` 侦探模式简介不动，在 `10-classic.json` 的 `classic.blurb` 专为入局模式编写面向五名留宿嫌疑人玩家的开场导语，不绑定县尉身份且不点嫌疑人姓名。
+3. **【采纳】#07 `cl ev_13`（P1 · clue）**：与 Codex #17 同源，已在 `10-classic.json` 的 `classic.finds` 中将 `ev_13` 改写为茶水间矮凳暗格搜出的客观描述。
+4. **【采纳】#08 `ch_d.testimony.claimed.1, ch_d.privateScript`（P1 · play）**：与 Codex #02 同源，已在 `ch_d.privateScript` 与 `ch_d.alibi` 补齐卸箱后亲手插两支齐头新白蜡及生怕担官车失火之责而咬定未点火的缘由，并在 `10-classic.json` 统一 `ch_d` 初供与分阶改口口径。
+5. **【采纳】#12 `ch_a.testimony.open.9, ch_e.testimony.open.5`（P1 · voice）**：与 Codex #11、#12 同源，已在 `10-classic.json` 的 `ch_a.answers` 与 `ch_e.answers` 中补全具体更次与第一人称主语。
+6. **【采纳】#13 `ch_a.testimony.open, ch_b.testimony.claimed.1, ch_c.testimony.open...`（P1 · voice）**：已在 `10-classic.json` 五名角色的 `introduction`、`answers`、`phrases`、`retreats` 中全部改用五人同席平视互盘口吻（去除「下官」「我的箱笼您尽管搜」等对搜查官用语），并严格统一五人各自专属自称与语气。
+7. **【采纳】#15 `ch_c.speakingStyle, ch_c.privateScript`（P1 · play）**：与 Codex #04 同源，已在 `ch_c.privateScript` 及 `secrets` 补齐乌皮官靴右跟补皮缺三角、斜钉两枚圆铁钉且入驿未换鞋的特征与应答边界，并在 `10-classic.json` 全篇杜绝「侦探」等出戏词（`speakingStyle` 不在允许修改字段之列，按边界规则保留不动）。
+8. **【采纳】#16 `cl ev_02`（P2 · clue）**：与 Codex #15 同源，已在 `10-classic.json` 的 `classic.finds` 中改写 `ev_02` 入局搜证正文，去除未在开局介绍的「齐小铎」人名。
+9. **【采纳】#19 `ch_a.privateScript, ch_a.alibi.claimed, ch_c.alibi.claimed`（P2 · play）**：已在 `ch_a.privateScript` 补清三更慌神录初供时硬编「白麻纸上留有两枚灰鞋印」的缘由，并将全部五名角色的 `alibi.claimed` 与 `alibi.truth` 统一为面向玩家的「你」字指引口吻。
+10. **【驳回】#20 `truthReplay.10`（P2 · text）**：`22:00–22:10（亥正至亥正初刻）` 对应亥正整点倒水与亥正初刻十分钟内拔柅推车敲楔的连续过程，且时间表（`truthReplay`）属边界规则明令禁止改动范围。
