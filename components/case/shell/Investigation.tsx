@@ -54,11 +54,11 @@ function Current({ place: { screen, params } }: { place: Place }) {
 
 /** What stays where it is while the pages change. It tells nothing before the player has been shown it. */
 function Furniture() {
-  const { section, go, openLayer } = useNav();
+  const { screen, section, go, openLayer } = useNav();
   const connection = useConnection();
   // This one is shown right on the plate.
   const isSetback = useMoment(({ moment }) => moment?.kind === 'effect' && moment.effect === 'credibility_lost');
-  const { credibility, progress } = useSettled(useView(), isSetback);
+  const { canAdvance, credibility, progress } = useSettled(useView(), isSetback);
   const unseen = useSettled(useUnseen());
 
   const known = useRef(credibility);
@@ -74,6 +74,7 @@ function Furniture() {
         key={progress.contradictions} // a contradiction has just been played, with the stud it was worth
         credibility={credibility}
         progress={progress.gate}
+        onProgress={canAdvance && screen !== 'map' ? () => go('map') : undefined} // the way on starts there
         status={connection === 'reconnecting' ? '断线，正在重连' : undefined}
         onSettings={() => openLayer('settings')}
       />

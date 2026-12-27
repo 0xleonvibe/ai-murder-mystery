@@ -47,7 +47,7 @@ export function JoinRoom({ roomId, code, card }: Door) {
             <div className="application-form">
               <Paper cut="chit" role="status" className="door">
                 <Pin className="invite-pin" />
-                <b>{reasonToKnock(room, wasInside)}</b>
+                <b><Phrases text={reasonToKnock(room, wasInside)} /></b>
                 {room && !room.removed && <span><Phrases text={greeting(room, card.theme)} /></span>}
               </Paper>
               {!room?.removed && <Field label="落款" {...field} />}

@@ -3,6 +3,7 @@
 import { Ticker } from '@/components/kit';
 import { useNews } from '@/lib/client/feed';
 import { follow, useMoment } from '@/lib/client/moments';
+import { shortened } from '@/lib/client/news';
 import type { CaseStage } from '@/types/case';
 
 /** Where whoever leads has taken everybody. */
@@ -18,6 +19,6 @@ const GOING_ON: Record<CaseStage, string> = {
 export function News() {
   const { news, onDone } = useNews();
   const { held, moment } = useMoment();
-  const ahead = held && !moment ? { id: held.to, text: `${held.leader}带大家${GOING_ON[held.to]}` } : null;
+  const ahead = held && !moment ? { id: held.to, text: `${shortened(held.leader)}带大家${GOING_ON[held.to]}` } : null;
   return <Ticker news={ahead ?? news} action={ahead ? { label: '跟上', onPress: follow } : undefined} onDone={onDone} />;
 }
