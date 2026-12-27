@@ -133,32 +133,32 @@
       ]
     },
     "sc_5": {
-      "prompt": "Eye-level view from the veranda looking into both the opened fourth-bay archive room and adjacent third-bay loading doorway of a Tang Dynasty post house at night, no people. Inside the unlit narrow archive room—with no flames inside—red shelves flank spotless white hemp floor paper before two sealed camphor chests, one lifted pivot-tenon door leaning aside; at right, inward-opened third-bay double doors face an enclosed muddy walled front courtyard under deep eaves. Off-frame handheld white-gauze lantern light illuminates the veranda, no readable text.",
+      "prompt": "Eye-level view from the veranda looking northwest into both the opened third-bay loading doorway at left and the adjacent fourth-bay archive room at right in a Tang Dynasty post house at night, no people. At left, inward-swung ebony doors face a muddy enclosed courtyard under deep eaves; at right, inside the unlit narrow archive room with no flames, red shelves flank spotless white hemp floor paper before two sealed camphor chests. Off-frame white-gauze lantern light, no readable text.",
       "objects": [
         {
           "id": "hs_501",
-          "look": "lifted pivot-tenon right ebony door leaf leaning beside a closed left pivot door leaf (wooden pivot sockets, no metal butt hinges), a three-foot square hardwood prop beam leaning diagonally forward from the front base groove of two heavy camphor chests, and spotless white hemp floor paper spanning from the chests to the threshold, no readable text",
-          "where": "center-left midground, across the threshold and front floor of the fourth-bay archive room"
+          "look": "closed left ebony secondary door leaf remaining shut in the left half of the fourth-bay doorway while the lifted wooden-pivot right door leaf leans aside against the corridor wall (wooden pivot sockets, no metal butt hinges), spotless untouched white hemp floor paper spanning empty from threshold to two heavy camphor chests, and a three-foot square hardwood prop beam resting along the chests' front base groove behind the paper without touching the white paper, no readable text",
+          "where": "right midground, across the threshold and front floor of the fourth-bay archive room"
         },
         {
           "id": "hs_502",
           "look": "rows of red-lacquered tiered wooden shelves lining both side walls over grey felt edges, a palm-wide iron-barred high vent, and a tall floor-welded completely unlit cold black iron lamp tree in the corner with no flames",
-          "where": "center-left background, deep inside the fourth-bay archive room"
+          "where": "right background, deep inside the fourth-bay archive room"
         },
         {
           "id": "hs_503",
           "look": "low wooden inspection desk with no candlesticks, holding only an open nanmu wooden box with a thread-stitched hemp-paper register open to a cleanly sliced binding stub, no readable text",
-          "where": "center background, on the small desk near the rear of the archive room"
+          "where": "far-right background, on the small desk near the rear of the archive room"
         },
         {
           "id": "hs_504",
-          "look": "third-bay ebony double doors swung wide open inward onto the veranda corridor (not outward), exposing a bare one-foot-thick raised bluestone threshold edged outside with a flat square-planed pale soft-cedar wooden bumper strip (smooth sawn rectangular wood plank, not round bamboo) and a wooden carpenter's rule on the sill, dropping two-and-a-half feet outside to flat wet yellow mud with four small square chock dents in a two-by-two pattern inside an enclosed walled front courtyard lane bounded by dark masonry walls and distant watchtower roofs (strictly no river, no water pier, and no boats outside), no readable text",
-          "where": "right midground, at the open third-bay loading doorway looking toward the dark eaves"
+          "look": "third-bay ebony double doors swung wide open inward onto the veranda, exposing a flat bare one-foot-thick raised bluestone threshold with a wooden carpenter's rule lying flat on top and a flat square-planed pale soft-cedar bumper strip mounted flush along its outer vertical face (strictly on the outer vertical cliff face, not sitting on top of the stone sill), dropping two-and-a-half feet outside to wet yellow mud with square chock dents in an enclosed walled courtyard (strictly no river or boats), no readable text",
+          "where": "left midground, at the open third-bay loading doorway looking toward the dark courtyard eaves"
         },
         {
           "id": "hs_505",
-          "look": "undamaged dark wooden corridor pillar with a small subtle brass corner-scrape down on its low carved stone plinth base (strictly on the bottom stone plinth, no scratches on the upper wooden shaft), beside a wooden trestle board holding an unsewn off-white raw hemp-paper sheet (marked with one small charcoal circle at its outer corner) placed edge-to-edge next to a pale grey-tan felt runner, with overlapping two-way dusty flat-soled Tang boot tracks crossing across both sheets in opposite directions (flat untreaded soles, no modern lug treads), no readable text",
-          "where": "center-right midground above the bottom fifth, beside the dividing corridor pillar"
+          "look": "undamaged dark wooden dividing corridor pillar with a small subtle brass corner-scrape down on its low carved stone plinth base (strictly on the bottom stone plinth, no scratches on the upper wooden shaft), beside a wooden trestle board holding an unsewn off-white raw hemp-paper sheet (marked with one small charcoal circle at its outer corner) placed edge-to-edge next to a pale grey-tan felt runner with overlapping two-way dusty flat-soled Tang boot tracks, no readable text",
+          "where": "center midground above the bottom fifth, beside the dividing corridor pillar between the left loading doorway and right archive room"
         }
       ]
     },
