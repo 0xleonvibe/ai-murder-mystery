@@ -20,8 +20,8 @@ The durable knowledge for this repo lives in **`docs/agent/`**. Treat it as your
 | `docs/agent/ARCHITECTURE.md` | System map: data flow, modules, routes, tools | Before touching engine/agents/routes |
 | `docs/agent/DECISIONS.md` | Decision log (ADR-style) — *why* things are the way they are | Before changing an architectural choice; append when you make one |
 | `docs/agent/PITFALLS.md` | Gotchas that already bit us (env, framework, runtime) | Before debugging; append when something surprises you |
-| `docs/agent/KNOWN-ISSUES.md` | Live bug/issue register with severity + status | Pick work from here; update status as you fix |
-| `docs/agent/BACKLOG.md` | Prioritized, batched task list (bugs + gameplay) linking KI ids | Pick the next task top-down; check items off as you land them |
+| `docs/agent/KNOWN-ISSUES.md` | What is wrong or unproven right now, and the limits by design | Pick work from here; delete what you fix |
+| `docs/agent/BACKLOG.md` | Ideas and next steps, most valuable first | When KNOWN-ISSUES has nothing for you |
 | `docs/agent/WORKING-MEMORY.md` | Short-term: current state, in-flight work, next steps, session handoff | Start & end of every session |
 
 **Rule:** when you learn something non-obvious, write it down in the right file. Long-term facts →
@@ -57,6 +57,7 @@ node scripts/dev/serve.mjs w17     # an extra instance; seed.ts, browser.mjs and
 
 ## Conventions
 
-- Components: PascalCase (`ChatPanel.tsx`). Libs/utils: camelCase. API routes: kebab-case folders.
+- Components: PascalCase (`TalkSheet.tsx`), hooks and helpers next to them: camelCase (`useWait.ts`). Everything in `lib/`,
+  `scripts/`, `tests/` and the folders of API routes: kebab-case.
 - Types: PascalCase interfaces in `types/case.ts` (detective mode) and `types/game.ts` (rooms, classic mode).
 - Path alias `@/*` → repo root. Modules that tests load import values with relative paths ending in `.ts`.
