@@ -422,6 +422,65 @@
 26. **【Neon #26】`sights.sc_7`（P2 · text）——「后墙镜框嵌着亡妻十年前的旧照」缺少领属主语**
     - **处理**：**采纳**。补明为 `"翁世昌亡妻十年前的旧照"`。
 
+### 四、入局模式实局定稿审校（`shanghai-room-classic-codex` 12 条 + `shanghai-room-classic-neon` 8 条，`story` 共 20 条）
+
+对照两局真实对局记录（`shanghai-room-1.md`、`shanghai-room-2.md`）、`SCRIPT-BRIEF.md` 第 10 节新规及两位读者的审校意见（`shanghai-room-classic-codex.json` 共 17 条，其中 `side: "story"` **12 条**；`shanghai-room-classic-neon.json` 共 14 条，其中 `side: "story"` **8 条**；其余 11 条 `side: "program"` 归程序侧处理），在允许修改的边界内（`parts/10-classic.json` 及 `parts/02-characters.json` 的 `privateScript`、`knowledge`、`alibi`、`secrets`、`objectives`、`speakingStyle`）逐条核实修订：
+
+- **本轮统计**：`side: "story"` 共 **`20` 条**，**采纳 `16` 条**（Codex `9` 条 + Neon `7` 条），**驳回 `4` 条**（Codex `3` 条 + Neon `1` 条）。
+- **新规与专项落实**：
+  1. **谎话标记 `lie`（共加 `6` 个）**：将真假混杂的答句全部拆清，五名角色统一扩充为各 **`12` 条 `answers`**（`self` 2 + `ch_v` 2 + 其余四人各 1 + `event` 4），在 `ch_a.answers[8]`（`ct_01`）、`ch_b.answers[8]`（`ct_08`）、`ch_c.answers[8]`（`ct_06`）、`ch_d.answers[9]`（`ct_02`）、`ch_d.answers[10]`（`ct_04`）、`ch_e.answers[11]`（`ct_03`）共 **`6` 处**加上 `"lie"` 标记。
+  2. **`shrug` 限制**：逐句重审五人共 15 条 `shrug`，清除「老夫恕不认账」「扯不到我头上」「同我说的扣不上齿」「跟小老儿挨不着」等撇清归属或推翻已认事实的说法，统一改为保持各自口吻的「单凭这件说明不了谁行凶」。
+  3. **`keywords` 规范**：清零各角色 `answers` 中本人的姓名与称谓；五人全部 20 条 `about: "event"` 答复统一补齐 `"在哪"`、`"哪里"`、`"做什么"`、`"当时"` 等常见盘问词。
+  4. **`retreats` 独立自洽**：逐条核改全部 10 条 `retreats`，去掉对未出口前谎或未亮出旁证的预设（如 `ct_08` 去掉未问先提的「借绸缎庄座机」，`ct_09` 认下弄口投币木亭并退守十五分人在楼下，`ct_10` 去掉可能与已亮铜牌冲突的「拿真赃来」改争辩封签无钟点，`ct_07` 去掉未见匣先提的「那张收条」，`ct_04` 去掉预设 `ct_03` 已触发的「别拿裴管事顶缸」）。
+  5. **个人目标 `goals` 知情与落点对齐**：将 `ch_d.goals[2]` 原超知情的 `card_shown: ev_23` 改为本人开局知晓且落点明确的 `card_hidden: ev_10`（保护老父旧案、隐藏遗落在四楼审稿室西门废纸篓边的保释档残角，2 分），并在五人 `privateScript`、`secrets` 与 `objectives` 中逐一补齐所涉 `pocketable` 证物的具体遗留位置。
+- **构建与校验**：`node ../../../scripts/case/build.ts shanghai-room --warnings --write` 为 **`0 errors, 0 warnings`**；`node --no-warnings ../../../.asset-runs/review/speed/rare-paths.mjs shanghai-room` 为 **`0 characters`**。
+
+#### （一）`shanghai-room-classic-codex`（`story` 共 12 条：采纳 9 条，驳回 3 条）
+
+1. **【Codex #3】`classic.roles.answers.lie` `ch_a[8]`、`ch_b[8]`、`ch_c[8]`、`ch_d[9,10]`、`ch_e[10]`（P1 · play）——六条含谎答句缺少 `lie` 标记，且部分真假混写**
+   - **处理**：**采纳**（同 Neon `#4`）。将贺伯年 8:09–8:14 印书局校样通话、唐佩仪 8:04 撑伞出旋转门、戚少钧散席削红芯铅笔与包厢见闻、裴定山 8:20 戴叁号手套捆晚报与乘梯撞门等真话分别拆为独立条目（五人统一为各 12 条 `answers`），6 条纯谎言条目依次标上 `ct_01`、`ct_08`、`ct_06`、`ct_02`、`ct_04`、`ct_03`。
+2. **【Codex #6】`ch_a.privateScript`、`alibi.claimed`、`testimony.claimed[0] / st_02`（P1 · play）——「喊人前没上过四楼」与公开承认的廿七分上楼敲门时间边界含混**
+   - **处理**：**采纳**。在允许修改的 `ch_a.privateScript`、`ch_a.alibi.claimed` 及 `ch_a.answers[8]` 中统一明确为「直到八点廿七分上楼敲门前未再上过四楼 / 对外只认八点廿七分敲门这趟上楼」（`parts/05-statements.json` 的 `st_02` 属共用冻结证词，依边界不动）。
+3. **【Codex #7】`ch_e.privateScript`、`alibi.truth`、`secrets[1]` / `ct_03`、`ev_13`、`truthReplay[10]`（P1 · play）——裴定山私本与秘密漏写拾扣入侧袋及回总机台坐下后滑落遗失**
+   - **处理**：**采纳**（同 Neon `#7`）。在 `ch_e.privateScript`、`ch_e.secrets[1]`、`ch_e.alibi.truth` 中补齐攥扣入左侧浅袋、20:32 回底楼总机台后坐进值班木椅报案、20:40 起身摸空知其滑落在总机台后椅缝一带未及细找的完整经过（`parts/09-story.json` 的 `truthReplay[10]` 属冻结范围，不动）。
+4. **【Codex #8】`sight_sc_7_2` / `ev_20`、`ev_21`、`ev_10`（P1 · clue）——藏珍室公开 `sight` 直接念出「贺·笔名」「唐·假钟」「戚·摆拍」「裴·牢籍」，替私牌公开泄底**
+   - **处理**：**采纳**。修改 `parts/10-classic.json` 中 `sights` 的 `sc_7` 条目，改为柜格分贴贺、唐、戚、裴四张白纸姓氏签且封套锦盒合拢看不见内文，保留可见索引而将具体隐情留给各自 `pocketable` 私牌。
+5. **【Codex #9】`ch_c.testimony.open` / `objectives[0]`、`privateScript`、`ev_05`（P1 · play）——开局 `testimony.open` 出现戚少钧已确认收条原封躺在上格的 `st_12`**
+   - **处理**：**驳回**。所引句子系共用证词 `st_12`（`parts/05-statements.json` 属冻结范围），在 `classic-adapter.ts` 中本已自动计算 `needs: ["ev_05"]` 仅在搜得秘匣后方可说出；开局混入玩家读本 `testimony.open` 系程序侧投影将全部 `truth: "true"` 的 `statements` 无条件拼入 `open` 所致（即 Neon `#1` `program` 项），而允许修改的 `ch_c.privateScript`、`objectives[0]` 与 `10-classic.json` `answers` 本就未预设已验过秘匣。
+6. **【Codex #10】`truthReplay[2–3,11]` / `solution.methodExplained`（P1 · truth）——建议在真相回放或手法说明末尾增补判定十一分死时与排除其余四人的推理论证段落**
+   - **处理**：**驳回**。`parts/01-core.json` 与 `parts/09-story.json` 属两种玩法共用冻结文件不可改动；且 `SCRIPT-BRIEF.md` 第 5 节明确规定手法说明只写怎么做到的、真相回放每条只写当时没人看见的画面，不重复堆砌证据推导（揭晓页标示未公开线索亦属程序界面范畴）。
+7. **【Codex #11】`truthReplay[2]`、`solution.methodExplained` / `ev_24`、`sight_sc_1_1`（P1 · truth）——建议改写 `truthReplay[2]` 的「查线耳机录下」与 `methodExplained` 的「压断死者防扰占线的桌机」**
+   - **处理**：**驳回**。`parts/01-core.json` 与 `parts/09-story.json` 属冻结文件不可改动，而允许修改的 `ch_b.privateScript`、`ch_e.privateScript` 与 `10-classic.json` `ch_e.answers[9]` 中本已明确写为「随手按回听筒」「记下短促闷响和听筒落回声」「听筒磕回架断了线」，无须亦无法在冻结文件改动。
+8. **【Codex #12】`ch_b.retreats` `ct_09`、`ct_10`（P1 · voice）——`ct_09`「一路电车沿线都有投币亭」回避不了公开的七三号编号，`ct_10`「拿真赃来」在铜牌已亮时脱节**
+   - **处理**：**采纳**。将 `ch_b.retreats` 的 `ct_09` 改为承认在弄口木亭投币致电、推称生意未办成怕姐夫当众问起才扯了去分号，退守八点十五分人在楼下外头的时间线（同时去掉 `ct_08` 改口中提前写入的「借绸缎庄座机」）；将 `ct_10` 改为承认手套贴身不外借且今日碰过座钟，反诘封签纸角只印日子、没写几点碰的，即便 `ev_23` 已先亮出亦完全接得住。
+9. **【Codex #13】`ch_e.answers[1,3]`、`ch_a.answers[1]`、`ch_c.answers[1]`（P1 · voice）——多条答句把互不相关的两桩事实硬拼在一起**
+   - **处理**：**采纳**。按主题拆清重排：`ch_e.answers[1]` 专讲配匙，午正校钟并入 `[2]`，`[3]` 专讲书房厚毯吃音与侧门光木板，双号排三〇二紧挨空户三〇四移入谈唐佩仪投单的 `[5]`；`ch_a` 将印书局校样电话独立为 `event` 条目 `[9]`，`[1]` 专讲未出大门、关窗湿肩与四楼伞架黑布棍套；`ch_c` 将暗房旋梯便匙并入 `[0]` 职务介绍，`[1]` 专讲铜烟夹抽蓝扁嘴烟与削红芯铅笔沾木屑，并同步校准关键词。
+10. **【Codex #15】`ev_08.name`、`text`（P2 · clue）——入局模式脱离热点后，`ev_08` 首句缺少四楼转角黄铜伞架的位置交代**
+    - **处理**：**采纳**。依边界不动冻结的 `parts/04-evidence.json`（保留原证物名），在 `parts/10-classic.json` 的 `classic.finds` 中新增 `ev_08`（`sc_2`, `act: 1`），补齐「主木梯四楼转角的黄铜伞架里只斜插着一只黑布文明棍套」位置首句。
+11. **【Codex #16】`ch_b.phrases.suspect[0]`、`shrug[2]` / `ch_e.phrases.shrug[2]`（P2 · voice）——唐佩仪「拿招牌作保」违背绝不赌咒发誓人设，两人 `shrug[2]` 全盘撇清与已认事实冲突**
+    - **处理**：**采纳**。将 `ch_b.phrases.suspect[0]` 改为不赌咒发誓的 `"这笔账摆在明处——单看「{clue}」，我更疑心{name}。"`，并连同新规一并重审替换 `ch_b`、`ch_e` 及全员含撇清归属意味的 `shrug` 短语。
+12. **【Codex #17】`ch_a.privateScript`、`ch_b.answers[4]`、`ch_c.answers[6]`、`truthReplay[5]`（P2 · text）——动宾搭配、职衔与个别措辞校正**
+    - **处理**：**采纳**。在允许修改的三处逐一校正：`ch_a.privateScript` 改为 `"毁你清誉，断了你下月去书局当总纂的路"`；`ch_b.answers[4]` 称谓改为准确的 `"贺副总编"`；`ch_c.answers[6]` 改为符合摄影师口吻的 `"极衬光影"`（`parts/09-story.json` 的 `truthReplay[5]` 属冻结范围，不动）。
+
+#### （二）`shanghai-room-classic-neon`（`story` 共 8 条：采纳 7 条，驳回 1 条）
+
+1. **【Neon #4】`classic.roles.ch_a.answers.8`、`ch_b.answers.8`、`ch_c.answers.8`、`ch_d.answers.9~10`、`ch_e.answers.10`（P1 · voice）——6 条含谎答复未绑定 `contradictionId`**
+   - **处理**：**采纳**（采用推荐的方案 A，同 Codex `#3`）。拆离混写的真话后，为上述 6 条纯谎言答复逐一加上 `"lie": "ct_xx"`。
+2. **【Neon #6】`classic.roles.ch_a~ch_e.answers.*.keywords`（P1 · voice）——`event` 行踪答复漏掉「哪里」「在哪」「作证」等高频问法**
+   - **处理**：**采纳**。为五名角色全部 `about: "event"` 答复补全 `"在哪"`、`"哪里"`、`"做什么"`、`"当时"` 及 `"行踪"`、`"案发"`、`"作证"` 等常见盘问关键词，并清零本人姓名词。
+3. **【Neon #7】`ch_e.privateScript`、`ch_e.intro`、`ch_e.secrets.1`、`ch_e.alibi.truth` 等（P1 · play）——盘扣拾取后滑落遗失的经过在私本、秘密与行踪真相中缺失**
+   - **处理**：**采纳**（同 Codex `#7`）。在允许修改的 `ch_e.privateScript`、`ch_e.secrets[1]`、`ch_e.alibi.truth` 中统一补写攥入左侧浅袋、回底楼总机台坐值班木椅报案滑落椅缝、起身摸空后心慌仍下意识护在空袋边的经过，自然弥合冻结的 `ch_e.intro` 外部描写（`ch_e.intro` 与 `truthReplay[10]` 依边界不动）。
+4. **【Neon #10】`classic.roles.ch_d.answers.3`（P2 · voice）——过度删减听闻对象与要点，且残留无前文承接的「哪听得清他说的是几点钟」突兀反问**
+   - **处理**：**采纳**。改写为 `"快散席我添酒时，听见翁老板压低嗓门冲唐老板递私话，像叫她散席后先单独过来验样东西；满桌杯盘响，没听清定在几点。"`，既去掉突兀反问、补回代演所需的私约对象与要点（与 `ch_c.answers[3]` 互证），又不提前泄出第二幕藏珍室文书才揭开的「柒号」与「银行捕房」底牌。
+5. **【Neon #11】`ch_b.privateScript`（P2 · play）——末句写出「错投」及「嵌进手套指缝的今日封签残角」两处角色当时未察觉的失误，与前文认知边界冲突**
+   - **处理**：**采纳**。将 `ch_b.privateScript` 末句改为 `"对外咬定搭电车去八仙桥取打样直返；最怕暴露假钟骗贷与刚投进底楼信箱排的真铜牌、旋梯纸角伞丝与灰桶残拓、弄口公话与短途车票，以及脱在二楼包厢边几上的浅灰绒皮手套被查出碰过今日座钟！"`。
+6. **【Neon #12】`ev_23.document`、`classic.finds.ev_23`（P2 · clue）——`classic.finds.ev_23` 后半段与紧随其后的 `ev_23.document` 前两行逐字重复**
+   - **处理**：**采纳**。在允许修改的 `parts/10-classic.json` `classic.finds.ev_23` 中保留三〇二空箱、三〇四露纸边及用藏珍室专匙开箱取物的完整现场交代，删去与下方 `document` 逐字重复的尺寸、撕齿与双针孔细目（`parts/04-evidence.json` 的 `ev_23.document` 属冻结范围且 `classic.finds` 无 `document` 覆盖字段，依规不动）。
+7. **【Neon #13】`ev_02.examine.0`（`ex_02`）、`ev_03.examine.0`（`ex_03`）（P2 · text）——建议修改 `parts/04-evidence.json` 中两处细看标题与正文前缀**
+   - **处理**：**驳回**。`parts/04-evidence.json` 属冻结范围且 `10-classic.json` 不支持覆盖 `examine`；此外两处单点 `label` 系「正式画面校对」阶段为精确匹配特写图单一红圈落点而专门锁定的定稿，不宜回调为双点标题。
+8. **【Neon #14】`ch_a.privateScript`、`ch_a.knowledge`、`classic.roles.ch_a.answers`、`ev_08`（P2 · play）——贺伯年剧本与答复未提四楼伞架干爽黑布棍套归其乌木文明棍所有**
+   - **处理**：**采纳**。已在 `ch_a.knowledge`、`ch_a.privateScript` 与 `classic.roles.ch_a.answers[1]`（含关键词 `"伞架"`、`"黑布套"`、`"棍套"`、`"文明棍"`）中补明归属。
+
 
 ---
 
