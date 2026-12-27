@@ -9,14 +9,15 @@
 four together, a tutorial and three full cases, classic mode on the same cases. Read `docs/design/GDD.md` (rules),
 `VISUAL.md` (look), `ENGINEERING.md` (conventions), then `ARCHITECTURE.md` for what exists.
 
-| Part (2026-12-27, 17:30) | State |
+| Part (2026-12-27, 20:00) | State |
 |---|---|
-| Code, screens of both modes, texts of all four cases, pictures (272), sound (66) | done. The last review of all pictures by two other models is worked in |
+| Code, screens of both modes, texts of all four cases, pictures (272), sound (64 files) | done. The last review of all pictures by two other models is worked in |
+| Voice-over (464 lines, 79 minutes) | done for all four cases, with two rounds of repairs. What is left stands in KI-128 |
 | Whole games by the robot (`scripts/e2e/matrix.mjs`) | all 16 to their end with 0 problems, in Chrome and WebKit, both modes |
-| Voice-over | tutorial, storm-mansion and shanghai-room are in; tang-magistrate is recorded and is being read and checked. A second round of repairs runs for all four (`.agy-runs/heal-again.sh`): two models listen, what is wrong is spelled in another way and recorded again |
+| `flow`, `device`, `news`, `cast`, `board` in `scripts/e2e/` | passed on the last build |
 
-**Then:** the voices of tang-magistrate, the result of the second round, one last `npm run play` on Windows, tidying up.
-What is left undone on purpose stands in KNOWN-ISSUES (KI-122 … KI-127), what nobody could prove here in KI-101 … KI-104.
+**Nothing is in flight.** What is left undone on purpose stands in KNOWN-ISSUES (KI-122 … KI-129), what nobody could prove
+here in KI-101 … KI-105. Next: whatever turns up on real devices, then BACKLOG.
 
 **Rules that are easy to forget**
 - Claude does not open `content/**`, `data/cases/**`, `data/scenarios/**`, `.agy-runs/**` (see DECISIONS). Screens are

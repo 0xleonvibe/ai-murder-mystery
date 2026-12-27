@@ -20,6 +20,8 @@
 - **KI-104 · A real language model.** There was no key during the rebuild. Free questions, and the suspects of classic mode, were
   only tried with the stand-in (`MM_FAKE_LLM`), which answers at every speed and fails in every way, but does not improvise.
   With a key: ask everybody in every case a few things that are not in their topics, and try to talk a secret out of them.
+- **KI-105 · The open internet.** The game is made for a home network. How the server holds up against strangers was not
+  tested. Before it goes on a public address, that belongs to be done by somebody who may, together with KI-111 and KI-112.
 
 ## Small things, left undone on purpose
 
@@ -37,6 +39,21 @@ Found by the reviewers of 27 December, none of them in the way of a game.
 - **KI-127 · Classic mode.** The note about a tie lies on faces for a few seconds. Whoever reads further up and then says
   something stays up there. The cords of a search do not end exactly at the things. After a game of an own script the home
   page has another case in front.
+- **KI-128 · Voices.** They are synthetic, and one hears it. Two rounds of repairs are done; of the lines that were heard again
+  at the end (195 of 464, by a model, not by a person) 157 were fine and 17 have a word that is read wrongly:
+
+  | Case | heard | fine | a word wrong |
+  |---|---|---|---|
+  | tutorial-case | 36 | 29 | 3 |
+  | storm-mansion | 48 | 38 | 5 |
+  | shanghai-room | 70 | 59 | 5 |
+  | tang-magistrate | 41 | 31 | 4 |
+
+  The rest has small faults in the sound. A third round would bring little: the second one gained one to six lines per case. The words
+  are always on the screen, and the voices have a volume of their own in the settings. A speech model that acts better
+  would be the next step; what comes before and after it (`scripts/assets/voices/README.md`) can stay.
+- **KI-129 · A script from before the rebuild.** Nothing reads `data/scenarios/storm-mansion.json` any more. It can go as soon
+  as the owner agrees.
 
 ## Limits by design
 
