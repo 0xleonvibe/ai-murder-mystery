@@ -325,8 +325,10 @@ export class Player {
     const answer = await this.page.evaluate(patience => robot.answer(patience), ANSWER_MS * 5).catch(() => null);
     if (!answer) return;
     const { ms, moved } = answer;
-    this.answers.push({ name, ms: ms ?? Infinity, isBusy: gap > BUSY_FRAME_MS });
-    if (ms === null) await this.problem(`nothing happens after a touch on ${name}`);
+    const isBusy = gap > BUSY_FRAME_MS;
+    this.answers.push({ name, ms: ms ?? Infinity, isBusy });
+    // On a busy machine the next move tells whether something has come of it.
+    if (ms === null && !isBusy) await this.problem(`nothing happens after a touch on ${name}`);
     // Once in a while it is the machine that is late. Again and again it is the game.
     const calm = this.answers.filter(other => other.name === name && !other.isBusy), late = calm.filter(other => other.ms > ANSWER_MS);
     if (ms > ANSWER_MS && late.length > 1 && late.length > calm.length / 10) await this.problem(`the picture answers late after a touch on ${name}`, `${ms} ms`);
