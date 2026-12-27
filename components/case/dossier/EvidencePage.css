@@ -67,11 +67,12 @@
   }
   [data-layout='short'] .proven-slip p { font-size: var(--t-small); }
   .proven-slip[data-sought] { --print-on: linear-gradient(rgb(255 250 234 / .6), rgb(255 250 234 / .6)); }
+  /* Beside the title, clear of the text even if the title has only one line. */
   .proven-stamp {
-    --stamp: 54px;
+    --stamp: 46px;
     position: absolute;
-    top: 10px;
-    right: 10px;
+    top: 3px;
+    right: 8px;
   }
 
   /* Upright with room enough for both: a row of slips above the wall, up to the edges of the paper, where the next one shows. */

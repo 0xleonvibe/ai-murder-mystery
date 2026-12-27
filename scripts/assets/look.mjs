@@ -4,6 +4,11 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
+import sharp from 'sharp';
+
+// It keeps the files open that it has read. On Windows they could not be written again in the next round.
+sharp.cache(false);
+
 /** The answer to a question about `images`, in the shape of `schema`. The files that go to and fro stay in `folder`. */
 export function ask(folder, prompt, images, schema) {
   const [shape, out] = ['schema.json', 'answer.json'].map(name => path.join(folder, name));
