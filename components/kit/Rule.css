@@ -2,6 +2,7 @@
   height: 6px;
   margin: 0;
   border: 0;
+  pointer-events: none;
   background: linear-gradient(var(--print) 0 3px, transparent 3px 5px, var(--print) 5px 6px);
 }
 .rule-flip {

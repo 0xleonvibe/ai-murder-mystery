@@ -61,10 +61,14 @@ export function trackWindowControls(): () => void {
   return () => window.removeEventListener('resize', update);
 }
 
-/** A long press belongs to the game. Fields keep the menu for pasting, and a mouse keeps its right button. */
+/**
+ * A long press belongs to the game. Fields keep the menu for pasting, a picture marked `data-savable` the one for saving,
+ * and a mouse keeps its right button.
+ */
 export function blockTouchMenu(): () => void {
   const block = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse' && !isTextField(event.target)) event.preventDefault();
+    const savable = event.target instanceof Element && event.target.closest('[data-savable]');
+    if (event.pointerType !== 'mouse' && !savable && !isTextField(event.target)) event.preventDefault();
   };
   document.addEventListener('contextmenu', block);
   return () => document.removeEventListener('contextmenu', block);

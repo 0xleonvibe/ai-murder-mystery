@@ -302,7 +302,7 @@ const { layout, remark } = useStage();
 ```
 
 - 说合作者的动静。从铜牌的旋钮后面抽出来，压在刻度上；没有刻度的屏幕在左上角，过场里在「跳过」旁边。这几处底下都没有按钮、标签和标题，手指点得穿。改了铜牌、标题或者左上角，跑一遍 `node scripts/e2e/news.mjs w3`。
-- 只有一行，写不下的截掉：手机上大约十五个字，最后几个阶段十个字。
+- 只有一行，写不下的截掉。最窄的手机上放得下十三个字，带按钮的十一个，铜牌上有「翻回案卷」时九个。
 - 停多久看字数，然后调 `onDone`。有 `action` 的一直留着，按钮占 44 高。
 
 ### CardFace、CardTray、CardSlot：卡片
@@ -323,7 +323,7 @@ const { layout, remark } = useStage();
 | `assets?: Record<Id, ImageAsset>` | 证物照片，`assets.evidence` |
 | `used?: Id[]`、`fresh?: Id[]` | 在这里试过的（斜着一道红铅笔，照样能选）、还没看过的（朱点） |
 | `away?: boolean \| Id[]` | 现在放在别处的卡：盘里留着暗下去的一张，不抽出来，也不写次序。`true` 是选中的那几张（钉在推演板上）；还有正拿在手里的，就把编号都列出来 |
-| `wall?: boolean` | 竖着立在旁边的一整栏（手机横放）：卡片一排排往下放，往下划，把给它的高度填满。证词两张并排，高由字数定。要把卡拖出来就往旁边拖 |
+| `wall?: boolean` | 竖着立在旁边的一整栏（手机横放）：卡片一排排往下放，往下划，把给它的高度填满。证词的高由字数定，栏够宽（380px）就两张并排。要把卡拖出来就往旁边拖 |
 
 | `CardFace` 的属性 | |
 |---|---|
@@ -334,7 +334,7 @@ const { layout, remark } = useStage();
 | `selected?`、`order?`、`fresh?`、`used?`、`dim?`、`disabledReason?` | `dim` 是退到暗处，和 `Paper` 的一样 |
 
 - 竖屏有空地方时可以排成几排：`--rows` 写几就是几排（默认 1，只在 `tall` 里有用），写在盘外面的任何一层上，可以放进 `@media (min-height: …)`。先从上往下排，再往右，新的都在眼前。
-- 盘里没有卡时也保持原来的高度，上面的东西不会跳。只有名签竖起来时高 12px（手机横放时 16px）。
+- 盘里没有卡时也保持原来的高度，上面的东西不会跳。只有名签竖起来时高一点：平板 18px，手机 12px，横放时 16px。
 - 放不下时，盘边总是压住半张卡：前几张会各宽几个像素，好让人看出后面还有。盘的宽度变了，选中的那张自己回到眼前。
 - 放在纸里（`Layer` 的 `footer`）时，盘底是纸上刻出来的一道槽，不是黑的。
 - 盘先出来，卡片晚一次渲染才落进去。要量某一张卡在哪里，等用到的时候再量。
@@ -446,7 +446,7 @@ const { layout, remark } = useStage();
 
 ### 改材质
 
-`public/ui/` 里的图（`stage/` 除外）和 `components/kit/` 里的 `cuts.css`、`icons.json`、`stamps.json` 都是生成的，不要手改：
+`public/ui/` 里的图（`stage/` 和画出来的四张推演板 `board.webp` 除外）和 `components/kit/` 里的 `cuts.css`、`icons.json`、`stamps.json` 都是生成的，不要手改：
 
 ```bash
 node scripts/assets/ui/build.mjs               # 全部

@@ -46,18 +46,11 @@
   --color-ink-soft: var(--ink-soft);
   --color-print: var(--print);
   --color-print-type: var(--print-type);
-  --color-paper: var(--paper);
   --color-core: var(--core);
   --color-zhu: var(--zhu);
-  --color-iron: var(--iron);
   --color-brass: var(--brass);
   --color-brass-hi: var(--brass-hi);
   --color-engrave: var(--engrave);
-
-  --ease-slide: var(--slide);
-  --ease-drop: var(--drop);
-  --ease-settle: var(--settle);
-  --ease-rip: var(--rip);
 }
 
 :root {
@@ -77,7 +70,7 @@
   --engrave: #dfc48f; /* brass infill on blackened metal */
 
   /* type: one family, weight does the work */
-  --serif: 'Noto Serif SC Variable', 'Source Han Serif SC', 'Songti SC', STSong, serif;
+  --serif: 'Tideng Serif', 'Noto Serif SC Variable', 'Source Han Serif SC', 'Songti SC', STSong, serif;
 
   /* motion */
   --slide: cubic-bezier(.16, .84, .28, 1); /* paper across a desk: quick, then friction */

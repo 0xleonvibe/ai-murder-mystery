@@ -11,6 +11,7 @@
   --cover: #23334e;
   --img-paper: url(/ui/tutorial/paper.webp);
   --img-cover: url(/ui/tutorial/cover.webp);
+  --img-board: url(/ui/tutorial/board.webp); /* what the board of deductions is made of */
   --img-cord: url(/ui/tutorial/cord.webp);
   --img-cord-y: url(/ui/tutorial/cord-y.webp);
   --img-stitch-top: url(/ui/tutorial/stitch-top.webp);
@@ -33,6 +34,7 @@
   --cover: #2c3544;
   --img-paper: url(/ui/storm/paper.webp);
   --img-cover: url(/ui/storm/cover.webp);
+  --img-board: url(/ui/storm/board.webp);
   --img-cord: url(/ui/storm/cord.webp);
   --img-cord-y: url(/ui/storm/cord-y.webp);
   --img-stitch-top: url(/ui/storm/stitch-top.webp);
@@ -52,6 +54,7 @@
   --cover: #8b5224;
   --img-paper: url(/ui/tang/paper.webp);
   --img-cover: url(/ui/tang/cover.webp);
+  --img-board: url(/ui/tang/board.webp);
   --img-cord: url(/ui/tang/cord.webp);
   --img-cord-y: url(/ui/tang/cord-y.webp);
   --img-stitch-top: url(/ui/tang/stitch-top.webp);
@@ -71,6 +74,7 @@
   --cover: #1d3229;
   --img-paper: url(/ui/shanghai/paper.webp);
   --img-cover: url(/ui/shanghai/cover.webp);
+  --img-board: url(/ui/shanghai/board.webp);
   --img-cord: url(/ui/shanghai/cord.webp);
   --img-cord-y: url(/ui/shanghai/cord-y.webp);
   --img-stitch-top: url(/ui/shanghai/stitch-top.webp);

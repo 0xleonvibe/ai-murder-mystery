@@ -1,6 +1,6 @@
 const SIGN = String.raw`[\p{Script=Latin}\p{N}]`, OPENING = String.raw`[\p{Ps}\p{Pi}]`;
 /** A number, a time or a foreign word: whole, or not at all. One that is longer than this has to be divided somewhere. */
-const RUN = String.raw`${SIGN}(?:[\p{Script=Latin}\p{N}:：.-]{0,8}${SIGN})?`;
+const RUN = String.raw`${SIGN}(?:[\p{Script=Latin}\p{N}:：.-]{0,8}${SIGN})?(?!${SIGN})`;
 /** What belongs to the letter before it. */
 const CLOSES = String.raw`[\p{Pe}\p{Pf}\p{Po}\p{Pd}]* ?`;
 /** Not within a number or a foreign word, and not after a mark that opens something. */

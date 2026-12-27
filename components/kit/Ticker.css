@@ -26,6 +26,10 @@
   --long: calc(100% - 128px);
   top: calc(8px + var(--safe-t, 0px));
 }
+/* With something to be done about it, it may be as long as the way back in the other corner allows. */
+[data-layout='tall'] .ticker-slot:has(.text-button) {
+  --long: calc(100% - 116px);
+}
 [data-layout='wide'] .ticker-slot {
   --right: 80px;
   --long: 332px;
@@ -34,15 +38,14 @@
   --right: calc(var(--edge) - var(--safe-r, 0px) + 57px);
   --long: calc(var(--page-w) - 82px);
 }
-/* No gauges in the last stages: there the other corner is free. */
-.ticker-slot[data-place='corner'] {
+/* No gauges in the last stages: there the other corner is free, and most of the row, unless a way out is on the plate. */
+.ticker-slot:is([data-place='corner'], [data-place='key']) {
   --out: -101%;
   right: auto;
   left: calc(10px + var(--safe-l, 0px));
 }
-[data-layout='tall'] .ticker-slot[data-place='corner'] {
-  --long: calc(100% - 196px);
-}
+[data-layout='tall'] .ticker-slot[data-place='corner'] { --long: calc(100% - 80px); }
+[data-layout='tall'] .ticker-slot[data-place='key'] { --long: calc(100% - 192px); }
 /* On the black above the picture, next to the way past it. */
 .ticker-slot[data-place='cinema'] {
   --right: 90px;
@@ -61,7 +64,7 @@
   align-items: center;
   min-width: 0;
   height: 34px;
-  padding: 0 14px;
+  padding: 0 12px;
   font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
@@ -75,8 +78,8 @@
 }
 .ticker-paper .text-button {
   flex: none;
-  margin: 0 -10px 0 6px;
-  padding: 0 10px;
+  margin: 0 -8px 0 2px;
+  padding: 0 8px;
   color: var(--print);
   font-size: 16px;
   font-weight: 800;

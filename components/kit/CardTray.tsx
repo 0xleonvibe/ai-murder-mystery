@@ -106,7 +106,7 @@ export function CardTray({ cards, selected, onSelect, max = 1, away, wall, filte
 
   const lying = shown.map(({ id }) => id).join();
   useLayoutEffect(() => {
-    const row = rowOf(tray.current), place = places.current?.get(choice);
+    const row = grooveOf(tray.current), place = places.current?.get(choice);
     if (!row || !dealt) return;
     cutInHalf(row);
     const item = place && place !== 'end' ? row.querySelector(`[data-card="${place.item}"]`) : undefined;
@@ -116,7 +116,7 @@ export function CardTray({ cards, selected, onSelect, max = 1, away, wall, filte
   }, [choice, dealt, lying]);
 
   useEffect(() => {
-    const row = rowOf(tray.current);
+    const row = grooveOf(tray.current);
     if (!row) return;
     const sizes = new ResizeObserver(() => bringIntoView(row.querySelector('[data-selected]')));
     sizes.observe(row);
@@ -180,7 +180,7 @@ function recall(name: string, hand: CardView[]): Memory | undefined {
   return added ? { ...last, choice: isIn(last.choice)(added) ? last.choice : 'all', places: new Map() } : last;
 }
 
-const rowOf = (tray: HTMLElement | null) => tray?.querySelector<HTMLElement>('.tray-cards');
+const grooveOf = (tray: HTMLElement | null) => tray?.querySelector<HTMLElement>('.tray-cards');
 
 /**
  * Makes the first cards of a row a little wider, until the last one in sight is cut in the middle by the edge of the

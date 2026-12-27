@@ -11,9 +11,12 @@
     animation: reminder .46s var(--slide);
   }
   .stage-overlay > .reminder { pointer-events: none; }
-  .reminder[data-leaving] { animation: reminder-away .2s ease-in forwards; }
+  /* The note goes, its place stays closed for DOUBLE_TAP_MS: the second of two quick taps lands on nothing. */
+  .reminder[data-leaving] { pointer-events: auto; animation: reminder-gone .5s; }
+  .reminder[data-leaving] > * { animation: reminder-away .2s ease-in forwards; }
   @keyframes reminder { from { transform: var(--away); opacity: 0; } }
-  @keyframes reminder-away { to { transform: var(--away); opacity: 0; } }
+  @keyframes reminder-away { to { transform: translate(-160px, 20px); opacity: 0; } }
+  @keyframes reminder-gone { to { opacity: 1; } }
   [data-layout='tall'] .reminder {
     right: var(--edge);
     bottom: calc(var(--rail-b) + 16px);
@@ -24,13 +27,14 @@
   }
   [data-size='compact'] .reminder { --lamp: 104px; }
 
-  /* In the duel the chances and the hand lie below, the report on the right, and there is no navigation bar. */
-  .reminder[data-above] {
-    --away: translate(-34%, -12%) rotate(5deg);
-    top: calc(18px + var(--safe-t, 0px));
+  /* As the duel begins, a face looks down from above, and the chances lie below: it comes in between. */
+  .reminder[data-duel] {
+    top: 50%;
     bottom: auto;
+    translate: 0 -50%;
   }
-  :is([data-layout='wide'], [data-layout='short']) .reminder[data-above] {
+  [data-layout='tall'] .reminder[data-duel] { top: 40%; }
+  :is([data-layout='wide'], [data-layout='short']) .reminder[data-duel] {
     left: calc(26px + var(--safe-l, 0px));
     width: min(480px, 53% - 40px);
   }

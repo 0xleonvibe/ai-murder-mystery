@@ -1,9 +1,13 @@
 /* Cards stand in a groove: the lip in front hides their lower edge until one is drawn. */
 .tray {
   --air: 26px; /* a drawn card needs it */
+  --tab: 44px; /* what shows of a name behind the cards */
   position: relative;
   isolation: isolate;
   min-width: 0;
+}
+[data-size='compact'] .tray {
+  --tab: 38px; /* with the reach above it, enough for a finger */
 }
 [data-layout='short'] .tray {
   --air: 22px;
@@ -20,11 +24,12 @@
   background: linear-gradient(transparent, rgb(46 26 10 / .3) 34%, rgb(46 26 10 / .58));
 }
 .tray-cards {
+  --gap: 12px;
   position: relative;
   z-index: 1;
   display: flex;
   align-items: flex-end;
-  gap: 12px;
+  gap: var(--gap);
   padding: var(--air) 18px 6px;
   container-type: inline-size; /* no card is wider than what can be seen at once */
   touch-action: pan-x;
@@ -38,7 +43,7 @@
   from { opacity: 0; transform: translateY(34%); }
 }
 [data-layout='short'] .tray-cards {
-  gap: 10px;
+  --gap: 10px;
 }
 /* Upright there may be room for several rows. They are filled from top to bottom, so that what is new is in sight. */
 [data-layout='tall'] .tray-cards {
@@ -53,6 +58,7 @@
 /* One card below the other, on the way down and not along: whoever pulls one out does so sideways. */
 .tray[data-wall] {
   --air: 12px;
+  --tab: 40px;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   height: 100%;
@@ -69,7 +75,7 @@
 }
 /* the mark below them: a row of its own, which must not add another gap */
 .tray[data-wall] > .tray-cards::after {
-  margin-top: -26px;
+  margin-top: calc(-16px - var(--gap));
 }
 .tray[data-wall] > .tray-lip {
   margin-top: 0;
@@ -106,16 +112,20 @@
   background: linear-gradient(transparent, rgb(12 6 2 / .5));
   pointer-events: none;
 }
-/* All four fit on every phone. On one that shows everything larger they can be scrolled. */
-.tray-keys {
+.tray-keys,
+.tray-names {
   --reach: 8px; /* room for a finger above them, whatever the tray stands on */
-  position: relative;
   display: flex;
-  gap: 4px;
-  margin-top: calc(var(--reach) * -1);
-  padding: var(--reach) calc(8px + var(--safe-r, 0px)) 0 calc(8px + var(--safe-l, 0px));
+  padding-top: var(--reach);
   pointer-events: none;
   touch-action: pan-x;
+}
+/* All four fit on every phone. On one that shows everything larger they can be scrolled. */
+.tray-keys {
+  position: relative;
+  gap: 4px;
+  margin-top: calc(var(--reach) * -1);
+  padding-inline: calc(8px + var(--safe-l, 0px)) calc(8px + var(--safe-r, 0px));
 }
 /* in the middle, and still all within reach when there is not enough room (`justify-content: center` would cut some off) */
 .tray-keys > :first-child {
@@ -180,14 +190,12 @@
  */
 .tray-names {
   position: absolute;
-  inset: 0 0 auto;
-  display: flex;
+  inset: calc(var(--reach) * -1) 0 auto;
   gap: 5px;
   padding-inline: 18px;
-  touch-action: pan-x;
 }
 .tray:has(> .tray-names) {
-  padding-top: calc(38px - var(--air));
+  padding-top: calc(var(--tab) - var(--air));
 }
 .tray:has(> .tray-names) > .tray-cards {
   pointer-events: none;
@@ -196,7 +204,7 @@
   pointer-events: auto;
 }
 .tray-name {
-  height: 54px;
+  height: calc(var(--tab) + 16px);
   padding: 0 14px 17px;
   border-radius: 4px 4px 0 0;
   background: linear-gradient(rgb(255 246 222 / .2), transparent 8px), linear-gradient(rgb(46 28 12 / .3) 0 0), url(/ui/kraft.webp) 0 0 / 512px;

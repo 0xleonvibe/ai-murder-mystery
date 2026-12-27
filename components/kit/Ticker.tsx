@@ -51,7 +51,7 @@ function Strip({ text, action }: { text: string; action?: Action }) {
   const slot = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const has = (selector: string) => slot.current!.closest('.stage')?.querySelector(selector);
-    slot.current!.dataset.place = has('.cinema') ? 'cinema' : has('.plate-progress') ? 'plate' : 'corner';
+    slot.current!.dataset.place = has('.cinema') ? 'cinema' : has('.plate-progress') ? 'plate' : has('.plate-key') ? 'key' : 'corner';
   }, []);
   return (
     <div ref={slot} className="ticker-slot">

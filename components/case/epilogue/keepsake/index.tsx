@@ -25,7 +25,7 @@ export function Keepsake() {
       <div className="keepsake-table">
         {card
           // eslint-disable-next-line @next/next/no-img-element -- made here, and meant to be saved
-          ? <img src={card.src} alt={`《${title}》的结案卡片`} className="keepsake-card" onContextMenu={event => event.stopPropagation()} />
+          ? <img src={card.src} alt={`《${title}》的结案卡片`} className="keepsake-card" data-savable />
           : <Lamp busy level={2} size={150} />}
       </div>
       <Sheet

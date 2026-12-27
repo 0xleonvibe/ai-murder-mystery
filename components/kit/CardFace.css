@@ -141,23 +141,27 @@
   bottom: 9px;
 }
 
-/* On a wall that is wide enough, two of them share a row. That leaves the seal no room below the words: it goes next to the name. */
+/* On a wall it is as high as its words. That leaves the seal no room below them: it goes next to the name. */
+.card[data-wall][data-kind='statement'] {
+  --card-rows: 12;
+  --type: calc(16px * var(--fs, 1));
+  width: 100%;
+  height: auto;
+}
+.card[data-wall][data-kind='statement'] .card-stamp {
+  --stamp: 38px;
+  top: 4px;
+  right: 32px;
+  bottom: auto;
+}
+.card[data-wall][data-kind='statement']:has(.card-stamp) .card-speaker {
+  max-width: calc(100% - 60px);
+  margin-bottom: 6px;
+}
+/* wide enough for two next to each other */
 @container (width >= 380px) {
   .card[data-wall][data-kind='statement'] {
-    --card-rows: 12;
-    --type: calc(16px * var(--fs, 1));
-    width: calc(50% - 5px);
-    height: auto;
-  }
-  .card[data-wall][data-kind='statement'] .card-stamp {
-    --stamp: 38px;
-    top: 4px;
-    right: 32px;
-    bottom: auto;
-  }
-  .card[data-wall][data-kind='statement']:has(.card-stamp) .card-speaker {
-    max-width: calc(100% - 60px);
-    margin-bottom: 6px;
+    width: calc(50% - var(--gap, 10px) / 2);
   }
 }
 

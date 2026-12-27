@@ -46,9 +46,9 @@ export function Reminder({ text, onDone }: { text: string; onDone: () => void })
       ref={note}
       role="status"
       className="reminder"
-      data-above={stage === 'showdown' || undefined}
+      data-duel={stage === 'showdown' || undefined}
       data-leaving={leaving || undefined}
-      onAnimationEnd={({ animationName }) => { if (animationName === 'reminder-away') onDone(); }}
+      onAnimationEnd={({ animationName }) => { if (animationName === 'reminder-gone') onDone(); }}
     >
       <Paper cut="chit" lift="high" className="reminder-note">
         <p className="printed">{assistant.name}提醒</p>

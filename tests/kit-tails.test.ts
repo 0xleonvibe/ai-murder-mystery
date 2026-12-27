@@ -22,7 +22,7 @@ for (const [what, text, tail] of [
   ['a number with spaces', '来的客人共 12 人', '12 人'],
 ]) check(`${what}: ${tail}`, withTails(text).at(-2) === tail && withTails(text).at(-1) === '', withTails(text).join('|'));
 check('every paragraph of its own', withTails('第一段完了。\n第二段也完了。').filter((_, i) => i % 2).join() === '完了。,完了。');
-check('a foreign word that is too long, an emoji and a short text are left alone', ['Alexandrina先生', '你看👀', '信', ''].every(text => withTails(text).length === 1));
+check('a foreign word that is too long, an emoji and a short text are left alone', ['Alexandrina先生', 'BartholomewTheSecond', '来的是BartholomewTheSecond', '你看👀', '信', ''].every(text => withTails(text).length === 1));
 check('written out one by one, the letters of an end hold on to each other', tiedLetters('钟停了。灭的。').map(letter => (letter.length > 1 ? `${letter[0]}+` : letter)).join('') === '钟停了。灭+的+。');
 
 /** Every text of a case, wherever it is. */
