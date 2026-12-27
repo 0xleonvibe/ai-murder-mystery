@@ -10,7 +10,7 @@
     left: calc(var(--rail-l) + var(--edge));
     max-width: 760px;
     margin-inline: auto;
-    outline: none !important;
+    outline: none;
   }
   [data-layout='wide'] .introduction {
     --t-say: max(16px, calc(21px * var(--fs, 1)));

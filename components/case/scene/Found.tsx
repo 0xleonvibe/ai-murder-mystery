@@ -68,7 +68,11 @@ export function Found({ scene, finding, at, layer, pin, viewport, onPutAway, onG
           onGone={onGone}
         />
       ))}
-      <EvidenceCloseUp evidenceId={inHand?.slice(CARD.length) ?? null} onClose={() => { if (inHand) closeLayer(inHand); }} />
+      <EvidenceCloseUp
+        evidenceId={inHand?.slice(CARD.length) ?? null}
+        onClose={() => { if (inHand) closeLayer(inHand); }}
+        onFile={card && inHand === CARD + card.id ? onPutAway : undefined}
+      />
     </>
   );
 }

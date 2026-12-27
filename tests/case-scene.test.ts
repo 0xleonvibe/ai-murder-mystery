@@ -1,5 +1,5 @@
-// What a finger finds in a room (components/case/scene/spots.ts): in every case and on every screen, whoever touches a mark
-// gets the place it belongs to, and no name covers another. Prints ids and numbers only.
+// What a finger finds in a room (components/case/scene): in every case and on every screen, whoever touches a mark gets the
+// place it belongs to, no name covers another, and what lies under a slip does not count as seen. Prints ids and numbers only.
 
 import { wayToSee, type Box, type Point, type Size } from '../components/case/scene/box.ts';
 import { namesOf, type Side } from '../components/case/scene/placeNames.ts';
