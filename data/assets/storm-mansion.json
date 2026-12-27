@@ -121,9 +121,9 @@
   },
   "ev_15": {
    "h": 1024,
-   "sm": "/cases/storm-mansion/1e6b1ee8d20a7ba8e593.webp",
-   "src": "/cases/storm-mansion/30b5aa7aad7c56609001.webp",
-   "w": 913
+   "sm": "/cases/storm-mansion/e31d92f655dc2296aa9b.webp",
+   "src": "/cases/storm-mansion/417a8b27e787b7ef3a64.webp",
+   "w": 911
   },
   "ev_16": {
    "h": 1024,
@@ -162,10 +162,10 @@
    "w": 1024
   },
   "ev_22": {
-   "h": 1023,
-   "sm": "/cases/storm-mansion/fe51456198236ca18a98.webp",
-   "src": "/cases/storm-mansion/5d4c5443c3c71244c646.webp",
-   "w": 980
+   "h": 1024,
+   "sm": "/cases/storm-mansion/b7c19e5d4b4a1691383e.webp",
+   "src": "/cases/storm-mansion/2fa9f425d2e5a2bc65ff.webp",
+   "w": 982
   },
   "ev_23": {
    "h": 998,
@@ -253,12 +253,12 @@
    "w": 2560
   },
   "sc_7": {
-   "blur": "/cases/storm-mansion/40e8dc4d6ffc5aaa10bc.webp",
+   "blur": "/cases/storm-mansion/8709a8b24e775dba23c8.webp",
    "focusX": 48,
    "h": 1707,
-   "placeholder": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAACwAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JZwAAYejP9StBRLrrAAD+5aqXJ8PstFIwPNCuf7OKB45kedTx8cOLcpzJEAu6CmlU25lVG5Dp/o9nHIQIb62EgLcWgLJyH4wAAA==",
-   "sm": "/cases/storm-mansion/d51f330e8bfe1ad353fa.webp",
-   "src": "/cases/storm-mansion/a71e1bce817184e9b825.webp",
+   "placeholder": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAACwAwCdASoUAA0APu1iqU2ppaOiMAgBMB2JZwC7ACBXOIwzIbJvAAD+42IAYwAZwqK0l5M4kD/ZvUdhfwvZWy3XMl3AipqABuPqFGeqqreC0sh+WYpQ9Oy1ji2n4RUJ7WAAAA==",
+   "sm": "/cases/storm-mansion/58915dd2b42ca7ce0156.webp",
+   "src": "/cases/storm-mansion/6171072826657a5c4ceb.webp",
    "w": 2560
   }
  },
