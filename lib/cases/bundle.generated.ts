@@ -6,6 +6,7 @@ import shanghai_room_rects from '../../data/assets/shanghai-room.rects.json' wit
 import storm_mansion_file from '../../data/cases/storm-mansion.json' with { type: 'json' };
 import storm_mansion_assets from '../../data/assets/storm-mansion.json' with { type: 'json' };
 import storm_mansion_rects from '../../data/assets/storm-mansion.rects.json' with { type: 'json' };
+import storm_mansion_voices from '../../data/assets/storm-mansion.voices.json' with { type: 'json' };
 import tang_magistrate_file from '../../data/cases/tang-magistrate.json' with { type: 'json' };
 import tang_magistrate_assets from '../../data/assets/tang-magistrate.json' with { type: 'json' };
 import tang_magistrate_rects from '../../data/assets/tang-magistrate.rects.json' with { type: 'json' };
@@ -17,7 +18,7 @@ import tutorial_case_voices from '../../data/assets/tutorial-case.voices.json' w
 /** `unknown` keeps authored text out of inferred types and compiler messages; the registry checks the contents. */
 export const caseData: { id: string; file: unknown; assets: unknown; rects: unknown; voices: unknown }[] = [
   { id: 'shanghai-room', file: shanghai_room_file, assets: shanghai_room_assets, rects: shanghai_room_rects, voices: null },
-  { id: 'storm-mansion', file: storm_mansion_file, assets: storm_mansion_assets, rects: storm_mansion_rects, voices: null },
+  { id: 'storm-mansion', file: storm_mansion_file, assets: storm_mansion_assets, rects: storm_mansion_rects, voices: storm_mansion_voices },
   { id: 'tang-magistrate', file: tang_magistrate_file, assets: tang_magistrate_assets, rects: tang_magistrate_rects, voices: null },
   { id: 'tutorial-case', file: tutorial_case_file, assets: tutorial_case_assets, rects: tutorial_case_rects, voices: tutorial_case_voices },
 ];
