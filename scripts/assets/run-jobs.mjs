@@ -13,7 +13,7 @@
 //
 // Prints ids and status only, never prompts: job files are derived from the scripts and may hint at the plot.
 
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -102,16 +102,26 @@ function runCodex(job, logFile) {
     );
     let out = '';
     let err = '';
-    const timer = setTimeout(() => child.kill(), (job.type === 'audio' ? 900 : 420) * 1000);
+    // With everything it has started: a helper that outlives codex would keep running.
+    const stop = () => { if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F']); else child.kill(); };
+    const timer = setTimeout(stop, (job.type === 'audio' ? 900 : 420) * 1000);
     child.stdout.on('data', chunk => { out += chunk; });
     child.stderr.on('data', chunk => { err += chunk; });
     child.on('error', error => { clearTimeout(timer); resolve({ out, err: String(error) }); });
-    child.on('close', () => {
+    let over = false;
+    const finish = () => {
+      if (over) return;
+      over = true;
       clearTimeout(timer);
       // Keep logs for debugging but never the signed download links.
       fs.writeFileSync(logFile, (out + err).replace(/https:\/\/[^"\\\s]+/g, '<url>'));
+      child.stdout.destroy();
+      child.stderr.destroy();
       resolve({ out, err });
-    });
+    };
+    child.on('close', finish);
+    // 'close' waits for everybody who still holds the pipes, for ever if such a helper is among them.
+    child.on('exit', () => setTimeout(finish, 3000));
     child.stdin.end(promptFor(job));
   });
 }
