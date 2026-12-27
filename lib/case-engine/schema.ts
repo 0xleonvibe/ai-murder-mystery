@@ -61,6 +61,7 @@ const classic = z.strictObject({
     characterId: suspectId, introduction: text,
     answers: z.array(z.strictObject({
       about: z.union([suspectId, z.enum(['ch_v', 'event', 'self'])]), text, keywords: z.array(z.string().trim().min(2)).min(3),
+      lie: id('ct', '\\d{2}').optional(),
     })),
     phrases: z.strictObject({
       deny: phrases, shrug: phrases, dodge: phrases, again: phrases, done: phrases, ask: phrases, suspect: phrases, vote: phrases,

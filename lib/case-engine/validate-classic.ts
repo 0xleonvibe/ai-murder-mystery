@@ -89,6 +89,7 @@ function checkRole(file: CaseFile, { pocketable }: ClassicPart, role: ClassicRol
   for (const ct of own) if (!told.includes(ct)) error('classic_retreat', id, `nothing to say after ${ct}`);
   for (const ct of told) if (!own.includes(ct)) error('classic_retreat', id, `${ct} is not one of theirs`);
   for (const ct of twice(told)) error('dup_id', `${id}.retreats`, `two for ${ct}`);
+  answers.forEach(({ lie }, i) => { if (lie && !own.includes(lie)) error('bad_ref', `${id}.answers.${i}.lie`, `${lie} is not a contradiction of this person`); });
 
   for (const other of spares) someoneElse(other, `${id}.spares`);
   if (spares.length > 2) error('classic_spares', id, `${spares.length} people, at most 2: whoever spares everybody has nobody to accuse`);

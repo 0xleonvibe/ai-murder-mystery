@@ -194,8 +194,11 @@ export interface ClassicRole {
   characterId: Id;
   /** The first words at the table: who they are, and where they were, in the version for the others. */
   introduction: string;
-  /** What they have to say for the asking: about everybody else, the victim, that time and themselves. Nothing that has to be found first. */
-  answers: { about: Id | 'event' | 'self'; text: string; keywords: string[] }[];
+  /**
+   * What they have to say for the asking: about everybody else, the victim, that time and themselves. Nothing that has to be
+   * found first. `lie`: the contradiction that ends it, because it says the same as the claim that falls there.
+   */
+  answers: { about: Id | 'event' | 'self'; text: string; keywords: string[]; lie?: Id }[];
   /** For a stand-in without a language model, in this person's own way of speaking. */
   phrases: Record<ClassicPhrase, string[]>;
   /** What they say once a card has broken one of their claims. From then on the claim is not repeated. */
