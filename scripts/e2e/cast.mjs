@@ -120,8 +120,9 @@ async function check(page, where, screen, people, faces) {
   for (let i = 0; i < count; i += 1) {
     for (const { person, spots, chosen } of rounds) {
       if (!chosen[i]) continue;
-      // The name of somebody touched before may lie there by now, and means that one.
-      const spot = await page.evaluate(all => all.find(([x, y]) => !document.elementFromPoint(x, y).closest('.classic-cast-name')), [chosen[i], ...spots]);
+      // The name of somebody touched before may lie there by now, and means that one. Or the page below has grown over it.
+      await settle(page, 60);
+      const spot = await page.evaluate(all => all.find(([x, y]) => document.elementFromPoint(x, y).closest('.classic-cast, .classic-cast-name')?.matches('.classic-cast')), [chosen[i], ...spots]);
       await page.touchscreen.tap(...spot);
       touches += 1;
       if (!await waitFor(() => picked(page, person))) report(where, `touched ${person.id} at ${spot}, but it was ${await named() || await hashOf(page) || 'nobody'}`);
