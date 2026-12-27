@@ -6,6 +6,7 @@ import { browserWindow, page, pass } from './client-browser.ts';
 import { back, closeLayer, currentAddress, exists, go, holdBackKey, openLayer, readPlace, subscribe } from '../lib/client/back-stack.ts';
 import { useCaseStore } from '../lib/client/case-store.ts';
 import { present, resetMoments, useMoment } from '../lib/client/moments.ts';
+import { forgetTold } from '../lib/client/tips.ts';
 import { check, finish } from './support/check.ts';
 import { Game, inspect, start } from './support/game.ts';
 
@@ -13,12 +14,14 @@ import { Game, inspect, start } from './support/game.ts';
 class Tab {
   entries: { state: unknown; url: URL }[];
   index: number;
+  pushes = 0;
   constructor(...urls: string[]) {
     this.entries = urls.map(url => ({ state: null, url: new URL(url, 'http://localhost') }));
     this.index = urls.length - 1;
   }
   get state() { return this.entries[this.index].state; }
   pushState(state: unknown, _: string, url: string): void {
+    this.pushes += 1;
     this.index += 1;
     this.entries.splice(this.index, Infinity, { state, url: new URL(url, 'http://localhost') });
   }
@@ -43,8 +46,14 @@ const define = (name: string, get: () => unknown) => Object.defineProperty(globa
 define('history', () => tab);
 define('location', () => tab.entries[tab.index].url);
 
+/** Only so many steps are written within ten seconds. Every visit begins a minute after the last one. */
+let skipped = 0;
+const { now } = Date;
+Date.now = () => now() + skipped;
+
 /** Opens the room and lets it listen. Returns the way out. */
 function open(...urls: string[]): () => void {
+  skipped += 60_000;
   tab = new Tab('/', ...urls);
   return subscribe(() => {});
 }
@@ -236,10 +245,14 @@ console.log('while something is played');
 {
   resetMoments(() => null);
   const playing = () => useMoment.getState().moment?.kind;
-  const find = () => void present({
-    id: 'o1', action: inspect('hs_101'), result: 'ok', lines: [], unlockedScenes: [], tip: { key: 'first_evidence', text: '……' },
-    gained: [{ id: 'ev_01', kind: 'evidence', title: '信', brief: '' }],
-  });
+  // Every one of these brings a tip, and a device is told each tip once.
+  const find = () => {
+    forgetTold();
+    void present({
+      id: 'o1', action: inspect('hs_101'), result: 'ok', lines: [], unlockedScenes: [], tip: { key: 'first_evidence', text: '……' },
+      gained: [{ id: 'ev_01', kind: 'evidence', title: '信', brief: '' }],
+    });
+  };
   const leave = open('/room/ABCDE');
   go('scene', { id: 'sc_1' });
   find();
@@ -310,6 +323,7 @@ console.log('while somebody speaks on the screen');
   let isAnswered = false;
   const release = holdBackKey(() => { isAnswered = true; });
   resetMoments(() => null);
+  forgetTold();
   void present({ id: 'o2', action: inspect('hs_101'), result: 'ok', lines: [], unlockedScenes: [], tip: { key: 'first_evidence', text: '……' }, gained: [] });
   await tab.press();
   check('what is played on top of it comes first', useMoment.getState().moment === null && !isAnswered);
@@ -334,6 +348,23 @@ console.log('while somebody speaks on the screen');
   await pass(20);
   check('a page that is loaded again in the middle of it drops the step', currentAddress() === '#s=person&id=ch_a' && tab.index === 2, `${tab.index} ${steps()}`);
   leaveAgain();
+}
+
+console.log('in a great hurry');
+{
+  const leave = open('/room/ABCDE');
+  go('person', { id: 'ch_a' });
+  const before = tab.pushes;
+  const speak = async () => { const release = holdBackKey(() => {}); await pass(12); release(); await pass(12); };
+  for (let i = 0; i < 40; i += 1) await speak();
+  check('Safari is not asked for more steps than it allows', tab.pushes - before < 25, String(tab.pushes - before));
+  check('and nothing is out of place', currentAddress() === '#s=person&id=ch_a' && tab.index === 2, `${tab.index} ${steps()}`);
+  skipped += 11_000;
+  const release = holdBackKey(() => {});
+  check('a moment later the back key is held again', tab.index === 3, String(tab.index));
+  release();
+  await pass(20);
+  leave();
 }
 
 finish();

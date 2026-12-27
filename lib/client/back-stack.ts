@@ -119,7 +119,14 @@ function onTap(): void {
   guardScreen();
 }
 
+/** One write more than a hundred within ten seconds, and Safari breaks the page. Next adds two of its own to each of these. */
+const MOST_WRITES = 25;
+const WITHIN_MS = 10_000;
+let writes: number[] = [];
+const isCrowded = (): boolean => writes.length === MOST_WRITES && Date.now() - writes[0] < WITHIN_MS;
+
 function write(how: 'pushState' | 'replaceState', steps: string[]): void {
+  writes = [...writes, Date.now()].slice(-MOST_WRITES);
   history[how]({ trail: steps }, '', location.pathname + location.search + steps[steps.length - 1]);
   notify();
 }
@@ -184,7 +191,8 @@ function guardScreen(): void {
   if (travelling || !steps) return;
   const [below, top] = steps.slice(-2);
   const isGuarded = below === top, isBusy = interruption() !== undefined;
-  if (isBusy && !isGuarded) write('pushState', [...steps, currentAddress()]);
+  // Nobody who gets on that fast is about to go back.
+  if (isBusy && !isGuarded && !isCrowded()) write('pushState', [...steps, currentAddress()]);
   if (isGuarded && !isBusy) travel(-1);
 }
 
