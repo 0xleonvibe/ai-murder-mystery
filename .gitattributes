@@ -1,0 +1,2 @@
+# The scripts also run in WSL and Docker: a checkout on Windows must not give them Windows line ends.
+* text=auto eol=lf
