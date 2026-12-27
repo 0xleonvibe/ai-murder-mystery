@@ -31,6 +31,7 @@ from pypinyin import Style, lazy_pinyin
 MODELS = Path(os.environ.get('MM_TTS_MODELS', Path.home() / 'mm-tts' / 'models'))
 TRIES, MOOD_TRIES, MOODS_KEPT, LINE_TRIES = 8, 14, 5, 5
 TAKES, MOST_TAKES = 4, 8  # one take in two is convincing. After two rounds without any, the calm voice says it
+HELPING = os.environ.get('MM_HELPING') == '1'  # a second one beside `act`: starts at the other end and only records
 BATCH, CHARACTERS = 12, 900  # lines that are spoken at a time, and how long they may be together
 MEMORY = float(os.environ.get('MM_TTS_GB', 8))  # of the graphics card. Windows counts it, and some GB more, as memory of the machine
 QUIET = -48  # dB, see hiss()
@@ -204,9 +205,13 @@ def act(work):
     wanted = [(name, n) for name in lines for n in range(1, TAKES + 1) if name not in heard]
     wanted += [(name, n) for name in lines if name in heard and not heard[name]['take'] for n in range(heard[name]['heard'] + 1, min(heard[name]['heard'] + TAKES, MOST_TAKES) + 1)]
     missing = [(name, n) for name, n in wanted if not (folder / f'{name}.{n}.wav').exists()]
+    if HELPING:
+        missing.reverse()
     if missing:
         play(work, folder, lines, speakers, chosen, missing)
         release()
+    if HELPING:
+        return
 
     report_file = work / 'takes-report.json'
     report = load(report_file) if report_file.exists() else {}
@@ -233,6 +238,9 @@ def play(work, folder, lines, speakers, chosen, takes):
     actor = VoxCPM.from_pretrained(str(MODELS / 'VoxCPM2'), load_denoiser=False, optimize=False)
     rate = actor.tts_model.sample_rate
     for done, (name, n) in enumerate(takes, 1):
+        file = folder / f'{name}.{n}.wav'
+        if file.exists():
+            continue  # by the one who helps
         line = lines[name]
         role, sample = speakers[line['speaker']]['moods'].get(line['mood']), chosen.get(line['speaker'], {}).get(line['mood'], 0)
         manner = {'text': f"({role['style'] if role else line['mood']}){line['say']}"}
@@ -242,7 +250,9 @@ def play(work, folder, lines, speakers, chosen, takes):
         torch.manual_seed(100 + n)
         wav = actor.generate(**manner, reference_wav_path=str(work / 'refs' / f"{line['speaker']}.neutral.wav"), cfg_value=2.0, inference_timesteps=15)
         wav = librosa.resample(np.asarray(wav, 'float32').reshape(-1), orig_sr=rate, target_sr=RATE)
-        sf.write(folder / f'{name}.{n}.wav', trimmed(wav, RATE), RATE)
+        half = folder / f'{name}.{n}.{os.getpid()}.part'
+        sf.write(half, trimmed(wav, RATE), RATE, format='WAV')
+        half.replace(file)
         if done % 20 == 0:
             print(f'{done} of {len(takes)} takes', flush=True)
 
