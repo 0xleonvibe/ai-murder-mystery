@@ -8,7 +8,7 @@ import { kick, useRoom } from '@/lib/client/classic/store';
 import { numeral } from '@/lib/numerals';
 import type { PublicPlayer } from '@/types/game';
 
-import { useStandInNote } from '../talk/stand-ins';
+import { useStandInNote } from '../talk/standIns';
 
 /** 签到簿: everybody who has sat down, and the lines that are still empty. */
 export function SignIn() {

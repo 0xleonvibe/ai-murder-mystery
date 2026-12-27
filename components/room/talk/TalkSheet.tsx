@@ -6,7 +6,7 @@ import { feedback, Paper, Rule, ScrollFade, Sheet } from '@/components/kit';
 import { useKeyboardInset } from '@/lib/client/use-keyboard-inset';
 
 import './talk.css';
-import { useStickToEnd } from './use-stick-to-end';
+import { useStickToEnd } from './useStickToEnd';
 
 interface TalkSheetProps {
   label: string;

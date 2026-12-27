@@ -9,7 +9,7 @@ import type { GamePhase } from '@/types/game';
 
 import { Face } from '../cast/Face';
 import { NextPhaseButton, useNextPhase } from './NextPhase';
-import { useWait } from './use-wait';
+import { useWait } from './useWait';
 
 /** 这一局: what comes when, and who is here. The host leads on from here. */
 export function Agenda() {

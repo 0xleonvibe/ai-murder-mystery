@@ -12,7 +12,7 @@ import { useOutgoing, useRoom, whisper } from '@/lib/client/classic/store';
 
 import { Picture } from '../shell/Picture';
 import { Composer } from './Composer';
-import { useStandInNote } from './stand-ins';
+import { useStandInNote } from './standIns';
 import { TalkSheet } from './TalkSheet';
 import { Transcript } from './Transcript';
 

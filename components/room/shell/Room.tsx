@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useState } from 'react';
 
-import { takeInHand } from '@/components/shared/in-hand';
+import { takeInHand } from '@/components/shared/inHand';
 import { useSections } from '@/lib/client/classic/nav';
 import { useRoom } from '@/lib/client/classic/store';
 import { loadFont } from '@/lib/client/fonts';
@@ -12,7 +12,7 @@ import type { GamePhase } from '@/types/game';
 import { Lobby } from '../lobby/Lobby';
 import { Game } from './Game';
 import { PhaseCard } from './PhaseCard';
-import { useSoundtrack } from './use-soundtrack';
+import { useSoundtrack } from './useSoundtrack';
 
 /** Whoever has a seat sees the table before the game, or the game. A new phase is announced on top of either. */
 export function Room() {

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { Stage, Toast } from '@/components/kit';
-import { takeInHand, useInHand } from '@/components/shared/in-hand';
+import { takeInHand, useInHand } from '@/components/shared/inHand';
 import { SettingsLayer } from '@/components/shared/settings';
 import brand from '@/data/assets/brand.json';
 import { audio, themeMusic } from '@/lib/client/audio';

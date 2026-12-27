@@ -14,7 +14,7 @@ import { phaseName } from '@/lib/phases';
 import { Cast } from '../cast/Cast';
 import { Picture } from '../shell/Picture';
 import { useIsYourTurn } from './quiet';
-import { useStandInNote } from './stand-ins';
+import { useStandInNote } from './standIns';
 import { TableControls } from './TableControls';
 import { TalkSheet } from './TalkSheet';
 import { Transcript } from './Transcript';

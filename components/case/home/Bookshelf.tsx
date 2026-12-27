@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { KeyboardEvent, ReactNode } from 'react';
 
 import { InkButton, Paper, Rule, ScrollFade, Shelf, Slip, Stamp, TextButton, useStage } from '@/components/kit';
-import { takeInHand } from '@/components/shared/in-hand';
+import { takeInHand } from '@/components/shared/inHand';
 import brand from '@/data/assets/brand.json';
 import { useFontReady } from '@/lib/client/fonts';
 import { usePreload } from '@/lib/client/preload';

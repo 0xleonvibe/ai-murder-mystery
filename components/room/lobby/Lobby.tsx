@@ -13,7 +13,7 @@ import { Cast } from '../cast/Cast';
 import { Backdrop } from '../shell/Backdrop';
 import { Prose } from '../shell/Prose';
 import { RoomPlate } from '../shell/RoomPlate';
-import { useWait } from '../shell/use-wait';
+import { useWait } from '../shell/useWait';
 import { InviteKey, InviteLayer } from './Invite';
 import { SignIn } from './SignIn';
 import './lobby.css';

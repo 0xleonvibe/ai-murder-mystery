@@ -10,7 +10,7 @@ import { phaseName } from '@/lib/phases';
 import type { LocationPublic } from '@/types/game';
 
 import { NextPhaseStub, useNextPhase } from '../shell/NextPhase';
-import { useWait } from '../shell/use-wait';
+import { useWait } from '../shell/useWait';
 import './search.css';
 
 const TILTS = [-1.1, .8, .5, -.7, 1, -.4, -.9, .6];

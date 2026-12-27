@@ -8,7 +8,7 @@ import { useRoom } from '@/lib/client/classic/store';
 
 import { NextPhaseButton, useNextPhase } from '../shell/NextPhase';
 import { Picture } from '../shell/Picture';
-import { useWait } from '../shell/use-wait';
+import { useWait } from '../shell/useWait';
 import { Booklet } from './Booklet';
 import './script.css';
 

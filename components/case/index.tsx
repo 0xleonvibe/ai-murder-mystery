@@ -6,7 +6,7 @@ import { AnimatePresence } from 'motion/react';
 import { useEffect, useState } from 'react';
 
 import { Stage, Toast } from '@/components/kit';
-import { takeInHand } from '@/components/shared/in-hand';
+import { takeInHand } from '@/components/shared/inHand';
 import { RoomProblem } from '@/components/shared/RoomProblem';
 import { connect, disconnect, useCase, useConnection } from '@/lib/client/case-store';
 import { useHush, useNotice } from '@/lib/client/feed';

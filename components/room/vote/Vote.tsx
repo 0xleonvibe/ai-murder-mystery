@@ -12,7 +12,7 @@ import { Cast } from '../cast/Cast';
 import { Face } from '../cast/Face';
 import { NextPhaseButton, useNextPhase } from '../shell/NextPhase';
 import { Picture } from '../shell/Picture';
-import { useWait } from '../shell/use-wait';
+import { useWait } from '../shell/useWait';
 import './vote.css';
 
 /** 投票: everybody stands in the dark until somebody is pointed at. The accusation is a paper to be sealed. */

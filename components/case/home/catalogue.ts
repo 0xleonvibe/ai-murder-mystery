@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 
-import { takeInHand, useInHand } from '@/components/shared/in-hand';
+import { takeInHand, useInHand } from '@/components/shared/inHand';
 import { listCases } from '@/lib/client/api';
 import { loadFont } from '@/lib/client/fonts';
 import { onReconnect } from '@/lib/client/reconnect';
