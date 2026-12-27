@@ -13,12 +13,11 @@ process.env.ROOM_AUTH_SECRET ??= 'test-secret-for-seat-auth';
 process.env.DATABASE_PATH ??= path.join('/tmp', `mm-reveal-test-${process.pid}.db`);
 
 const { projectRoomForPlayer } = await import('../lib/scenarios/projection.ts');
-const { check, finish } = await import('./support/check.ts');
+const { check, finish, refusalOf } = await import('./support/check.ts');
 const { initializeMemory: memory } = await import('../lib/game-engine/memory-manager.ts');
 const { moveOn, voteAgain } = await import('../lib/game-engine/room-engine.ts');
 const { presentClue, investigateRoom, searchesEach } = await import('../lib/game-engine/room-investigation.ts');
 const { castVote, connectedHumanVoteState, tallyVotes } = await import('../lib/game-engine/votes.ts');
-const { Refusal } = await import('../lib/room/errors.ts');
 
 // ---- Fixtures ----
 
@@ -86,16 +85,6 @@ function baseRoom(overrides: Record<string, unknown>) {
     ...overrides,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } as any;
-}
-
-/** The code and the words with which something is turned away, '' when it goes through. */
-function refusal(attempt: () => unknown): string {
-  try {
-    attempt();
-    return '';
-  } catch (cause) {
-    return cause instanceof Refusal ? `${cause.problem.code} ${cause.problem.error}` : 'crash';
-  }
 }
 
 // ---- B2: faction win/loss ----
@@ -236,11 +225,11 @@ console.log('B5 presentClue rejects an undiscovered clue:');
     characterMemories: { k: memory({ id: 'k' }), d: memory({ id: 'd' }) },
     discoveredClues: { 'P-KILLER': [clueA] },
   });
-  const elsewhere = refusal(() => presentClue(room, 'P-DET', 'cA')); // P-DET never discovered it
+  const elsewhere = refusalOf(() => presentClue(room, 'P-DET', 'cA')); // P-DET never discovered it
   check('refuses a clue that is not in that player\'s notebook', elsewhere === 'not_available 你手里没有这条线索。');
-  check('gives the same answer for an id nobody discovered', refusal(() => presentClue(room, 'P-KILLER', 'does-not-exist')) === elsewhere);
+  check('gives the same answer for an id nobody discovered', refusalOf(() => presentClue(room, 'P-KILLER', 'does-not-exist')) === elsewhere);
   const searching = { ...room, currentPhase: 'INVESTIGATION_1' };
-  check('refuses while nobody may talk', refusal(() => presentClue(searching, 'P-KILLER', 'cA')) === 'wrong_stage 现在不能说话，等到讨论的时候再说。');
+  check('refuses while nobody may talk', refusalOf(() => presentClue(searching, 'P-KILLER', 'cA')) === 'wrong_stage 现在不能说话，等到讨论的时候再说。');
 }
 
 console.log('B5 presentClue publishes the clue to the whole table:');
@@ -286,7 +275,7 @@ console.log('C9 connected-human vote gate:');
   const s1 = connectedHumanVoteState(oneVoted);
   check('gate: false when a connected human still hasn\'t voted', s1.allHumansVoted === false);
   check('gate: an npc vote does NOT count as a human vote', s1.humansVotedCount === 1);
-  const count = (room: typeof oneVoted, force = false) => refusal(() => moveOn(room, scenario, 'P-KILLER', { force }, 0));
+  const count = (room: typeof oneVoted, force = false) => refusalOf(() => moveOn(room, scenario, 'P-KILLER', { force }, 0));
   check('gate: the room waits for the missing human, unless the host forces it', count(oneVoted).startsWith('awaiting_votes ') && count(oneVoted, true) === '');
 
   const allVoted = baseRoom({ currentPhase: 'VOTING', votes: { 'P-KILLER': 'd', 'P-DET': 'k' } });
@@ -311,7 +300,7 @@ console.log('A player comes back after an NPC has voted for the character:');
 {
   const room = baseRoom({ currentPhase: 'VOTING', votes: { 'P-KILLER': 'd', 'npc:d': 'd' } });
   const [, detective] = room.players;
-  const voted = castVote(castVote(room, detective, 'd'), detective, 'k');
+  const voted = castVote(castVote(room, scenario, detective, 'd'), scenario, detective, 'k');
   check('the last vote of the player is the only one of the character', JSON.stringify(voted.votes) === '{"P-KILLER":"d","P-DET":"k"}');
 }
 
@@ -363,7 +352,7 @@ console.log('C8 per-phase investigation budget:');
   const second = investigateRoom(first.room, scenario, 'P-DET', 'study');
   check('2nd search of the same place counts as well', second.room.searches?.['P-DET:INVESTIGATION_1'].join() === 'study,study');
 
-  const third = refusal(() => investigateRoom(second.room, scenario, 'P-DET', 'study'));
+  const third = refusalOf(() => investigateRoom(second.room, scenario, 'P-DET', 'study'));
   check('3rd search is refused once the budget is exhausted', third === 'not_available 这一轮能搜的次数用完了，等大家搜完再讨论。');
 
   // Budget is per-(player, phase): a different player is unaffected...
@@ -447,7 +436,7 @@ console.log('D6 fuzzy hint + prerequisite gating (investigateRoom):');
   check('fuzzy hint: exactly one hint when a search yields ≥1 NEW private clue', hints.length === 1);
   check('fuzzy hint: a note about the place', JSON.stringify([hints[0]?.role, hints[0]?.kind, hints[0]?.place, hints[0]?.clueId]) === '["system","note","书房",null]', JSON.stringify(hints[0]));
   const noteFor = (playerId: string) => JSON.stringify(projectRoomForPlayer(s1.room, d6Scenario, playerId)!.room.groupChatHistory.at(-1));
-  check('fuzzy hint: the finder reads something else than the others', noteFor('P-DET').includes('你在「书房」里收起了一样东西') && noteFor('P-KILLER').includes(hints[0]?.content));
+  check('fuzzy hint: the finder reads something else than the others', noteFor('P-DET').includes('你在书房收起了一样东西') && noteFor('P-KILLER').includes(hints[0]?.content));
   check('fuzzy hint: names the (public) location 书房', hints[0]?.content.includes('书房') === true);
   check('fuzzy hint: leaks NO clue significance sentinel', !hints[0]?.content.includes('SECRET-SIGNIFICANCE'));
   check(

@@ -39,6 +39,6 @@ export function newsBetween(before: PlayerRoomView, now: PlayerRoomView): string
   }
 
   if (now.room.nextGameBy && !before.room.nextGameBy) news.push(`${now.room.nextGameBy}又开了一局`);
-  if (now.room.voteRevoteCount > before.room.voteRevoteCount) news.push('平票。每个人重新投一次');
+  if (now.room.voteRevoteCount > before.room.voteRevoteCount) news.push('平票，只在票数最多的几个人里再投一次');
   return news.map(sentence => `${sentence}。`);
 }

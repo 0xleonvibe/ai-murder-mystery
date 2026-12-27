@@ -47,12 +47,28 @@ const searchKey = (room: Room, playerId: string): string => `${playerId}:${room.
 /** The places this player has searched since the phase began, one entry for every search. */
 export const searchesOf = (room: Room, playerId: string): string[] => room.searches?.[searchKey(room, playerId)] ?? [];
 
+/** What a search of the place would turn up for this player: what is open by now, and what a clue leads to that the player knows of. */
+function findableAt({ clues }: InvestigationLocation, room: Room, scenario: Scenario, playerId: string): Clue[] {
+  const round = openRound(room, scenario);
+  const own = new Set(room.discoveredClues[playerId]?.map(({ id }) => id));
+  const onTable = new Set(room.publicClues.map(({ id }) => id));
+  return clues
+    .filter(clue => clue.availableInRound <= round && prerequisitesOf(clue).every(id => own.has(id) || onTable.has(id)))
+    .filter(({ id, type }) => !own.has(id) && !(type === 'public' && onTable.has(id)));
+}
+
+/** The places where this player knows of something already, and where a search would turn up more. Where they know of nothing yet, it does not tell whether there is anything. */
+export function unfinishedPlaces(room: Room, scenario: Scenario, playerId: string): string[] {
+  if (!isSearch(room.currentPhase)) return [];
+  const seen = new Set([...room.publicClues, ...(room.discoveredClues[playerId] ?? [])].map(({ id }) => id));
+  return openLocations(room, scenario).filter(place => place.clues.some(({ id }) => seen.has(id)) && findableAt(place, room, scenario, playerId).length > 0).map(({ id }) => id);
+}
+
 interface Search {
   room: Room;
   result: { locationName: string; round: number; newlyFound: Clue[] };
 }
 
-/** Searches a place. The player finds what is open by now, and what a clue leads to that the player knows of already. */
 export function investigateRoom(room: Room, scenario: Scenario, playerId: string, locationId: string): Search {
   requirePhase(room, 'allowsInvestigation');
   // A place that is not open yet gets the same answer as one that does not exist.
@@ -62,30 +78,22 @@ export function investigateRoom(room: Room, scenario: Scenario, playerId: string
   const before = searchesOf(room, playerId);
   if (before.length >= searchesEach(room, scenario)) throw new Refusal('not_available', '这一轮能搜的次数用完了，等大家搜完再讨论。');
 
-  const round = openRound(room, scenario);
-  const notebook = room.discoveredClues[playerId] ?? [];
-  const own = new Set(notebook.map(({ id }) => id));
-  const onTable = new Set(room.publicClues.map(({ id }) => id));
-  const newlyFound = location.clues
-    .filter(clue => clue.availableInRound <= round && prerequisitesOf(clue).every(id => own.has(id) || onTable.has(id)))
-    .filter(({ id, type }) => !own.has(id) && !(type === 'public' && onTable.has(id)))
-    .map(clue => ({ ...clue, foundBy: playerId, foundAt: location.name }));
-
+  const newlyFound = findableAt(location, room, scenario, playerId).map(clue => ({ ...clue, foundBy: playerId, foundAt: location.name }));
   const forAll = newlyFound.filter(({ type }) => type === 'public');
   const place = location.name;
   const lines = forAll.map(({ id, content }) => systemMessage(content, { kind: 'found', clueId: id, place }));
   const hasCompany = Object.values(room.characterControl).filter(({ kind }) => kind === 'human').length > 1;
   if (hasCompany && forAll.length < newlyFound.length) {
     // The others notice, but not what it is, nor how much, nor who has it. To the finder, toPublicMessage says something else.
-    lines.push(systemMessage(`有人在「${place}」里似乎发现了什么线索…`, { kind: 'note', place, playerId }));
+    lines.push(systemMessage(`有人在${place}找到了东西，没有声张。`, { kind: 'note', place, playerId }));
   }
   return {
     room: {
       ...layOut(room, forAll, lines),
-      discoveredClues: { ...room.discoveredClues, [playerId]: [...notebook, ...newlyFound] },
+      discoveredClues: { ...room.discoveredClues, [playerId]: [...(room.discoveredClues[playerId] ?? []), ...newlyFound] },
       searches: { ...room.searches, [searchKey(room, playerId)]: [...before, locationId] },
     },
-    result: { locationName: place, round, newlyFound },
+    result: { locationName: place, round: openRound(room, scenario), newlyFound },
   };
 }
 

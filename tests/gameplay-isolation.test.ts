@@ -128,9 +128,14 @@ for (const { file: authored } of listCases()) {
   const name = (text: string): string => `${file.id}: ${text}`;
 
   const linesOf = (by: string): PreparedLine[] => scenario.characters.find(({ id }) => id === by)!.lines!;
-  /** Whether it is time for a line: everybody has seen what it is about, and the lie before it has fallen. */
-  const isDue = (line: PreparedLine, own: PreparedLine[], { known, table, round }: Line): boolean => line.availableInRound <= round && line.needs.every(clue => known.includes(clue))
-    && (!line.after || own.some(lie => lie.id === line.after && falls(lie, table) && isDue(lie, own, { known, table, round, by: '', text: '' })));
+  /** Whether it is time for a line: everybody has seen what it is about, or what is against it, and the lie before it has fallen. */
+  const isDue = (line: PreparedLine, own: PreparedLine[], heard: Line): boolean => {
+    const isReady = line.availableInRound <= heard.round && line.needs.every(clue => heard.known.includes(clue));
+    return (isReady || falls(line, heard.table)) && (!line.after || own.some(lie => lie.id === line.after && falls(lie, heard.table) && isDue(lie, own, heard)));
+  };
+  /** What somebody may say instead of a lie that has fallen: its retreat, or that of the next lie, if that has fallen as well. */
+  const retreatsFrom = (lie: PreparedLine, own: PreparedLine[], table: string[]): string[] =>
+    [...(lie.retreat ? [lie.retreat] : []), ...own.filter(next => next.after === lie.id && falls(next, table)).flatMap(next => retreatsFrom(next, own, table))];
   /** Whether somebody has every right to say this, or a model to know it. */
   const isOwn = (at: string, heard: Line): boolean => {
     const { by, table } = heard;
@@ -154,9 +159,10 @@ for (const { file: authored } of listCases()) {
   // Somebody has asked for it when it was time: sooner or later they hear it, or what is left of it.
   const kept = new Set(lines.filter(({ by, wanted }, _, all) => wanted && !all.some(({ by: speaker, text }) => speaker === by && text.includes(wanted.text))).flatMap(heard => {
     const { by, wanted, table } = heard;
-    if (!isDue(wanted!, linesOf(by), heard)) return [];
+    const own = linesOf(by);
+    if (!isDue(wanted!, own, heard)) return [];
     if (!falls(wanted!, table)) return [`${by} ${wanted!.id ?? wanted!.about}`];
-    return wanted!.retreat && !lines.some(({ by: speaker, text }) => speaker === by && text.includes(wanted!.retreat!)) ? [`${by} ${wanted!.id}, taken back`] : [];
+    return retreatsFrom(wanted!, own, table).some(retreat => lines.some(({ by: speaker, text }) => speaker === by && text.includes(retreat))) ? [] : [`${by} ${wanted!.id}, taken back`];
   }));
   check(name('and all of that, once the clues are found'), kept.size === 0, [...kept].join());
 

@@ -2,11 +2,10 @@
 
 import { toScenario } from '../lib/case-engine/classic-adapter.ts';
 import { FLOWS } from '../lib/game-engine/flow.ts';
-import { investigateRoom } from '../lib/game-engine/room-investigation.ts';
-import type { Refusal } from '../lib/room/errors.ts';
+import { investigateRoom, unfinishedPlaces } from '../lib/game-engine/room-investigation.ts';
 import type { GamePhase, Room } from '@/types/game';
 import { miniAssets, miniCase } from './fixtures/mini-case.ts';
-import { check, finish } from './support/check.ts';
+import { check, finish, refusalOf } from './support/check.ts';
 
 /**
  * The hall has two clues for the first round, ev_01 and ev_02, and one for the second, ev_07. The attic, sc_4, has ev_08 for
@@ -23,12 +22,8 @@ const roomIn = (phaseSequence: GamePhase[], currentPhase: GamePhase): Room => ({
 });
 /** The clues, or the code and the words of the refusal. */
 function search(phaseSequence: GamePhase[], phase: GamePhase, placeId = 'sc_1'): string {
-  try {
-    return investigateRoom(roomIn(phaseSequence, phase), scenario, 'p1', placeId).result.newlyFound.map(({ id }) => id).join();
-  } catch (cause) {
-    const { code, error } = (cause as Refusal).problem;
-    return `${code} ${error}`;
-  }
+  let found = '';
+  return refusalOf(() => { found = investigateRoom(roomIn(phaseSequence, phase), scenario, 'p1', placeId).result.newlyFound.map(({ id }) => id).join(); }) || found;
 }
 
 console.log('Two searches (standard):');
@@ -55,6 +50,22 @@ console.log('One clue leads to another:');
   const after = (publicClues: string[]): string => investigateRoom({ ...roomIn(FLOWS.standard, 'INVESTIGATION_1'), publicClues: scenario.locations.flatMap(({ clues }) => clues).filter(({ id }) => publicClues.includes(id)) }, both, 'p1', 'sc_2')
     .result.newlyFound.map(({ id }) => id).join();
   check('where several are needed, all of them are', !after(['ev_03']).includes('ev_04') && !after(['ev_01']).includes('ev_04') && after(['ev_01', 'ev_03']).includes('ev_04'), after(['ev_01', 'ev_03']));
+}
+
+console.log('What the map tells of a place that they have been to:');
+{
+  const after = (phase: GamePhase, change: Partial<Room>, ...places: string[]): string => {
+    const start = { ...roomIn(FLOWS.standard, 'INVESTIGATION_1'), ...change };
+    const room = places.reduce((before, id) => investigateRoom({ ...before, searches: {} }, scenario, 'p1', id).room, start);
+    return unfinishedPlaces({ ...room, currentPhase: phase }, scenario, 'p1').join();
+  };
+  check('nothing after a search that has found all there was', after('INVESTIGATION_1', {}, 'sc_1') === '');
+  check('that there is more, when the next round has brought something', after('INVESTIGATION_2', {}, 'sc_1') === 'sc_1', after('INVESTIGATION_2', {}, 'sc_1'));
+  check('or when they have found what leads to it', after('INVESTIGATION_1', {}, 'sc_2') === 'sc_2' && after('INVESTIGATION_1', {}, 'sc_2', 'sc_2') === '', after('INVESTIGATION_1', {}, 'sc_2'));
+  check('and nothing of places that they know nothing of', after('INVESTIGATION_2', {}) === '');
+  const [guestBook] = scenario.locations[0].clues.filter(({ id }) => id === 'ev_02');
+  check('nor what others have in their pockets', after('INVESTIGATION_2', { discoveredClues: { p2: [guestBook] } }) === '');
+  check('nor anything while nobody searches', after('DISCUSSION_2', {}, 'sc_1') === '');
 }
 
 console.log('Not a search at all:');

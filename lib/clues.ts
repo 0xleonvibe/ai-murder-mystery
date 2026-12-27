@@ -14,3 +14,6 @@ export function readClueText(content: string): { name?: string; text: string } {
   // A name and nothing after it is not a name.
   return start && text.trim() ? { name: start[1], text } : { text: content };
 }
+
+/** What everybody calls it. The app says the same of a clue without a name. */
+export const clueNameOf = ({ content, foundAt }: Pick<Clue, 'content' | 'foundAt'>): string => readClueText(content).name ?? (foundAt ? `${foundAt}的线索` : '那条线索');

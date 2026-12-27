@@ -3,8 +3,8 @@
 
 import type { Character, Clue, PreparedLine, Room, Scenario } from '@/types/game';
 
-import { readClueText } from '../clues.ts';
-import { isBroken, openLines } from '../scenarios/testimony.ts';
+import { clueNameOf } from '../clues.ts';
+import { isBroken, lastLie, openLines } from '../scenarios/testimony.ts';
 import type { Known } from '../scenarios/testimony.ts';
 import { accusedIn, isNamedIn } from './accusation.ts';
 import { lot } from './lot.ts';
@@ -62,10 +62,10 @@ export function mattersOf(room: Room, scenario: Scenario): Matter[] {
     const isExplicit = lines.some(({ brokenBy }) => brokenBy);
     const clues = room.publicClues.filter(clue => (isExplicit ? fallen.some(line => breakerOf(line) === clue) : isAbout(clue, person, characters)));
     return clues.map((clue): Matter => {
-      const clueName = nameOf(clue);
+      const clueName = clueNameOf(clue);
       const remarks = room.groupChatHistory.filter(({ characterId, content }) => characterId && characterId !== person.id && content.includes(clueName) && isNamedIn(content, person));
       const isShown = room.groupChatHistory.some(({ kind, clueId }) => kind === 'shown' && clueId === clue.id);
-      const retreats = fallen.filter(line => breakerOf(line) === clue).flatMap(({ retreat }) => retreat ?? []);
+      const retreats = fallen.filter(line => breakerOf(line) === clue).flatMap(line => lastLie(line, fallen).retreat ?? []);
       return {
         characterId: person.id, clue, clueName, isDisproof: isExplicit,
         isPointedOut: isShown || remarks.some(({ role }) => role === 'player'),
@@ -78,9 +78,6 @@ export function mattersOf(room: Room, scenario: Scenario): Matter[] {
 function isAbout({ content }: Clue, { name }: Character, characters: Character[]): boolean {
   return content.includes(name) && characters.filter(other => content.includes(other.name)).length <= NAMED_AT_MOST;
 }
-
-/** What everybody calls it. The app says the same of a clue without a name. */
-const nameOf = ({ content, foundAt }: Clue): string => readClueText(content).name ?? (foundAt ? `${foundAt}的线索` : '那条线索');
 
 // ───────────────────────── whom an NPC suspects ─────────────────────────
 

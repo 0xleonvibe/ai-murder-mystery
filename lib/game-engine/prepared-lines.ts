@@ -7,8 +7,8 @@ import type { Character, Clue, PreparedLine, Room, Scenario } from '@/types/game
 
 import { normalise } from '../case-engine/matching.ts';
 import { readClueText } from '../clues.ts';
-import { isBroken, openLines } from '../scenarios/testimony.ts';
-import { asksWhom, confrontedIn, isDirect, isInvitation, isNamedIn, isQuestion } from './accusation.ts';
+import { breakersOf, isBroken, lastLie, openLines } from '../scenarios/testimony.ts';
+import { asksWhom, confrontedIn, isAboutSpeaker, isDirect, isInvitation, isNamedIn, isQuestion, subjectsOf, withoutNames } from './accusation.ts';
 import { knownTo, mattersOf, primeSuspect, suspicionsOf, tableOf } from './suspicion.ts';
 import { threadKey } from './table-talk.ts';
 import type { Remark } from './table-talk.ts';
@@ -26,6 +26,8 @@ const PHRASES: Record<ClassicPhrase, string[]> = {
 };
 type Phrase = (name: string, trade: string) => string;
 const INTRODUCTIONS: Phrase[] = [(name, trade) => `我是${name}，${trade}。`, (name, trade) => `我叫${name}，${trade}。`, (name, trade) => `${name}，${trade}。`];
+/** Nobody has asked: whoever takes something back says first what it is about. */
+const OWNING_UP = ['「{clue}」的事，我自己说。', '「{clue}」既然摆出来了，我不瞒了。'];
 /** What everybody has to answer first, if there are no first words in the script. */
 const FIRST_QUESTION = '出事的时候你在哪里？当时几点，在做什么？';
 
@@ -60,7 +62,7 @@ export interface Contribution {
 
 /** What a character has to say to a remark: in front of everybody, or to `playerId` alone. */
 export function contribute(room: Room, scenario: Scenario, characterId: string, remark: Remark, playerId?: string): Contribution {
-  const voice = voiceOf(room, scenario, characterId, playerId);
+  const voice = voiceOf(room, scenario, characterId, remark.characterId, playerId);
   const isForMe = isDirect(remark.words) && (playerId || remark.to === characterId);
   const words = isForMe ? `${voice.self.name}，${remark.words}` : remark.words;
   if (!voice.isKnown) return firstWords(voice, words);
@@ -75,7 +77,7 @@ export function contribute(room: Room, scenario: Scenario, characterId: string, 
 
 /** Something that a character can say by now. */
 interface Line extends Pick<PreparedLine, 'text' | 'keywords' | 'about'> {
-  /** The clues it has to do with. */
+  /** The clues it has to do with, the one that tells most first. */
   clues: { id: string; name?: string }[];
   /** Gives up a claim. */
   isRetreat?: boolean;
@@ -91,7 +93,8 @@ interface Voice {
   isHeard: (text: string) => boolean;
   /** Has said who it is, or talks to somebody who has come for a word. */
   isKnown: boolean;
-  /** Who has come for a word: the character. Nobody else hears it then. */
+  /** Whom it answers, and who has come for a word: the characters. Nobody else hears it then. */
+  asker?: string;
   listener?: string;
   /** Another phrase every time, and not the same as everybody else. */
   pick: <T>(phrases: T[]) => T;
@@ -103,7 +106,7 @@ export function linesOf({ lines, testimony = { open: [], claimed: [], admitted: 
   return lines ?? [...testimony.open.map(line), ...testimony.claimed.map(text => ({ ...line(text), isClaim: true }))];
 }
 
-function voiceOf(room: Room, scenario: Scenario, characterId: string, playerId?: string): Voice {
+function voiceOf(room: Room, scenario: Scenario, characterId: string, asker?: string, playerId?: string): Voice {
   const seat = scenario.characters.findIndex(({ id }) => id === characterId);
   const self = scenario.characters[seat];
   const aloud = room.groupChatHistory.filter(message => message.characterId === characterId);
@@ -114,37 +117,59 @@ function voiceOf(room: Room, scenario: Scenario, characterId: string, playerId?:
   const table = tableOf(room, scenario);
   const own = playerId ? room.discoveredClues[playerId] ?? [] : [];
   const cluesOf = (ids: string[]): Line['clues'] => [...room.publicClues, ...own].filter(({ id }) => ids.includes(id)).map(({ id, content }) => ({ id, name: readClueText(content).name }));
-  const lines = openLines(linesOf(self), playerId ? knownTo(room, scenario, playerId) : table, table).flatMap((line): Line[] => {
-    const { text, keywords, about, needs, retreat } = line;
-    if (!isBroken(line, table)) return [{ text, keywords, about, clues: cluesOf(needs) }];
-    return retreat ? [{ text: retreat, keywords, clues: cluesOf(line.brokenBy!.filter(ids => ids.every(table.has)).flat()), isRetreat: true }] : [];
+  const open = openLines(linesOf(self), playerId ? knownTo(room, scenario, playerId) : table, table);
+  const fallen = open.filter(line => isBroken(line, table));
+  const lines = open.flatMap((line): Line[] => {
+    const { text, keywords, about, needs } = line;
+    if (!fallen.includes(line)) return [{ text, keywords, about, clues: cluesOf(needs) }];
+    const last = lastLie(line, fallen);
+    return last.retreat ? [{ text: last.retreat, keywords, about, clues: [last, line].flatMap(lie => cluesOf(breakersOf(lie, table))), isRetreat: true }] : [];
   });
+  const listener = room.players.find(({ id }) => id === playerId)?.assignedCharacterId;
   return {
-    room, scenario, self, lines, fresh: lines.filter(({ text }) => !isHeard(text)), isHeard, isKnown: Boolean(playerId || aloud.length),
-    listener: room.players.find(({ id }) => id === playerId)?.assignedCharacterId,
+    room, scenario, self, lines, fresh: lines.filter(({ text }) => !isHeard(text)), isHeard, isKnown: Boolean(playerId || aloud.length), asker: listener ?? asker, listener,
     pick: phrases => phrases[(seat + heard.length) % phrases.length],
   };
 }
 
 /** The name of a person or a clue tells more about what is wanted than any other word. */
 const NAMED = 3;
+/** 你是做什么的？ leaves no doubt. Any word that a line was written for tells more than 昨晚. */
+const SELF = 4;
+const EVENT = 1.5;
+/** Of two lines that are as good, the one that has more of the words in it. */
+const CLOSER = 0.1;
 
-/** How well a line answers the words: by the ones they have in common, the longer the better. */
-function fitOf({ text, keywords, about, clues }: Line, words: string, isMeant: (characterId: string) => boolean): number {
-  const asked = normalise(words);
-  const named = clues.flatMap(({ name }) => (name && words.includes(name) ? [normalise(name)] : []));
-  const own = [...named, ...(keywords.length ? keywords.map(normalise) : pairsOf(normalise(text)))];
-  const common = [...new Set(own)].filter(word => word.length > 1 && asked.includes(word)).join('').length;
-  return common + (named.length ? NAMED : 0) + (about && isMeant(about) ? NAMED : 0);
+/** What a line has to be about, and how much that counts. */
+type Wanted = Map<string, number>;
+
+function wantedIn(words: string, { scenario, asker }: Voice): Wanted {
+  const subjects = subjectsOf(words);
+  const people = scenario.characters.filter(person => (person.id === asker ? isAboutSpeaker : isNamedIn)(words, person));
+  return new Map([
+    ...people.map(({ id }) => [id, NAMED] as const),
+    ...(subjects.includes('event') ? [['event', EVENT] as const] : []),
+    ...(subjects.includes('self') ? [['self', SELF] as const] : []),
+  ]);
 }
 
-const pairsOf = (text: string): string[] => Array.from(text, (_, i) => text.slice(i, i + 2));
+/** How well a line answers the words: by what it is about, and by the words they have in common, the longer the better. */
+function fitOf({ text, keywords, about = '', clues }: Line, words: string, wanted: Wanted): number {
+  const asked = normalise(words);
+  const pairs = pairsOf(normalise(text)).filter(pair => asked.includes(pair));
+  const named = clues.flatMap(({ name }) => (name && words.includes(name) ? [normalise(name)] : []));
+  const own = [...named, ...(keywords.length ? keywords.map(normalise) : pairs)];
+  const common = [...new Set(own)].filter(word => word.length > 1 && asked.includes(word)).join('').length;
+  const fit = common + (named.length ? NAMED : 0) + (wanted.get(about) ?? 0);
+  return fit && fit + CLOSER * new Set(pairs).size;
+}
 
-/** The line that goes best with the words. They are about whoever they name, and about `backTo`. */
-function bestOf(lines: Line[], words: string, { characters }: Scenario, backTo?: string): { line?: Line; fit: number } {
-  const isMeant = (id: string): boolean => id === backTo || characters.some(person => person.id === id && isNamedIn(words, person));
+const pairsOf = (text: string): string[] => Array.from(text, (_, i) => text.slice(i, i + 2)).filter(({ length }) => length > 1);
+
+/** The line that goes best with the words. */
+function bestOf(lines: Line[], words: string, wanted: Wanted): { line?: Line; fit: number } {
   return lines.reduce<{ line?: Line; fit: number }>((best, line) => {
-    const fit = fitOf(line, words, isMeant);
+    const fit = fitOf(line, words, wanted);
     return fit > best.fit ? { line, fit } : best;
   }, { fit: 0 });
 }
@@ -152,11 +177,13 @@ function bestOf(lines: Line[], words: string, { characters }: Scenario, backTo?:
 // ───────────────────────── what it says ─────────────────────────
 
 /** Who it is and where it was, and what it has been asked for, if anything. */
-function firstWords({ self, scenario, lines, fresh, pick }: Voice, words: string): Contribution {
-  const wanted = bestOf(lines, words, scenario);
-  if (self.introduction) return { text: `${self.introduction}${wanted.line?.text ?? ''}`, fit: wanted.fit, isNew: true };
-  const { line = fresh[0] } = wanted.line ? wanted : bestOf(lines, FIRST_QUESTION, scenario);
-  return { text: `${pick(INTRODUCTIONS)(self.name, self.occupation)}${line?.text ?? ''}`, fit: wanted.fit, isNew: true };
+function firstWords(voice: Voice, words: string): Contribution {
+  const { self, lines, fresh, pick } = voice;
+  const asked = withoutNames(words, [self]);
+  const answered = bestOf(lines, asked, wantedIn(asked, voice));
+  if (self.introduction) return { text: `${self.introduction}${answered.line?.text ?? ''}`, fit: answered.fit, isNew: true };
+  const { line = fresh[0] } = answered.line ? answered : bestOf(lines, FIRST_QUESTION, wantedIn(FIRST_QUESTION, voice));
+  return { text: `${pick(INTRODUCTIONS)(self.name, self.occupation)}${line?.text ?? ''}`, fit: answered.fit, isNew: true };
 }
 
 /** What has been said before is worth less than anything new, and more than nothing. */
@@ -170,13 +197,15 @@ function answer(voice: Voice, words: string, backTo?: string): Contribution {
   if (opinion) return { ...opinion, isDefence };
   // Whoever has given way once does not do it again unless somebody asks.
   const known = isQuestion(words) ? lines : lines.filter(line => !line.isRetreat || fresh.includes(line));
-  const [news, old] = [bestOf(fresh, words, scenario, backTo), bestOf(known, words, scenario)];
+  const asked = withoutNames(words, [self]);
+  const wanted = isDefence ? new Map() : wantedIn(asked, voice);
+  const [news, old] = [bestOf(fresh, asked, backTo ? new Map(wanted).set(backTo, NAMED) : wanted), bestOf(known, asked, wanted)];
   // What they have heard only comes up again when it fits far better.
   if (news.line && news.fit * 2 >= old.fit) return { text: news.line.text, fit: news.fit, isNew: true, isDefence };
   if (old.line) return { text: `${say('again')}${old.line.text}`, fit: old.fit * HEARD, isNew: false, isDefence };
 
-  const retreat = fresh.find(({ isRetreat }) => isRetreat);
-  if (isDefence && retreat) return { text: retreat.text, fit: 0, isNew: true, isDefence };
+  const confession = ownUp(voice);
+  if (isDefence && confession) return { text: confession, fit: 0, isNew: true, isDefence };
   if (isDefence) return { text: say('deny'), fit: 0, isNew: false, isDefence };
   if (cluesIn(voice.room, words).some(({ id }) => isConcerned(voice, id))) return { text: say('shrug'), fit: 0, isNew: false, isDefence: true };
   return isQuestion(words) && !isInvitation(words, scenario.characters) ? { text: say('dodge'), fit: 0, isNew: false } : takeTheFloor(voice);
@@ -210,13 +239,20 @@ function aboutClue(voice: Voice, clueId: string): Contribution {
  */
 function takeTheFloor(voice: Voice): Contribution {
   const { room, fresh, pick, self } = voice;
+  const isLastRound = room.currentPhase === 'FINAL_DISCUSSION';
   const topics = fresh.filter(({ about, isRetreat }) => !isRetreat && about !== 'self' && (about || !linesOf(self).some(line => line.about)));
   const topic = topics.length ? pick(topics).text : undefined;
-  const [question, retreat, thought] = [questionTo(voice), fresh.find(({ isRetreat }) => isRetreat)?.text, opinionOf(voice)];
+  const [question, confession, thought] = [questionTo(voice), ownUp(voice, isLastRound ? 2 : 1), opinionOf(voice)];
   const opinion = thought?.isNew ? thought.text : undefined;
-  const last = room.currentPhase === 'FINAL_DISCUSSION' ? [opinion, topic] : [topic, opinion];
-  const text = (hasBeenAsked(voice) ? [retreat, ...last, question] : [question, retreat, ...last]).find(Boolean);
+  const last = isLastRound ? [opinion, topic] : [topic, opinion];
+  const text = (hasBeenAsked(voice) ? [confession, ...last, question] : [question, confession, ...last]).find(Boolean);
   return { text: text ?? pick(phrasesOf(self, 'done')), fit: 0, isNew: Boolean(text) };
+}
+
+/** Takes something back that nobody has asked about, up to so many things in one go. */
+function ownUp({ self, fresh }: Voice, atMost = 1): string | undefined {
+  const pending = [...new Map(fresh.filter(({ isRetreat }) => isRetreat).map(line => [line.text, line])).values()].slice(0, atMost);
+  return pending.map(({ text, clues: [clue] }, i) => `${clue?.name ? fill(OWNING_UP[i % OWNING_UP.length], self.name, clue.name) : ''}${text}`).join('') || undefined;
 }
 
 /** Asks somebody who is there about a clue that they have to answer for, the latest one first. Nobody has to answer the same twice. */

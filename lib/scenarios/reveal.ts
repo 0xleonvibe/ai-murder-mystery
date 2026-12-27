@@ -16,7 +16,7 @@ export function buildReveal(room: Room, scenario: Scenario, playerId: string): R
   const youWereKiller = room.players.find(({ id }) => id === playerId)?.assignedCharacterId === killerCharacterId;
   const result: Result = { ballots, accusedCharacterId, killerCharacterId, shown: new Set(room.publicClues.map(({ id }) => id)) };
   return {
-    truth, murderMethod, motive, killerCharacterId, characters: characters.map(character => toScript(character, testimonyOf(character))),
+    truth, murderMethod, motive, killerCharacterId, characters: characters.map(character => toScript(character, testimonyOf(character, scenario))),
     cast, tally, ballots, accusedCharacterId, groupCorrect, youWereKiller,
     // The culprit wins by getting away with it.
     outcome: youWereKiller === groupCorrect ? 'loss' : 'win',

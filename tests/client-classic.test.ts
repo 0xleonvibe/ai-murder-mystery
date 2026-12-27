@@ -320,9 +320,9 @@ console.log('news');
     const was = table.view(playerId);
     return newsBetween(was, table.change(step).view(playerId)).join('|');
   };
-  const voted = (room: Room) => room.players.reduce((next, player, i) => castVote(next, player, [NOBODY, YOU][i]), room);
-  check('a tie', news(before('VOTING', voted), room => ({ ...moveOn(room, scenario, 'p0', {}, 0) })) === '平票。每个人重新投一次。');
-  check('a vote is nobody\'s business', news(before('VOTING'), room => castVote(room, room.players[1], NOBODY)) === '');
+  const voted = (room: Room) => room.players.reduce((next, player, i) => castVote(next, scenario, player, [NOBODY, YOU][i]), room);
+  check('a tie', news(before('VOTING', voted), room => ({ ...moveOn(room, scenario, 'p0', {}, 0) })) === '平票，只在票数最多的几个人里再投一次。');
+  check('a vote is nobody\'s business', news(before('VOTING'), room => castVote(room, scenario, room.players[1], NOBODY)) === '');
   check('somebody sits down', news(before('LOBBY'), room => ({ ...room, players: [...room.players, { ...room.players[1], id: 'p2', publicId: 'public2', name: '林晚' }] })) === '林晚坐下了。');
   check('somebody leaves', news(before('LOBBY'), room => ({ ...room, players: room.players.slice(0, 1) })) === '顾平离开了。');
   const gone = (room: Room) => replacePlayers(room, scenario, ({ id }) => id === 'p1');
@@ -349,14 +349,14 @@ console.log('news');
   hear({ type: 'vote_update', voteCount: 0 });
   await pass(200);
   await answerState(table);
-  check('and it is said wherever they are looking', notice() === '平票。每个人重新投一次。', notice());
+  check('and it is said wherever they are looking', notice() === '平票，只在票数最多的几个人里再投一次。', notice());
   table.change(room => handedOver(sayInPrivate(room, `p1:${YOU}`, line('p1', '过来一下。'))));
   hear({ type: 'room_state' });
   await pass(200);
   await answerState(table);
   const told = [notice()];
   for (let i = 0; i < 2; i += 1) { useNotice.getState().onDone(); told.push(notice()); }
-  check('one after the other', told.join() === `平票。每个人重新投一次。,现在由顾平主持。,${name}私下跟你说了句话。`, told.join());
+  check('one after the other', told.join() === `平票，只在票数最多的几个人里再投一次。,现在由顾平主持。,${name}私下跟你说了句话。`, told.join());
   disconnect();
 }
 

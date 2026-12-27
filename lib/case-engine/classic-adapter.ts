@@ -79,9 +79,11 @@ function toCharacter(file: CaseFile, person: CaseCharacter, portrait: ImageAsset
 // ───────────────────────── what somebody has to say ─────────────────────────
 
 /** What was written for this mode. Nothing in it has to be found first. */
-function answersOf({ victim }: CaseFile, role: ClassicRole | undefined): PreparedLine[] {
-  return (role?.answers ?? []).map(({ about, text, keywords }) => {
-    const line = { text, availableInRound: 1, needs: [] };
+function answersOf(file: CaseFile, role: ClassicRole | undefined): PreparedLine[] {
+  const { victim, contradictions } = file;
+  return (role?.answers ?? []).map(({ about, text, keywords, lie: lieId }) => {
+    const lie = contradictions.find(({ id }) => id === lieId);
+    const line = { text, availableInRound: 1, needs: [], ...(lie && { isClaim: true, ...fallOf(file, lie, role) }) };
     return about === victim.id ? { ...line, about: 'victim', keywords: [victim.name, '死者', ...keywords] } : { ...line, about, keywords };
   });
 }
@@ -89,7 +91,7 @@ function answersOf({ victim }: CaseFile, role: ClassicRole | undefined): Prepare
 /**
  * What detectives take down. Where they need a card for it, the statement is about that card: before somebody has found it,
  * it would tell of something that nobody knows. What they have to force out of somebody stays unsaid until the claim before
- * it is broken.
+ * it is broken. What they get for the asking is left out if there are answers for this mode, which say as much as is wanted.
  */
 function statementsOf(file: CaseFile, { id }: CaseCharacter, role: ClassicRole | undefined): PreparedLine[] {
   const lies = file.contradictions.filter(({ characterId }) => characterId === id);
@@ -103,29 +105,39 @@ function statementsOf(file: CaseFile, { id }: CaseCharacter, role: ClassicRole |
     return before.findLast(lie => !playThrough(file, [lie.id]).has(claim.id)) ?? before.at(-1);
   };
 
-  return file.statements.filter(({ characterId }) => characterId === id).map(claim => {
+  return file.statements.filter(({ characterId }) => characterId === id).flatMap((claim): PreparedLine[] => {
     const lie = lies.find(({ statementId }) => statementId === claim.id);
+    const isTrue = claim.truth === 'true';
     const isFree = unforced.has(claim.id);
-    return {
+    const needs = isFree ? without.filter(({ rest }) => !rest.has(claim.id)).map(({ item }) => item.id) : [];
+    if (role && isTrue && isFree && !needs.length) return [];
+    return [{
       id: claim.id,
       text: claim.text,
       availableInRound: (isFree ? unforced : forced).get(claim.id)?.act ?? 1,
-      needs: isFree ? without.filter(({ rest }) => !rest.has(claim.id)).map(({ item }) => item.id) : [],
+      needs,
       keywords: wordsAbout(file, claim.id),
-      ...(claim.truth === 'true' ? {} : { isClaim: true }),
-      ...(lie ? { brokenBy: breaksOf(file, lie), retreat: role?.retreats.find(({ contradictionId }) => contradictionId === lie.id)?.text } : {}),
+      ...(isTrue ? {} : { isClaim: true }),
+      ...(lie && fallOf(file, lie, role)),
       ...(isFree ? {} : { after: lieBefore(claim)?.statementId }),
-    };
+    }];
   });
 }
 
-/** What everybody at the table has to know before a claim falls. Nobody draws conclusions there, so what needs one never does. */
-function breaksOf(file: CaseFile, { cardIds, requires }: Contradiction): string[][] {
-  const isDrawn = (id: Id): boolean => id.startsWith('fa_');
-  const first = requires?.all ?? [];
-  if (first.some(isDrawn)) return [];
-  const known = cluesFor(file, requires);
-  return cardIds.filter(id => !isDrawn(id)).map(id => [...new Set([id, ...known, ...first.filter(other => other.startsWith('st_'))])]);
+/** What ends a lie, and what is said from then on. */
+const fallOf = (file: CaseFile, lie: Contradiction, role: ClassicRole | undefined): Pick<PreparedLine, 'brokenBy' | 'retreat'> =>
+  ({ brokenBy: breaksOf(file, lie), retreat: role?.retreats.find(({ contradictionId }) => contradictionId === lie.id)?.text });
+
+/**
+ * What makes a claim fall at the table: any piece of evidence against it, whatever a detective has to know before. Nobody
+ * draws conclusions there, so a conclusion stands for the evidence that it takes.
+ */
+const breaksOf = (file: CaseFile, { cardIds }: Contradiction): string[][] => cardIds.map(id => evidenceFor(file, id)).filter(({ length }) => length > 0);
+
+function evidenceFor(file: CaseFile, cardId: Id): Id[] {
+  if (cardId.startsWith('ev_')) return [cardId];
+  const [proof = []] = file.deductions.find(({ fact }) => fact.id === cardId)?.proofs ?? [];
+  return [...new Set(proof.flatMap(id => evidenceFor(file, id)))];
 }
 
 /** The words of the questions that bring a statement out, and the names of the things that do. */

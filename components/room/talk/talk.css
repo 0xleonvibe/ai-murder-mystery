@@ -154,6 +154,13 @@
     line-height: 1.65;
     white-space: pre-wrap;
   }
+  /* the host goes on: one rule between the two is enough */
+  .classic-transcript-narration + .classic-transcript-narration {
+    margin-top: 0;
+    padding-top: 4px;
+    border-top: 0;
+    box-shadow: 0 3px 0 -2px var(--print);
+  }
   .classic-transcript-note {
     margin: 12px 0 2px var(--margin);
     color: var(--ink-soft);

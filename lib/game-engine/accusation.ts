@@ -55,10 +55,28 @@ export const isForAll = (words: string): boolean => ASKS_AROUND.test(words);
 /** Whether they ask who has done it: 你怀疑谁？凶手是谁？ */
 export const asksWhom = (words: string): boolean => sentencesOf(words).some(sentence => /谁|哪个|哪位/u.test(sentence) && sentence.search(CHARGE) >= 0);
 
+const WHEREABOUTS = /([你您]们?|大家|各位)[^，,。？?把将的]{0,8}(在哪|[去到]了?哪|[做干][些了]?什么(?!的)|几点)/u;
+const THAT_TIME = /[昨当那今][天日晚夜]|当时|那时|那会儿|案发|出事|事发|听[见到]|[看瞧撞]见|看到|注意到|动静|声响|响动|不在场|证明/u;
+const WHO_YOU_ARE = /[你您](是谁|是什么人|叫什么|靠什么)|[做干]什么的|什么来[历头]|(介绍|[说讲谈聊]{2})(一下)?[你您]?自己|([为凭]什么|怎么)[^，,。？?]{0,4}[来在][这此]/u;
+/** What somebody wants to hear of who names nobody: of that evening, or of whoever is asked. */
+export function subjectsOf(words: string): ('event' | 'self')[] {
+  if (!isQuestion(words) && !/[说讲谈聊]{2}|介绍/u.test(words)) return [];
+  const rest = words.replace(/「[^」]*」/gu, ''); // the name of a clue is no question
+  return [...(WHEREABOUTS.test(rest) || THAT_TIME.test(rest) ? ['event' as const] : []), ...(WHO_YOU_ARE.test(rest) ? ['self' as const] : [])];
+}
+
+const WHAT_OF_ME = /(看|觉得|认为|认识|了解|信|恨|怪|怕|喜欢|讨厌|怀疑)我(?!们|说)|我(们|[跟和同][你您])[^，,。？?]{0,6}(关系|熟|认识|仇|过节|交情)/u;
+const WHO_I_AM = /(我是|我叫|在下).{0,2}$/u;
+/** Whether somebody asks what the others think of them: 你怎么看我？ Their own name does as well, unless they only say who they are: 我是顾长安。 */
+export const isAboutSpeaker = (words: string, speaker: Person): boolean =>
+  (isQuestion(words) && WHAT_OF_ME.test(words)) || callsOf(speaker).some(call => placesOf(call, words).some(({ from }) => !WHO_I_AM.test(words.slice(0, from))));
+
 const FILLER = /你们?|您|大家|各位|还|都|也|再|先|那|嗯|好|倒是|到底|究竟|另外|接着|继续|知道|记得|想起来?|[想看]法|线索|情况|补充|发现|有|没|了|些|点|什么|怎么|别的|其他|其它|要|想|可以|能|说|讲|谈|聊|看|觉得|吧|吗|呢|啊|的|一/gu;
 /** Whether they ask for nothing in particular: 乙二，你还知道些什么？说说看吧。 */
-export const isInvitation = (words: string, cast: readonly Person[]): boolean =>
-  !normalise(cast.flatMap(callsOf).reduce((rest, call) => rest.replaceAll(call, ''), words)).replace(FILLER, '');
+export const isInvitation = (words: string, cast: readonly Person[]): boolean => !normalise(withoutNames(words, cast)).replace(FILLER, '');
+
+/** The words without the names of whoever they are for. */
+export const withoutNames = (words: string, people: readonly Person[]): string => people.flatMap(callsOf).reduce((rest, call) => rest.replaceAll(call, ''), words);
 
 // ───────────────────────── charges ─────────────────────────
 

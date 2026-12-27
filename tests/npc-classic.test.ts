@@ -253,7 +253,7 @@ check('the count tells everything at once, and the table gets no speeches', coun
   && JSON.stringify(reveal!.ballots) === '[{"voterCharacterId":"a","accusedCharacterId":"b"},{"voterCharacterId":"b","accusedCharacterId":"a","reason":"他很慌"},{"voterCharacterId":"c","accusedCharacterId":"a","reason":"他很慌"}]', JSON.stringify(reveal!.ballots));
 const tie = counting({ ...quiet.after, votes: { 'npc:b': 'a', 'npc:c': 'b' } });
 check('nor does a tie: between whom it is, and nothing is left of the votes', linesOf(tie).startsWith('system:甲一、乙二，每人 1 票，分不出来。') && JSON.stringify([tie.votes, tie.voteReasons, tie.runoff]) === '[{},{},["a","b"]]', linesOf(tie));
-const back = castVote({ ...quiet.after, players: [{ ...player, assignedCharacterId: 'b' }] }, { ...player, assignedCharacterId: 'b' }, 'c');
+const back = castVote({ ...quiet.after, players: [{ ...player, assignedCharacterId: 'b' }] }, scenario, { ...player, assignedCharacterId: 'b' }, 'c');
 check('somebody who comes back takes the vote of the NPC away, and its reason', votesOf(back) === 'human→c npc:c→a' && !ballotsOf(back, scenario).some(ballot => ballot.voterCharacterId === 'b' && ballot.reason), votesOf(back));
 
 const forced = await meanwhile(room => advanceRoom(castMissingVotes(room, scenario)));

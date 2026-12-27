@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from 'react';
 
-import { feedback, Photo, Pin, Sheet, Slip, Stamp, Stub, Stubs, Studs, useStage, type Layout } from '@/components/kit';
+import { Dab, feedback, Photo, Pin, Sheet, Slip, Stamp, Stub, Stubs, Studs, useStage, type Layout } from '@/components/kit';
 import { cluesOf } from '@/lib/client/classic/clues';
 import { useSections } from '@/lib/client/classic/nav';
 import { useRoom } from '@/lib/client/classic/store';
@@ -52,6 +52,7 @@ export function Search() {
                 <Photo small asset={place.picture} tilt={TILTS[i % TILTS.length]} className="classic-place-photo" />
                 <Pin className="classic-place-pin" />
                 {room.yourSearches.includes(place.id) && <Stamp chit kind="seen" className="classic-place-stamp" />}
+                {room.unfinishedPlaces.includes(place.id) && <Dab className="top-1 right-1 size-[15px]" />}
                 <Slip size="caption" title={place.name} sub={known(place, view)} className="classic-place-name" />
               </button>
             </li>
@@ -68,6 +69,7 @@ export function Chances({ left, of }: { left: number; of: number }) {
 }
 
 function known(place: LocationPublic, view: Parameters<typeof cluesOf>[0]): string | undefined {
+  if (view.room.unfinishedPlaces.includes(place.id)) return '还有没看过的';
   const count = cluesOf(view).filter(clue => clue.foundAt === place.name).length;
   return count ? `已有 ${count} 条线索` : undefined;
 }

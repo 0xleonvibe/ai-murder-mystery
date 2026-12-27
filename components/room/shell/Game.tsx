@@ -1,6 +1,7 @@
 'use client';
 
-import { AnimatePresence } from 'motion/react';
+import { AnimatePresence, useIsPresent } from 'motion/react';
+import type { ReactNode } from 'react';
 
 import { Layer, Rail } from '@/components/kit';
 import { Boundary } from '@/components/shared/Boundary';
@@ -67,7 +68,7 @@ export function Game() {
       <Backdrop asset={scenario.setting.picture} blur dim={0.4} />
       {/* Pages with different keys slide over each other, see <Sheet>. */}
       <AnimatePresence>
-        <Boundary key={subject ?? section} fallback={retry => <SpoiltPage onRetry={retry} />}>{page()}</Boundary>
+        <Page key={subject ?? section}>{page()}</Page>
       </AnimatePresence>
       {!typing && <Rail items={items} current={section} onGo={go} />}
       {!typing && <RoomPlate onSettings={() => openLayer('settings')}><PhaseKey onPress={() => openLayer('agenda')} /></RoomPlate>}
@@ -76,5 +77,15 @@ export function Game() {
       <Layer open={layers.includes('agenda')} title="这一局" onClose={() => closeLayer('agenda')}><Agenda /></Layer>
       <SettingsLayer classic={code} />
     </main>
+  );
+}
+
+/** Whoever goes back at once has the page that is leaving still on top, and it must not take the next touch. */
+function Page({ children }: { children: ReactNode }) {
+  const isHere = useIsPresent();
+  return (
+    <div inert={!isHere} className="contents">
+      <Boundary fallback={retry => <SpoiltPage onRetry={retry} />}>{children}</Boundary>
+    </div>
   );
 }

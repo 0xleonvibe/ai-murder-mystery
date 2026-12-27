@@ -23,8 +23,8 @@ const { answerRemark, openPhase } = await import('../lib/agents/room-group-chat.
 
 const LULL_MS = 160;
 const [first, second, third] = scenario.characters;
-/** What somebody says when the first claim of theirs has fallen. */
-const retreatOf = ({ lines = [] }: Character): string => lines.find(({ retreat }) => retreat)!.retreat!;
+/** What somebody says when the first claim of theirs has fallen that a detective would hear: st_04 of 乙二, st_06 of 丙三. */
+const retreatOf = ({ lines = [] }: Character): string => lines.find(({ id, retreat }) => id && retreat)!.retreat!;
 
 let ids = 0;
 /** A player says something, and whoever has an answer gives it. */
@@ -150,8 +150,8 @@ console.log('The discussions:');
 const isPhrase = (line: string, id: string, kind: ClassicPhrase, name = '', clue = ''): boolean => scenario.characters.find(person => person.id === id)!.phrases![kind]
   .some(phrase => line === `${id} ${phrase.replaceAll('{name}', name).replaceAll('{clue}', clue)}`);
 /** A discussion in which everybody has said who they are. */
-const openDiscussion = (humans = 1): Room => {
-  const { id } = openTable('DISCUSSION_1', humans);
+const openDiscussion = (humans = 1, played = scenario): Room => {
+  const { id } = openTable('DISCUSSION_1', humans, played);
   return updateRoom(id, room => sayAloud(room, ...scenario.characters.slice(humans).map(({ id: characterId, introduction }) => ({ id: `intro-${characterId}`, role: 'npc' as const, characterId, content: introduction!, timestamp: 1 }))))!;
 };
 const cluesNamed = (...clueIds: string[]): Clue[] => scenario.locations.flatMap(({ clues }) => clues).filter(({ id }) => clueIds.includes(id));
@@ -250,7 +250,22 @@ console.log('Clues on the table:');
   updateRoom(room.id, current => ({ ...current, publicClues: cluesNamed('ev_05') }));
   const from = linesAt(room).length;
   await openPhase(room.id);
-  check('whoever has to give way speaks first of that', linesAt(room)[from] === `${second.id} ${retreatOf(second)}`, linesAt(room).slice(from).join(' | '));
+  check('whoever has to give way speaks first of that, and says what it is about', linesAt(room)[from] === `${second.id} 「木箱」的事，我自己说。${retreatOf(second)}`, linesAt(room).slice(from).join(' | '));
+}
+{
+  // ev_05 breaks a claim of 乙二, and here one of 丙三 as well.
+  const room = openDiscussion(1, { ...scenario, characters: scenario.characters.map(person => (person.id === third.id ? { ...person, lines: person.lines!.map(line => (line.retreat ? { ...line, brokenBy: [['ev_05']] } : line)) } : person)) });
+  const { id: playerId } = room.players[0];
+  const from = linesAt(room).length;
+  updateRoom(room.id, current => presentClue({ ...current, discoveredClues: { [playerId]: cluesNamed('ev_05') } }, playerId, 'ev_05'));
+  await answerRemark(room.id, { phase: 'DISCUSSION_1', words: '', characterId: first.id, clueId: 'ev_05' });
+  const atOnce = linesAt(room).slice(from + 1);
+  await answerRemark(room.id, { phase: 'DISCUSSION_1', words: '', characterId: first.id });
+  const later = linesAt(room).slice(from + 1 + atOnce.length);
+  const isBack = (line: string, { id }: Character, retreat: string): boolean => line.startsWith(`${id} `) && line.endsWith(retreat);
+  const [quick, slow] = isBack(atOnce[0], second, retreatOf(second)) ? [second, third] : [third, second];
+  check('when a clue breaks the claims of two people, one of them gives way at once', atOnce.join() === `${quick.id} ${retreatOf(quick)}`, atOnce.join(' | '));
+  check('and the other at the next occasion', isBack(later[0], slow, retreatOf(slow)), later.join(' | '));
 }
 
 console.log('A model that fails:');

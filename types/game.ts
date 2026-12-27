@@ -122,7 +122,10 @@ export interface Testimony {
   introduction?: string;
   knowledge: string[];
   open: string[];
-  claimed: { text: string; retreat?: string }[];
+  /** What only makes sense once these clues are there, by their names. Until the player knows of them it is not in here. */
+  later: { text: string; clues: string[] }[];
+  /** What falls together stands together, with what is said then. */
+  claimed: { texts: string[]; retreat?: string }[];
   admitted: string[];
 }
 
@@ -506,6 +509,8 @@ export interface PlayerRoomView {
     // phase, one entry for every search spent.
     investigationBudget: number;
     yourSearches: string[];
+    /** While they search: the places that this player has seen something of already, and that have more. */
+    unfinishedPlaces: string[];
     // C9 voting integrity (public-safe counts only — never who-voted-for-whom pre-reveal): how many
     // connected humans there are, how many have voted, whether all have, and the tie-revote counter.
     connectedHumanCount: number;

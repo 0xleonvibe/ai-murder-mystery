@@ -4,7 +4,7 @@
 import { standInsOf } from '../agents/stand-ins.ts';
 import { prerequisitesOf } from '../clues.ts';
 import { FLOWS, minutesOf } from '../game-engine/flow.ts';
-import { openLocations, searchesEach, searchesOf } from '../game-engine/room-investigation.ts';
+import { openLocations, searchesEach, searchesOf, unfinishedPlaces } from '../game-engine/room-investigation.ts';
 import { knownTo } from '../game-engine/suspicion.ts';
 import { connectedHumanVoteState, owesVote } from '../game-engine/votes.ts';
 import { nextGameBy } from '../room/again.ts';
@@ -35,7 +35,7 @@ import type {
 export function toPublicMessage({ id, role, characterId, playerId, content, kind, clueId, place, by, timestamp }: ChatMessage, { players }: Room, viewerId?: string): PublicMessage {
   if (kind === 'note') {
     const isYours = playerId !== undefined && playerId === viewerId;
-    return { id, role, content: isYours ? `你在「${place}」里收起了一样东西，别人只知道有人搜到了什么。` : content, kind, place, timestamp };
+    return { id, role, content: isYours ? `你在${place}收起了一样东西，别人只知道有人找到了什么。` : content, kind, place, timestamp };
   }
   const authorPublicId = playerId && players.find(player => player.id === playerId)?.publicId;
   return { id, role, characterId, authorPublicId, content, kind, clueId, place, by, timestamp };
@@ -122,6 +122,7 @@ export function projectRoomForPlayer(room: Room, scenario: Scenario, playerId: s
       standIns: standInsOf(scenario),
       investigationBudget: searchesEach(room, scenario),
       yourSearches: searchesOf(room, playerId),
+      unfinishedPlaces: unfinishedPlaces(room, scenario, playerId),
       voteCount: Object.keys(room.votes).length,
       youVotedFor: room.votes[playerId],
       ...connectedHumanVoteState(room),
@@ -131,7 +132,7 @@ export function projectRoomForPlayer(room: Room, scenario: Scenario, playerId: s
     },
     you: { publicId, name, assignedCharacterId },
     scenario: toScenarioPublic({ ...scenario, locations: openLocations(room, scenario) }, phaseSequence),
-    yourCharacter: yourCharacter ? toScript(yourCharacter, testimonyOf(yourCharacter, knownTo(room, scenario, playerId))) : null,
+    yourCharacter: yourCharacter ? toScript(yourCharacter, testimonyOf(yourCharacter, scenario, knownTo(room, scenario, playerId))) : null,
     reveal: room.currentPhase === 'REVEAL' ? buildReveal(room, scenario, playerId) : undefined,
   };
 }

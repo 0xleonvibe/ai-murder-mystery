@@ -83,7 +83,7 @@ async function play(scenario: Scenario, way: Way): Promise<Ending> {
     if (allowsVoting) {
       const candidates = candidatesFor(room, scenario, own);
       const choice = way !== 'silent' && candidates.includes(suspect) ? suspect : any(candidates);
-      room = change(before => castMissingVotes(castVote(before, before.players[0], choice.id), scenario));
+      room = change(before => castMissingVotes(castVote(before, scenario, before.players[0], choice.id), scenario));
     }
     room = change(before => moveOn(before, scenario, player, {}, Date.now()));
   }

@@ -9,8 +9,10 @@ import { voteAgain } from '../lib/game-engine/room-engine.ts';
 import { presentClue } from '../lib/game-engine/room-investigation.ts';
 import { mattersOf, moodOf } from '../lib/game-engine/suspicion.ts';
 import { speakUp } from '../lib/game-engine/table-talk.ts';
+import { castVote } from '../lib/game-engine/votes.ts';
+import { projectRoomForPlayer } from '../lib/scenarios/projection.ts';
 import { scenario as mini, Table } from './support/classic.ts';
-import { check, finish } from './support/check.ts';
+import { check, finish, refusalOf } from './support/check.ts';
 
 /** Five suspects. A player plays 甲一, 乙二 did it, 丙三 spares 甲一, and the last two have no claims that could fall. */
 const scenario: Scenario = {
@@ -109,6 +111,10 @@ console.log('After a tie:');
   const spared = votesOf({ ...again, runoff: ['ch_a', 'ch_c'] });
   check('even whom they spare, if it is that or themselves', spared.find(({ voter }) => voter === 'ch_c')!.accused === 'ch_a', told(spared));
   const everybody = { ...tied, votes: { p0: 'ch_b', 'npc:ch_b': 'ch_c', 'npc:ch_c': 'ch_d', 'npc:ch_d': 'ch_e', 'npc:ch_e': 'ch_a' } };
+  const you = again.players[0];
+  check('and so do the players', again.runoff!.every(id => castVote(again, scenario, you, id).votes[you.id] === id) && refusalOf(() => castVote(again, scenario, you, 'ch_e')) === 'not_available 这一次只能在票数最多的几个人里选。', refusalOf(() => castVote(again, scenario, you, 'ch_e')));
+  check('in the first vote it is anybody who is there, and not before it is time', refusalOf(() => castVote(tied, scenario, you, 'ch_e')) === '' && refusalOf(() => castVote(tied, scenario, you, 'ghost')) === 'not_available 没有这个人。'
+    && refusalOf(() => castVote(table(), scenario, you, 'ch_e')) === 'wrong_stage 还没到投票的时候，等讨论完再投。');
   check('they do not all vote the same way again', tables().some(({ id }) => told(votesOf(voteAgain({ ...everybody, id }, scenario))) !== told(votesOf(table(id)))));
 }
 
@@ -128,6 +134,32 @@ console.log('Who did it is nowhere in a vote:');
     const isSame = tables().every(room => told(votesOf(course(room, played), played)) === told(votesOf(course(room)))) && told(votesOf(table(), played)) === told(votesOf(table()));
     check(`with ${id} as the culprit, every vote and every reason is the same`, isSame);
   }
+}
+
+console.log('What everybody was to achieve:');
+{
+  const played = (votes: Record<string, string>, ...onTable: string[]): Room => {
+    const { room } = new Table('REVEAL');
+    return { ...room, votes, publicClues: clues.filter(({ id }) => onTable.includes(id)) };
+  };
+  /** For each of the three, which of their goals they have reached. */
+  const reached = (room: Room): string => projectRoomForPlayer(room, mini, 'p0')!.reveal!.scoreboard
+    .map(({ characterId, total, objectives }) => `${characterId} ${objectives.map(({ achieved }) => (achieved ? 1 : 0)).join('')} ${total}`).join(', ');
+  // 甲一: vote for the right one 3, ev_02 stays hidden 2, ev_04 comes out 1. 乙二: is not accused 3, ev_06 stays hidden 2, no
+  // votes at all 1. 丙三: vote for the right one 2, 甲一 is not accused 2, ev_04 stays hidden 2.
+  const caught = { p0: 'ch_b', p1: 'ch_c', 'npc:ch_c': 'ch_b' };
+  const course = {
+    'the culprit is caught, nothing has come out': [reached(played(caught)), 'ch_a 110 5, ch_b 010 2, ch_c 111 6'],
+    'the same with the cards on the table': [reached(played(caught, 'ev_02', 'ev_04', 'ev_06')), 'ch_a 101 4, ch_b 000 0, ch_c 110 4'],
+    'the wrong one is accused': [reached(played({ p0: 'ch_c', p1: 'ch_a', 'npc:ch_c': 'ch_a' })), 'ch_a 010 2, ch_b 111 6, ch_c 001 2'],
+    'one vote is too many for whoever wants none': [reached(played({ p0: 'ch_b', p1: 'ch_c', 'npc:ch_c': 'ch_a' })), 'ch_a 110 5, ch_b 110 5, ch_c 011 4'],
+  };
+  for (const [name, [is, want]] of Object.entries(course)) check(name, is === want, is);
+  const { reveal } = projectRoomForPlayer(played(caught), mini, 'p0')!;
+  check('they read their own words for it', reveal!.scoreboard.every(({ characterId, objectives }) => objectives.map(({ text }) => text).join() === mini.characters.find(({ id }) => id === characterId)!.goals!.map(({ text }) => text).join()));
+  const plain: Scenario = { ...mini, characters: mini.characters.map(character => ({ ...character, goals: undefined })) };
+  const three = projectRoomForPlayer(played(caught), plain, 'p0')!.reveal!.scoreboard.map(({ characterId, objectives, total }) => `${characterId} ${objectives.length} ${total}`).join();
+  check('a script without goals has the same three for everybody but the culprit', three === 'ch_a 3 3,ch_b 1 0,ch_c 3 2', three);
 }
 
 console.log('How they take it:');

@@ -2,6 +2,9 @@
 
 import type { Ballot, Character, Player, Room, Scenario } from '@/types/game';
 
+import { Refusal } from '../room/errors.ts';
+import { requirePhase } from './phase-gate.ts';
+
 /** Votes are filed under the player, or under this for a character that an NPC plays. */
 export const npcVoteKey = (characterId: string): string => `npc:${characterId}`;
 
@@ -16,7 +19,12 @@ export const candidatesFor = ({ runoff }: Room, { characters }: Scenario, voterI
   characters.filter(({ id }) => id !== voterId && (!runoff || runoff.includes(id)));
 
 /** The vote of a player. It replaces the one an NPC may have cast for the character while the player was away. */
-export function castVote(room: Room, player: Player, accusedCharacterId: string): Room {
+export function castVote(room: Room, scenario: Scenario, player: Player, accusedCharacterId: string): Room {
+  requirePhase(room, 'allowsVoting');
+  // Whoever is among the last few may name themselves, as in the first vote.
+  if (!candidatesFor(room, scenario).some(({ id }) => id === accusedCharacterId)) {
+    throw new Refusal('not_available', room.runoff ? '这一次只能在票数最多的几个人里选。' : '没有这个人。');
+  }
   const characterId = player.assignedCharacterId ?? '';
   const votes = { ...room.votes, [player.id]: accusedCharacterId };
   const voteReasons = { ...room.voteReasons };

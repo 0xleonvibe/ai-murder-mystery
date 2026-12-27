@@ -101,7 +101,7 @@ export class RemoteRoom {
         for (const place of scenario.locations.slice(0, room.investigationBudget)) await this.post('investigate', { locationId: place.id });
       }
       if (now === 'VOTING') {
-        const suspect = scenario.characters.find(character => character.id !== yourCharacter?.id);
+        const suspect = scenario.characters.find(({ id }) => id !== yourCharacter?.id && (room.runoff?.includes(id) ?? true));
         await this.post('vote', { accusedCharacterId: suspect?.id });
       }
       ({ room, scenario, yourCharacter } = await this.post<PlayerRoomView>('advance', { expectedPhase: now, force: true }));

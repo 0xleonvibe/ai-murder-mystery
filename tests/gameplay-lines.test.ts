@@ -5,7 +5,7 @@
 import './room-setup.ts';
 
 import type { ClassicPhrase } from '@/types/case';
-import type { Character, Clue, GamePhase, Room, Scenario } from '@/types/game';
+import type { Character, Clue, GamePhase, PreparedLine, Room, Scenario } from '@/types/game';
 
 import { contribute } from '../lib/game-engine/prepared-lines.ts';
 import type { Contribution } from '../lib/game-engine/prepared-lines.ts';
@@ -63,6 +63,11 @@ class Talk {
     return Array.from({ length: times }, () => this.ask(characterId, '').text);
   }
 }
+/** What somebody says first who takes something back that nobody has asked about. */
+const about = (clue: string): string => `「${clue}」的事，我自己说。`;
+/** The same scenario with something else in some of the lines. */
+const rewritten = (change: (entry: PreparedLine) => PreparedLine): Scenario =>
+  ({ ...scenario, characters: scenario.characters.map(character => ({ ...character, lines: character.lines!.map(change) })) });
 /** All of them, in any order. */
 const isSame = (some: string[], others: string[]): boolean => some.toSorted().join('|') === others.toSorted().join('|');
 
@@ -103,6 +108,28 @@ console.log('Questions:');
   check('whoever is accused denies it', phrases('ch_b', 'deny').includes(charged.text) && charged.isDefence === true, charged.text);
 }
 
+console.log('Questions with none of the words that a line was written for:');
+{
+  // Nothing but the own name, which stands in front of every question, and even that is no help.
+  const played = rewritten(entry => ({ ...entry, keywords: ['乙二'] }));
+  const linesAbout = (subject: string): string[] => second.lines!.filter(entry => entry.about === subject).map(({ text }) => text);
+  const answersTo = (...questions: string[]): string[] => questions.map(words => new Talk('DISCUSSION_1', true, played).ask('ch_b', words).text);
+  const evening = answersTo('乙二，你在哪里？', '乙二，那时候你在做什么？', '乙二，你几点到的？', '乙二，案发的时候呢？', '乙二，你听见什么动静没有？', '乙二，那时候你看见谁了？', '乙二，有没有人能给你证明？', '乙二，说说昨晚的事。');
+  check('where they were, what they did, heard and saw: about that evening', evening.every(words => linesAbout('event').includes(words)), evening.join(' | '));
+  const themselves = answersTo('乙二，你是做什么的？', '乙二，介绍一下自己。', '乙二，你怎么会来这里？');
+  check('who they are, and why they are here, about themselves', themselves.every(words => linesAbout('self').includes(words)), themselves.join(' | '));
+  const asker = answersTo('乙二，你怎么看我？', '乙二，我们以前有过节吗？', `乙二，你说${first.name}会是那种人吗？`);
+  check('what they think of whoever asks, about that one', asker.every(words => linesAbout(first.id).includes(words)), asker.join(' | '));
+  const polite = answersTo(`我是${first.name}。乙二，你昨晚在哪里？`, `我叫${first.name}，乙二，你昨晚在做什么？`);
+  check('but nobody who says who they are asks about themselves', polite.every(words => linesAbout('event').includes(words)), polite.join(' | '));
+  const other = answersTo('乙二，你昨晚看见丙三没有？');
+  check('and a name counts for more than the evening', other.every(words => linesAbout(third.id).includes(words)), other.join(' | '));
+  const nothing = answersTo('乙二，你吃过晚饭没有？', '乙二，钥匙在哪里？');
+  const talk = new Talk('DISCUSSION_1', true, played);
+  nothing.push(contribute(talk.room, played, 'ch_b', { phase: 'DISCUSSION_1', words: '你吃过晚饭没有？' }, talk.room.players[0].id).text);
+  check('anything else gets no answer, though the own name is in it, in private as well', nothing.every(words => phrases('ch_b', 'dodge').includes(words)), nothing.join(' | '));
+}
+
 console.log('What needs a clue:');
 {
   const label = line('st_03');
@@ -131,14 +158,24 @@ console.log('A claim that has fallen:');
   check('nor takes it back twice, unasked', !rest.some(words => words.includes(claim.retreat!) || words.includes(claim.text)), rest.join(' | '));
 }
 {
+  // 乙二 has an answer that says the same as st_09, in other words.
+  const lie = second.lines!.find(({ id, isClaim }) => !id && isClaim)!;
+  const where = '乙二，昨晚你在哪儿？';
+  const talk = new Talk('DISCUSSION_2');
+  const before = talk.ask('ch_b', where).text;
+  const given = talk.lay('ev_07').ask('ch_b', '', 'ev_07').text;
+  const after = [talk.ask('ch_b', where).text, ...talk.floor('ch_b', 8)];
+  check('an answer that says the same as a claim falls together with it', before === lie.text && given === line('st_09').retreat && after[0].endsWith(given) && !after.some(words => words.includes(lie.text)), [before, given, ...after].join(' | '));
+}
+{
   const talk = new Talk().lay('ev_05');
   const [once] = talk.floor('ch_b', 1);
-  check('without being asked as well, at the first occasion', once === line('st_04').retreat, once);
+  check('without being asked as well, at the first occasion, and says what it is about', once === `${about('木箱')}${line('st_04').retreat}`, once);
 }
 {
   const talk = new Talk().lay('ev_05');
   const cornered = talk.ask('ch_b', '乙二，你在撒谎！').text;
-  check('and instead of a denial', cornered === line('st_04').retreat, cornered);
+  check('and instead of a denial', cornered === `${about('木箱')}${line('st_04').retreat}`, cornered);
 }
 {
   // Only 甲一 has a statement that comes after a lie. 丙三 plays it here.
@@ -151,7 +188,7 @@ console.log('A claim that has fallen:');
 }
 {
   // The same card disproves something that both of them have said.
-  const both: Scenario = { ...scenario, characters: scenario.characters.map(character => ({ ...character, lines: character.lines!.map(entry => (entry.id === 'st_06' ? { ...entry, brokenBy: [['ev_05']] } : entry)) })) };
+  const both = rewritten(entry => (entry.id === 'st_06' ? { ...entry, brokenBy: [['ev_05']] } : entry));
   const talk = new Talk('DISCUSSION_1', true, both).lay('ev_05');
   const ready = ['ch_b', 'ch_c'].map(id => contribute(talk.room, both, id, { phase: 'DISCUSSION_1', words: '', characterId: first.id, clueId: 'ev_05' }));
   check('one card can be against two of them', ready.every(({ fit }) => fit === 3) && ready[0].text === line('st_04').retreat && ready[1].text === line('st_06').retreat, ready.map(({ text }) => text).join(' | '));
@@ -162,9 +199,29 @@ console.log('A claim that has fallen:');
   const claim = line('st_09');
   const late = talk.lay('ev_07').ask('ch_b', '', 'ev_07').text;
   check('a claim about the very clue that disproves it is never made', phrases('ch_b', 'dodge').includes(early) && late !== claim.text, `${early} | ${late}`);
-  const silent = new Talk().ask('ch_c', '丙三，你们以前认识吗？').text;
-  const still = new Talk().lay('ev_04').ask('ch_c', '丙三，你们以前认识吗？').text;
-  check('and one that needs a conclusion stands to the end', silent === line('st_07').text && still === silent, `${silent} | ${still}`);
+  const before = new Talk().ask('ch_c', '丙三，你们以前认识吗？').text;
+  const after = new Talk().lay('ev_04').ask('ch_c', '丙三，你们以前认识吗？').text;
+  check('one card is enough, even if a detective would have to draw a conclusion first', before === line('st_07').text && after === line('st_07').retreat, `${before} | ${after}`);
+}
+{
+  // 乙二 has two lies that have nothing to do with each other.
+  const owned = { box: `${about('木箱')}${line('st_04').retreat}`, clock: `${about('停住的挂钟')}${line('st_09').retreat}` };
+  const slowly = new Talk('DISCUSSION_2').lay('ev_05', 'ev_07').floor('ch_b', 2);
+  check('whoever has lost two lies owns up to one after the other', isSame(slowly, Object.values(owned)), slowly.join(' | '));
+  const [last, next] = new Talk('FINAL_DISCUSSION').lay('ev_05', 'ev_07').floor('ch_b', 2);
+  const isAll = [line('st_04').retreat!, line('st_09').retreat!, '「木箱」', '「停住的挂钟」'].every(words => last.includes(words));
+  check('and to both in one go when there is little time left', last !== owned.box && last !== owned.clock && isAll && !next.includes('「'), `${last} | ${next}`);
+}
+{
+  // Here the second lie comes out when the first has fallen, and nobody could hear it before the second round.
+  const played = rewritten(entry => (entry.id === 'st_09' ? { ...entry, after: 'st_04' } : entry));
+  const [one, two] = [line('st_04').retreat!, line('st_09').retreat!];
+  const slowly = new Talk('DISCUSSION_1', true, played).lay('ev_05');
+  const early = [...slowly.floor('ch_b', 1), ...slowly.lay('ev_07').floor('ch_b', 1)];
+  check('one lie after another, as they fall', early[0].endsWith(one) && early[1].endsWith(two), early.join(' | '));
+  const shown = new Talk('DISCUSSION_1', true, played).lay('ev_05', 'ev_07').ask('ch_b', '', 'ev_05').text;
+  const all = [shown, ...new Talk('DISCUSSION_1', true, played).lay('ev_05', 'ev_07').floor('ch_b', 8)];
+  check('if both have fallen by then, only the last is taken back', shown === two && all[1] === `${about('停住的挂钟')}${two}` && !all.some(words => words.includes(one)), all.join(' | '));
 }
 
 console.log('Clues that others have to answer for:');

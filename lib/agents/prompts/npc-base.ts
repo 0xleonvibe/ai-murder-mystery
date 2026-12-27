@@ -9,7 +9,7 @@ import { moodOf, suspicionsOf, tableOf } from '../../game-engine/suspicion.ts';
 import { nameOf } from '../../game-engine/table-talk.ts';
 import { phaseName } from '../../phases.ts';
 import { toScenarioPublic } from '../../scenarios/projection.ts';
-import { isBroken, openLines } from '../../scenarios/testimony.ts';
+import { isBroken, lastLie, openLines } from '../../scenarios/testimony.ts';
 import { cleanPlayerText, rememberedLine } from '../player-text.ts';
 
 const bullets = (lines: string[], none: string): string => lines.map(line => `- ${line}`).join('\n') || none;
@@ -106,7 +106,7 @@ function testimony(room: Room, scenario: Scenario, self: Character): string {
     ['你知道的事', self.knowledge ?? []],
     ['被问到时可以直说', standing.filter(({ isClaim }) => !isClaim).map(({ text }) => text)],
     ['你对外的说法（不全是真的，自己心里有数）', standing.filter(({ isClaim }) => isClaim).map(({ text }) => text)],
-    ['已经被桌上的线索戳穿的说法（和你的不在场证明冲突时，以这里为准：左边的话不要再说，改口承认右边的）', fallen.map(({ text, retreat }) => `${text} → ${retreat ?? '承认这句话不对'}`)],
+    ['已经被桌上的线索戳穿的说法（和你的不在场证明冲突时，以这里为准：左边的话不要再说，改口承认右边的）', fallen.map(line => `${line.text} → ${lastLie(line, fallen).retreat ?? '承认这句话不对'}`)],
     ['实在瞒不住才承认', self.testimony?.admitted ?? []],
     ['你护着的人', spared ? [`${spared}。不要当众质问，也不要说怀疑；别人追问时，替这个人说句话或者岔开。`] : []],
   ];

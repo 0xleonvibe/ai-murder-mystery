@@ -47,14 +47,15 @@ const CONTENT: Record<ChapterId, (character: CharacterScript) => ReactNode> = {
       <Part title="说话的样子">{speakingStyle}</Part>
     </>
   ),
-  night: ({ alibi, testimony: { introduction = '', knowledge, open, claimed, admitted } }) => (
+  night: ({ alibi, testimony: { introduction = '', knowledge, open, later, claimed, admitted } }) => (
     <>
       <Part title="开场可以这么说，也可以换成自己的话">{introduction}</Part>
       <Part title="案发时你在哪，对外这么说">{alibi.claimed}</Part>
       <Part title="实际上">{alibi.truth}</Part>
       <List title="你知道的事" items={knowledge.map(text => ({ text }))} />
       <List title="别人问起，可以照实说" items={open.map(text => ({ text }))} />
-      <List title="对外的说法，并不完全属实" items={claimed} />
+      <List title="等东西上了桌，再说这几句" items={later.map(({ text, clues }) => ({ text, note: clues.length ? `等的是${clues.map(name => `「${name}」`).join('、')}` : undefined }))} />
+      <List title="对外的说法，并不完全属实" items={claimed.map(({ texts, retreat }) => ({ text: texts.join('\n'), retreat }))} />
       <List title="谎话被当面拆穿之后，你才会说" items={admitted.map(text => ({ text }))} />
     </>
   ),

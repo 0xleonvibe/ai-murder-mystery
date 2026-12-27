@@ -11,7 +11,7 @@ import { projectRoomForPlayer, toScenarioPublic } from '../lib/scenarios/project
 import { classicScenarios, getRoomScenario, getScenarioById } from '../lib/scenarios/registry.ts';
 import { parseScenario } from '../lib/scenarios/schema.ts';
 import { analyzeSolvability } from '../lib/scenarios/solvability.ts';
-import type { CaseAssets, CaseFile, Id } from '@/types/case';
+import type { CaseAssets, CaseFile, Id, Statement } from '@/types/case';
 import type { Character, GamePhase, Room, Scenario } from '@/types/game';
 import { miniAssets, miniCase } from './fixtures/mini-case.ts';
 import { check, finish } from './support/check.ts';
@@ -131,9 +131,11 @@ function checkCase(file: CaseFile, assets: CaseAssets | null): void {
   check(name('players only get what they may know'), leaks.length === 0, leaks.slice(0, 12).join(' | '));
   const { finds = [], sights = [], roles = [] } = file.classic ?? {};
   const isMoved = (id: Id): boolean => finds.some(({ cardId }) => cardId === id);
+  // What a detective gets for the asking is left out where there are answers for this mode. Lies never are.
+  const isLeftOut = ({ id, truth }: Statement): boolean => Boolean(file.classic) && truth === 'true' && !said.some(line => line.id === id);
   const due = [
     ...file.evidence.filter(({ id }) => !isMoved(id)).map(item => `evidence.${item.id}.text`), ...file.characters.map(person => `characters.${person.id}.privateScript`),
-    ...file.statements.map(claim => `statements.${claim.id}.text`), ...file.truthReplay.map((_, i) => `truthReplay.${i}.text`), 'solution.methodExplained', 'solution.motiveExplained',
+    ...file.statements.filter(claim => !isLeftOut(claim)).map(claim => `statements.${claim.id}.text`), ...file.truthReplay.map((_, i) => `truthReplay.${i}.text`), 'solution.methodExplained', 'solution.motiveExplained',
     ...(file.classic ? ['classic.blurb'] : []), ...finds.map((_, i) => `classic.finds.${i}.text`), ...sights.map((_, i) => `classic.sights.${i}.text`),
     ...roles.flatMap(({ answers, retreats, goals }, i) => [`introduction`, ...answers.map((_, j) => `answers.${j}.text`), ...retreats.map((_, j) => `retreats.${j}.text`), ...goals.map((_, j) => `goals.${j}.text`)].map(at => `classic.roles.${i}.${at}`)),
   ];
@@ -179,14 +181,19 @@ const linesOf = (id: Id, of = scenario): string => person(id, of).lines!.map(({ 
 const said = {
   ch_a: 'st_01 1 claim falls by ev_02 | st_02 1 | st_08 1 after st_01',
   ch_b: 'st_04 1 claim falls by ev_05 or ev_06 | st_05 1 claim | st_09 2 needs ev_07 claim falls by ev_07',
-  ch_c: 'st_03 1 needs ev_01 | st_06 1 claim falls by ev_08 | st_07 1 claim falls by nothing',
+  ch_c: 'st_03 1 needs ev_01 | st_06 1 claim falls by ev_08 | st_07 1 claim falls by ev_04',
 };
-const answered = { ch_a: 'ch_b 1 | ch_c 1', ch_b: 'ch_a 1 | ch_c 1', ch_c: 'ch_a 1 | ch_b 1' };
+/** The last of them says in other words what the lie of a contradiction is. */
+const answered = {
+  ch_a: 'ch_b 1 | ch_c 1 | victim 1 | event 1 claim falls by ev_02', ch_b: 'ch_a 1 | ch_c 1 | victim 1 | event 1 claim falls by ev_07', ch_c: 'ch_a 1 | ch_b 1 | victim 1 | event 1 claim falls by ev_08',
+};
 for (const id of ['ch_a', 'ch_b', 'ch_c'] as const) {
-  check(`${id} has what was written for this mode, and what a detective would hear: when, and what has to come first`, linesOf(id) === `${answered[id]} | victim 1 | event 1 | event 1 | self 1 | ${said[id]}`, linesOf(id));
+  const forced = said[id].replace(' | st_02 1', ''); // which any detective would hear for the asking
+  check(`${id} has what was written for this mode, and what a detective would have to work for: when, and what has to come first`, linesOf(id) === `${answered[id]} | event 1 | event 1 | self 1 | ${forced}`, linesOf(id));
   check('without a part for this mode, what a detective would hear has to do', linesOf(id, plain) === said[id] && !person(id, plain).introduction && !person(id, plain).goals, linesOf(id, plain));
 }
-check('nobody can be made to draw a conclusion, so what needs one never falls', person('ch_c').lines!.find(({ id }) => id === 'st_07')!.brokenBy!.length === 0);
+const concluded = toScenario({ ...miniCase, contradictions: miniCase.contradictions.map(lie => (lie.id === 'ct_03' ? { ...lie, cardIds: ['ev_04', 'fa_02'] } : lie)) }, null);
+check('a conclusion that speaks against somebody stands for the evidence that it takes', linesOf('ch_c', concluded).endsWith(' falls by ev_04 or ev_01+ev_05'), linesOf('ch_c', concluded));
 const heard = (id: Id): string[] => person('ch_b').lines!.find(line => line.id === id)!.keywords;
 check('a question is heard by the words of its topic', heard('st_04').includes('仓库') && heard('st_05').includes('钥匙'));
 check('one about the victim also by the name', person('ch_b').lines!.find(({ about }) => about === 'victim')!.keywords.slice(0, 2).join() === `${miniCase.victim.name},死者`);
@@ -201,14 +208,18 @@ const readBy = (id: Id, own: Id[] = [], onTable: Id[] = []) => {
 const role = miniCase.classic!.roles[2];
 const { testimony, goals } = readBy('ch_c');
 check('the script of a player: first words, what they know, and what they can say', testimony.introduction === role.introduction
-  && testimony.knowledge.join() === miniCase.characters[2].knowledge.join() && testimony.open.join() === role.answers.map(({ text }) => text).join(), JSON.stringify(testimony));
-check('the version for the others, each with what to say when it falls', JSON.stringify(testimony.claimed) === JSON.stringify(['st_06', 'st_07'].map(id => ({
-  text: miniCase.statements.find(claim => claim.id === id)!.text, retreat: role.retreats.find(({ contradictionId }) => miniCase.contradictions.find(lie => lie.id === contradictionId)!.statementId === id)!.text,
-}))), JSON.stringify(testimony.claimed));
+  && testimony.knowledge.join() === miniCase.characters[2].knowledge.join() && testimony.open.join() === role.answers.filter(({ lie }) => !lie).map(({ text }) => text).join(), JSON.stringify(testimony));
+const claimIn = (id: Id): string => miniCase.statements.find(claim => claim.id === id)!.text;
+const retreatFrom = (id: Id): string => role.retreats.find(({ contradictionId }) => contradictionId === id)!.text;
+check('the version for the others: what falls together, with what to say then', JSON.stringify(testimony.claimed) === JSON.stringify([
+  { texts: [role.answers.find(({ lie }) => lie === 'ct_05')!.text, claimIn('st_06')], retreat: retreatFrom('ct_05') }, { texts: [claimIn('st_07')], retreat: retreatFrom('ct_03') },
+]), JSON.stringify(testimony.claimed));
 const about = miniCase.statements.find(({ id }) => id === 'st_03')!.text;
-check('what is about a clue only stands there once they know of it', !testimony.open.includes(about) && readBy('ch_c', ['ev_01']).testimony.open.includes(about) && readBy('ch_c', [], ['ev_01']).testimony.open.includes(about));
-const given = miniCase.statements.find(({ id }) => id === 'st_08')!.text;
-check('and what follows from a lie once it has fallen', !readBy('ch_a').testimony.open.includes(given) && readBy('ch_a', [], ['ev_02']).testimony.open.includes(given));
+const laterOf = (...known: Parameters<typeof readBy>): string => JSON.stringify(readBy(...known).testimony.later);
+const waits = JSON.stringify([{ text: about, clues: ['空底座'] }]);
+check('what is about a clue only stands there once they know of it, with its name', testimony.later.length === 0 && laterOf('ch_c', ['ev_01']) === waits && laterOf('ch_c', [], ['ev_01']) === waits, laterOf('ch_c', ['ev_01']));
+const given = JSON.stringify([{ text: miniCase.statements.find(({ id }) => id === 'st_08')!.text, clues: ['签到簿'] }]);
+check('and what follows from a lie once it has fallen, with the clue that breaks it', laterOf('ch_a') === '[]' && laterOf('ch_a', [], ['ev_02']) === given, laterOf('ch_a', [], ['ev_02']));
 check('the goals with their points, and nothing of how they are told', JSON.stringify(goals) === JSON.stringify(role.goals.map(({ text, points }) => ({ text, points }))), JSON.stringify(goals));
 
 console.log('What was written for this mode:');

@@ -72,7 +72,7 @@ console.log('What they say without a model:');
   const topics = second.lines!.filter(({ about }) => about && about !== 'self').map(({ text }) => text);
   const [again, done] = [second.phrases!.again, second.phrases!.done];
   updateRoom(room.id, current => speakUp(current, { id: 'aloud', role: 'npc', characterId: second.id, content: topics[0], timestamp: 1 }));
-  const questions = ['你还知道什么？', '还有呢？', `${second.name}，说说看。`, '没有别的了？', '你怎么看？', '还有什么要说的吗？'];
+  const questions = ['你还知道什么？', '还有呢？', `${second.name}，说说看。`, '没有别的了？', '你怎么看？', '还有没有别的？', '还有什么要说的吗？'];
   for (const [i, words] of questions.entries()) await ask(room, second.id, `q${i}`, words);
   const answers = threadOf(room, second.id).filter(line => line.startsWith('npc')).map(line => line.slice(4));
   check('whoever asks for nothing in particular hears something new every time, though not what everybody has heard', answers.slice(0, topics.length - 1).sort().join() === topics.slice(1).sort().join(), answers.join(' | '));
