@@ -24,7 +24,7 @@ import { LOOK_MS, PATIENCE_MS, Player, base, codeOf, file, from, playAll, slot, 
 const INTERLUDES = [
   // What goes by itself: its title as well, unless somebody is in a hurry.
   ...['[role=status][aria-label=正在翻开这一局]', '.cinema:has(> .cinema-title:not([data-over]))', '.cinema[data-leaving]'].map(scene => [scene]),
-  ['.cinema', '.cinema-next'],
+  ['.cinema', '.cinema-next', '.cinema'],
   ['section[aria-label=揭晓]', '.cinema-next'],
 ];
 
@@ -276,9 +276,11 @@ class Guest extends Player {
   /** Gives the word to those nobody plays, which is only possible after a while without a word. */
   async askTheQuiet() {
     await this.section('圆桌');
-    const stub = this.stub('请人开口');
+    const stub = this.stub('请人开口'), lines = this.find('.classic-transcript > li');
     await until(async () => await stub.getAttribute('aria-disabled') === null, 'the time to ask', CONVERSATION_MS);
-    await this.send('group-chat', () => this.tap(stub, '请人开口'), CONVERSATION_MS);
+    const said = await lines.count();
+    await this.request('group-chat', () => this.tap(stub, '请人开口'), CONVERSATION_MS);
+    await until(async () => await lines.count() > said, 'somebody who speaks up', CONVERSATION_MS);
     await this.expectAnswer();
   }
 
@@ -475,4 +477,4 @@ const PARTS = {
   },
 };
 
-await playAll(Guest, PARTS, { sizes: 'phone-v,ipad-h', once: ['quick', 'keys'] });
+await playAll(Guest, PARTS, { sizes: 'ipad-tab,iphone-tab', once: ['quick', 'keys'] });

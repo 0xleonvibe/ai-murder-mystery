@@ -185,6 +185,7 @@ Raw pictures and job logs are in `.asset-runs/`, script drafts and logs in `.agy
   | Script | What it checks |
   |---|---|
   | `play.mjs`, `classic.mjs` | whole games of either mode, played with a finger: every control that is covered, too small, off the screen or dead, words that are cut off, dead ends (`robot.mjs` plays, `senses.mjs` is what it sees and feels inside the page) |
+  | `matrix.mjs` | the last test of a build: whole games of every case with both of them, several at a time, can be interrupted |
   | `api.mjs` | every route over plain http: who may do what, what may never be in an answer, limits |
   | `flow.mjs`, `device.mjs` | what lies between the game and the browser: bad lines, two players, sound, cache, history, press |
   | `board.ts`, `documents.ts` | the deduction board with every text at the length that the validator allows; whether what a ring on a document reveals is in sight at once |

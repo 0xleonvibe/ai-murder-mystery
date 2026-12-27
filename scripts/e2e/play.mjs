@@ -27,7 +27,7 @@ const INTERLUDES = [
   // What goes by itself: the title of a scene as well, unless somebody is in a hurry.
   ...['.opening', '.change', '.cutscene-wait', '.tear[data-leaving]', '.cinema:has(> .cinema-title:not([data-over]))', '.cinema[data-leaving]', '[data-filed]', '.talk-waiting', '.showdown[data-ripping]'].map(scene => [scene]),
   ['.tear', '.tear-next'],
-  ['.cinema', '.cinema-next'],
+  ['.cinema', '.cinema-next', '.cinema'],
   ['.places', '.places .stub:not([data-tone=zhu])'],
   ['.conclusion', '.conclusion .stub[data-tone=zhu]'],
   ['.find-tag', '.find-tag .stub[data-tone=zhu]'],
@@ -562,4 +562,4 @@ const PARTS = {
   },
 };
 
-await playAll(Detective, PARTS, { sizes: 'ipad-h,ipad-v,phone-v,phone-h', once: ['keys', 'shelf'] });
+await playAll(Detective, PARTS, { sizes: 'ipad-tab,ipad-v,iphone-tab,phone-h', once: ['keys', 'shelf'] });

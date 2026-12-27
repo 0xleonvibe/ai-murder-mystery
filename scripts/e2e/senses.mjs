@@ -41,9 +41,16 @@ export function senses() {
   const obstacle = ({ width, height, cover }, finger) => (cover ? [`lies ${width ? 'partly ' : ''}under ${cover}`]
     : Math.min(width, height) < finger ? ['leaves too little room for a finger', `${width}×${height} px around its middle`] : null);
 
+  /** Where a finger can touch it. A mark is as large as the thing it stands on, and stands there with its middle: that is what is meant. */
+  function boxOf(element) {
+    const box = element.getBoundingClientRect(), { left, top, right, bottom } = box;
+    if (!isOutOfReach(element)) return box;
+    const x = (left + right) / 2, y = (top + bottom) / 2, tip = 22;
+    return within(box, { left: x - tip, top: y - tip, right: x + tip, bottom: y + tip });
+  }
   /** As much of it as the screen and the scrollers around it show. */
   function visibleBox(element) {
-    let box = within(element.getBoundingClientRect(), SCREEN());
+    let box = within(boxOf(element), SCREEN());
     for (let parent = element.parentElement; parent; parent = parent.parentElement) {
       if (getComputedStyle(parent).overflow !== 'visible') box = within(box, parent.getBoundingClientRect());
     }
@@ -188,7 +195,7 @@ export function senses() {
     wayTo(element, isCovered = false) {
       const missing = isCovered ? toTheMiddle : into;
       for (let scroller = element.parentElement; scroller; scroller = scroller.parentElement) {
-        const { overflowX, overflowY } = getComputedStyle(scroller), box = element.getBoundingClientRect();
+        const { overflowX, overflowY } = getComputedStyle(scroller), box = boxOf(element);
         const spareX = /auto|scroll/.test(overflowX) ? scroller.scrollWidth - scroller.clientWidth : 0;
         const spareY = /auto|scroll/.test(overflowY) ? scroller.scrollHeight - scroller.clientHeight : 0;
         if (spareX < 2 && spareY < 2) continue;
