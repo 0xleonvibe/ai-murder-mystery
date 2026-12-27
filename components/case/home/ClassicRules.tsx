@@ -101,7 +101,10 @@ function BringScript({ script, onChange }: { script?: OwnScript; onChange: (scri
         <p className="mt-1 flex flex-wrap items-center gap-x-3 font-bold">已换成「{script.title}」<TextButton label="换回本案" onPress={() => read('')} /></p>
       ) : (
         <>
-          <TextButton label="从文件里选" onPress={() => file.current?.click()} className="mt-1" />
+          <div className="mt-1 flex flex-wrap gap-x-6">
+            <TextButton label="从文件里选" onPress={() => file.current?.click()} />
+            <a href="/scenario-template.json" download="剧本模板.json" className="grid min-h-11 place-content-center font-bold underline decoration-print underline-offset-4">拿一份空白模板</a>
+          </div>
           <input ref={file} type="file" accept=".json,application/json" hidden onChange={event => void open(event)} />
           <label htmlFor={id} className="printed mt-2 block">或者贴在这里</label>
           <textarea id={id} rows={4} value={text} onChange={event => read(event.target.value)} spellCheck={false} className="own-scenario" />

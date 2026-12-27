@@ -34,24 +34,20 @@ export function greeting(room: RoomInfo, theme: ThemeKey): string {
   return started ? '案子查到一半，里面现在没人。进来就由你带队，接着查。' : '里面现在没人，进来就由你带队。';
 }
 
-/** Said to those who come in late. Nobody else has to be told. */
+/** Said to those who come in late, once the lamp in front of the room is out and the cutscene that is playing is over. */
 const PROGRESS: Partial<Record<CaseStage, string>> = {
-  prologue: '卷宗刚刚翻开，正在看序幕。',
   act1: '正在第一幕。前面查到的都在卷宗里，接着查就行。',
-  interlude: '第一幕刚结束，正在幕间。前面查到的都在卷宗里。',
+  interlude: '第一幕已经查完，查到的都在卷宗里，接着查就行。',
   act2: '正在第二幕。前面查到的都在卷宗里，接着查就行。',
   accusation: '现场查完了，正在写呈文。',
 };
-/** By then the lamp in front of the room is out. */
-const ROOM_IS_OPEN_MS = 1400;
 
 /** How far the others have got stands in the first view of the room only. */
 export function tellProgress(roomId: string, theme: ThemeKey): void {
-  const isInside = () => useCaseStore.getState().view?.roomId === roomId;
   const stop = useCaseStore.subscribe(({ view }) => {
-    if (!view || !isInside()) return;
+    if (view?.roomId !== roomId) return;
     stop();
     const progress = view.stage === 'showdown' ? culpritWords(theme).accused : PROGRESS[view.stage];
-    if (progress) setTimeout(() => { if (isInside()) notify(progress); }, ROOM_IS_OPEN_MS);
+    if (progress) notify(progress);
   });
 }
