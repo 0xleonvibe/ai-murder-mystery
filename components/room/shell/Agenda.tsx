@@ -39,7 +39,7 @@ export function Agenda() {
           {people.map(person => (
             <li key={person.id} className="classic-agenda-person">
               <Face person={person} />
-              <span><b>{person.name}</b><span><Words text={person.title} /></span></span>
+              <span className="classic-agenda-character"><b>{person.name}</b><span><Words text={person.title} /></span></span>
               <span className="classic-agenda-player">{playedBy(person)}{person.player?.isHost && '，主持'}</span>
             </li>
           ))}

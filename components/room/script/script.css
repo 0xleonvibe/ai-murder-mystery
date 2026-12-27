@@ -27,7 +27,6 @@
     -webkit-user-select: none;
   }
 
-
   .classic-script-keys {
     position: absolute;
     z-index: 4;
@@ -174,6 +173,12 @@
     font-size: var(--t-small);
     font-weight: 700;
     line-height: 1.5;
+  }
+  .classic-chapter-retreat {
+    margin-top: 4px;
+    padding-left: 12px;
+    border-left: 2px solid var(--print);
+    color: var(--ink-soft);
   }
   .classic-chapter-other {
     display: grid;

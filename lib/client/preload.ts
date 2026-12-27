@@ -1,25 +1,34 @@
 'use client';
 
-// Decodes pictures before they are shown, so that no screen assembles itself in front of the player. One at a time,
-// because several large ones at once make a tablet drop frames. Nothing here fails: a picture that does not arrive holds
-// nobody up, and the screen shows its placeholder.
+// Fetches and decodes pictures before they are shown, so that no screen assembles itself in front of the player. Nothing
+// here fails: a picture that does not arrive holds nobody up, and the screen shows its placeholder.
 
 import { useEffect, useState } from 'react';
 
 import type { ImageAsset } from '@/types/case';
 
+import { wait } from '../math.ts';
+
 /** The expressions of one person, two scenes and a key visual. Older ones go first, whoever holds them. */
 const MAX_HELD = 10;
 const PATIENCE_MS = 8000;
 
+/**
+ * Two at a time, or a slow line would be idle until the server has heard of the next one. A browser opens only six
+ * connections to a server: with the event stream, a sound and a part of the typeface that leaves one for the player.
+ */
+const download = turns(2);
+/** One at a time, because several large ones at once make a tablet drop frames. */
+const decode = turns(1);
+
 interface Held {
   image: HTMLImageElement;
   holders: number;
-  ready: Promise<void>;
+  /** It can be shown at once, or is given up. */
+  ready?: Promise<void>;
 }
 
 const held = new Map<string, Held>();
-let queue: Promise<void> = Promise.resolve();
 
 /** Resolves when all of them can be shown at once, or are given up. Has to be followed by a `release` some time. */
 export async function preload(urls: readonly string[]): Promise<void> {
@@ -37,7 +46,7 @@ export function release(urls: readonly string[]): void {
 }
 
 function hold(url: string): Promise<void> {
-  const entry = held.get(url) ?? enqueue(url);
+  const entry: Held = held.get(url) ?? { image: new Image(), holders: 0 };
   entry.holders += 1;
   // The order of the map is the order of use.
   held.delete(url);
@@ -46,30 +55,42 @@ function hold(url: string): Promise<void> {
     const [oldest] = held;
     drop(...oldest);
   }
-  return entry.ready;
+  return entry.ready ??= load(url, entry);
 }
 
-function enqueue(url: string): Held {
-  const entry: Held = { image: new Image(), holders: 0, ready: queue.then(() => decode(url, entry)) };
-  queue = entry.ready;
-  return entry;
+async function load(url: string, entry: Held): Promise<void> {
+  const { image } = entry;
+  await download(async () => {
+    if (!entry.holders) return;
+    const arrival = new Promise(resolve => { image.onload = image.onerror = resolve; });
+    image.src = url;
+    await inTime(arrival);
+  });
+  // One that is still on its way would only keep the others from being decoded.
+  if (image.complete) await decode(() => inTime(image.decode()));
 }
 
-async function decode(url: string, { image, holders }: Held): Promise<void> {
-  if (!holders) return;
-  image.src = url;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const given = new Promise<void>(resolve => { timer = setTimeout(resolve, PATIENCE_MS); });
-  await Promise.race([image.decode().catch(() => {}), given]);
-  clearTimeout(timer);
+const inTime = (step: Promise<unknown>) => Promise.race([step.catch(() => undefined), wait(PATIENCE_MS)]);
+
+/** Runs as many steps at once as there are places, first come, first served. */
+function turns(places: number): (step: () => Promise<unknown>) => Promise<void> {
+  const waiting: (() => void)[] = [];
+  return async step => {
+    if (places) places -= 1;
+    else await new Promise<void>(enter => { waiting.push(enter); });
+    await step();
+    const next = waiting.shift();
+    if (next) next();
+    else places += 1;
+  };
 }
 
 function drop(url: string, entry: Held): void {
   if (held.get(url) !== entry) return;
   held.delete(url);
   entry.holders = 0;
-  // Gives the memory back now and not at the next garbage collection.
-  entry.image.removeAttribute('src');
+  // Gives the memory back now and not at the next garbage collection. Without the attribute, Chrome would keep the element.
+  entry.image.src = '';
 }
 
 /** Holds pictures while the component is on screen. true once they can be shown, or are given up. */

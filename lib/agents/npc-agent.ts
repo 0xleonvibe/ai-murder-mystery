@@ -5,6 +5,7 @@ import type { ModelMessage } from 'ai';
 
 import type { ChatMessage, Room, Scenario } from '@/types/game';
 
+import { readClueText } from '../clues.ts';
 import { contribute } from '../game-engine/prepared-lines.ts';
 import { nameOf, threadKey } from '../game-engine/table-talk.ts';
 import type { Remark } from '../game-engine/table-talk.ts';
@@ -53,8 +54,10 @@ function transcript(room: Room, scenario: Scenario): string {
   const presenter = (publicId?: string): string => nameOf(scenario, room.players.find(player => player.publicId === publicId)?.assignedCharacterId);
   return room.groupChatHistory.slice(-LINES_HEARD).map(({ role, kind, content, characterId, place, by }) => {
     if (role === 'player' || role === 'npc') return spokenLine(nameOf(scenario, characterId), content, role === 'player');
-    if (kind === 'found') return `【线索】在「${cleanPlayerText(place ?? '')}」找到：${cleanPlayerText(content)}`;
-    if (kind === 'shown') return `【线索】${cleanPlayerText(presenter(by))}出示：${cleanPlayerText(content)}`;
+    // What it says stands in the list of what lies on the table.
+    const thing = cleanPlayerText(readClueText(content).name ?? content);
+    if (kind === 'found') return `【线索】在「${cleanPlayerText(place ?? '')}」找到「${thing}」`;
+    if (kind === 'shown') return `【线索】${cleanPlayerText(presenter(by))}出示「${thing}」`;
     return `【旁白】${cleanPlayerText(content)}`;
   }).join('\n');
 }

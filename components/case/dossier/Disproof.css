@@ -1,0 +1,12 @@
+@layer components {
+  .disproof {
+    --stamp: 42px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--print-type);
+    font-size: var(--t-small);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+}

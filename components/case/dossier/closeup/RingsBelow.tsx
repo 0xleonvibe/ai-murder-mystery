@@ -32,7 +32,7 @@ export function RingsBelow({ count, ring }: RingsBelowProps) {
   };
   return isBelow && (
     <button type="button" className="rings-below" onClick={goThere}>
-      <Paper cut="chit" lift="high" className="rings-below-chit">
+      <Paper cut="chit" className="rings-below-chit">
         纸上还有{countOf(count)}处
         <Icon name="next" className="rotate-90" />
       </Paper>

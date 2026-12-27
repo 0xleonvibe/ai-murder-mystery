@@ -1,3 +1,8 @@
+import type { Clue } from '@/types/game';
+
+/** The clues that somebody has to know of before this one can be found. */
+export const prerequisitesOf = ({ prerequisite = [] }: Pick<Clue, 'prerequisite'>): string[] => [prerequisite].flat();
+
 // Most clues begin with their name: 「名称：正文」.
 
 const NAME = /^([^：:，。！？\n]{1,16})[：:]\s*/;

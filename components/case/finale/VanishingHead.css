@@ -6,4 +6,7 @@
   }
   .vanishing-head[data-away] { grid-template-rows: 0fr; opacity: 0; }
   .vanishing-head[data-away] > * { overflow: hidden; }
+  /* It goes while the page is scrolling to what has just come. Safari would take that back by as much, even after the page has
+     arrived, and leave the last lines out of sight. */
+  .sheet-body:has(.vanishing-head) { overflow-anchor: none; }
 }

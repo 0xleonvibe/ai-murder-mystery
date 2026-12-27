@@ -18,9 +18,9 @@ import './vote.css';
 /** 投票: everybody stands in the dark until somebody is pointed at. The accusation is a paper to be sealed. */
 export function Vote() {
   const { room, scenario } = useRoom();
-  const { youVotedFor: cast } = room;
-  const isRevote = room.voteRevoteCount > 0;
+  const { youVotedFor: cast, runoff } = room;
   const people = useCast();
+  const candidates = runoff ? people.filter(({ id }) => runoff.includes(id)) : people;
   const [before] = useState(cast);
   /** On this page, and not voted for yet. The same seat may have voted on another one. */
   const [pointedAt, pointAt] = useState<string>();
@@ -35,15 +35,19 @@ export function Vote() {
   return (
     <>
       <Picture>
-        <Cast label="指认谁" people={people} lit={chosen ? [chosen] : []} action={() => '指认'} onPick={pointAt} />
+        <Cast key={runoff?.join()} label="指认谁" people={candidates} lit={chosen ? [chosen] : []} action={() => '指认'} onPick={pointAt} />
       </Picture>
       <Sheet column label="指认书" stock="form" className="classic-vote" struck={isCast && cast !== before} footer={<Seal accused={accused} isCast={isCast} onSeal={id => void seal(id)} />}>
         <header className="classic-vote-head">
-          <p className="printed">{isRevote ? '平票，重新投' : `第 ${room.code} 号`}</p>
+          <p className="printed">{runoff ? '平票，重新投' : `第 ${room.code} 号`}</p>
           <h1><span className="woodtype">指认书</span></h1>
           <Rule />
         </header>
-        <p className="classic-vote-case">{isRevote ? <Phrases text="上一轮票数一样多。这一轮再平，凶手就脱身了。" /> : <><b><Words text={scenario.title} /></b>一案，凶手是：</>}</p>
+        <p className="classic-vote-case">
+          {runoff
+            ? <Phrases text={`${candidates.map(({ name }) => name).join('、')}票数一样多，这一轮只在这 ${candidates.length} 个人里选。再平，凶手就脱身了。`} />
+            : <><b><Words text={scenario.title} /></b>一案，凶手是：</>}
+        </p>
         <div className="classic-vote-accused" data-empty={!accused || undefined}>
           {accused ? (
             <Fragment key={accused.id}>

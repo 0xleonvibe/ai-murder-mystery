@@ -1,5 +1,5 @@
 import { requirePhase } from '@/lib/game-engine/phase-gate';
-import { castVote } from '@/lib/game-engine/votes';
+import { candidatesFor, castVote } from '@/lib/game-engine/votes';
 import { takeClassicRequest } from '@/lib/room/access';
 import { Refusal, roomNotFound, route } from '@/lib/room/errors';
 import { tellVotes } from '@/lib/room/news';
@@ -11,7 +11,9 @@ export const POST = route('Vote', async (req, { id }: { id: string }) => {
   const { player, scenario, body: { accusedCharacterId } } = await takeClassicRequest(req, id, voteRequest);
   const change = changeRoom(id, room => {
     requirePhase(room, 'allowsVoting');
-    if (!scenario.characters.some(character => character.id === accusedCharacterId)) throw new Refusal('not_available', '没有这个人。');
+    if (!candidatesFor(room, scenario).some(({ id }) => id === accusedCharacterId)) {
+      throw new Refusal('not_available', room.runoff ? '这一次只能在票数最多的几个人里选。' : '没有这个人。');
+    }
     return { next: castVote(room, player, accusedCharacterId) };
   });
   if (!change) throw roomNotFound();

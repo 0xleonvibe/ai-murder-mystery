@@ -1,22 +1,24 @@
 'use client';
 
 import { SheetHead } from '@/components/kit';
+import { Phrases } from '@/components/shared/Phrases';
 import { useCast } from '@/lib/client/classic/cast';
 import { useRoom } from '@/lib/client/classic/store';
 import type { RevealInfo } from '@/types/game';
 
 import { Prose } from '../shell/Prose';
+import { undecided } from './Verdict';
 
 /** 真相: who, how and why, and what that makes of this player. */
 export function Truth({ reveal }: { reveal: RevealInfo }) {
   const people = useCast();
   const nameOf = (id: string) => people.find(person => person.id === id)?.name ?? '';
   const { youVotedFor } = useRoom().room;
-  const { youWereKiller, killerCharacterId, groupCorrect } = reveal;
+  const { youWereKiller, killerCharacterId, groupCorrect, accusedCharacterId } = reveal;
   const own = youWereKiller || !youVotedFor ? undefined : youVotedFor === killerCharacterId ? '你投对了。' : `你投的是${nameOf(youVotedFor)}。`;
   return (
     <article>
-      <p className="printed">{resultOf(youWereKiller, groupCorrect)}{own}</p>
+      <p className="printed"><Phrases text={[accusedCharacterId ? '' : undecided(reveal), resultOf(youWereKiller, groupCorrect), own].join('')} /></p>
       <SheetHead title={`凶手是${youWereKiller ? '你' : nameOf(killerCharacterId)}`} />
       <Part title="那天的事" text={reveal.truth} />
       <Part title="怎么做到的" text={reveal.murderMethod} />

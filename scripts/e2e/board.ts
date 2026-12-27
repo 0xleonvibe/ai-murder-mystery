@@ -1,6 +1,7 @@
 // Can everything in the slots of the board be read? Puts the longest statements and names that a case may have into them, in
 // both browser engines and at every size, while they are being picked, tied together, explained and solved. No word may end
-// in an ellipsis, be cut off, hang out of its paper or lie under something else.
+// in an ellipsis, be cut off, hang out of its paper or lie under something else. And as soon as an explanation is ticked,
+// the seal that settles it has to be in sight.
 //
 //   node scripts/dev/serve.mjs w7
 //   node scripts/e2e/board.ts w7 [--sizes phone-v,tab-v] [--engines chrome]
@@ -13,6 +14,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import type { Page } from 'playwright-core';
+
 import type { CaseView, DeductionView, Id } from '../../types/case.ts';
 
 import { shapeOf } from '../../components/kit/layout.ts';
@@ -23,6 +26,7 @@ import { SIZES, eachBrowser, open, settle } from '../dev/browser.mjs';
 import { RemoteRoom } from '../dev/room.ts';
 import { route } from '../dev/route.ts';
 import { isSlot } from '../dev/slots.mjs';
+import { hiddenBy } from './hidden.ts';
 
 const PICTURES = path.resolve(import.meta.dirname, '../../.asset-runs/screens/board');
 
@@ -99,6 +103,14 @@ function unreadable(): string[] {
   return found;
 }
 
+/** What is wrong with the seal below the explanations once one of them is ticked. */
+async function afterTick(page: Page): Promise<string[]> {
+  await page.locator('.explanations .option').first().tap();
+  await settle(page, 500);
+  const hidden = await page.evaluate(hiddenBy, '.explanations-seal');
+  return hidden ? [`the seal is ${hidden}`] : [];
+}
+
 const room = await RemoteRoom.open(slot, miniCase.id), steps = route(miniCase);
 await room.play(...steps.slice(0, steps.findLastIndex(({ stage }) => isInvestigating(stage))).map(({ action }) => action));
 fs.rmSync(PICTURES, { recursive: true, force: true });
@@ -139,9 +151,12 @@ await eachBrowser(engines, async (browser, engine) => {
         const stage = document.querySelector<HTMLElement>('.stage')?.dataset;
         return innerWidth === shape.width && innerHeight === shape.height && stage?.layout === shape.layout && stage.size === shape.size;
       }, { width, height, ...shapeOf(width, height) }, { timeout: 60_000 });
+      // Upright on a phone the tick at the size before has scrolled the whole page.
+      await page.locator('.question').evaluate(question => { question.scrollTop = 0; });
       await settle(page, 350);
       looks += 1;
       const found = await page.evaluate(unreadable);
+      if (scene.phase === 'explain' && !found.length) found.push(...await afterTick(page));
       if (!found.length) continue;
       const name = `${scene.phase}-${scene.hand.map(kind => kind[0]).join('')}-${size}-${engine}`;
       report(`${name}: ${found.join(', ')}`);

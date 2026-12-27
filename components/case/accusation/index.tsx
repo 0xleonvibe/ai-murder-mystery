@@ -1,6 +1,6 @@
 'use client';
 
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
 import { Art, Lamp, PlateKey, Sprite, useStage } from '@/components/kit';
@@ -90,32 +90,35 @@ export function Accusation() {
       <Sprite sprites={figure} emotion="guarded" dim={charging || sealed ? 0 : 0.34} align="aside" className="accusation-figure" />
       <i aria-hidden className="accusation-hush" />
       <div className="accusation-desk">
-        <motion.div layout="position" className="accusation-page" transition={{ duration: 0.46, ease: [0.16, 0.84, 0.28, 1] }}>
-          <Petition
-            draft={draft}
-            open={open}
-            onOpen={blank => setOpen(now => (now === blank && empty.length === 0 ? null : blank))}
-            frameRef={frame}
-            arriving={flight?.id}
-            signature={signature}
-            folded={choosing && layout === 'tall'}
-            readOnly={sealed}
-            seal={(
-              <span className="seal-spot">
-                {sealed ? <NameSeal name={signature} /> : <SealPlace holder={mayDecide ? undefined : signature} />}
-                <SealTool />
-              </span>
-            )}
-            footer={layout !== 'short' && conclusion}
-          />
-          {sealed && pending && <span className="accusation-lamp"><Lamp size="100%" busy label="正在送呈" /></span>}
-        </motion.div>
-        <AnimatePresence mode="wait">
-          {choosing && <Choices key={open} blank={open} draft={draft} taken={flight?.id} onPick={(id, from) => pick(open, id, from)} />}
-          {!choosing && !sealed && (layout === 'short'
-            ? <AtHand key="conclusion" label="落印" className="accusation-conclusion">{conclusion}</AtHand>
-            : <Onward key="onward" to={bar} />)}
-        </AnimatePresence>
+        {/* The form moves up or down as well when something below it has gone. */}
+        <LayoutGroup>
+          <motion.div layout="position" className="accusation-page" transition={{ duration: 0.46, ease: [0.16, 0.84, 0.28, 1] }}>
+            <Petition
+              draft={draft}
+              open={open}
+              onOpen={blank => setOpen(now => (now === blank && empty.length === 0 ? null : blank))}
+              frameRef={frame}
+              arriving={flight?.id}
+              signature={signature}
+              folded={choosing && layout === 'tall'}
+              readOnly={sealed}
+              seal={(
+                <span className="seal-spot">
+                  {sealed ? <NameSeal name={signature} /> : <SealPlace holder={mayDecide ? undefined : signature} />}
+                  <SealTool />
+                </span>
+              )}
+              footer={layout !== 'short' && conclusion}
+            />
+            {sealed && pending && <span className="accusation-lamp"><Lamp size="100%" busy label="正在送呈" /></span>}
+          </motion.div>
+          <AnimatePresence mode="wait">
+            {choosing && <Choices key={open} blank={open} draft={draft} taken={flight?.id} onPick={(id, from) => pick(open, id, from)} />}
+            {!choosing && !sealed && (layout === 'short'
+              ? <AtHand key="conclusion" label="落印" className="accusation-conclusion">{conclusion}</AtHand>
+              : <Onward key="onward" to={bar} />)}
+          </AnimatePresence>
+        </LayoutGroup>
       </div>
       {flight && <PhotoFlight print={flight.print} to={flight.to} onLanded={() => { fill('culprit', flight.id); setFlight(null); }} />}
       <HeadPlate>

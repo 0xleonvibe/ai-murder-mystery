@@ -3,7 +3,7 @@
 
 import { browserWindow, page, pass } from './client-browser.ts';
 
-import { back, closeLayer, currentAddress, exists, go, openLayer, readPlace, subscribe } from '../lib/client/back-stack.ts';
+import { back, closeLayer, currentAddress, exists, go, holdBackKey, openLayer, readPlace, subscribe } from '../lib/client/back-stack.ts';
 import { useCaseStore } from '../lib/client/case-store.ts';
 import { present, resetMoments, useMoment } from '../lib/client/moments.ts';
 import { check, finish } from './support/check.ts';
@@ -276,6 +276,64 @@ console.log('while something is played');
   await pass(20);
   check('all of it ends at the map', currentAddress() === '' && tab.index === 1);
   leave();
+}
+
+console.log('while somebody speaks on the screen');
+{
+  const leave = open('/room/ABCDE');
+  go('talk');
+  go('person', { id: 'ch_a' });
+  openLayer('topics');
+  let sentences = 3;
+  const release = holdBackKey(() => { if (!(sentences -= 1)) release(); });
+  const place = () => `${currentAddress()} ${sentences}`;
+  await tab.press();
+  check('the back key goes on with that', place() === '#s=person&id=ch_a&l=topics 2');
+  await pass(20);
+  await tab.press();
+  await pass(20);
+  await tab.press();
+  await pass(20);
+  check('sentence by sentence, and leaves the screen and its layer alone', place() === '#s=person&id=ch_a&l=topics 0' && tab.index === 4, `${tab.index} ${place()}`);
+  await tab.press();
+  check('then it closes the layer', currentAddress() === '#s=person&id=ch_a' && tab.index === 3);
+
+  holdBackKey(() => go('talk'));
+  await tab.press();
+  await pass(40);
+  check('it can also lead to another screen', currentAddress() === '#s=talk' && steps() === '/ /room/ABCDE /room/ABCDE#s=talk /room/ABCDE#s=talk', steps());
+  leave();
+}
+{
+  const leave = open('/room/ABCDE');
+  go('person', { id: 'ch_a' });
+  let isAnswered = false;
+  const release = holdBackKey(() => { isAnswered = true; });
+  resetMoments(() => null);
+  void present({ id: 'o2', action: inspect('hs_101'), result: 'ok', lines: [], unlockedScenes: [], tip: { key: 'first_evidence', text: '……' }, gained: [] });
+  await tab.press();
+  check('what is played on top of it comes first', useMoment.getState().moment === null && !isAnswered);
+  await pass(20);
+  release();
+  await pass(20);
+  check('both share one step', currentAddress() === '#s=person&id=ch_a' && tab.index === 2, `${tab.index} ${steps()}`);
+  leave();
+}
+{
+  const leave = open('/room/ABCDE#s=person&id=ch_a');
+  const release = holdBackKey(() => {});
+  check('without a tap nothing is laid', tab.entries.length === 2);
+  tap();
+  await tab.press();
+  await pass(20);
+  check('from the first tap on it holds', currentAddress() === '#s=person&id=ch_a' && tab.index === 3, `${tab.index} ${steps()}`);
+  leave();
+  // The page is loaded again: the history is still there, and nobody speaks any more.
+  release();
+  const leaveAgain = subscribe(() => {});
+  await pass(20);
+  check('a page that is loaded again in the middle of it drops the step', currentAddress() === '#s=person&id=ch_a' && tab.index === 2, `${tab.index} ${steps()}`);
+  leaveAgain();
 }
 
 finish();

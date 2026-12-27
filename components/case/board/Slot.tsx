@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 
-import { CardFace, CardSlot, Cord, feedback, Pin, useStage } from '@/components/kit';
+import { CardFace, Cord, feedback, Pin, useStage } from '@/components/kit';
 import type { CardView, Id, ImageAsset } from '@/types/case';
 
 import './Slot.css';
@@ -28,9 +28,7 @@ export function Slot({ card, asset, from, knot, taut, over, onTakeBack }: SlotPr
   return (
     <li className="slot" data-card={card?.id} data-kind={card?.kind} data-over={over || undefined}>
       {!card && (
-        <button type="button" className="slot-empty" onClick={event => { feedback('tap'); remark('点一张卡，它就放到这里', event.currentTarget); }}>
-          <CardSlot label="空位" />
-        </button>
+        <button type="button" className="slot-empty" onClick={event => { feedback('tap'); remark('点一张卡，它就放到这里', event.currentTarget); }}>空位</button>
       )}
       {card && (
         <>

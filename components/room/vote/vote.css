@@ -39,7 +39,7 @@
     width: var(--side);
     rotate: -2deg;
   }
-  .classic-vote-photo.dashed {
+  [data-empty] > .classic-vote-photo {
     display: grid;
     place-content: center;
     height: calc(1.2 * var(--side) - .4 * var(--border)); /* of the photograph that goes there */

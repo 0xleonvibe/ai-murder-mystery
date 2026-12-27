@@ -2,7 +2,9 @@
 
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 
-import { Cord, Photo, useStage } from '@/components/kit';
+import { Cord, Photo, useSecondTake, useStage } from '@/components/kit';
+import { loadBitmap } from '@/lib/client/bitmap';
+import { clamp } from '@/lib/math';
 import type { EvidenceView, Id, ImageAsset } from '@/types/case';
 
 import { closeTo, grownAt, ringAround } from './approach';
@@ -54,6 +56,7 @@ export function Specimen({ evidence, asset, opened, note, onOpen, onMoved, onNea
   const rings = useRef(new Map<Id, HTMLElement>());
   const [box, setBox] = useState<DOMRectReadOnly | null>(null);
   const [thing, setThing] = useState<Thing | null>(null);
+  const src = asset && (thing ? asset.src : asset.sm ?? asset.src), { isLost, take, onLost } = useSecondTake(src);
   const body = useMemo(() => thing?.body ?? plain(asset ? asset.w / asset.h : 4 / 3), [thing, asset]);
   const spots = useMemo(() => pickSpots(body, points, reversible), [body, points, reversible]);
   const tie = useMemo(() => tieAt(body, TIE[layout === 'tall' ? 'below' : 'beside']), [body, layout]);
@@ -96,22 +99,25 @@ export function Specimen({ evidence, asset, opened, note, onOpen, onMoved, onNea
 
   useEffect(() => {
     if (!asset) return;
-    let current = true, made: Relief | null = null;
-    const image = new Image();
-    image.src = asset.src;
+    let current = true, done = () => {};
     const measure = async () => {
-      await image.decode();
-      const read = readBody(image, flat);
+      const bitmap = await loadBitmap(asset.src, { premultiplyAlpha: 'premultiply' });
+      if (!bitmap) return; // offline: the small picture stays
+      const read = readBody(bitmap, flat);
       const back = reversible ? await paintReverse(read.ratio, getComputedStyle(surface.current!).getPropertyValue('--img-paper')) : undefined;
-      if (!current) return;
-      made = createRelief(relief.current!, { picture: image, body: read, back, surface: flat ? 'paper' : 'solid' });
+      if (!current) return bitmap.close();
+      const made = createRelief(relief.current!, { picture: bitmap, body: read, back, surface: flat ? 'paper' : 'solid' });
       paintShadow(shadow.current!, read);
       setThing({ body: read, relief: made });
+      done = () => {
+        made?.dispose();
+        bitmap.close();
+      };
     };
-    void measure().catch(() => undefined); // offline: the small picture stays
+    void measure();
     return () => {
       current = false;
-      made?.dispose();
+      done();
     };
   }, [asset, flat, reversible]);
 
@@ -133,7 +139,7 @@ export function Specimen({ evidence, asset, opened, note, onOpen, onMoved, onNea
         <canvas ref={shadow} aria-hidden className="specimen-shadow" />
         <div ref={picture} aria-hidden className="specimen-picture" style={{ transformOrigin: `${pivotOf(body).u * 100}% ${pivotOf(body).v * 100}%` }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- already sized and compressed by the asset pipeline */}
-          {asset ? <img src={thing ? asset.src : asset.sm ?? asset.src} alt="" draggable={false} /> : <Photo className="size-full" />}
+          {src && !isLost ? <img key={take} src={src} alt="" draggable={false} onError={onLost} /> : <Photo className="size-full" />}
           {reversible && <i className="specimen-back" style={asset && { '--outline': `url(${asset.src})` } as CSSProperties} />}
         </div>
         <div ref={relief} aria-hidden className="specimen-relief" />
@@ -165,5 +171,5 @@ function paintShade({ style }: HTMLCanvasElement, pose: Pose, { halfWidth, body 
   // Stretched from the middle of the picture, while everything else turns around the middle of what is visible.
   const [offX, offY] = [(0.5 - pivot.u) * halfWidth * 2 * pose.zoom, (0.5 - pivot.v) * halfWidth * 2 * pose.zoom / body.ratio];
   style.transform = `translate(${pose.x + offX + away(0.035, pose.yaw)}px, ${pose.y + offY + away(0.06, pose.pitch)}px) scale(${spread * (Math.cos(pose.yaw) || 0.01)}, ${spread * Math.cos(pose.pitch)})`;
-  style.opacity = String(Math.min(1, Math.max(0, 1 - pose.lift * 0.3)));
+  style.opacity = String(clamp(1 - pose.lift * 0.3, 0, 1));
 }

@@ -2,8 +2,7 @@
 
 import type { ChatMessage, GamePhase, Room, Scenario } from '@/types/game';
 
-import { accusedIn } from './accusation.ts';
-import { appendConversation, hearAccusation } from './memory-manager.ts';
+import { appendConversation } from './memory-manager.ts';
 import { requirePhase } from './phase-gate.ts';
 
 /** What the NPCs react to. */
@@ -14,6 +13,8 @@ export interface Remark {
   words: string;
   /** Who has spoken. The NPCs know the others by their characters, not by what the players call themselves. */
   characterId?: string;
+  /** The NPC who has spoken just before. It may be meant for that one, though it names nobody: 为什么？ */
+  to?: string;
   /** What a player has laid on the table. */
   clueId?: string;
 }
@@ -22,13 +23,8 @@ export const nameOf = ({ characters }: Scenario, characterId?: string): string =
 
 export const sayAloud = (room: Room, ...lines: ChatMessage[]): Room => ({ ...room, groupChatHistory: [...room.groupChatHistory, ...lines] });
 
-/** A player says something to everybody, and the NPCs take note of whom it accuses. Said twice, a line only counts once. */
-export function speakUp(room: Room, { characters }: Scenario, line: ChatMessage): Room {
-  if (room.groupChatHistory.some(({ id }) => id === line.id)) return room;
-  const heard = { accused: accusedIn(line.content, characters), by: characters.find(({ id }) => id === line.characterId) };
-  const characterMemories = Object.fromEntries(Object.entries(room.characterMemories).map(([id, memory]) => [id, hearAccusation(memory, heard)]));
-  return sayAloud({ ...room, characterMemories }, line);
-}
+/** A player says something to everybody. Sent twice, a line is only kept once. */
+export const speakUp = (room: Room, line: ChatMessage): Room => (room.groupChatHistory.some(({ id }) => id === line.id) ? room : sayAloud(room, line));
 
 /** An NPC answers in front of everybody, and remembers what it was about. */
 export function answerAloud(room: Room, scenario: Scenario, characterId: string, reply: ChatMessage, { words, characterId: from }: Remark): Room {

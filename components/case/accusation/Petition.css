@@ -92,7 +92,7 @@
   [data-layout='tall'] .petition-form { grid-template-rows: none; } /* or what they need */
   /* side by side: the photograph, and what this person did */
   [data-layout='short'] .petition-form {
-    grid-template: minmax(58px, 1fr) minmax(58px, 1fr) / minmax(0, 11fr) minmax(0, 20fr);
+    grid-template: minmax(58px, auto) minmax(58px, auto) / minmax(0, 11fr) minmax(0, 20fr);
   }
   [data-layout='short'] .petition-row[data-blank='culprit'] {
     grid-row: span 2;

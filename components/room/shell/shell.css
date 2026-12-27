@@ -123,14 +123,15 @@
     gap: 14px;
     padding: 7px 2px;
     border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
   }
-  .classic-agenda-person b {
+  .classic-agenda-character > b {
     display: block;
     font-size: var(--t-label);
     font-weight: 800;
     line-height: 1.35;
   }
-  .classic-agenda-person b + span,
+  .classic-agenda-character > span,
   .classic-agenda-player {
     color: var(--ink-soft);
     font-size: var(--t-small);
@@ -139,7 +140,6 @@
   }
   .classic-agenda-player {
     max-width: 9em;
-    overflow-wrap: anywhere;
     text-align: end;
   }
 }

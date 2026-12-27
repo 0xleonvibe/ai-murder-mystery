@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 
 import type { Character, GamePhase, PublicMessage, Room, Scenario } from '@/types/game';
 
-import { isNamedIn } from '../game-engine/accusation.ts';
+import { isCalledIn, isForAll, isNamedIn, isQuestion } from '../game-engine/accusation.ts';
 import { getPhaseConfig } from '../game-engine/phase-manager.ts';
 import { contribute } from '../game-engine/prepared-lines.ts';
 import { answerAloud } from '../game-engine/table-talk.ts';
@@ -40,10 +40,11 @@ const { turns, lull, heldBack, opening } = ((globalThis as { __tables?: ReturnTy
 // ───────────────────────── answers ─────────────────────────
 
 /** Lets the NPCs react to a remark, now or as soon as it is their turn. */
-export async function answerRemark(roomId: string, remark: Remark): Promise<void> {
+export async function answerRemark(roomId: string, said: Remark): Promise<void> {
   // Whoever has been away for too long is replaced first, so that every character answers.
   const room = reviewAbsent(roomId);
   const scenario = room && getRoomScenario(room);
+  const remark = room ? { ...said, to: spokenBefore(room, said) } : said;
   if (!room || !scenario || room.currentPhase !== remark.phase || !speakersFor(room, scenario, remark).length) return;
 
   const isAsked = npcsOf(room, scenario).some(person => isNamedIn(remark.words, person));
@@ -87,8 +88,8 @@ function quietestFirst({ groupChatHistory }: Room, npcs: Character[]): Character
   return [...npcs].sort((a, b) => linesOf(a) - linesOf(b));
 }
 
-/** The NPC whose words a player has come back to at once: 「为什么？」 */
-function askedAgain({ groupChatHistory }: Room, { words, characterId }: Remark): string | undefined {
+/** The NPC whose words a player has come back to at once. */
+function spokenBefore({ groupChatHistory }: Room, { words, characterId }: Remark): string | undefined {
   const at = groupChatHistory.findLastIndex(line => line.role === 'player' && line.characterId === characterId && line.content === words);
   const before = groupChatHistory[at - 1];
   return before?.role === 'npc' ? before.characterId : undefined;
@@ -98,14 +99,15 @@ const idsOf = (people: Character[]): string[] => people.map(({ id }) => id);
 
 function speakersFor(room: Room, scenario: Scenario, remark: Remark): string[] {
   const standIns = standInsOf(scenario);
-  const last = askedAgain(room, remark);
-  const npcs = quietestFirst(room, npcsOf(room, scenario)).sort((a, b) => Number(b.id === last) - Number(a.id === last));
+  // 为什么？ is for whoever has just spoken, 大家说说看 is not.
+  const isMeant = ({ id }: Character): boolean => id === remark.to && !isForAll(remark.words);
+  const npcs = quietestFirst(room, npcsOf(room, scenario)).sort((a, b) => Number(isMeant(b)) - Number(isMeant(a)));
   if (standIns === 'vote' || !npcs.length) return [];
-  const isNamed = (person: Character): boolean => isNamedIn(remark.words, person);
-  const named = npcs.filter(isNamed);
-  if (named.length) return idsOf(named.slice(0, NAMED));
-  // A player has been asked, and can answer without them.
-  if (scenario.characters.some(person => person.id !== remark.characterId && isNamed(person))) return [];
+  const others = scenario.characters.filter(({ id }) => id !== remark.characterId);
+  const called = others.filter(person => isCalledIn(remark.words, person));
+  const named = called.length ? called : others.filter(person => isNamedIn(remark.words, person));
+  // A player who has been asked can answer without them.
+  if (named.length) return idsOf(npcs.filter(person => named.includes(person)).slice(0, NAMED));
 
   const clue = room.publicClues.find(({ id }) => id === remark.clueId);
   if (standIns === 'talk') {
@@ -114,19 +116,21 @@ function speakersFor(room: Room, scenario: Scenario, remark: Remark): string[] {
   }
   const ready = npcs.map(({ id }) => ({ id, ...contribute(room, scenario, id, remark) }));
   const fitting = ready.filter(({ fit }) => fit > 0).sort((a, b) => b.fit - a.fit);
+  if (clue) return fitting.slice(0, 1).map(({ id }) => id);
+  if (fitting.length) return fitting.slice(0, UNNAMED).map(({ id }) => id);
   // Lines are few, so without anything that fits a single one has to do. In the end, somebody says that this was all.
-  const speakers = clue ? fitting.slice(0, 1) : fitting.length ? fitting.slice(0, UNNAMED) : [ready.find(({ isNew }) => isNew) ?? ready[0]];
-  return speakers.map(({ id }) => id);
+  const isAsked = isMeant(npcs[0]) && isQuestion(remark.words);
+  return [(isAsked ? ready[0] : ready.find(({ isNew }) => isNew) ?? ready[0]).id];
 }
 
-/** Those who are spoken of by an NPC, and have something to say to it. While everybody introduces themselves, they wait. */
+/** Those who are spoken of by an NPC, and have something new to say to it, or to defend. While everybody introduces themselves, they wait. */
 function drawnIn(room: Room, scenario: Scenario, remark: Remark): string[] {
   if (remark.phase === 'INTRO') return [];
   const named = npcsOf(room, scenario).filter(person => person.id !== remark.characterId && isNamedIn(remark.words, person));
   if (standInsOf(scenario) === 'talk') return idsOf(named);
   return idsOf(named).filter(id => {
-    const { fit, isDefence } = contribute(room, scenario, id, remark);
-    return fit > 0 || isDefence;
+    const { fit, isNew, isDefence } = contribute(room, scenario, id, remark);
+    return (isNew && fit > 0) || isDefence;
   });
 }
 
@@ -183,8 +187,8 @@ async function speak(roomId: string, scenario: Scenario, characterId: string, re
 
 /** Until the card with the name of the new phase has gone. */
 const PHASE_CARD_MS = 3_500;
-/** How many begin a discussion. After that it is up to the players. */
-const OPENERS = 2;
+/** With so many lines a discussion has begun, and it is up to the players. */
+const OPENING_LINES = 3;
 
 /** Whom the others wait for. In the introductions that is every NPC in turn, whatever the players say in between. */
 function openersOf(room: Room, scenario: Scenario): string[] {
@@ -196,7 +200,7 @@ function openersOf(room: Room, scenario: Scenario): string[] {
   }
   const standIns = standInsOf(scenario);
   const spoken = groupChatHistory.slice(groupChatHistory.findLastIndex(({ role, kind }) => role === 'system' && !kind) + 1);
-  if (standIns === 'vote' || spoken.some(({ role }) => role === 'player') || spoken.filter(({ role }) => role === 'npc').length >= OPENERS) return [];
+  if (standIns === 'vote' || spoken.some(({ role }) => role === 'player') || spoken.filter(({ role }) => role === 'npc').length >= OPENING_LINES) return [];
   const silent = quietestFirst(room, npcsOf(room, scenario)).filter(({ id }) => !spoken.some(({ characterId }) => characterId === id));
   return idsOf(silent.filter(({ id }) => standIns === 'talk' || contribute(room, scenario, id, { phase, words: '' }).isNew)).slice(0, 1);
 }

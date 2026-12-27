@@ -3,6 +3,8 @@
 
 import type { EvidenceView } from '@/types/case';
 
+import { clamp } from '../../../../lib/math.ts';
+
 export const CELLS = 72;
 const NODES = CELLS + 1;
 /** Room around the shadow for its soft edge, in cells. */
@@ -31,8 +33,8 @@ export interface Spot {
 }
 
 /** `flat` for paper: no relief at all. */
-export function readBody(picture: HTMLImageElement, flat: boolean): Body {
-  const ratio = picture.naturalWidth / picture.naturalHeight || 1;
+export function readBody(picture: ImageBitmap, flat: boolean): Body {
+  const ratio = picture.width / picture.height;
   const pixels = sample(picture);
   if (!pixels) return plain(ratio);
   const opacity = new Float32Array(NODES * NODES), light = new Float32Array(NODES * NODES);
@@ -132,18 +134,14 @@ export const SHADOW_SPREAD = (NODES + SHADOW_MARGIN * 2) / NODES;
 
 // ───────────────────────── pixels ─────────────────────────
 
-function sample(picture: HTMLImageElement): Uint8ClampedArray | null {
+function sample(picture: ImageBitmap): Uint8ClampedArray | null {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = NODES;
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return null;
   context.imageSmoothingQuality = 'high';
-  try {
-    context.drawImage(picture, 0, 0, NODES, NODES);
-    return context.getImageData(0, 0, NODES, NODES).data;
-  } catch {
-    return null; // some browsers will not read back a vector picture
-  }
+  context.drawImage(picture, 0, 0, NODES, NODES);
+  return context.getImageData(0, 0, NODES, NODES).data;
 }
 
 /** Three passes of a box, both ways: close enough to a bell curve. */
@@ -178,8 +176,6 @@ function extent(opacity: Float32Array): Body['box'] {
   });
   return box.right > box.left && box.bottom > box.top ? box : { left: 0, top: 0, right: 1, bottom: 1 };
 }
-
-export const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
 
 /** Smooth from 0 at `from` to 1 at `to`. */
 function step(from: number, to: number, value: number): number {

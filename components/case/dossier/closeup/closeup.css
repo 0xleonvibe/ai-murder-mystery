@@ -9,7 +9,7 @@
     overflow: hidden;
     overflow: clip;
     touch-action: none; /* the finger turns the thing */
-    outline: none !important;
+    outline: none; /* it has the focus, but is nothing to press */
     --lamp-x: 24%;
     --lamp-y: 26%;
     background:
@@ -19,15 +19,9 @@
   }
   [data-layout='tall'] .closeup { --lamp-x: 30%; --lamp-y: 17%; }
 
-  .closeup-title {
-    font-size: calc(var(--t-title) * .92);
-    line-height: 1.2;
-    text-align: center;
-    text-wrap: balance;
-  }
-  .closeup-title[data-long] { font-size: calc(var(--t-title) * .68); }
-  [data-layout='tall'] .closeup .sheet { max-height: 46%; }
-  [data-layout='short'] .closeup .sheet {
+  .closeup-title { text-align: center; text-wrap: balance; }
+  [data-layout='tall'] .closeup-tag { max-height: 46%; }
+  [data-layout='short'] .closeup-tag {
     height: fit-content;
     max-height: calc(100% - 26px);
     margin-block: auto;
@@ -45,14 +39,13 @@
   /* The free part of the desk, where the thing lies. */
   .specimen-frame {
     position: absolute;
-    inset: calc(var(--safe-t, 0px) + 40px) calc(100% - 48px - 344px + 26px) 40px calc(var(--safe-l, 0px) + 40px);
-    right: calc(48px + 344px + 34px + var(--safe-r, 0px));
+    inset: calc(40px + var(--safe-t, 0px)) calc(var(--tag-w) + 82px + var(--safe-r, 0px)) 40px calc(40px + var(--safe-l, 0px));
     z-index: 7;
     cursor: auto;
     pointer-events: none;
   }
   [data-layout='short'] .specimen-frame {
-    inset: 18px calc(max(46%, 330px) + var(--edge) + 26px) calc(18px + var(--safe-b, 0px)) calc(20px + var(--safe-l, 0px));
+    inset: 18px calc(var(--tag-w) + var(--edge) + 26px) calc(18px + var(--safe-b, 0px)) calc(20px + var(--safe-l, 0px));
   }
   [data-layout='tall'] .specimen-frame {
     inset: calc(var(--safe-t, 0px) + 22px) 20px calc(var(--tag-height, 40%) + var(--safe-b, 0px) + 42px);
@@ -123,8 +116,7 @@
   }
   .detail:nth-of-type(even) .detail-ring { scale: -1 1; }
   .detail:active .detail-ring { transform: rotate(-8deg) scale(calc(var(--grown, 1) * .92)); }
-  /* Two classes wherever a material of the kit is moved: its styles may be loaded after these. */
-  .detail .detail-label {
+  .detail-label {
     position: absolute;
     top: calc(50% + 48% * var(--grown, 1));
     left: 50%;
@@ -152,6 +144,12 @@
   @keyframes finding {
     from { transform: translate(-16px, 10px) rotate(-3deg); opacity: 0; }
   }
+  /* Where every line counts, the button goes up to the heading. */
+  @media (max-height: 350px) {
+    .finding { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; column-gap: 12px; padding-block: 6px 14px; }
+    .finding-label { align-self: center; }
+    .finding-text { grid-area: 2 / 1 / auto / -1; }
+  }
   .specimen-frame > .finding {
     position: absolute;
     top: 50%;
@@ -171,9 +169,9 @@
   @keyframes just-noted {
     from { opacity: 0; }
   }
+  .finding-stroke { position: absolute; }
   /* a pencil stroke from the ring to the chit */
   .specimen-frame > .finding > .finding-stroke {
-    position: absolute;
     top: 50%;
     right: calc(100% + 1px);
     width: 30px;

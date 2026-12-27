@@ -33,7 +33,7 @@ export function Panel({ isOut = false, hidden = false, children }: PanelProps) {
       tabIndex={-1}
       inert={!inUse}
       data-leaving={!isPresent || undefined}
-      className="question-panel-piece outline-none!"
+      className="question-panel-piece"
       initial={isOut ? false : away}
       animate={hidden ? away : { x: 0, y: 0 }}
       exit={away}

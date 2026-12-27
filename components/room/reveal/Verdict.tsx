@@ -16,13 +16,16 @@ import { Backdrop } from '../shell/Backdrop';
 /** Everybody in the dark; the one they pointed at; the one it was. How long each of them stands there, in ms. */
 const STEPS = [1000, 2300, 3600];
 
+/** Why there is nobody whom the table accuses. */
+export const undecided = ({ ballots }: RevealInfo): string => (ballots.length ? '两次平票，没人被指认。' : '没有人投票，没人被指认。');
+
 /** The light goes to whoever was accused, and then to the culprit. A tap goes on at once. */
 export function Verdict({ reveal, onDone }: { reveal: RevealInfo; onDone: () => void }) {
   const { reducedMotion } = useStage();
   const people = useCast();
   const { picture } = useRoom().scenario.setting;
   const [step, setStep] = useState(reducedMotion ? STEPS.length - 1 : 0);
-  const { accusedCharacterId: accusedId, killerCharacterId: killerId, groupCorrect, ballots } = reveal;
+  const { accusedCharacterId: accusedId, killerCharacterId: killerId, groupCorrect } = reveal;
   const nameOf = (id: string | null) => people.find(person => person.id === id)?.name ?? '';
   const isOver = step === STEPS.length - 1;
 
@@ -47,7 +50,7 @@ export function Verdict({ reveal, onDone }: { reveal: RevealInfo; onDone: () => 
           <p>
             {accusedId
               ? <>大家指认了{isOver && !groupCorrect ? <s className="struck">{nameOf(accusedId)}</s> : <b>{nameOf(accusedId)}</b>}。</>
-              : <Phrases text={ballots.length ? '两次平票，没人被指认。' : '没有人投票，没人被指认。'} />}
+              : <Phrases text={undecided(reveal)} />}
           </p>
           {/* On a phone it takes two lines, and a name is not to be split. */}
           <p className="classic-verdict-truth text-hero woodtype">

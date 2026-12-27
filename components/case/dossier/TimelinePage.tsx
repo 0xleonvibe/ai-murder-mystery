@@ -1,15 +1,15 @@
 'use client';
 
-import { useEffect, useRef, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 
-import { Paper, Pin, TextButton, Tied } from '@/components/kit';
+import { Paper, SheetHead, TextButton, Tied } from '@/components/kit';
+import { Timeline } from '@/components/shared/Timeline';
 import { useNav } from '@/lib/client/nav';
-import type { Id } from '@/types/case';
+import type { CardView, Id } from '@/types/case';
 
 import { Replay } from '../cutscene/Replay';
 import { useView } from '../useView';
-import { centre } from './centre';
-import { PageHead } from './PageHead';
+import { sought } from './sought';
 import { momentsOf } from './timeline';
 import './TimelinePage.css';
 
@@ -23,36 +23,38 @@ export function TimelinePage({ focus }: { focus?: Id }) {
   const moments = momentsOf(view);
   const { layers, openLayer, closeLayer } = useNav();
   const again = view.pastCutscenes.find(({ stage }) => layers.includes(AGAIN + stage))?.stage;
-  const sought = useRef<HTMLLIElement>(null);
-  useEffect(() => centre(sought.current), [focus]);
   return (
     <section>
-      <PageHead title="时间线" note={moments.some(({ claimed }) => claimed.length) ? undefined : '问出谁几点在哪，会排进来'}>
-        <div className="timeline-again">
+      <SheetHead title="时间线" note={moments.some(({ claimed }) => claimed.length) ? undefined : '问出谁几点在哪，会排进来'} size="head" level={2}>
+        <span className="flex gap-3.5">
           {view.pastCutscenes.map(({ stage }) => <TextButton key={stage} label={CUTSCENES[stage]} onPress={() => openLayer(AGAIN + stage)} />)}
-        </div>
-      </PageHead>
+        </span>
+      </SheetHead>
       {again && <Replay stage={again} onDone={() => closeLayer(AGAIN + again)} />}
-      <ol className="timeline-hours" data-worded={moments.some(({ time }) => time.length > '21:30'.length) || undefined}>
-        {moments.map(({ at, time, since, known, claimed }) => (
-          <li key={at} ref={claimed.some(({ id }) => id === focus) ? sought : undefined} className="timeline-hour" style={{ '--since': since } as CSSProperties}>
-            <Paper cut="chit" className="timeline-hour-time"><Pin className="timeline-hour-pin" /><time>{time}</time></Paper>
-            {known.length > 0 && <ul className="timeline-hour-known">{known.map(text => <li key={text}><Tied text={text} /></li>)}</ul>}
-            {claimed.length > 0 && (
-              <ul className="timeline-hour-claims">
-                {claimed.map(({ id, title, brief, broken }) => (
-                  <li key={id} style={{ '--letters': title.length } as CSSProperties}>
-                    <Paper cut="strip" className="timeline-hour-claim" data-sought={id === focus || undefined}>
-                      <b>{brief}</b>
-                      {broken ? <s className="struck"><Tied text={title} /></s> : <Tied text={title} />}
-                    </Paper>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))}
-      </ol>
+      <Timeline
+        hours={moments.map(({ at, time, since, known, claimed }) => ({
+          key: at,
+          time,
+          since,
+          event: known.length > 0 && known.map(text => <p key={text}><Tied text={text} /></p>),
+          claims: claimed.length > 0 && <Claims cards={claimed} focus={focus} />,
+        }))}
+      />
     </section>
+  );
+}
+
+function Claims({ cards, focus }: { cards: CardView[]; focus?: Id }) {
+  return (
+    <ul className="moment-claims">
+      {cards.map(({ id, title, brief, broken }) => (
+        <li key={id} ref={id === focus ? sought : undefined} style={{ '--letters': title.length } as CSSProperties}>
+          <Paper cut="strip" className="moment-claim" data-sought={id === focus || undefined}>
+            <b>{brief}</b>
+            {broken ? <s className="struck"><Tied text={title} /></s> : <Tied text={title} />}
+          </Paper>
+        </li>
+      ))}
+    </ul>
   );
 }

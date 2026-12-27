@@ -2,6 +2,7 @@
 
 import type { Character, Scenario } from '@/types/game';
 
+import { prerequisitesOf } from '../clues.ts';
 import { placeOf } from './schema.ts';
 
 interface SolvabilityIssue {
@@ -19,11 +20,9 @@ export function analyzeSolvability(scenario: Scenario): SolvabilityIssue[] {
 
   const clues = scenario.locations.flatMap((place, i) => place.clues.map((clue, j) => ({ ...clue, path: ['locations', i, 'clues', j] })));
   if (!clues.length) report('error', 'no_clues', ['locations'], '一条线索都没有，破不了案');
-  for (const { availableInRound, prerequisite, path } of clues) {
-    const first = clues.find(({ id }) => id === prerequisite);
-    if (first && first.availableInRound > availableInRound) {
-      report('error', 'prerequisite_unreachable', [...path, 'prerequisite'], `那条线索要到第 ${first.availableInRound} 轮才有，比这一条还晚`);
-    }
+  for (const clue of clues) {
+    const late = clues.find(({ id, availableInRound }) => prerequisitesOf(clue).includes(id) && availableInRound > clue.availableInRound);
+    if (late) report('error', 'prerequisite_unreachable', [...clue.path, 'prerequisite'], `那条线索要到第 ${late.availableInRound} 轮才有，比这一条还晚`);
   }
 
   const isImplicated = ({ id, name }: Character): boolean => clues.some(({ significance }) => significance.includes(id) || significance.includes(name));

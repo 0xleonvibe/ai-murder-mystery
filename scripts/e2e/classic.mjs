@@ -22,15 +22,16 @@ import { LOOK_MS, PATIENCE_MS, Player, base, codeOf, file, from, playAll, slot, 
 
 /** What plays on top of a screen, topmost first, and what a person touches to get on. */
 const INTERLUDES = [
-  ['[role=status][aria-label=正在翻开这一局]'],
-  ['.cinema[data-leaving]'],
+  // What goes by itself: its title as well, unless somebody is in a hurry.
+  ...['[role=status][aria-label=正在翻开这一局]', '.cinema:has(> .cinema-title:not([data-over]))', '.cinema[data-leaving]'].map(scene => [scene]),
   ['.cinema', '.cinema-next'],
   ['section[aria-label=揭晓]', '.cinema-next'],
 ];
 
 /** What has to be on the screen as often as in the view: its home, one of it, and all of them. */
 const LISTS = [
-  ['[role=group]:is([aria-label=这一局的角色], [aria-label=在座的人], [aria-label=指认谁]):has(button)', 'button', ({ scenario }) => scenario.characters],
+  ['[role=group]:is([aria-label=这一局的角色], [aria-label=在座的人]):has(button)', 'button', ({ scenario }) => scenario.characters],
+  ['[role=group][aria-label=指认谁]', 'button', ({ scenario, room }) => room.runoff ?? scenario.characters],
   ['.classic-line-up', 'button', ({ scenario, you }) => scenario.characters.filter(({ id }) => id !== you.assignedCharacterId)],
   ['.classic-places', 'button', ({ scenario }) => scenario.locations],
   ['.classic-file-page:has(.classic-clue-wall)', 'button', cluesOf],
@@ -229,8 +230,11 @@ class Guest extends Player {
       if (spare > 30 && !(await where()).top) await this.problem('the script does not move with the finger that holds it open');
     };
     await this.hold(cover, 'the cover of the script', this.page.locator('.classic-script-cover[data-open=held]'), { meanwhile });
-    await this.page.locator('.classic-script-cover:not([data-open])').waitFor();
-    await this.screens['open script']();
+    // A keyboard holds nothing down: it stays open.
+    if (!this.byKeys) {
+      await this.page.locator('.classic-script-cover:not([data-open])').waitFor();
+      await this.screens['open script']();
+    }
     for (const chapter of await this.find('[role=tab]').allTextContents()) {
       await this.openTab(chapter);
       await this.readOn('.classic-chapter > :last-child', 'the end of a chapter');
@@ -317,10 +321,10 @@ class Guest extends Player {
 
   /** Points at one, changes its mind and points at somebody else. After a tie once is enough. */
   async vote() {
-    const [first, second] = this.others;
+    const { runoff } = this.view.room, [first, second] = this.others.filter(({ id }) => !runoff || runoff.includes(id));
     await this.goHome();
     await this.accuse(first, '按住，投出');
-    if (!this.view.room.voteRevoteCount) await this.accuse(second, '改投');
+    if (!runoff) await this.accuse(second, '改投');
   }
   async accuse(person, label) {
     await this.pointAt(person, '指认');

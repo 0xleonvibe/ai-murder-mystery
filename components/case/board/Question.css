@@ -2,12 +2,12 @@
   .question { display: contents; }
 
   /* ── the question ── */
-  .paper.question-paper {
+  .question-paper {
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
     max-width: 420px;
-    padding: 6px 18px 20px;
+    padding: 9px 18px 20px;
   }
   .question-paper,
   .question-slots > .slot { animation: question-laid .38s var(--slide) backwards; }
@@ -16,15 +16,10 @@
     from { transform: translateY(-22px); opacity: 0; }
   }
   .question-paper > * { grid-column: 1 / -1; }
-  /* as high as its words: what a finger needs hangs over them */
-  .question-paper > .question-back { grid-column: 1; justify-self: start; margin-block: -9px; }
-  .question-paper > .question-back + .printed { grid-column: 2; }
-  .question-paper > h2 {
-    margin-top: 2px;
-    font-size: clamp(18px, 2.6dvh, 23px);
-    font-weight: 900;
-    line-height: 1.38;
-  }
+  /* as high as its words: what a finger needs hangs over the lines next to it */
+  .question-paper > .question-back { position: relative; z-index: 1; grid-column: 1; justify-self: start; margin-block: -9px; }
+  [data-size='compact'] .question-rank { grid-column: 2; }
+  .question-paper > h2 { margin-top: 2px; }
   .question-state {
     container-type: inline-size;
     margin-top: 5px;
@@ -49,7 +44,7 @@
     right: 14px;
   }
   [data-size='compact'] .question-paper:has(.question-seal) > .question-back { margin-block: -2px; }
-  [data-size='compact'] .question-paper:has(.question-seal) > .printed { visibility: hidden; }
+  [data-size='compact'] .question-paper:has(.question-seal) > .question-rank { visibility: hidden; }
   /* The cords come together under the question. */
   .question-paper > .question-knot { grid-column: auto; top: calc(100% - 7px); left: 50%; }
 
@@ -68,6 +63,10 @@
   [data-size='compact'] .question:is([data-phase='explain'], [data-phase='solved']) .question-state { position: absolute; clip-path: inset(50%); }
   @media (max-height: 700px) {
     .question[data-phase='explain'] .question-state { position: absolute; clip-path: inset(50%); }
+  }
+  /* The longest question in two lines on a small phone as well. */
+  @media (max-height: 700px), (max-width: 380px) {
+    [data-layout='tall'][data-size='compact'] .question-paper { --t-sub: 18px; }
   }
 
   [data-layout='tall'][data-size='compact'] .question {
@@ -100,7 +99,6 @@
     padding: calc(10px + var(--safe-t, 0px)) 6px 10px;
   }
   [data-layout='short'] .question-paper { width: calc(100% - 14px); }
-  [data-layout='short'] .question-paper > h2 { font-size: clamp(18px, 5dvh, 21px); line-height: 1.34; }
   [data-layout='short'] .question-slots { align-self: stretch; }
   @media (max-height: 400px) {
     [data-layout='short'] .question-desk { overflow: hidden auto; overscroll-behavior-y: contain; }
@@ -109,9 +107,9 @@
   @media (max-height: 350px) {
     [data-layout='short'] .question-desk { padding-block: calc(4px + var(--safe-t, 0px)) 2px; }
     [data-layout='short'] .question-desk::before { min-height: 4px; }
-    [data-layout='short'] .paper.question-paper { padding: 4px 16px 12px; }
+    [data-layout='short'] .question-paper { --t-sub: 18px; padding: 4px 16px 12px; }
     [data-layout='short'] .question-paper > .question-knot { top: calc(100% - 2px); }
-    [data-layout='short'] .question-paper > h2 { margin-top: 0; line-height: 1.28; }
+    [data-layout='short'] .question-paper > h2 { margin-top: 0; }
     [data-layout='short'] .question-state { margin-top: 0; line-height: 1.35; }
   }
 
@@ -141,15 +139,14 @@
     max-height: 214px;
     margin: 8px 0 auto;
   }
-  [data-size='regular'] .paper.question-paper {
+  [data-size='regular'] .question-paper {
     flex: none;
     min-width: 392px;
     max-width: 496px;
     margin-top: auto;
-    padding: clamp(16px, 2.7dvh, 22px) 30px clamp(31px, 4.9dvh, 40px);
+    padding: clamp(12px, 2.4dvh, 22px) 30px clamp(27px, 4.2dvh, 40px);
     text-align: center;
   }
-  [data-size='regular'] .question-paper > h2 { font-size: clamp(24px, 3.3dvh, 27px); }
   [data-size='regular'] .question-paper > .question-seal { --stamp: 66px; top: auto; right: 14px; bottom: 5px; }
   [data-size='regular'] .question-paper > .question-knot { top: 40%; left: 9px; }
   [data-size='regular'] .question-paper > .question-knot:last-child { left: calc(100% - 9px); }
@@ -185,46 +182,22 @@
     grid-area: 1 / 1;
     min-width: 0;
     max-height: 100%;
+    outline: none; /* it has the focus, but is nothing to press */
     pointer-events: auto;
   }
   [data-layout='short'] .question-panel-piece { height: 100%; }
-  /* The conclusion lies below the cards that prove it, and is as wide as they are. */
-  [data-layout='wide'] .question-panel-piece:has(> .outcome-slip) { margin-left: var(--list); padding-inline: var(--sides); }
+  /* The seal lies right below the question, where the cards were, and so does the conclusion, below the cards that prove it. */
+  .question-panel-piece:has(> .question-connect) { align-self: center; justify-content: center; }
+  [data-layout='wide'] .question-panel-piece:has(> :is(.question-connect, .outcome-slip)) { margin-left: var(--list); padding-inline: var(--sides); }
   /* On its way out it no longer keeps a place. */
   :is([data-layout='wide'], [data-layout='tall']) .question-panel-piece[data-leaving] { position: absolute; inset: auto 0 0; }
-
-  /* It lies in its slot, or is on its way there. Here is the gap it left. */
-  .question-panel .card[data-size='tray'][data-selected] { transform: none; opacity: .26; }
-  .question-panel .card[data-pulled] { opacity: .26; }
-  .question-panel .card-order { display: none; }
-  /* The keys touch each other for a finger: one that came down between two of them could not move the row. */
-  .question-panel .tray-key::before { inset-inline: -3px; }
-
-  /* At the side there is room for several rows. */
-  [data-layout='short'] .question-panel .tray { display: grid; flex: 1; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
-  [data-layout='short'] .question-panel .tray-cards {
-    flex-wrap: wrap;
-    align-content: flex-start;
-    overflow: hidden auto;
-    padding: 12px 12px 26px;
-    touch-action: pan-y; /* cards are pulled out sideways */
-  }
-  [data-layout='short'] .question-panel .tray::before { inset: 0; }
-  /* Two next to each other, as high as their words. That leaves the seal no room below them: it goes next to the name. */
-  [data-layout='short'] .question-panel .tray-cards { align-items: stretch; }
-  @container (width >= 380px) {
-    [data-layout='short'] :is(.question-panel, .question-ghost) .card[data-size='tray'][data-kind='statement'] { --card-rows: 12; --type: calc(16px * var(--fs, 1)); width: calc(50% - 5px); height: auto; }
-    [data-layout='short'] :is(.question-panel, .question-ghost) .card[data-kind='statement'] .card-stamp { --stamp: 38px; top: 4px; right: 32px; bottom: auto; }
-    [data-layout='short'] :is(.question-panel, .question-ghost) .card:has(.card-stamp) .card-speaker { max-width: calc(100% - 60px); margin-bottom: 6px; }
-  }
 
   .question-connect {
     position: relative;
     display: grid;
     width: min(340px, 100% - 72px);
-    margin: 0 auto 34px;
+    margin: 0 auto;
   }
-  [data-layout='short'] .question-panel-piece:has(.question-connect) { justify-content: center; }
   .question-lamp {
     position: absolute;
     bottom: calc(100% + 4px);

@@ -35,6 +35,8 @@ export function senses() {
   const within = (a, b) => ({ left: Math.max(a.left, b.left), top: Math.max(a.top, b.top), right: Math.min(a.right, b.right), bottom: Math.min(a.bottom, b.bottom) });
   const SCREEN = () => ({ left: 0, top: 0, right: innerWidth, bottom: innerHeight });
   const isDrawn = element => !element.closest('[inert]') && element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  /** A finger goes through it to what is behind. */
+  const isOutOfReach = element => getComputedStyle(element).pointerEvents === 'none';
   /** What keeps a finger from touching it, and what may be different the next time. */
   const obstacle = ({ width, height, cover }, finger) => (cover ? [`lies ${width ? 'partly ' : ''}under ${cover}`]
     : Math.min(width, height) < finger ? ['leaves too little room for a finger', `${width}×${height} px around its middle`] : null);
@@ -55,7 +57,7 @@ export function senses() {
   function look(element, family) {
     const { left, top, right, bottom } = visibleBox(element);
     // What is only there to be seen stands on what is touched.
-    const target = (getComputedStyle(element).pointerEvents === 'none' && element.closest('button')) || element;
+    const target = (isOutOfReach(element) && element.closest('button')) || element;
     const isHit = hit => hit !== null && (target.contains(hit) || Boolean(family && hit.closest(family)));
     const at = (across, down) => {
       const x = left + (right - left) * across, y = top + (bottom - top) * down;
@@ -124,18 +126,21 @@ export function senses() {
     return isBeyond(SCREEN());
   }
 
-  function* faults(finger, lists) {
-    for (const control of document.querySelectorAll(CONTROLS)) {
-      const isOutOfReach = getComputedStyle(control).pointerEvents === 'none';
+  /** The whole page, or what plays on top of it: whatever that lies over will come back. */
+  const homeOf = scene => (scene && [...document.querySelectorAll(scene)].find(element => !element.closest('[inert]'))) || document.body;
+  const controlsIn = home => [home, ...home.querySelectorAll('*')].filter(element => element.matches(CONTROLS) && isDrawn(element));
+
+  function* faults(finger, lists, home) {
+    for (const control of controlsIn(home)) {
       // What neither a finger nor a screen reader gets to is only a picture now.
-      if (!isDrawn(control) || (isOutOfReach && control.closest('[aria-hidden=true]'))) continue;
+      if (isOutOfReach(control) && control.closest('[aria-hidden=true]')) continue;
       if (isMute(control)) yield [`a screen reader has no words for ${nameOf(control)}`];
       // What has to be swiped into view first is looked at when it is there.
-      if (control.matches(PLACES) || isOutOfReach || robot.wayTo(control)) continue;
+      if (control.matches(PLACES) || isOutOfReach(control) || robot.wayTo(control)) continue;
       const spot = look(control), [what, detail] = obstacle(spot, finger) ?? [];
       if (what && !CURTAIN.test(spot.cover)) yield [`${nameOf(control)} ${what}`, detail];
     }
-    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const texts = document.createTreeWalker(home, NodeFilter.SHOW_TEXT);
     while (texts.nextNode()) {
       const { data, parentElement: place } = texts.currentNode;
       // What is one pixel small is only there to be read out.
@@ -144,7 +149,7 @@ export function senses() {
       if (nonsense) yield [`"${nonsense}" is written in ${nameOf(place)}`];
       if (isCutOff(texts.currentNode)) yield [`words are cut off in ${nameOf(place)}`];
     }
-    for (const picture of document.images) if (picture.complete && !picture.naturalWidth && isDrawn(picture)) yield [`a picture is missing in ${nameOf(picture.parentElement)}`];
+    for (const picture of home.querySelectorAll('img')) if (picture.complete && !picture.naturalWidth && isDrawn(picture)) yield [`a picture is missing in ${nameOf(picture.parentElement)}`];
     yield* gaps(lists);
   }
   function* gaps(lists) {
@@ -212,12 +217,12 @@ export function senses() {
     },
 
     /** Whether there is anything on the screen that was not there before: its sorts of controls, and very roughly how many. */
-    glance(lists) {
-      const sorts = Map.groupBy([...document.querySelectorAll(CONTROLS)].filter(isDrawn), nameOf);
+    glance(lists, scene) {
+      const sorts = Map.groupBy(controlsIn(homeOf(scene)), nameOf);
       return { sorts: [innerWidth, innerHeight, ...[...sorts].map(([name, { length }]) => `${name}×${Math.ceil(Math.log2(length + 1))}`).sort()].join(' '), hasGap: !gaps(lists).next().done };
     },
-    /** What is wrong with the screen as it is, without anybody touching it. */
-    survey: (finger, lists) => [...faults(finger, lists)],
+    /** What is wrong with the screen as it is, or with a scene on top of it, without anybody touching it. */
+    survey: (finger, lists, scene) => [...faults(finger, lists, homeOf(scene))],
     /** Until nothing moves any more, except for what never stops. */
     async rest(patience) {
       const isMoving = ({ playState, effect }) => playState === 'running' && effect?.getComputedTiming().iterations !== Infinity;
@@ -234,17 +239,18 @@ export function senses() {
 
     /**
      * Where the keyboard is: `here` on this control, `beside` it in the same group, or elsewhere. And what hides that
-     * place. `key`: what presses the control. A field is only written in, and a note that opens is left as every dialog is.
+     * place. `key`: what presses the control. A field is only written in, the arrow keys have chosen a tab already, and a note
+     * that opens is left as every dialog is.
      */
     focus(element) {
       const isDialog = element.matches('[role=dialog]'), control = element.closest(CONTROLS) ?? element.querySelector(CONTROLS) ?? element;
       const goal = isDialog ? element : control.control ?? control, at = document.activeElement;
-      const group = at.closest('[role=tablist], [role=radiogroup]'), { width, cover } = at === document.body ? {} : look(at.closest('label') ?? at);
+      const group = at.closest('[role=tablist], [role=radiogroup]'), { width, cover } = at === document.body || isOutOfReach(at) ? {} : look(at.closest('label') ?? at);
       return {
         where: at === goal ? 'here' : group?.contains(goal) ? 'beside' : 'elsewhere',
         on: nameOf(at),
         cover: width === 0 && !CURTAIN.test(cover) && !robot.wayTo(at) ? cover : null,
-        key: isDialog ? 'Escape' : goal.matches('input:not([type=radio], [type=range])') ? null : 'Space',
+        key: isDialog ? 'Escape' : goal.matches('input:not([type=radio], [type=range]), [role=tab][aria-selected=true]') ? null : 'Space',
       };
     },
 

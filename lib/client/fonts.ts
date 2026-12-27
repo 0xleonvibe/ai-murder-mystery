@@ -17,9 +17,9 @@ const PATIENCE_MS = 2500;
 const isOwn = ({ family }: FontFace): boolean => family.includes(TYPEFACE);
 
 /**
- * Downloads the parts of the typeface that `text` needs and does not have yet, and then, in the background, what the next
- * screens may need. Call it with the words of a new view, so that no letter is late or changes its shape while it is being
- * read. Whatever did not arrive is asked for again with every call.
+ * Downloads the parts of the typeface that `text` needs and does not have yet, and then, in the background, what is left of
+ * our own files for the screens to come. Call it with the words of a new view, so that no letter is late or changes its
+ * shape while it is being read. Whatever did not arrive is asked for again with every call.
  */
 export async function loadFont(text: string): Promise<void> {
   await bring(text);
@@ -28,10 +28,10 @@ export async function loadFont(text: string): Promise<void> {
 
 /**
  * Started once by <DeviceRoot>. The name of the game stands for the interface: the file it is in comes first, and only then
- * the list of slices, which nobody needs for the first screen.
+ * the list of slices, which hardly ever matters for the first screen.
  */
 export function startFont(): () => void {
-  const load = () => void loadFont(BRAND.name);
+  const load = () => void bring(BRAND.name).then(listSlices).catch(() => undefined);
   load();
   return onReconnect(load);
 }
@@ -63,7 +63,6 @@ async function bringRest(): Promise<void> {
   for (const face of [...document.fonts].filter(isOwn)) {
     if (face.status === 'unloaded') await face.load().catch(() => undefined);
   }
-  await listSlices().catch(() => undefined);
 }
 
 /** The letters of `text` that none of our own files has. */

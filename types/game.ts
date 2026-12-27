@@ -1,7 +1,7 @@
 // Game Types - AI Murder Mystery
 // Based on PROJECT-BRIEF.md specifications
 
-import type { ActionOutcome, CaseState, Id, ImageAsset, ThemeKey, ThreadEntry } from './case';
+import type { ActionOutcome, CaseState, ClassicGoal, ClassicPhrase, Id, ImageAsset, ThemeKey, ThreadEntry } from './case';
 
 // ============ SCENARIO TYPES ============
 
@@ -38,6 +38,7 @@ export interface ScenarioSetting {
 
 export interface CaseInfo {
   victim: string;
+  /** What has happened, as far as everybody knows. */
   causeOfDeath: string;
   timeOfDeath: string;
   crimeScene: string;
@@ -60,16 +61,28 @@ export interface Character {
 
   publicInfo: string;
   privateScript: string;
-  /** What the character tells the others. Absent where the private script says that as well. */
-  testimony?: CharacterTestimony;
-  /** What an NPC says when there is no language model. SERVER-ONLY: it shows what there is to come. */
-  lines?: PreparedLine[];
   isKiller: boolean;
 
   relationships: CharacterRelationship[];
+  /** What the character wants, in the words of the story. Nobody can tell from them who has done well, see `goals`. */
   objectives: CharacterObjective[];
   alibi: CharacterAlibi;
   secrets: string[];
+
+  // ---- What the character has to say. Players only get it from their own script, and in the form of `Testimony`. ----
+  /** The first words at the table: who they are, and where they were. */
+  introduction?: string;
+  /** What they know and may tell. Written about them, not by them. */
+  knowledge?: string[];
+  /** What they say when they are asked. Whoever brings a script along may write `testimony` instead. */
+  lines?: PreparedLine[];
+  testimony?: CharacterTestimony;
+  /** How they talk around it. Without these, an NPC has phrases that fit anybody. */
+  phrases?: Record<ClassicPhrase, string[]>;
+  /** Whom they would not accuse in front of the others. */
+  spares?: string[];
+  /** What they are after, as far as the votes and the table can tell. Without these, there are three that fit anybody. */
+  goals?: ClassicGoal[];
 }
 
 export interface CharacterTestimony {
@@ -81,15 +94,43 @@ export interface CharacterTestimony {
   admitted: string[];
 }
 
-/** Something that a character says of their own accord, in their own words: anybody could hear it for the asking. */
+/** Something that a character says in their own words to anybody who asks. */
 export interface PreparedLine {
+  /** What other lines call it. */
+  id?: string;
   text: string;
   /** From which clue round on, as with a clue. */
   availableInRound: number;
-  /** The clues that have to lie on the table before it makes sense. */
+  /** The clues that have to be known before it makes sense. */
   needs: string[];
   /** Words of the questions that it answers. */
   keywords: string[];
+  /** Whom or what it is about: the id of a character, `victim`, `event` or `self`. All but the last also come up unasked. */
+  about?: string;
+  /** The version for the others, not quite true. */
+  isClaim?: boolean;
+  /** What disproves a claim: clues on the table, and lines that others have said, by their ids. Any of the lists will do. */
+  brokenBy?: string[][];
+  /** What the character says then. The claim itself is never heard again. */
+  retreat?: string;
+  /** The claim that has to be broken before this comes out. */
+  after?: string;
+}
+
+/** What a character can say by now, for whoever plays it. Which clue breaks a claim is for the player to find out. */
+export interface Testimony {
+  introduction?: string;
+  knowledge: string[];
+  open: string[];
+  claimed: { text: string; retreat?: string }[];
+  admitted: string[];
+}
+
+/** A character as its player reads it, and at the end everybody. Made by toScript, see lib/scenarios/reveal.ts. */
+export interface CharacterScript
+  extends Omit<Character, 'introduction' | 'knowledge' | 'lines' | 'testimony' | 'phrases' | 'spares' | 'goals'> {
+  testimony: Testimony;
+  goals: { text: string; points: number }[];
 }
 
 export interface CharacterRelationship {
@@ -111,13 +152,10 @@ export interface CharacterAlibi {
 
 // ============ MEMORY TYPES ============
 
-/** What an NPC keeps in mind. SERVER-ONLY. */
+/** What an NPC keeps in mind. SERVER-ONLY. Whom it suspects can be told from the table, see lib/game-engine/suspicion.ts. */
 export interface CharacterMemory {
   characterId: string;
   conversations: ConversationSummary[];
-  /** Only of those that something speaks against. */
-  suspicions: SuspicionRecord[];
-  emotionalState: string;
 }
 
 /** Something that an NPC remembers from the table. */
@@ -130,11 +168,6 @@ export interface ConversationSummary {
   byPlayer?: boolean;
 }
 
-export interface SuspicionRecord {
-  characterId: string;
-  level: number; // 0-10
-  reasons: string[];
-}
 
 // ============ CLUE TYPES ============
 
@@ -144,7 +177,8 @@ export interface Clue {
   type: 'public' | 'private';
   significance: string;
   availableInRound: number;
-  prerequisite?: string;
+  /** The clue that leads to it, or all of those that do. */
+  prerequisite?: string | string[];
   picture?: ImageAsset;
   foundBy?: string;
   foundAt?: string;
@@ -302,6 +336,8 @@ export interface Room {
   // How many tie-triggered revotes have already been granted this game (C9 / KI-043). Capped at 1 so a
   // persistent tie eventually resolves to REVEAL (killer escapes) instead of looping forever.
   voteRevoteCount?: number;
+  /** After a tie: the characters with the most votes. Everybody votes once more, for one of these. */
+  runoff?: string[];
 
   // ---- Detective mode. Everything here is SERVER-ONLY except `mode`; clients get a CaseView instead. ----
   /** Absent = 'classic' (rooms from before detective mode). `scenarioId` holds the case id in both modes. */
@@ -396,8 +432,7 @@ export interface PublicPlayer {
 // One scored win-condition for a character at REVEAL. Reveal-only + isolation-safe: computed purely
 // from already-revealed tally/ballots (see buildReveal), never from private script data.
 export interface ObjectiveScore {
-  kind: 'escape' | 'not_accused' | 'vote_correct' | 'secret_hidden';
-  label: string;      // human-readable Chinese, set server-side
+  text: string;
   achieved: boolean;
   points: number;
 }
@@ -422,7 +457,7 @@ export interface RevealInfo {
   murderMethod: string;
   motive: string;
   killerCharacterId: string;
-  characters: Omit<Character, 'lines'>[]; // full cast incl. private data — only sent at REVEAL
+  characters: CharacterScript[]; // full cast incl. private data — only sent at REVEAL
   cast: { characterId: string; playerName: string | null }[]; // who played whom (null = NPC)
   tally: { characterId: string; votes: number }[];
   /** Who voted for whom, by character. An NPC gives a reason. */
@@ -477,6 +512,8 @@ export interface PlayerRoomView {
     humansVotedCount: number;
     allHumansVoted: boolean;
     voteRevoteCount: number;
+    /** After a tie: between whom the next vote decides. */
+    runoff?: string[];
     standIns: StandIns;
     /** Every NPC has voted. */
     standInsVoted: boolean;
@@ -486,7 +523,7 @@ export interface PlayerRoomView {
   you: Pick<Player, 'publicId' | 'name' | 'assignedCharacterId'>;
   scenario: ScenarioPublic;
   /** This player's own script, once the characters are dealt. */
-  yourCharacter: Omit<Character, 'lines'> | null;
+  yourCharacter: CharacterScript | null;
   reveal?: RevealInfo; // only when currentPhase === 'REVEAL'
 }
 

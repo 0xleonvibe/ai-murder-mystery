@@ -5,8 +5,10 @@
     --next: auto;
     --list: 300px;
     position: absolute;
-    inset: 0 0 var(--rail-b) var(--rail-l);
+    inset: 0;
     display: grid;
+    padding: 0 0 var(--rail-b) var(--rail-l);
+    background: var(--img-board) 50% 0 / cover;
   }
   /* A sheet is scrolled rather than laid over the cards it is about. */
   .board:has(> .question:is([data-phase='explain'], [data-phase='solved'])) {
@@ -18,12 +20,21 @@
     grid-template: var(--desk) var(--next) / var(--list) minmax(0, 1fr);
   }
   [data-layout='tall'][data-size='regular'] .board { grid-template: auto var(--desk) var(--next) / minmax(0, 1fr); }
-  [data-layout='tall'][data-size='compact'] .board { --card-h: clamp(124px, 19dvh, 172px); }
+  [data-layout='tall'][data-size='compact'] .board { --card-h: clamp(124px, 19dvh, 142px); }
+  /* A second row of cards, where it takes nothing from the question, not even with three long statements in its slots. */
+  @media (min-height: 860px) {
+    [data-layout='tall'][data-size='compact'] .board { --rows: 2; }
+  }
   /* The cards lie where every other screen has its sheet. */
   [data-layout='short'] .board {
     grid-template: minmax(0, 1fr) / minmax(0, 1fr) max((100% + var(--rail-l) + var(--edge)) * .46, 330px);
     padding-right: var(--edge);
   }
+
+  /* What is pinned up lies right on the board, and the lamp is near: a harder shadow than that of paper on a desk. */
+  .question-note-paper,
+  .question-paper,
+  .slot-card { filter: drop-shadow(1px 2px 1px rgb(0 0 0 / .5)) drop-shadow(4px 8px 6px rgb(0 0 0 / .38)); }
 
   .board > .blank-note {
     grid-area: 1 / 1 / -1 / -1;

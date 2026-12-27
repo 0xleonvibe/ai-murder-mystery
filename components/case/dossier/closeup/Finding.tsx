@@ -23,10 +23,10 @@ export function Finding({ label, text, fresh, onDone }: FindingProps) {
   return (
     <Paper cut="chit" lift="high" className="finding">
       <i aria-hidden className="finding-stroke" />
-      <h3 className="printed">{label}</h3>
+      <h3 className="finding-label printed">{label}</h3>
       {text === undefined ? <Lamp busy size={44} label="正在细看" /> : (
         <>
-          <ScrollFade className="text-body font-semibold"><p role="status"><Tied text={text} /></p></ScrollFade>
+          <ScrollFade className="finding-text text-body font-semibold"><p role="status"><Tied text={text} /></p></ScrollFade>
           <TextButton label={fresh ? '记下' : '看过了'} onPress={onDone} className="justify-self-end" />
         </>
       )}

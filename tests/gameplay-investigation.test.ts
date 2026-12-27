@@ -8,8 +8,13 @@ import type { GamePhase, Room } from '@/types/game';
 import { miniAssets, miniCase } from './fixtures/mini-case.ts';
 import { check, finish } from './support/check.ts';
 
-/** The hall has two clues for the first round, ev_01 and ev_02, and one for the second, ev_07. The attic, sc_4, has ev_08 for the second. */
+/**
+ * The hall has two clues for the first round, ev_01 and ev_02, and one for the second, ev_07. The attic, sc_4, has ev_08 for
+ * the second. ev_04, in the workshop, needs ev_03 first. Every place shows something besides, which lies there as sight_….
+ */
 const scenario = toScenario(miniCase, miniAssets);
+/** What is there for everybody to see comes first. */
+const HALL = 'sight_sc_1_1', ATTIC = 'sight_sc_4_2';
 
 const roomIn = (phaseSequence: GamePhase[], currentPhase: GamePhase): Room => ({
   id: 'room', code: 'ABCDE', scenarioId: scenario.id, status: 'in_progress', currentPhase, round: 1, phaseSequence, hostPlayerId: 'p1',
@@ -27,13 +32,30 @@ function search(phaseSequence: GamePhase[], phase: GamePhase, placeId = 'sc_1'):
 }
 
 console.log('Two searches (standard):');
-check('the first one finds what belongs to round 1, and nothing of round 2', search(FLOWS.standard, 'INVESTIGATION_1') === 'ev_01,ev_02', search(FLOWS.standard, 'INVESTIGATION_1'));
-check('the second one finds everything', search(FLOWS.standard, 'INVESTIGATION_2') === 'ev_01,ev_02,ev_07', search(FLOWS.standard, 'INVESTIGATION_2'));
-check('a place with nothing but later clues opens with them', search(FLOWS.standard, 'INVESTIGATION_1', 'sc_4') === 'not_available 没有这个地方。' && search(FLOWS.standard, 'INVESTIGATION_2', 'sc_4') === 'ev_08');
+check('the first one finds what belongs to round 1, and nothing of round 2', search(FLOWS.standard, 'INVESTIGATION_1') === `${HALL},ev_01,ev_02`, search(FLOWS.standard, 'INVESTIGATION_1'));
+check('the second one finds everything', search(FLOWS.standard, 'INVESTIGATION_2') === `${HALL},ev_01,ev_02,ev_07`, search(FLOWS.standard, 'INVESTIGATION_2'));
+check('a place with nothing but later clues opens with them', search(FLOWS.standard, 'INVESTIGATION_1', 'sc_4') === 'not_available 没有这个地方。' && search(FLOWS.standard, 'INVESTIGATION_2', 'sc_4') === `${ATTIC},ev_08`);
 check('until then it answers like a place that does not exist', search(FLOWS.standard, 'INVESTIGATION_1', 'sc_4') === search(FLOWS.standard, 'INVESTIGATION_1', 'nowhere'));
 
 console.log('A single search (quick):');
-check('it finds everything at once, or the case could not be solved', search(FLOWS.quick, 'INVESTIGATION_1') === 'ev_01,ev_02,ev_07' && search(FLOWS.quick, 'INVESTIGATION_1', 'sc_4') === 'ev_08');
+check('it finds everything at once, or the case could not be solved', search(FLOWS.quick, 'INVESTIGATION_1') === `${HALL},ev_01,ev_02,ev_07` && search(FLOWS.quick, 'INVESTIGATION_1', 'sc_4') === `${ATTIC},ev_08`);
+
+console.log('One clue leads to another:');
+{
+  /** Two searches of the workshop, with these clues on the table or in the notebook before. */
+  const twice = (change: Partial<Room> = {}): string => {
+    const first = investigateRoom({ ...roomIn(FLOWS.standard, 'INVESTIGATION_1'), ...change }, scenario, 'p1', 'sc_2');
+    return [first, investigateRoom(first.room, scenario, 'p1', 'sc_2')].map(({ result }) => result.newlyFound.map(({ id }) => id).join()).join(' | ');
+  };
+  const [shoes] = scenario.locations[1].clues.filter(({ id }) => id === 'ev_03');
+  check('it is there once the player knows of the first one', twice() === 'sight_sc_2_1,ev_03 | ev_04', twice());
+  check('at once if that lies on the table, or in the own notebook', twice({ publicClues: [shoes] }) === 'sight_sc_2_1,ev_04 | ' && twice({ discoveredClues: { p1: [shoes] } }) === 'sight_sc_2_1,ev_04 | ', twice({ publicClues: [shoes] }));
+  check('what others have in their pockets does not count', twice({ discoveredClues: { p2: [shoes] } }) === twice());
+  const both = { ...scenario, locations: scenario.locations.map(place => ({ ...place, clues: place.clues.map(clue => (clue.id === 'ev_04' ? { ...clue, prerequisite: ['ev_03', 'ev_01'] } : clue)) })) };
+  const after = (publicClues: string[]): string => investigateRoom({ ...roomIn(FLOWS.standard, 'INVESTIGATION_1'), publicClues: scenario.locations.flatMap(({ clues }) => clues).filter(({ id }) => publicClues.includes(id)) }, both, 'p1', 'sc_2')
+    .result.newlyFound.map(({ id }) => id).join();
+  check('where several are needed, all of them are', !after(['ev_03']).includes('ev_04') && !after(['ev_01']).includes('ev_04') && after(['ev_01', 'ev_03']).includes('ev_04'), after(['ev_01', 'ev_03']));
+}
 
 console.log('Not a search at all:');
 const others = FLOWS.standard.filter(phase => !['LOBBY', 'INVESTIGATION_1', 'INVESTIGATION_2', 'REVEAL'].includes(phase));

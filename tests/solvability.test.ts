@@ -54,7 +54,7 @@ const linked = changed(draft => {
   third.prerequisite = second.id;
 });
 for (const [flowId, phases] of Object.entries(FLOWS)) {
-  check(`in the ${flowId} flow`, findable(good, phases) === 'ev_01,ev_02,ev_03,ev_04,ev_05,ev_06,ev_07,ev_08', findable(good, phases));
+  check(`in the ${flowId} flow`, findable(good, phases) === cluesOf(good).map(({ id }) => id).sort().join(), findable(good, phases));
   check(`in the ${flowId} flow, also when one leads to another`, findable(linked, phases) === findable(good, phases), findable(linked, phases));
 }
 
@@ -63,7 +63,7 @@ check('nothing to say about a good scenario', found(good) === '' && verdict(good
 check('nor when one clue leads to another', found(linked) === '' && verdict(linked) === 'taken', found(linked));
 const empty = changed(draft => {
   for (const place of draft.locations) place.clues = [];
-  for (const person of draft.characters) delete person.lines;
+  for (const person of draft.characters) Object.assign(person, { lines: undefined, goals: undefined, privateScript: '字'.repeat(100) });
 });
 check('no clues at all', verdict(empty) === 'unsolvable locations：一条线索都没有，破不了案', verdict(empty));
 const late = changed(draft => { cluesOf(draft)[0].prerequisite = cluesOf(draft).find(({ availableInRound }) => availableInRound === 2)!.id; });
@@ -71,9 +71,9 @@ check('a clue that depends on one of a later round', verdict(late) === 'unsolvab
 
 const spared = changed(draft => { for (const clue of cluesOf(draft)) clue.significance = clue.significance.replaceAll('乙二', '？'); });
 check('nothing points to the culprit: a warning, the game can go on', found(spared) === 'warning killer_no_incriminating_clue 第 2 个人物：是凶手，可是没有哪条线索的 significance 提到，大家也许猜不出来' && verdict(spared) === 'taken', found(spared));
-const stranger = changed(draft => { draft.characters.push({ ...draft.characters[0], id: 'extra', name: '路人' }); });
+const stranger = changed(draft => { draft.characters.push({ ...draft.characters[0], id: 'extra', name: '路人', lines: undefined }); });
 check('somebody who has nothing to do with it: another warning', found(stranger) === 'warning character_no_clue_coverage 第 4 个人物：线索的 significance 和时间线里都没有提到，查起来像是多出来的人' && verdict(stranger) === 'taken', found(stranger));
-const victim = changed(draft => { draft.characters.push({ ...draft.characters[0], id: 'extra', name: '死者' }); draft.case.victim = '死者'; });
+const victim = changed(draft => { draft.characters.push({ ...draft.characters[0], id: 'extra', name: '死者', lines: undefined }); draft.case.victim = '死者'; });
 check('unless it is the victim', found(victim) === '', found(victim));
 
 console.log('Never taken, whatever the evidence says:');

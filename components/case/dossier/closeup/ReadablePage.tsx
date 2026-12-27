@@ -26,7 +26,7 @@ export function ReadablePage({ evidence: { title, document, points }, opened, no
 
   // The chit takes its room from the text, and more of it once the words are there. The ring stays in sight.
   useEffect(() => {
-    const page = pressed.current?.closest('.scroll-fade');
+    const page = pressed.current?.closest('.readable-text');
     if (!opened || !page) return;
     const sizes = new ResizeObserver(() => bringIntoView(pressed.current, 'smooth'));
     sizes.observe(page);

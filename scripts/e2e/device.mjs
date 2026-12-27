@@ -710,7 +710,16 @@ async function cache({ check, checkCalm, visit, network }) {
   await page.evaluate(urls => Promise.all(urls.map(url => fetch(url).then(response => response.blob()))), [storm.explore.src, '/api/cases', '/ui/dust.webp', '/manifest.webmanifest']);
   await until(async () => (await cached()).includes(storm.explore.src));
   const files = await cached();
-  check('only files named by their content are kept', files.length > 5 && files.every(file => /^\/(_next\/static|audio|cases|brand)\//.test(file)), files);
+  check('only files named by their content and the textures are kept', files.length > 5 && files.every(file => /^\/(_next\/static|audio|cases|brand|fonts|ui)\//.test(file)), files);
+  const before = network.requests.length;
+  network.delay = url => (url === '/ui/dust.webp' ? 600 : 0);
+  const waited = await page.evaluate(async () => {
+    const start = performance.now();
+    await (await fetch('/ui/dust.webp')).blob();
+    return performance.now() - start;
+  });
+  check('a texture is there at once, and renewed for the next visit', waited < 300 && await until(() => network.requests.includes('/ui/dust.webp', before)), Math.round(waited));
+  network.delay = () => 0;
   await setHidden(page, false);
   await sleep(400);
   check('coming back to the same release asks for nothing', network.requests.filter(url => url === '/sw.js').length > 1 && await update.count() === 0);

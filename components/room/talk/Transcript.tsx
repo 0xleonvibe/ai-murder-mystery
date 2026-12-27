@@ -61,7 +61,7 @@ const Line = memo(function Line({ entry, person, goesOn, isLast, onClue }: LineP
     case 'note':
       return <li className="classic-transcript-note"><Tied text={entry.text} /></li>;
     case 'clue':
-      return <li><LaidOut clue={entry.clue} note={entry.shownBy ? `${entry.shownBy}拿出来的` : `在${entry.clue.place}找到`} onPress={() => onClue?.(entry.clue)} /></li>;
+      return <li><LaidOut brief={!entry.shownBy} clue={entry.clue} note={entry.shownBy ? `${entry.shownBy}拿出来的` : `在${entry.clue.place}找到`} onPress={() => onClue?.(entry.clue)} /></li>;
   }
 });
 

@@ -1,6 +1,8 @@
 // Draws a cut-out picture as a thing: stretched over a low relief and lit again while it is turned. On the graphics
 // chip, because parts of one picture that move at different speeds cannot be had from HTML.
 
+import { clamp } from '@/lib/math';
+
 import { CELLS, type Body } from './body';
 import { DEPTH, EYE, pivotOf, scaleOf, sizeOf, type Pose, type Seat } from './pose';
 
@@ -87,10 +89,11 @@ const SURFACES = {
 };
 
 interface Material {
-  picture: HTMLImageElement;
+  /** With its colours multiplied by their opacity already, as they are blended. */
+  picture: ImageBitmap;
   body: Body;
   /** The other side of a photograph. */
-  back?: TexImageSource;
+  back?: HTMLCanvasElement;
   surface: keyof typeof SURFACES;
 }
 
@@ -127,7 +130,7 @@ export function createRelief(host: HTMLElement, material: Material): Relief | nu
     gl.uniform1f(at.size, size);
     gl.uniform1f(at.scale, scaleOf(pose));
     gl.uniform1f(at.reverse, Math.cos(pose.yaw) < 0 ? 1 : 0);
-    gl.uniform1f(at.near, Math.min(1, Math.max(0, pose.zoom - 1)));
+    gl.uniform1f(at.near, clamp(pose.zoom - 1, 0, 1));
     gl.drawElements(gl.TRIANGLES, CELLS * CELLS * 6, gl.UNSIGNED_SHORT, 0);
   };
 
@@ -182,10 +185,10 @@ function prepare(gl: WebGLRenderingContext, { picture, body, back, surface }: Ma
 
   const at = Object.fromEntries(UNIFORMS.map(name => [name, gl.getUniformLocation(program, `u_${name}`)])) as Uniforms;
   load(gl, 0, picture);
-  load(gl, 1, back ?? picture);
+  if (back) load(gl, 1, back);
   gl.uniform1i(at.front, 0);
-  gl.uniform1i(at.back, 1);
-  gl.uniform2f(at.texel, 1 / picture.naturalWidth, 1 / picture.naturalHeight);
+  gl.uniform1i(at.back, back ? 1 : 0);
+  gl.uniform2f(at.texel, 1 / picture.width, 1 / picture.height);
   const { gloss, polish, relief } = SURFACES[surface];
   gl.uniform1f(at.gloss, gloss);
   gl.uniform1f(at.polish, polish);
@@ -202,7 +205,6 @@ function load(gl: WebGLRenderingContext, unit: number, source: TexImageSource): 
   const shrinks = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext;
   gl.activeTexture(gl.TEXTURE0 + unit);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -218,7 +220,7 @@ function mesh({ ratio, heights }: Body): { nodes: Float32Array; triangles: Uint1
   const nodes = new Float32Array(row * row * FLOATS), triangles = new Uint16Array(CELLS * CELLS * 6);
   // Height and size are in the same measure, so the slope depends on the shape of the picture only.
   const across = Math.min(1, ratio), down = Math.min(1, 1 / ratio);
-  const height = (x: number, y: number) => heights[Math.min(CELLS, Math.max(0, y)) * row + Math.min(CELLS, Math.max(0, x))] * DEPTH;
+  const height = (x: number, y: number) => heights[clamp(y, 0, CELLS) * row + clamp(x, 0, CELLS)] * DEPTH;
   let n = 0, t = 0;
   for (let y = 0; y < row; y += 1) {
     for (let x = 0; x < row; x += 1) {

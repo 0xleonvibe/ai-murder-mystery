@@ -224,13 +224,14 @@ export class Player {
   /**
    * Looks the whole screen over, as soon as there is something on it that was not there before: what is out of reach or too
    * small, although this case does not lead there, and what cannot be read. It counts if it is still so a moment later.
+   * `scene`: only what plays on top of it.
    */
-  async survey() {
-    const lists = () => this.lists.map(([home, item, all]) => [home, item, this.view && all(this.view, this.place.id)?.length]).filter(([,, length]) => length !== null && length !== undefined);
-    const { sorts, hasGap } = await this.page.evaluate(all => robot.glance(all), lists()).catch(() => ({ sorts: '' }));
+  async survey(scene) {
+    const lists = () => this.lists.map(([home, item, all]) => [home, item, scene || !this.view ? null : all(this.view, this.place.id)?.length]).filter(([,, length]) => length !== null && length !== undefined);
+    const { sorts, hasGap } = await this.page.evaluate(([all, scene]) => robot.glance(all, scene), [lists(), scene]).catch(() => ({ sorts: '' }));
     if (!sorts || (this.surveyed.has(sorts) && !hasGap)) return;
     this.surveyed.add(sorts);
-    const look = async () => new Map(await this.page.evaluate(([finger, all]) => robot.survey(finger, all), [FINGER_PX, lists()]).catch(() => []));
+    const look = async () => new Map(await this.page.evaluate(([finger, all, scene]) => robot.survey(finger, all, scene), [FINGER_PX, lists(), scene]).catch(() => []));
     const before = await look();
     if (!before.size) return;
     await sleep(LOOK_MS);
@@ -276,11 +277,11 @@ export class Player {
   /**
    * Where to touch it. Whatever keeps a finger from doing so is a problem. `wait`: for so long it may be missing.
    * `anyway`: even when nothing of it is free, as people do. `anywhere`: it is as good beside its middle. `inSight`: nobody
-   * should have to look for it.
+   * should have to look for it. `scene`: it belongs to something that plays on top of the screen.
    */
-  async aim(target, name, { family, patience = 3000, wait = PATIENCE_MS, anyway = false, anywhere = false, inSight = false } = {}) {
+  async aim(target, name, { family, scene, patience = 3000, wait = PATIENCE_MS, anyway = false, anywhere = false, inSight = false } = {}) {
     await target.waitFor({ timeout: wait });
-    await this.survey();
+    await this.survey(scene);
     if (inSight) await this.expectInSight(target, name);
     const look = async isCovered => {
       let spot = null;
@@ -398,14 +399,14 @@ export class Player {
   // ── the keyboard ──
 
   /** Tab by Tab until the control has the focus, and presses it. */
-  async type(target, name, { wait = PATIENCE_MS } = {}) {
+  async type(target, name, { scene, wait = PATIENCE_MS } = {}) {
     await target.waitFor({ timeout: wait });
-    await this.survey();
+    await this.survey(scene);
     const look = () => target.evaluate(element => robot.focus(element), null, { timeout: wait });
     for (let tabs = 0; ; tabs += 1) {
       const { where, on, cover, key } = await look();
-      // Unless something was just passing over it.
-      if (cover && await sleep(LOOK_MS).then(look).then(later => later.cover === cover)) await this.problem(`the keyboard is on ${on}, which lies under ${cover}`);
+      // Unless something is just passing over it.
+      if (cover && !scene && await sleep(LOOK_MS).then(look).then(later => later.cover === cover)) await this.problem(`the keyboard is on ${on}, which lies under ${cover}`);
       if (where === 'here') {
         this.touches += 1;
         this.tell(`${name}  ${tabs} × Tab`);
@@ -442,7 +443,7 @@ export class Player {
       else {
         // It may have gone in this moment. If it is still there the next time, there is something wrong with it.
         const again = obstacle && { anyway: true, patience: ANSWER_MS };
-        await this.press(this.find(control).first(), control, { family, wait: 1500, ...again }).then(() => { obstacle = ''; }, error => { obstacle = reasonOf(error); });
+        await this.press(this.find(control).first(), control, { scene, family, wait: 1500, ...again }).then(() => { obstacle = ''; }, error => { obstacle = reasonOf(error); });
       }
       calm = Date.now();
       quiet = Math.max(quiet, PAUSE_MS);

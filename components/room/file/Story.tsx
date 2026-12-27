@@ -8,7 +8,7 @@ import { Prose } from '../shell/Prose';
 /** 案情: what happened, as far as everybody knows. */
 export function Story() {
   const { title, description, setting, case: facts } = useRoom().scenario;
-  const lines = [['受害人', facts.victim], ['何事', facts.causeOfDeath], ['何时', facts.timeOfDeath], ['何地', facts.crimeScene]].filter(([, value]) => value);
+  const lines = [['受害人', facts.victim], ['出了什么事', facts.causeOfDeath], ['何时', facts.timeOfDeath], ['何地', facts.crimeScene]].filter(([, value]) => value);
   return (
     <article className="classic-story">
       <div className="classic-story-column">

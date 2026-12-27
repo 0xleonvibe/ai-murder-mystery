@@ -4,25 +4,17 @@
     from { transform: translateY(18px); opacity: 0; }
   }
 
-  .dossier-head {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: baseline;
-    gap: 6px 16px;
-    margin-bottom: 18px;
+  /*
+   * What stands next to something else is moved on its own, up to the edges of the paper. Upright everything follows on
+   * one page, which moves as a whole.
+   */
+  .dossier-column { overflow: visible; }
+  [data-layout='wide'] .dossier { --top: 34px; --bottom: 14px; --margins: var(--top) 20px var(--bottom) 24px; }
+  [data-layout='short'] .dossier { --top: 26px; --bottom: 10px; --margins: var(--top) 14px var(--bottom) 16px; }
+  :is([data-layout='wide'], [data-layout='short']) :is(.dossier-page:has(> .dossier-columns), .dossier-columns) { height: 100%; }
+  :is([data-layout='wide'], [data-layout='short']) .dossier-column {
+    overflow: hidden auto;
+    margin: calc(-1 * var(--top)) -12px calc(-1 * var(--bottom));
+    padding: var(--top) 12px var(--bottom);
   }
-  [data-layout='short'] .dossier-head { margin-bottom: 12px; }
-  .dossier-head h2 {
-    font-size: calc(var(--t-title) * .8);
-    line-height: 1.15;
-    letter-spacing: .06em;
-  }
-  .dossier-head p {
-    color: var(--ink-soft);
-    font-size: var(--t-small);
-    font-weight: 600;
-    line-height: 1.4;
-  }
-  .dossier-head .rule { grid-column: 1 / -1; }
-  .dossier-head .text-button { margin-block: -8px -10px; }
 }

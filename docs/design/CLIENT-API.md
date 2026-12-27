@@ -19,7 +19,7 @@ else notify(reply.error.message);               // 现成的中文，直接显�
 
 | 调用 | 成功时的 `reply.data` |
 |---|---|
-| `listCases()` | `CaseCard[]`。有 `resume` 就能回到没玩完的那一局，进 `/room/<resume.code>`：`resume.mode` 是 `detective` 时写「继续调查」，是 `classic` 时写「回到座位」。`bestRank` 是这台设备上得过的最好评级，房间过期删掉以后也还在 |
+| `listCases()` | `CaseCard[]`。`games` 是这台设备在这个案子上玩过的局，新的在前，没玩过就没有：`finished` 是 false 的还能回去，进 `/room/<code>`；侦探模式带着 `stage` 和玩完的 `rank`，入局模式带着 `phase`。`bestRank` 是这台设备上得过的最好评级，房间过期删掉以后也还在。`loose` 的不是案子，是自带剧本的一局，排在最后，`id` 就是房间的 |
 | `createRoom({ mode, caseId, name, classic? })` | `{ roomId, code }`。入局模式的选项放在 `classic: { flowId, autoAdvance, customScenario }` |
 | `findRoom(code)` | `{ roomId, code, mode, status, playerCount, scenarioTitle }`。侦探房间还有 `stage` 和 `led`（有人带着，哪怕此刻刚走开），入局房间还有 `seatCount`、`description`、`theme`、`picture`（剧本可能是房主自己带来的，首页的架上没有）。`removed`：房主请这个人离开过，再加入也会被拒绝 |
 | `joinRoom(roomId, name)` | `{ roomId, code }`。同一个浏览器再加入一次，回到原来的座位。被房主请走的，`error.code` 是 `'removed'` |
@@ -41,9 +41,9 @@ else notify(reply.error.message);               // 现成的中文，直接显�
 | `briefing` | `view.case`、`view.detectives` | `{ type: 'begin' }` |
 | `prologue` `interlude` | `view.cutscene`。演过的留在 `view.pastCutscenes`，用 `cutscene/Replay.tsx` 重放 | `{ type: 'advance', from: view.stage }` |
 | `act1` `act2` | 看 `useNav()` | `view.canAdvance` 时同上，会到哪个阶段看 `view.nextStage`（不分幕的案子从第一幕直接去结案） |
-| `accusation` | `view.accusationForm` | `accuse`，或 `withdraw` 回去再查 |
+| `accusation` | `view.accusationForm`。`suspects[].rejected`：指过他，不是他 | `accuse`，或 `withdraw` 回去再查 |
 | `showdown` | `view.showdown` | `refute` |
-| `epilogue` | `view.epilogue`。`view.nextGameBy`：谁已经开了下一局 | `canRetry` 时 `retry` 或 `reveal` |
+| `epilogue` | `view.epilogue`。`view.nextGameBy`：谁已经开了下一局 | 还没有 `epilogue.truth` 时 `retry` 或 `reveal` |
 
 除了 `refute`，这些都只有房主能做：`selfOf(view.detectives)?.isHost`。`view.ts` 里还有 `hostOf(view.detectives)` 和 `isSolved(view.epilogue)`（指对了人）。
 
@@ -157,7 +157,7 @@ if (!playing && round !== view.showdown) setRound(view.showdown);
 
 - **字条**（`Toast`）说玩家自己的事：什么没做成，什么得知道。`notify('发生了什么。该怎么办。')` 立刻显示一句，`announce([…])` 一句接一句地说。房间里已经放好了，首页要自己放：`const toast = useNotice()`，`<Toast {...toast} />`。
 - **别人的动静**（`Ticker`，由 `shell/News.tsx` 放）只有一行：谁做了哪一类事，不写内容，点得穿。`news.ts` 从前后两份 `view` 里算出来，攒了几条就合成一句，说完一轮歇五秒。换人带队也在这里说，轮到自己带队时用字条。
-- 看不见的时候两种都不出现，也不走时间。`Curtain`（过场、撕卡、换幕这些）放着时都等；弹层开着、或者自己的演出没放完时，别人的动静等。已经接好了。别的东西挡住画面时用 `useHush('all')` 或 `useHush('news')`。
+- 看不见的时候两种都不出现，也不走时间。换幕、结局和 `Curtain` 里放的（过场、撕卡这些），两种都等；弹层开着、自己的演出没放完、或者正说着大家先走了一步，别人的动静等。队列从要放东西的那一刻起就不让它们出来（`moments.ts`），`Curtain` 和弹层也都接好了。别的东西挡住画面时用 `useHush('all')` 或 `useHush('news')`。
 
 ### 导航和弹层（`nav.ts`）
 
@@ -172,9 +172,10 @@ go('file', { tab: 'statements' });   go('file', { tab: 'evidence', id: 'ev_01' }
 
 - `screen` 是：`map`、`scene { id }`、`talk`、`person { id }`、`file { tab?, id? }`（`tab`：`evidence` `statements` `people` `timeline`）、`board { id? }`、`help`。先判断 `screen`，`params` 的类型就定了。`section` 是五键导航里该亮的那一个：`scene` 算 `map`，`person` 算 `talk`。
 - 每一步都在地址和浏览历史里，刷新、直接打开链接、安卓返回键、iPad 边缘滑动都不用管：弹层 → 上一屏 → 地图 → 首页。从列表进条目算一步，条目之间、标签之间互换不算。正在放演出时，返回键先收掉它，一次一个，底下的画面不动。
+- 屏幕自己逐字放台词时也是这样，用 `useBackKey(onBack)`：给了函数，返回键和边缘滑动就只调它，画面不动；没人说话，或者上面压着设置之类的弹层，就给 `undefined`。例子：`talk/Interview.tsx`。
 - 试某一屏时直接打开它的地址：`/room/<code>#s=person&id=ch_a`、`#s=file&tab=statements`，加上 `&l=settings` 就连弹层一起打开。
 - `go` 会收起所有弹层；要去的屏幕就在来路上时，是退回去，不会叠一层。换阶段时自动回到地图。
-- `openLayer(id)` 的 id 自己起，可以带内容，例如 `'card:ev_01'`。弹层刷新后还开着，所以要能只凭 id 画出来。
+- `openLayer(id)` 的 id 自己起，可以带内容，例如 `IN_HAND + 'ev_01'`：拿在手里细看的证物都用这个名字，朱点靠它记账。弹层刷新后还开着，所以要能只凭 id 画出来。
 - `closeLayer(id)` 连同压在上面的一起关；没开着就什么都不做，等服务器回来以后调也安全。
 - `back()` 只给屏幕上的「返回」用，不会走出房间。地图上不放返回；离开房间用 `<Link href="/">`。
 - `scene`、`person` 的 id 一定存在、已经开放，不然给你的就是地图。`file`、`board` 的 id 可能找不到，当作没选。
@@ -182,17 +183,20 @@ go('file', { tab: 'statements' });   go('file', { tab: 'evidence', id: 'ev_01' }
 
 ### 朱点（`unseen.ts`）
 
-`const unseen = useUnseen()` 给出各处没看过的东西的 id。五键导航上的已经接好，屏幕里的条目自己标：
+朱点只有一个意思：我没看过。`const unseen = useUnseen()` 给出各处没看过的东西的 id。五键导航上的已经接好，屏幕里的条目自己标：
 
 `unseen.map.includes(scene.id)`、`unseen.talk.includes(person.id)`、`unseen.file.includes(card.id)`、`unseen.board.includes(deduction.id)`。
 
-离开那一屏才算看过，所以翻看的时候朱点还在。
+- 离开那一页才算看过，所以翻看的时候朱点还在。一页是地图、一个现场连同里面的可疑处、问话的名单、一个人连同他的话题、卷宗打开的那一栏、推理板。证物拿在手里看过，放下就算看过。
+- 自己问出来的证词不标。`view.canAdvance` 以后，「可以往下走」算地图上的一条，看过地图就灭。
+- 没说要哪一栏时，卷宗开在上次合上的那一栏：`file-tab.ts` 的 `openTab(tab)`、`keepTab(tab)`。
 
 ### 图片（`preload.ts`）
 
-- `usePreload(urls)`：挂着的时候把图解码好占着，卸载就放掉。返回 true 之后再拉开幕布，画面就不会一块块拼出来。读不到也会变成 true，不会卡住流程。组件之外用 `await preload(urls)`，用完 `release(urls)`。
+- `usePreload(urls)`：挂着的时候把图解码好占着，卸载就放掉。返回 true 之后再拉开幕布，画面就不会一块块拼出来。读不到也会变成 true，不会卡住流程。一次下两张，逐张解码。组件之外用 `await preload(urls)`，用完 `release(urls)`。
 - 解码的要是真正会用的那个文件：`Art`、`Sprite` 用 `asset.src`，问话背景用 `asset.blur`，缩略图用 `asset.sm`。
 - 自己写 `<img>` 时用 `imageFor(asset, cssWidth)` 挑文件，`cssWidth` 是要显示多宽。
+- 要画到 canvas 上的图用 `bitmap.ts` 的 `loadBitmap(src)`：不占主线程解码，取不到是 null。
 - `view.assets` 里只有玩家见过的，每一项都可能没有，没有图也要能玩。
 
 ### 又连上了（`reconnect.ts`）
@@ -206,7 +210,7 @@ go('file', { tab: 'statements' });   go('file', { tab: 'evidence', id: 'ev_01' }
 | 文件 | 给屏幕什么 |
 |---|---|
 | `store.ts` | 做事：`say` `whisper` `invite` `search` `present` `vote`，房主的 `start` `advance` `kick`。都等房间变成做完之后的样子才返回，没做成时已经用字条说了原因。`useBusy('search')`：这一件还在等，按钮只换字，连点在里面防 |
-| | 正在发生的：`useLive()` 比视图先到的话，`useSpeaking()` 正在一个字一个字说的人（没听到开头的话 `text` 是空的，说完给整句），`useUnanswered()` 问得太勤，刚才那句没有人接，`useOutgoing()` 自己还没送到的话，`useDraft(to)` 没发出去的字（发不出去会自己回来），`useSpeechless()` 没有人演的角色只投票、不说话。私下问过谁、还没等到回答，在 `view.room.awaiting`，刷新以后也在；那时不能再问 |
+| | 正在发生的：`useLive()` 比视图先到的话，`useSpeaking()` 正在一个字一个字说的人（没听到开头的话 `text` 是空的，说完给整句），`useUnanswered()` 问得太勤，刚才那句没有人接，`useOutgoing()` 自己还没送到的话，`useDraft(to)` 没发出去的字（发不出去会自己回来）。私下问过谁、还没等到回答，在 `view.room.awaiting`，刷新以后也在；那时不能再问 |
 | `messages.ts` | `merge(history, live)` 合成一份笔录，`readMessage(message, view)` 说出每一条是什么：`speech` `narration` `note` `clue`。`readClue(clue)` 把线索拆成名字和正文 |
 | `clues.ts` | `cluesOf(view)` 手里所有的，`secretsOf(view)` 只有自己知道的 |
 | `cast.ts` | `useCast()`：每个角色是谁在演、是不是补位 |
@@ -228,6 +232,7 @@ go('file', { tab: 'statements' });   go('file', { tab: 'evidence', id: 'ev_01' }
 | 再来一局 | `<Stub {...useNextGame(roomId, nextGameBy)} />`：有人开好了就写「跟沈砚再来一局」，按下去进同一间。`nextGameBy` 侦探模式在 `view` 上，入局模式在 `view.room` 上 |
 | 防连点的请求 | `const { busy, problem, send, clear } = useRequest()`，`await send(() => createRoom(…))`；连点得到 null，成功之后一直是 `busy`，因为马上要换页。玩家改了要送出去的东西时调 `clear()`，收回上一次的拒绝 |
 | 邀请 | `<RoomAddress code={code} />`、`<QrCode text={addressOf(code)} label="…" />`；`canShare()` 时给「分享」调 `share(code, title)`，否则 `notify(await copyAndTell(code))` |
+| 说两种玩法是同一个真相 | `ONE_TRUTH`（`words.ts`），玩家要在两种玩法里选的地方都用这一句 |
 | 短说明按句子换行 | `<Phrases text="…" />`：行尾落在逗号、句号后面，一句最后两个字不拆开。长正文用组件库的 `Tied` |
 | 数字写成汉字 | `lib/numerals.ts`：`numeral(21)` 二十一，`countOf(2)` 两，`formalNumeral(3)` 叁 |
 | 长度和数量的上限 | `lib/limits.ts`，服务端用的是同一份 |
@@ -290,4 +295,5 @@ audio.unlock();                                  // 「点灯」的点击处理�
 - **iPad 长按**：在按压区和图片上长按，不出放大镜、菜单，图不会被拎起来；松手后「tap」不增加。
 - **iPad 键盘**：输入条贴着键盘上沿，中文候选栏、横屏、浮动键盘、外接键盘都试；收起后落回底部。
 - **iPad 主屏幕应用**：「安全区」有数值；iPadOS 26 缩成小窗口后，系统按钮没有盖住内容（`--wc-top` 44px、`--wc-left` 76px 够不够）；「屏幕常亮」开着时不锁屏（要 https）。
+- **谁在房间里**（iPad 和安卓都试）：两台设备进同一局，带队的那台分别锁屏、切到别的应用、从后台划掉、关掉标签页。另一台几秒内看到「掉线」，一分半钟后换人带队；那台回来时不用点什么就接上，带队也接回去。
 - **安卓**：「点灯」进入全屏，返回手势先退出全屏；https 下出现「安装」，装好后打开没有状态栏；四种震动分得清；长按不出菜单；输入条贴着键盘。

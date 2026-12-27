@@ -35,10 +35,11 @@ function measure(longest) {
   const covered = [...document.querySelectorAll('button, a, input, h1, h2, h3, [role=tab], .slip')].filter(element => {
     if (element.closest('.ticker, .sr-only, [inert]')) return false;
     const { left, right, top, bottom, width, height } = element.getBoundingClientRect();
-    // A picture that can be touched anywhere is no control.
+    const [x1, x2] = [Math.max(strip.left, left), Math.min(strip.right, right)], [y1, y2] = [Math.max(strip.top, top), Math.min(strip.bottom, bottom)];
+    if (width <= 1 || height <= 1 || x2 - x1 <= 1 || y2 - y1 <= 1 || getComputedStyle(element).visibility !== 'visible') return false;
+    // A picture that can be touched anywhere is no control, and what is under the plate is out of reach in any case.
     const isSurface = width * height > innerWidth * innerHeight / 5;
-    return width > 1 && height > 1 && !isSurface && getComputedStyle(element).visibility === 'visible'
-      && Math.min(strip.right, right) - Math.max(strip.left, left) > 1 && Math.min(strip.bottom, bottom) - Math.max(strip.top, top) > 1;
+    return !isSurface && (element.closest('.plate') || !document.elementFromPoint((x1 + x2) / 2, (y1 + y2) / 2)?.closest('.plate'));
   });
   const goesThrough = !document.elementFromPoint(strip.left + strip.width / 3, strip.top + strip.height / 2)?.closest('.ticker');
   words.textContent = longest;

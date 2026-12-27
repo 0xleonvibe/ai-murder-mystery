@@ -2,12 +2,15 @@
 // a scenario has to decide here whether the players may see it. The solution is only attached once the votes are counted.
 
 import { standInsOf } from '../agents/stand-ins.ts';
+import { prerequisitesOf } from '../clues.ts';
 import { FLOWS, minutesOf } from '../game-engine/flow.ts';
 import { openLocations, searchesEach, searchesOf } from '../game-engine/room-investigation.ts';
+import { knownTo } from '../game-engine/suspicion.ts';
 import { connectedHumanVoteState, owesVote } from '../game-engine/votes.ts';
 import { nextGameBy } from '../room/again.ts';
 import { awaitedBy } from '../room/questions.ts';
-import { buildReveal, withoutLines } from './reveal.ts';
+import { buildReveal, toScript } from './reveal.ts';
+import { testimonyOf } from './testimony.ts';
 import type {
   Character,
   CharacterPublic,
@@ -57,7 +60,7 @@ export function toScenarioPublic(scenario: Scenario, sequence: readonly GamePhas
     case: { victim, causeOfDeath, timeOfDeath, crimeScene },
     characters: characters.map(toCharacterPublic),
     locations: locations.map(({ id, name, description, picture }) => ({ id, name, description, picture })),
-    cluesLeadOn: locations.some(({ clues }) => clues.some(({ prerequisite }) => prerequisite !== undefined)),
+    cluesLeadOn: locations.some(({ clues }) => clues.some(clue => prerequisitesOf(clue).length > 0)),
     timeline: timeline.filter(event => event.isPublicKnowledge),
     phaseDurations: minutesOf(scenario, sequence),
   };
@@ -124,10 +127,11 @@ export function projectRoomForPlayer(room: Room, scenario: Scenario, playerId: s
       ...connectedHumanVoteState(room),
       standInsVoted: !scenario.characters.some(({ id }) => owesVote(room, id)),
       voteRevoteCount: room.voteRevoteCount ?? 0,
+      runoff: room.runoff,
     },
     you: { publicId, name, assignedCharacterId },
     scenario: toScenarioPublic({ ...scenario, locations: openLocations(room, scenario) }, phaseSequence),
-    yourCharacter: yourCharacter ? withoutLines(yourCharacter) : null,
+    yourCharacter: yourCharacter ? toScript(yourCharacter, testimonyOf(yourCharacter, knownTo(room, scenario, playerId))) : null,
     reveal: room.currentPhase === 'REVEAL' ? buildReveal(room, scenario, playerId) : undefined,
   };
 }

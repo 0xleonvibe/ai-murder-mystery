@@ -2,9 +2,10 @@
 
 // Which screen is open during the investigation. In every other stage `view.stage` says what is shown.
 
-import { useMemo, useSyncExternalStore } from 'react';
+import { useEffectEvent, useLayoutEffect, useMemo, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 
-import { MAP, back, closeLayer, currentAddress, exists, go, openLayer, readPlace, subscribe, type Place, type Screen } from './back-stack.ts';
+import { MAP, back, closeLayer, currentAddress, exists, go, holdBackKey, openLayer, readPlace, subscribe, type Place, type Screen } from './back-stack.ts';
 import { useCase } from './case-store.ts';
 
 export type { FileTab, Place, Screen } from './back-stack.ts';
@@ -31,4 +32,15 @@ export function useNav(): Nav {
     const open = shown ? place : MAP;
     return { ...open, section: sectionOf(open.screen), go, openLayer, closeLayer, back };
   }, [place, shown]);
+}
+
+/**
+ * While `onBack` is given, the back key and the swipe from the edge do that and move nothing. For a screen on which
+ * somebody is speaking: the first thing to go back from is what they are saying.
+ */
+export function useBackKey(onBack: (() => void) | undefined): void {
+  const isHeld = onBack !== undefined;
+  const press = useEffectEvent(() => onBack?.());
+  // At once, so that the browser's history knows before the next step whether that was the end of it.
+  useLayoutEffect(() => (isHeld ? holdBackKey(() => flushSync(press)) : undefined), [isHeld]);
 }

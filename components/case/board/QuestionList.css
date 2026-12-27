@@ -6,36 +6,52 @@
     min-height: 0;
   }
   .question-list ul {
+    --gap: 22px;
+    isolation: isolate;
     display: grid;
     align-content: start;
-    gap: 22px;
-    /* the cord they are pinned to */
+    gap: var(--gap);
+  }
+  /* The cord: it comes down to the first pin, goes on behind the notes from one to the next, and is wound round the last. */
+  .question-list:not([data-across]) ul { background: var(--img-cord-y) 50% 0 / 13px no-repeat; }
+  .question-list:not([data-across]) li { position: relative; }
+  .question-list:not([data-across]) li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    inset: 2px 0 calc(-2px - var(--gap));
+    z-index: -1;
     background: var(--img-cord-y) 50% 0 / 13px repeat-y;
+  }
+  .question-list:not([data-across]) li:last-child .question-note-pin::before {
+    content: '';
+    position: absolute;
+    inset: calc(50% - 22px);
+    background: var(--img-loop) center / contain;
   }
 
   /* Out of the flow: a long list would make its row higher, and there would be less left for the conclusion. */
   [data-layout='wide'] .question-list { position: absolute; inset: 0; grid-area: 1 / 1 / 2 / 2; }
   [data-layout='wide'] .board:has(> .question[data-phase='solved']) > .question-list { grid-row: 1 / -1; }
   /* What scrolls is larger than its place on the desk. The shadow of a note falls 56px to the sides and 84px down, and would be cut off. */
-  [data-layout='wide'] .question-list > .scroll-fade {
+  [data-layout='wide'] .question-list-view {
     margin: max(var(--safe-t, 0px), var(--wc-top, 0px)) -42px 0 -22px;
     padding: 0 56px;
   }
-  [data-layout='wide'] .question-list ul { gap: 18px; min-height: 100%; padding: 28px 0 20px; }
+  [data-layout='wide'] .question-list ul { --gap: 18px; padding: 28px 0 20px; }
 
-  [data-layout='tall'][data-size='compact'] .question-list > .scroll-fade {
+  [data-layout='tall'][data-size='compact'] .question-list-view {
     margin-top: calc(var(--plate-h) + 8px + var(--safe-t, 0px));
     padding: 0 26px;
   }
-  [data-layout='tall'][data-size='compact'] .question-list ul { min-height: 100%; padding: 26px 0; }
+  [data-layout='tall'][data-size='compact'] .question-list ul { padding: 26px 0; }
 
   /* side by side, like washing on a line */
-  .question-list[data-across] > .scroll-fade { align-self: center; margin-bottom: -60px; }
+  .question-list[data-across] > .question-list-view { align-self: center; margin-bottom: -60px; }
   .question-list[data-across] ul {
+    --gap: 26px;
     grid-auto-flow: column;
     grid-auto-columns: 236px;
     align-content: stretch;
-    gap: 26px;
     width: max-content;
     min-width: 100%;
     padding: 22px 22px 84px;
@@ -66,7 +82,7 @@
   .question-list li:nth-child(4n) .question-note { rotate: 1.2deg; }
   .question-note:active { transform: scale(.975); transition-duration: .05s; }
   .question-note .question-note-pin { top: 2px; left: 50%; }
-  .paper.question-note-paper {
+  .question-note-paper {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -98,7 +114,7 @@
   }
   /* Room for the conclusion from the start. Otherwise the desk below would move when the seal comes down. */
   [data-layout='tall'][data-size='regular'] .question-note .question-note-state { min-height: 45px; }
-  .question-note .stamp {
+  .question-note-stamp {
     --stamp: 48px;
     position: absolute;
     right: 10px;

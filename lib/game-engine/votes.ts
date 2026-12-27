@@ -1,6 +1,6 @@
 // The votes of a classic game, from the first to the count. Pure, so that routes can run it inside changeRoom.
 
-import type { Ballot, Player, Room, Scenario } from '@/types/game';
+import type { Ballot, Character, Player, Room, Scenario } from '@/types/game';
 
 /** Votes are filed under the player, or under this for a character that an NPC plays. */
 export const npcVoteKey = (characterId: string): string => `npc:${characterId}`;
@@ -10,6 +10,10 @@ export interface NpcVote {
   /** Nobody hears it before the count: whoever knew whom the NPCs suspect could follow them, or save the culprit. */
   reason: string;
 }
+
+/** Everybody else. After a tie, those among them who had the most votes. */
+export const candidatesFor = ({ runoff }: Room, { characters }: Scenario, voterId?: string): Character[] =>
+  characters.filter(({ id }) => id !== voterId && (!runoff || runoff.includes(id)));
 
 /** The vote of a player. It replaces the one an NPC may have cast for the character while the player was away. */
 export function castVote(room: Room, player: Player, accusedCharacterId: string): Room {
@@ -56,7 +60,8 @@ interface Count {
   tally: { characterId: string; votes: number }[];
   /** Whom most of the table accuses, or nobody. */
   accusedCharacterId: string | null;
-  isTie: boolean;
+  /** Those with the same number of votes at the top, if there is more than one. */
+  tied: string[];
 }
 
 export function tallyVotes({ votes }: Room, { characters }: Scenario): Count {
@@ -64,9 +69,8 @@ export function tallyVotes({ votes }: Room, { characters }: Scenario): Count {
   const tally = characters
     .map(({ id }) => ({ characterId: id, votes: accused.filter(other => other === id).length }))
     .sort((a, b) => b.votes - a.votes);
-  const [first, second] = tally;
-  const isTie = first.votes > 0 && first.votes === second?.votes;
-  return { tally, accusedCharacterId: first.votes > 0 && !isTie ? first.characterId : null, isTie };
+  const top = tally.filter(({ votes: count }) => count > 0 && count === tally[0].votes).map(({ characterId }) => characterId);
+  return { tally, accusedCharacterId: top.length === 1 ? top[0] : null, tied: top.length > 1 ? top : [] };
 }
 
 /** Who has voted for whom. A vote is filed under the id of the player, which opens the seat, so none may get out by it. */

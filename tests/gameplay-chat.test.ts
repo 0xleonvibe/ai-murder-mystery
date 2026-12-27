@@ -1,14 +1,15 @@
-// The table of a classic room: when people may talk, how the NPCs speak first, and how they answer. No language model speaks
-// for them here, so they have what the script gives them to say, and now and then one that fails.
+// The table of a classic room: when people may talk, who of the NPCs speaks first, and who answers. No language model speaks
+// for them here, so they have what the script gives them to say (gameplay-lines.test.ts), and now and then one that fails.
 
 import './room-setup.ts';
 
-import type { GamePhase, Room, Scenario } from '@/types/game';
+import type { ClassicPhrase } from '@/types/case';
+import type { Character, CharacterTestimony, Clue, GamePhase, Room, Scenario } from '@/types/game';
 
 import { FLOWS } from '../lib/game-engine/flow.ts';
 import { getPhaseConfig, narrationForPhase, PHASE_NARRATIONS } from '../lib/game-engine/phase-manager.ts';
 import { presentClue } from '../lib/game-engine/room-investigation.ts';
-import { speakUp } from '../lib/game-engine/table-talk.ts';
+import { sayAloud, speakUp } from '../lib/game-engine/table-talk.ts';
 import { markDisconnected, publish } from '../lib/realtime/room-bus.ts';
 import type { RoomEvent } from '../lib/realtime/room-bus.ts';
 import { getRoom, updateRoom } from '../lib/store/rooms.ts';
@@ -22,14 +23,15 @@ const { answerRemark, openPhase } = await import('../lib/agents/room-group-chat.
 
 const LULL_MS = 160;
 const [first, second, third] = scenario.characters;
-const linesOf = (id: string): string[] => scenario.characters.find(character => character.id === id)!.lines!.map(({ text }) => text);
+/** What somebody says when the first claim of theirs has fallen. */
+const retreatOf = ({ lines = [] }: Character): string => lines.find(({ retreat }) => retreat)!.retreat!;
 
 let ids = 0;
 /** A player says something, and whoever has an answer gives it. */
 async function ask(room: Room, words: string, player = 0): Promise<void> {
   const { id: playerId, assignedCharacterId: characterId } = room.players[player];
   const { currentPhase: phase } = updateRoom(room.id, current =>
-    speakUp(current, current.customScenario!, { id: `line-${ids += 1}`, role: 'player', characterId, playerId, content: words, timestamp: Date.now() }))!;
+    speakUp(current, { id: `line-${ids += 1}`, role: 'player', characterId, playerId, content: words, timestamp: Date.now() }))!;
   await answerRemark(room.id, { phase, words, characterId });
 }
 /** What the NPCs have said since there were `from` lines. */
@@ -56,8 +58,7 @@ console.log('The introductions:');
   await openPhase(room.id);
   const lines = said(room);
   check('everybody whom nobody plays introduces themselves, one after the other, without being asked', speakersOf(lines) === `${second.id},${third.id}`, lines.join(' | '));
-  check('with their name, what they do, and a line of their own', [second, third].every(({ id, name, occupation }, i) =>
-    lines[i].includes(name) && lines[i].includes(occupation) && linesOf(id).some(line => lines[i].endsWith(line))), lines.join(' | '));
+  check('in the words of the script, and nothing else', lines.join() === [second, third].map(({ id, introduction }) => `${id} ${introduction}`).join(), lines.join(' | '));
   const spoken = heard.map(event => (event.type === 'npc_chunk' || event.type === 'npc_done' || event.type === 'npc_start' ? `${event.characterId} ${event.type}` : event.type));
   check('the players hear them word by word', [...new Set(spoken)].join() === [second, third].flatMap(({ id }) => ['npc_start', 'npc_chunk', 'npc_done'].map(type => `${id} ${type}`)).join(), spoken.join());
   const done = heard.filter(event => event.type === 'npc_done');
@@ -73,7 +74,7 @@ console.log('The introductions:');
   await opening;
   const lines = said(room);
   const [answer] = lines.filter(line => line.startsWith(third.id));
-  check('whoever is asked before their turn introduces themselves with the answer', answer.includes(third.occupation) && answer.endsWith('我听见走廊有人跑过去。') && speakersOf(lines).split(',').sort().join() === `${second.id},${third.id}`, lines.join(' | '));
+  check('whoever is asked before their turn introduces themselves with the answer', answer === `${third.id} ${third.introduction}我听见走廊有人跑过去。` && speakersOf(lines).split(',').sort().join() === `${second.id},${third.id}`, lines.join(' | '));
 }
 {
   const room = openTable('INTRO');
@@ -81,9 +82,17 @@ console.log('The introductions:');
   await openPhase(room.id);
   check('nobody speaks to an empty room', linesAt(room).length === 0);
 }
+/** Like a script that a host has brought along, with as little in it as there may be. */
+const written = (testimony?: CharacterTestimony): Scenario =>
+  ({ ...scenario, characters: scenario.characters.map(character => ({ ...character, testimony, introduction: undefined, lines: undefined, phrases: undefined, spares: undefined, goals: undefined })) });
 {
-  const plain: Scenario = { ...scenario, characters: scenario.characters.map(character => ({ ...character, lines: undefined, testimony: undefined })) };
-  const room = openTable('INTRO', 1, plain);
+  const room = openTable('INTRO', 1, written({ open: ['我爱喝茶。'], claimed: ['出事的时候我在厨房。'], admitted: ['其实我在院子里。'] }));
+  await openPhase(room.id);
+  check('without first words in the script: the name, what they do, and where they say they were', linesAt(room).join()
+    === `${second.id} 我叫${second.name}，${second.occupation}。出事的时候我在厨房。,${third.id} ${third.name}，${third.occupation}。出事的时候我在厨房。`, linesAt(room).join());
+}
+{
+  const room = openTable('INTRO', 1, written());
   await openPhase(room.id);
   check('without anything prepared, they say who they are', linesAt(room).join() === `${second.id} 我叫${second.name}，${second.occupation}。,${third.id} ${third.name}，${third.occupation}。`, linesAt(room).join());
   goTo(room, 'DISCUSSION_1');
@@ -107,9 +116,16 @@ console.log('The discussions:');
   check('then it is up to the players', said(room, from).length === 2);
 }
 {
+  const others = ['丁四', '戊五', '己六'].map((name, i): Character => ({ ...third, id: `ch_${i}`, name, introduction: `我是${name}。`, lines: undefined }));
+  const room = openTable('DISCUSSION_1', 1, { ...scenario, characters: [...scenario.characters, ...others] });
+  goTo(room, 'DISCUSSION_1');
+  await openPhase(room.id);
+  check('in a larger company as well, not all of them do so', said(room, 1).length === 3 && new Set(speakersOf(said(room, 1)).split(',')).size === 3, said(room, 1).join(' | '));
+}
+{
   const room = openTable('DISCUSSION_1');
   goTo(room, 'DISCUSSION_1');
-  updateRoom(room.id, current => speakUp(current, scenario, { id: 'early', role: 'player', characterId: first.id, playerId: room.players[0].id, content: '我先说。', timestamp: 1 }));
+  updateRoom(room.id, current => speakUp(current, { id: 'early', role: 'player', characterId: first.id, playerId: room.players[0].id, content: '我先说。', timestamp: 1 }));
   await openPhase(room.id);
   check('nobody does so after a player has', linesAt(room).length === 2, linesAt(room).join(' | '));
   goTo(room, 'VOTING');
@@ -130,47 +146,67 @@ console.log('The discussions:');
   check('and they begin the next one', speakersOf(linesAt(room).slice(1)) === `${second.id},${third.id}`, linesAt(room).join(' | '));
 }
 
+/** What somebody says for a phrase of theirs, in one of the ways they have for it. */
+const isPhrase = (line: string, id: string, kind: ClassicPhrase, name = '', clue = ''): boolean => scenario.characters.find(person => person.id === id)!.phrases![kind]
+  .some(phrase => line === `${id} ${phrase.replaceAll('{name}', name).replaceAll('{clue}', clue)}`);
+/** A discussion in which everybody has said who they are. */
+const openDiscussion = (humans = 1): Room => {
+  const { id } = openTable('DISCUSSION_1', humans);
+  return updateRoom(id, room => sayAloud(room, ...scenario.characters.slice(humans).map(({ id: characterId, introduction }) => ({ id: `intro-${characterId}`, role: 'npc' as const, characterId, content: introduction!, timestamp: 1 }))))!;
+};
+const cluesNamed = (...clueIds: string[]): Clue[] => scenario.locations.flatMap(({ clues }) => clues).filter(({ id }) => clueIds.includes(id));
+
 console.log('Answers:');
 {
-  const room = openTable('DISCUSSION_1');
-  await openPhase(room.id);
+  const room = openDiscussion();
   let from = linesAt(room).length;
   await ask(room, `${second.name}，仓库你进去过吗？`);
-  check('whoever is named answers, with what goes with the question', linesAt(room)[from + 1].startsWith(second.id) && linesAt(room)[from + 1].endsWith('我从没进过仓库。') && linesAt(room).length === from + 2, linesAt(room).slice(from).join(' | '));
+  check('whoever is spoken to answers, and nobody else', said(room, from).join() === `${second.id} 我从没进过仓库。`, said(room, from).join(' | '));
   await ask(room, '那钥匙是谁管？');
-  check('a player who is alone gets an answer to the next question as well', linesAt(room).at(-1)!.endsWith('仓库的钥匙一直在甲一那里。'), linesAt(room).at(-1));
+  check('a player who is alone gets an answer to the next question as well', linesAt(room).at(-1) === `${second.id} 仓库的钥匙一直在甲一那里。`, linesAt(room).at(-1));
   from = linesAt(room).length;
   await ask(room, `${second.name}，仓库你到底进去过没有？`);
   await ask(room, `${second.name}，仓库！`);
-  const again = said(room, from).map(line => line.slice(5));
-  check('nobody has more to say than the script gives them', again.every(line => /^(我说过了：|还是那句话：|刚才就说了：)我从没进过仓库。$/.test(line)) && again.length === 2, again.join(' | '));
+  const again = said(room, from);
+  check('nobody has more to say than the script gives them', again.length === 2 && again.every(line => second.phrases!.again.some(words => line === `${second.id} ${words}我从没进过仓库。`)), again.join(' | '));
   check('but they do not say it the same way', new Set(again).size === 2, again.join(' | '));
   from = linesAt(room).length;
   await ask(room, `${second.name}，你就是凶手。`);
-  check('whoever is accused denies it', /^(不是我。|你找错人了。|这话可不能乱说。)/.test(said(room, from)[0].slice(5)), said(room, from).join(' | '));
+  check('whoever is accused denies it', said(room, from).length === 1 && isPhrase(said(room, from)[0], second.id, 'deny'), said(room, from).join(' | '));
 }
-for (const { id, name } of [second, third]) {
-  const room = openTable('DISCUSSION_1');
-  await ask(room, `${name}，你说。`);
+for (const [{ id, name }, words] of [[second, '仓库你进去过吗？'], [third, '你听见什么没有？']] as const) {
+  const room = openDiscussion();
+  const from = linesAt(room).length;
+  await ask(room, `${name}，${words}`);
   await ask(room, '为什么？');
-  check(`「为什么？」 is meant for whoever has just spoken (${id})`, speakersOf(said(room)) === `${id},${id}`, said(room).join(' | '));
+  check(`「为什么？」 is meant for whoever has just spoken (${id})`, speakersOf(said(room, from)) === `${id},${id}`, said(room, from).join(' | '));
 }
 {
-  const room = openTable('DISCUSSION_1', 2);
+  // Nobody but 丙三 has said who they are.
+  const room = openTable('DISCUSSION_1');
+  await ask(room, `${third.name}，你听见什么没有？`);
+  await ask(room, '真的？');
+  check('even if somebody else has something new to say', speakersOf(said(room)) === `${third.id},${third.id}` && isPhrase(said(room)[1], third.id, 'dodge'), said(room).join(' | '));
+  await ask(room, '大家还有什么要说的吗？');
+  check('unless everybody is asked', linesAt(room).at(-1) === `${second.id} ${second.introduction}`, linesAt(room).at(-1));
+}
+{
+  const room = openDiscussion(2);
   const heard = listenTo(room);
+  const from = linesAt(room).length;
   await ask(room, `玩家2是${second.name}吧？你什么时候来的？`);
-  check('nobody answers for another player', linesAt(room).length === 1, linesAt(room).join(' | '));
+  check('nobody answers for another player', linesAt(room).length === from + 1, linesAt(room).join(' | '));
   await ask(room, '走廊里有什么动静？');
-  check('an open question gets an answer', linesAt(room).at(-1)!.endsWith('我听见走廊有人跑过去。'), linesAt(room).at(-1));
+  check('an open question gets an answer', linesAt(room).at(-1) === `${third.id} 我听见走廊有人跑过去。`, linesAt(room).at(-1));
   await ask(room, '底座是怎么回事？', 1);
   await ask(room, '以前认识吗？', 1);
-  check('between several players, the next one has to wait', said(room, 1).filter(line => line.startsWith(third.id)).length === 1);
-  await until(() => said(room).filter(line => line.startsWith(third.id)).length > 1);
+  const answers = (): string[] => said(room, from).filter(line => line.startsWith(third.id));
+  check('between several players, the next one has to wait', answers().length === 1);
+  await until(() => answers().length > 1);
   await new Promise(resolve => setTimeout(resolve, LULL_MS));
-  const answers = said(room).filter(line => line.startsWith(third.id));
-  check('then the latest is answered, and only that one', answers.length === 2 && answers[1].endsWith('我以前不认识他们俩。'), answers.join(' | '));
+  check('then the latest is answered, and only that one', answers().length === 2 && answers()[1] === `${third.id} 我以前不认识他们俩。`, answers().join(' | '));
   await ask(room, `${third.name}，你再想想。`);
-  check('somebody who is named does not wait', said(room).filter(line => line.startsWith(third.id)).length === 3);
+  check('somebody who is named does not wait', answers().length === 3);
   check('and nobody has been told that they were busy', count(heard, 'npc_busy') === 0);
 }
 {
@@ -179,24 +215,42 @@ for (const { id, name } of [second, third]) {
   for (let i = 0; i < 11; i += 1) await ask(room, `${second.name}，第${i}次问你。`);
   check('after ten answers in a minute they have to think, and say so', count(heard, 'npc_done') === 10 && count(heard, 'npc_busy') === 1, `${count(heard, 'npc_done')} ${count(heard, 'npc_busy')}`);
 }
+
+console.log('Clues on the table:');
 {
-  // 乙二 is mentioned by the clue, and 丙三 knows something about it.
-  const clue = scenario.locations[0].clues[0];
-  const named: Scenario = { ...scenario, locations: scenario.locations.map((place, i) => (i ? place : { ...place, clues: [{ ...clue, type: 'private', content: `空底座：${second.name}留下的指印。` }] })) };
-  const room = openTable('DISCUSSION_1', 1, named);
-  await openPhase(room.id);
-  const show = async (): Promise<void> => {
-    const { id: playerId } = room.players[0];
-    updateRoom(room.id, current => presentClue({ ...current, discoveredClues: { [playerId]: named.locations[0].clues } }, named, playerId, clue.id));
-    await answerRemark(room.id, { phase: 'DISCUSSION_1', words: '', characterId: first.id, clueId: clue.id });
+  const room = openDiscussion();
+  const { id: playerId } = room.players[0];
+  /** The player lays a clue out of the own notebook on the table. What comes of it: */
+  const show = async (clueId: string): Promise<string[]> => {
+    const from = linesAt(room).length;
+    updateRoom(room.id, current => presentClue({ ...current, discoveredClues: { [playerId]: cluesNamed(clueId) } }, playerId, clueId));
+    await answerRemark(room.id, { phase: 'DISCUSSION_1', words: '', characterId: first.id, clueId });
+    return linesAt(room).slice(from + 1);
   };
+  const about = await show('ev_01');
+  check('somebody answers a clue, whoever has something to say about it', about.join() === `${third.id} 底座背面的标签是我贴的。`, about.join(' | '));
+  const forced = await show('ev_06');
+  check('whoever has told something else gives way at once', forced.join() === `${second.id} ${retreatOf(second)}`, forced.join(' | '));
+  const asked = await show('ev_02');
+  check('one of them asks the player whom it is about', asked.length === 1 && [second, third].some(({ id }) => isPhrase(asked[0], id, 'ask', first.name, '签到簿')), asked.join(' | '));
+}
+{
+  const room = openDiscussion();
+  goTo(room, 'DISCUSSION_2');
+  updateRoom(room.id, current => ({ ...current, publicClues: cluesNamed('ev_08') }));
   const from = linesAt(room).length;
-  await show();
-  check('somebody answers a clue, whoever has something to say about it', linesAt(room).slice(from + 1).join(' | ') === `${third.id} 底座背面的标签是我贴的。`, linesAt(room).slice(from + 1).join(' | '));
-  for (let i = 0; i < 2; i += 1) await answerRemark(room.id, { phase: 'DISCUSSION_1', words: '', characterId: first.id });
-  const [question, defence] = linesAt(room).slice(-2);
-  check('given the floor, they ask whom it names', question.startsWith(third.id) && question.includes(`「空底座」`) && question.includes(`${second.name}`) && question.endsWith('你怎么说？'), question);
-  check('who answers at once', defence.startsWith(second.id) && /这说明不了什么。|跟我有关，不等于就是我做的。|就凭这个？/.test(defence), defence);
+  await openPhase(room.id);
+  const lines = linesAt(room).slice(from);
+  check('what was found meanwhile is what they begin with', isPhrase(lines[0], second.id, 'ask', third.name, '盒子'), lines.join(' | '));
+  check('and whoever is asked answers at once', lines.slice(1).join() === `${third.id} ${retreatOf(third)}`, lines.join(' | '));
+}
+{
+  const room = openDiscussion();
+  goTo(room, 'DISCUSSION_2');
+  updateRoom(room.id, current => ({ ...current, publicClues: cluesNamed('ev_05') }));
+  const from = linesAt(room).length;
+  await openPhase(room.id);
+  check('whoever has to give way speaks first of that', linesAt(room)[from] === `${second.id} ${retreatOf(second)}`, linesAt(room).slice(from).join(' | '));
 }
 
 console.log('A model that fails:');

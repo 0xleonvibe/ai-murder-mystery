@@ -17,9 +17,9 @@ export function Conclusion({ fact, next }: { fact?: DeductionView['fact']; next?
   return (
     <Paper cut="slip" lift="high" className="outcome-slip">
       <p className="printed">结论</p>
-      <h3 className="woodtype">{fact && <Words text={fact.title} />}</h3>
+      <h3 className="woodtype text-head">{fact && <Words text={fact.title} />}</h3>
       <ScrollFade><p className="text-body font-semibold">{fact && <Tied text={fact.text} />}</p></ScrollFade>
-      <TextButton {...wayOn} />
+      <TextButton {...wayOn} className="outcome-next" />
     </Paper>
   );
 }

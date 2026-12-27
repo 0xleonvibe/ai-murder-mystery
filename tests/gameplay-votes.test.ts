@@ -1,84 +1,141 @@
-// What the NPCs make of what is said and shown at the table, and whom they vote for in the end. They go by what everybody
-// knows: who did it, and what a clue means, must not change a single vote.
+// Whom the NPCs suspect at the table of a classic game, and whom they vote for in the end. They go by what everybody there
+// can check: who did it, and what a clue means, must not change a single vote.
 
-import type { CharacterMemory, Room, Scenario } from '@/types/game';
+import type { Room, Scenario } from '@/types/game';
 
 import { castMissingVotes } from '../lib/agents/npc-voter.ts';
-import { hearAccusation, initializeMemory, updateSuspicion } from '../lib/game-engine/memory-manager.ts';
-import { presentClue } from '../lib/game-engine/room-investigation.ts';
+import { initializeMemory } from '../lib/game-engine/memory-manager.ts';
 import { voteAgain } from '../lib/game-engine/room-engine.ts';
+import { presentClue } from '../lib/game-engine/room-investigation.ts';
+import { mattersOf, moodOf } from '../lib/game-engine/suspicion.ts';
 import { speakUp } from '../lib/game-engine/table-talk.ts';
 import { scenario as mini, Table } from './support/classic.ts';
 import { check, finish } from './support/check.ts';
 
-/** Five suspects. A player plays 甲一, and 乙二 did it. */
+/** Five suspects. A player plays 甲一, 乙二 did it, 丙三 spares 甲一, and the last two have no claims that could fall. */
 const scenario: Scenario = {
   ...mini,
-  characters: [...mini.characters, ...['丁四', '戊五'].map((name, i) => ({ ...mini.characters[2], id: `ch_${'de'[i]}`, name, isKiller: false }))],
+  characters: [...mini.characters, ...['丁四', '戊五'].map((name, i) => ({ ...mini.characters[2], id: `ch_${'de'[i]}`, name, lines: [], spares: [] }))],
 };
 const [player, ...others] = scenario.characters;
+const clues = scenario.locations.flatMap(place => place.clues);
 
 function table(id = 'r1'): Room {
-  const { room } = new Table('DISCUSSION_1', id);
+  const { room } = new Table('FINAL_DISCUSSION', id);
   return {
     ...room, players: room.players.slice(0, 1),
     characterControl: { [player.id]: { kind: 'human', playerId: 'p0' }, ...Object.fromEntries(others.map(({ id }) => [id, { kind: 'npc' }])) },
     characterMemories: Object.fromEntries(others.map(character => [character.id, initializeMemory(character)])),
   };
 }
+/** The same in many rooms: opinions differ from one to the next. */
+const tables = (course: (room: Room) => Room = room => room): Room[] => Array.from({ length: 24 }, (_, i) => course(table(`room-${i}`)));
+
 let ids = 0;
-const say = (room: Room, content: string, played = scenario): Room =>
-  speakUp(room, played, { id: `line-${ids += 1}`, role: 'player', characterId: player.id, playerId: 'p0', content, timestamp: 0 });
-/** The player lays a clue on the table. */
-function show(room: Room, content: string, played = scenario, significance = ''): Room {
-  const clue = { id: `clue-${ids += 1}`, content, type: 'private' as const, significance, availableInRound: 1 };
-  return presentClue({ ...room, discoveredClues: { p0: [clue] } }, played, 'p0', clue.id);
+const say = (room: Room, content: string): Room =>
+  speakUp(room, { id: `line-${ids += 1}`, role: 'player', characterId: player.id, playerId: 'p0', content, timestamp: 0 });
+/** The player shows a clue. */
+const show = (room: Room, clueId: string, played = scenario): Room =>
+  presentClue({ ...room, discoveredClues: { p0: played.locations.flatMap(place => place.clues) } }, 'p0', clueId);
+/** Somebody has found a clue that everybody can see. */
+const find = (room: Room, clueId: string): Room => ({ ...room, publicClues: [...room.publicClues, clues.find(({ id }) => id === clueId)!] });
+
+interface Vote {
+  voter: string;
+  accused: string;
+  reason: string;
 }
-/** `ch_b→ch_c 我最怀疑丙三：…` for every NPC. */
-function votesOf(room: Room, played = scenario): string[] {
+function votesOf(room: Room, played = scenario): Vote[] {
   const { votes, voteReasons = {} } = castMissingVotes({ ...room, currentPhase: 'VOTING' }, played);
-  return Object.entries(votes).map(([voter, accused]) => `${voter.slice(4)}→${accused} ${voteReasons[voter.slice(4)]}`);
+  return Object.entries(votes).map(([voter, accused]) => ({ voter: voter.slice(4), accused, reason: voteReasons[voter.slice(4)] }));
 }
-const accusedBy = (votes: string[]): string[] => votes.map(vote => vote.slice(5, 9));
+const told = (votes: Vote[]): string => votes.map(({ voter, accused, reason }) => `${voter}→${accused} ${reason}`).join(' | ');
+/** Who gets votes in any of the rooms. */
+const accusedIn = (rooms: Room[]): string => [...new Set(rooms.flatMap(room => votesOf(room).map(({ accused }) => accused)))].sort().join();
 
-console.log('A player names somebody twice, and shows a clue:');
-const course = (played = scenario, significance = ''): Room =>
-  show(say(say(table(), '我觉得丙三很可疑。', played), '丙三，你在撒谎！', played), '旧照片：丙三和失主的合影。', played, significance);
-const votes = votesOf(course());
-check('the others follow', accusedBy(votes).filter(accused => accused === 'ch_c').length === 3, votes.join(' | '));
-check('they say why', votes.filter(vote => vote.includes('→ch_c')).every(vote => vote.endsWith(' 我最怀疑丙三：甲一当众指认过，和「旧照片」有牵扯。')), votes.join(' | '));
-check('and the accused turns against the accuser', votes.some(vote => vote === 'ch_c→ch_a 我最怀疑甲一：甲一把矛头指向了我。'), votes.join(' | '));
-check('to ask a question, or to defend somebody, is no accusation', votesOf(say(say(table(), '丙三，你是凶手吗？'), '丙三不是凶手。')).join() === votesOf(table()).join());
+console.log('Nothing speaks against anybody:');
+{
+  const guesses = tables().map(room => votesOf(room));
+  check('the votes are scattered', accusedIn(tables()) === 'ch_a,ch_b,ch_c,ch_d,ch_e' && new Set(guesses.map(votes => votes.map(({ accused }) => accused).join())).size > 12, guesses.map(told).join('\n'));
+  check('nobody votes for themselves', guesses.flat().every(({ voter, accused }) => voter !== accused));
+  check('and not for whom they spare', guesses.flat().every(({ voter, accused }) => voter !== 'ch_c' || accused !== 'ch_a'));
+  const named = (accused: string): string => scenario.characters.find(({ id }) => id === accused)!.name;
+  check('everybody says in their own words that it is a guess', guesses.flat().every(({ voter, accused, reason }) =>
+    scenario.characters.find(({ id }) => id === voter)!.phrases!.vote.some(phrase => phrase.replace('{name}', named(accused)) === reason)), told(guesses[0]));
+  check('asked again, they stand by it', told(votesOf(table())) === told(votesOf(table())));
+}
 
-console.log('Nothing has happened:');
-const guesses = Array.from({ length: 24 }, (_, i) => votesOf(table(`room-${i}`)));
-check('the votes are scattered', scenario.characters.every(({ id }) => guesses.some(votes => accusedBy(votes).includes(id))) && new Set(guesses.map(votes => accusedBy(votes).join())).size > 12, guesses.map(votes => accusedBy(votes).join()).join(' | '));
-check('nobody votes for themselves', guesses.flat().every(vote => vote.slice(0, 4) !== vote.slice(5, 9)));
-check('everybody admits that it is a guess, and not in the same words', guesses.flat().every(vote => vote.includes('写')) && new Set(guesses[0].map(vote => vote.replace(/^.* |[甲乙丙丁戊][一二三四五]/g, ''))).size > 1, guesses[0].join(' | '));
-check('asked again, they stand by it', votesOf(table()).join() === votesOf(table()).join());
-check('after a tie they do not all vote the same way again', Array.from({ length: 24 }, (_, i) => table(`room-${i}`)).some(room => accusedBy(votesOf(voteAgain(room))).join() !== accusedBy(votesOf(room)).join()));
+console.log('A name on a clue:');
+{
+  const lists = ['登记簿：丙三，六点半到。', '值班表：丙三当值。', '证词：有人看见丙三在走廊。'].map((content, i) => ({ id: `list-${i}`, content, type: 'public' as const, significance: '', availableInRound: 1 }));
+  const named = tables(room => ({ ...room, publicClues: lists }));
+  check('counts for nothing', named.map(room => told(votesOf(room))).join() === tables().map(room => told(votesOf(room))).join(), told(votesOf(named[0])));
+}
+
+console.log('A clue that breaks a claim:');
+{
+  const found = tables(room => find(room, 'ev_05'));
+  check('speaks against whose claim it was, and against nobody else', mattersOf(found[0], scenario).map(({ characterId, clueName }) => `${characterId} ${clueName}`).join() === 'ch_b 木箱');
+  const votes = found.flatMap(room => votesOf(room));
+  check('everybody votes for that one', votes.every(({ voter, accused }) => (accused === 'ch_b') === (voter !== 'ch_b')), told(votes));
+  check('and names the clue as the reason', votes.filter(({ accused }) => accused === 'ch_b').every(({ reason }) => reason.includes('乙二') && reason.includes('「木箱」')), told(votes.slice(0, 4)));
+  const both = tables(room => find(find(room, 'ev_05'), 'ev_08'));
+  check('with something against two, opinions differ', accusedIn(both) === 'ch_b,ch_c' && both.some(room => new Set(votesOf(room).filter(({ voter }) => 'ch_d,ch_e'.includes(voter)).map(({ accused }) => accused)).size === 2), both.map(room => told(votesOf(room))).join('\n'));
+  // The part of the script that says what breaks it is left out in many of those that hosts bring along.
+  const plain: Scenario = { ...scenario, characters: scenario.characters.map(character => ({ ...character, lines: undefined })) };
+  const pointing = { ...table(), publicClues: [{ id: 'x', content: '手套：绣着丙三的名字。', type: 'public' as const, significance: '', availableInRound: 1 }] };
+  check('without that, it counts who is named on it', votesOf(pointing, plain).every(({ voter, accused }) => (accused === 'ch_c') === (voter !== 'ch_c')), told(votesOf(pointing, plain)));
+}
+
+console.log('A player accuses somebody:');
+{
+  /** Of the two whom nothing of it concerns, in all the rooms. */
+  const votesFor = (id: string, rooms: Room[]): number => rooms.flatMap(room => votesOf(room)).filter(({ voter, accused }) => ['ch_d', 'ch_e'].includes(voter) && accused === id).length;
+  const accuse = (room: Room): Room => say(find(room, 'ev_05'), '丙三，你在撒谎！');
+  const [quiet, loud, proven] = [votesFor('ch_c', tables(room => find(room, 'ev_05'))), votesFor('ch_c', tables(accuse)), votesFor('ch_c', tables(room => accuse(show(room, 'ev_08'))))];
+  check('some of the others follow, and all of them with a proof', quiet === 0 && loud > 10 && loud < 40 && proven === 48, `${quiet} ${loud} ${proven} of 48`);
+  check('the accused turns against the accuser', tables(room => say(room, '丁四，你在撒谎！')).every(room => votesOf(room).find(({ voter }) => voter === 'ch_d')!.accused === 'ch_a'));
+  check('to ask a question, or to defend somebody, is no accusation', told(votesOf(say(say(table(), '丙三，你是凶手吗？'), '丙三不是凶手。'))) === told(votesOf(table())));
+  check('whom somebody spares is safe from them', tables(room => show(find(room, 'ev_05'), 'ev_02')).every(room => votesOf(room).find(({ voter }) => voter === 'ch_c')!.accused === 'ch_b'));
+}
+
+console.log('After a tie:');
+{
+  const tied: Room = { ...table(), currentPhase: 'VOTING', votes: { p0: 'ch_c', 'npc:ch_b': 'ch_c', 'npc:ch_c': 'ch_d', 'npc:ch_d': 'ch_e', 'npc:ch_e': 'ch_d' } };
+  const again = voteAgain(tied, scenario);
+  check('the host says between whom, and with how many votes', again.runoff?.join() === 'ch_c,ch_d' && again.groupChatHistory.at(-1)!.content.startsWith('丙三、丁四，每人 2 票'), again.groupChatHistory.at(-1)!.content);
+  const rooms = tables(room => voteAgain({ ...tied, id: room.id }, scenario));
+  check('the others choose between those only', accusedIn(rooms) === 'ch_c,ch_d', accusedIn(rooms));
+  const spared = votesOf({ ...again, runoff: ['ch_a', 'ch_c'] });
+  check('even whom they spare, if it is that or themselves', spared.find(({ voter }) => voter === 'ch_c')!.accused === 'ch_a', told(spared));
+  const everybody = { ...tied, votes: { p0: 'ch_b', 'npc:ch_b': 'ch_c', 'npc:ch_c': 'ch_d', 'npc:ch_d': 'ch_e', 'npc:ch_e': 'ch_a' } };
+  check('they do not all vote the same way again', tables().some(({ id }) => told(votesOf(voteAgain({ ...everybody, id }, scenario))) !== told(votesOf(table(id)))));
+}
 
 console.log('Who did it is nowhere in a vote:');
-/** The same game with another solution. Everything that only the author knows has changed. */
-const otherwise = (culprit: string): Scenario => ({
-  ...scenario, case: { ...scenario.case, truth: '另一个真相', murderMethod: '另一种手法', motive: '另一个动机' },
-  characters: scenario.characters.map(character => ({
-    ...character, isKiller: character.id === culprit, privateScript: `另一本剧本${character.id}`, secrets: ['另一个秘密'], alibi: { ...character.alibi, truth: '另一种实情' }, lines: [], testimony: undefined,
-  })),
-});
-for (const { id, name } of scenario.characters) {
-  const played = otherwise(id);
-  check(`with ${id} as the culprit, every vote and every reason is the same`, votesOf(course(played, `说明${name}是凶手`), played).join() === votes.join() && votesOf(table(), played).join() === votesOf(table()).join());
+{
+  /** The same game with another solution. Everything that only the author knows has changed. */
+  const otherwise = (culprit: string): Scenario => ({
+    ...scenario, case: { ...scenario.case, truth: '另一个真相', murderMethod: '另一种手法', motive: '另一个动机' },
+    characters: scenario.characters.map(character => ({
+      ...character, isKiller: character.id === culprit, privateScript: `另一本剧本${character.id}`, secrets: ['另一个秘密'], alibi: { ...character.alibi, truth: '另一种实情' }, goals: [], knowledge: ['另一件事'],
+    })),
+    locations: scenario.locations.map(place => ({ ...place, clues: place.clues.map(clue => ({ ...clue, significance: `说明${culprit}是凶手` })) })),
+  });
+  const course = (room: Room, played = scenario): Room => say(show(show(room, 'ev_05', played), 'ev_08', played), '丙三很可疑。');
+  for (const { id } of scenario.characters) {
+    const played = otherwise(id);
+    const isSame = tables().every(room => told(votesOf(course(room, played), played)) === told(votesOf(course(room)))) && told(votesOf(table(), played)) === told(votesOf(table()));
+    check(`with ${id} as the culprit, every vote and every reason is the same`, isSame);
+  }
 }
 
-console.log('What an NPC keeps in mind:');
-const levelOf = (memory: CharacterMemory, id: string): number => memory.suspicions.find(({ characterId }) => characterId === id)?.level ?? 3;
-const calm = initializeMemory(others[0]);
-const cornered = hearAccusation(calm, { accused: [others[0].id], by: player });
-check('whoever is accused gets nervous', cornered.emotionalState === '慌乱' && levelOf(cornered, player.id) === 5);
-const [guarded, calmer] = [1, 2].map(times => Array.from({ length: times }).reduce<CharacterMemory>(memory => hearAccusation(memory, { accused: [], by: player }), cornered));
-check('and calms down step by step', guarded.emotionalState === '戒备' && calmer.emotionalState === '警惕' && levelOf(calmer, player.id) === 5);
-check('nobody is suspected beyond ten, or below nothing', levelOf(updateSuspicion(calm, 'ch_c', 99, '?'), 'ch_c') === 10 && levelOf(updateSuspicion(calm, 'ch_c', -99, '?'), 'ch_c') === 0);
-check('the same reason is given once', updateSuspicion(updateSuspicion(calm, 'ch_c', 1, '慌张'), 'ch_c', 1, '慌张').suspicions[0].reasons.join() === '慌张');
+console.log('How they take it:');
+{
+  const accused = say(table(), '丙三，你在撒谎！');
+  const later = say(accused, '昨晚下雨了。');
+  check('whoever is accused gets nervous, and calms down step by step', [table(), accused, later, say(later, '先吃饭。')].map(room => moodOf(room, scenario, 'ch_c')).join() === '警惕,慌乱,戒备,警惕');
+  check('the others do not', moodOf(accused, scenario, 'ch_b') === '警惕');
+}
 
 finish();

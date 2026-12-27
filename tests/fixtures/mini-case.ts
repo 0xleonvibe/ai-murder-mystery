@@ -1,11 +1,12 @@
 // A complete, playable case made of neutral placeholder text. Engine tests, API tests and every screen are built
 // against this file, so that nobody working on code needs to open a real script. It exercises each mechanic at least
 // once: two acts, a locked scene, a scene handed out as a gain, examine points, conditional content, authored
-// reactions, contradictions with requirements, two- and three-card proofs, and a two-round showdown.
+// reactions, contradictions with requirements, two- and three-card proofs, and a two-round showdown. Its part for classic
+// mode has a voice for each of the three, a card that lies somewhere else, and every kind of goal.
 //
 // ch_b is the culprit. Text length is deliberately realistic, because layouts are checked against it.
 
-import type { CaseAssets, CaseFile, DialogueLine, Emotion, HotspotRect, Id } from '@/types/case';
+import type { CaseAssets, CaseFile, ClassicPart, DialogueLine, Emotion, HotspotRect, Id } from '@/types/case';
 
 import assets from '../../data/assets/mini-case.json' with { type: 'json' };
 import rects from '../../data/assets/mini-case.rects.json' with { type: 'json' };
@@ -32,6 +33,106 @@ const person = (id: Id, name: string, gender: 'female' | 'male', isCulprit: bool
 });
 
 const ending = (title: string) => ({ title, paragraphs: [pad(60), pad(48)] });
+
+const classic: ClassicPart = {
+  blurb: '馆里少了一样东西。门没有撬过，最后离开大厅的就是你们几个。今晚谁也不走：各人说说自己在哪里，见过什么，有什么不愿意提。天亮以前，写下一个名字。',
+  narrations: {
+    READING: '先别说话。把自己那一页看完，想好哪些能讲。', INTRO: '从左手边开始，说说你是谁，昨天傍晚在哪里。', DISCUSSION_1: '东西是傍晚不见的。谁看见了什么，现在说。',
+    INVESTIGATION_1: '灯都开着，去各处看看，动过的地方记下来。', DISCUSSION_2: '找到的都摆出来，一件一件对。', INVESTIGATION_2: '楼上的门开了，这回哪里都能去。',
+    FINAL_DISCUSSION: '该问的趁现在问，待会儿就要落笔了。', VOTING: '写一个名字，折好，放在桌上。', REVEAL: '纸条都在这里了，一张一张念。',
+  },
+  pocketable: ['ev_02', 'ev_04', 'ev_06'],
+  finds: [{ cardId: 'ev_06', sceneId: 'sc_3', act: 1, text: '木箱和墙中间夹着一张纸，日期那一栏被人描过。' }],
+  sights: [
+    { sceneId: 'sc_1', act: 1, text: '窗台很干净，窗闩从里面插着。大门到底座一共十来步，中间没有遮挡。' },
+    { sceneId: 'sc_2', act: 1, text: '伞架是空的。走廊尽头有两扇门，一扇通大厅，一扇通仓库。' },
+    { sceneId: 'sc_3', act: 1, text: '墙上挂着一捆新绳子。门锁没有撬过的痕迹。' },
+    { sceneId: 'sc_4', act: 2, text: '天窗关着。地板上有一道拖过的印子，从楼梯口一直到墙角。' },
+  ],
+  roles: [
+    {
+      characterId: 'ch_a',
+      introduction: '我叫甲一，馆里的钥匙归我管。昨天我六点半才到，进门的时候大厅里已经有人了。',
+      answers: [
+        { about: 'ch_b', text: '乙二来了三年，见谁都客气。太客气的人，我一般多看两眼。', keywords: ['三年', '客气', '同事'] },
+        { about: 'ch_c', text: '丙三做事慢，心细，丢东西这种事不像她。', keywords: ['心细', '做事', '为人'] },
+        { about: 'ch_v', text: '失主头一回来，我只跟他说过门几点关。', keywords: ['头一回', '关门', '认识他'] },
+        { about: 'event', text: '七点钟有人喊了一声，我跑过去，底座上已经空了。', keywords: ['七点', '喊了', '发现'] },
+        { about: 'event', text: '从六点半起大厅的灯一直亮着，没有人关过。', keywords: ['开着灯', '亮着', '关灯'] },
+        { about: 'self', text: '我管门，也管钥匙，别的事轮不到我。', keywords: ['管门', '做什么的', '你的差事'] },
+      ],
+      phrases: {
+        deny: ['我？你再想想。', '找错人了，下一个。', '拿出真凭实据再说。'], shrug: ['是又怎么样。', '这上头有我，不稀奇。', '看过了，说明不了事。'],
+        dodge: ['这个不归我管。', '不知道，别问我。', '没留意，问别人去。'], again: ['再说一遍，', '刚讲过，', '听好了，'],
+        done: ['就这些。', '没了。', '我这边说完了。', '再问也是这几句。'],
+        ask: ['{name}，「{clue}」，你自己说。', '「{clue}」跟{name}对得上。{name}，讲讲吧。', '先问{name}：「{clue}」怎么回事？'],
+        suspect: ['要我说就是{name}，「{clue}」摆在那儿。', '{name}，「{clue}」你绕不过去。'], vote: ['挑不出别人，写{name}。', '凭感觉，{name}。'],
+      },
+      retreats: [{ contradictionId: 'ct_01', text: '好，我六点零五就到了。早到是去还一笔账，跟丢东西没关系。' }],
+      spares: [],
+      goals: [
+        { kind: 'vote_right', text: '写对拿走东西的人', points: 3 }, { kind: 'card_hidden', cardId: 'ev_02', text: '别让你进门的时间传开', points: 2 },
+        { kind: 'card_shown', cardId: 'ev_04', text: '让那张合影摆到桌上', points: 1 },
+      ],
+    },
+    {
+      characterId: 'ch_b',
+      introduction: '各位好，我是乙二，在馆里登记藏品。昨天傍晚我一直在大厅整理册子，哪儿也没去。',
+      answers: [
+        { about: 'ch_a', text: '甲一管得严，东西归她管，我一向放心。', keywords: ['管得严', '放心', '为人'] },
+        { about: 'ch_c', text: '丙三人很好，就是胆子小，昨晚脸色不太对。', keywords: ['胆子小', '脸色', '同事'] },
+        { about: 'ch_v', text: '失主很懂行，和我聊了几句年代，我受益不少。', keywords: ['懂行', '年代', '聊过'] },
+        { about: 'event', text: '七点前后我正在合册子，听见有人喊，才知道出了事。', keywords: ['七点', '册子', '出了事'] },
+        { about: 'event', text: '六点多有人从走廊那头过去，我没抬头，不敢说是谁。', keywords: ['走廊', '有人过去', '六点多'] },
+        { about: 'self', text: '我登记藏品，也登记借还，每一笔都有底。', keywords: ['登记', '借还', '做什么的'] },
+      ],
+      phrases: {
+        deny: ['您误会了，真不是我。', '这话太重了，我担不起。', '请您再斟酌斟酌。'], shrug: ['巧合罢了，请别多想。', '有我的名字，也很正常。', '这一件我可以慢慢解释。'],
+        dodge: ['这个我确实不清楚，抱歉。', '不好乱讲，怕误了大家。', '容我想想，一时记不起。'], again: ['还是刚才那句，', '我再说明一次：', '前面提过，'],
+        done: ['我知道的都说了，谢谢。', '暂时没有补充。', '该讲的都讲到了。', '大家先说，我听着。'],
+        ask: ['冒昧问一句，{name}，「{clue}」您怎么看？', '「{clue}」似乎和{name}有关，可否说说？', '{name}，「{clue}」这一件，能请您解释吗？'],
+        suspect: ['我不愿意这么想，可是{name}，「{clue}」对不上。', '照「{clue}」来看，{name}的话要打个折扣。'], vote: ['没有凭据，只好得罪{name}了。', '实在难选，我写{name}。'],
+      },
+      retreats: [
+        { contradictionId: 'ct_02', text: '仓库我去看过一眼，是去核对数目。没早说，是怕各位多心。' },
+        { contradictionId: 'ct_04', text: '钟停了，是我记错了时间。六点四十我不在大厅，出去透了口气。' },
+      ],
+      spares: [],
+      goals: [
+        { kind: 'not_accused', text: '别让多数人指认你', points: 3 }, { kind: 'card_hidden', cardId: 'ev_06', text: '别让改过日期的单子摆上桌', points: 2 },
+        { kind: 'votes_at_most', votes: 0, text: '一票都别沾上', points: 1 },
+      ],
+    },
+    {
+      characterId: 'ch_c',
+      introduction: '我……我是丙三，管仓库边上那间修补室。昨天六点半进的门，后来一直在走廊这边。',
+      answers: [
+        { about: 'ch_a', text: '甲一嘴上凶，其实一直照顾我，她不会的。', keywords: ['照顾', '嘴上凶', '为人'] },
+        { about: 'ch_b', text: '乙二……我跟他没说过几句话，真的不熟。', keywords: ['不熟', '说过话', '同事'] },
+        { about: 'ch_v', text: '失主问过我能不能修那只底座，就问了一次。', keywords: ['修补', '问过你', '能不能修'] },
+        { about: 'event', text: '七点我听见喊声，出来的时候，大家都围在底座旁边了。', keywords: ['七点', '喊声', '围着'] },
+        { about: 'event', text: '傍晚下过一阵雨，地上是湿的，我拿布擦了一遍。', keywords: ['下雨', '地上', '擦过'] },
+        { about: 'self', text: '我修东西的，瓷的、木的都修，修好了就放回去。', keywords: ['修补室', '修东西', '做什么的'] },
+      ],
+      phrases: {
+        deny: ['不是，不是我呀。', '你别吓我……', '我怎么会做这种事。'], shrug: ['这个……能说明什么吗。', '我碰过，可我没拿。', '是有点关系，就一点点。'],
+        dodge: ['我不太记得了……', '这个我说不好。', '能不能别问这个。'], again: ['我刚刚说的是，', '嗯，就是……', '还是那样，'],
+        done: ['我没有别的了。', '真的，就这么多。', '想起来了再告诉你们。', '我听你们说吧。'],
+        ask: ['那个……{name}，「{clue}」是不是你的呀？', '「{clue}」我看着像跟{name}有关，{name}你说呢？', '我想问问{name}，「{clue}」是怎么回事……'],
+        suspect: ['我不想冤枉人，可是{name}，「{clue}」……', '我有点怕{name}，因为「{clue}」。'], vote: ['我不知道，就……{name}吧。', '对不起，我写了{name}。'],
+      },
+      retreats: [
+        { contradictionId: 'ct_03', text: '我们以前一起做过事，照片上就是。我怕你们觉得是串通好的，才没说。' },
+        { contradictionId: 'ct_05', text: '跑过去的人是我。我上楼看见了那样东西，吓得跑了，没敢讲。' },
+      ],
+      spares: ['ch_a'],
+      goals: [
+        { kind: 'vote_right', text: '写对拿走东西的人', points: 2 }, { kind: 'other_not_accused', characterId: 'ch_a', text: '别让甲一替人受过', points: 2 },
+        { kind: 'card_hidden', cardId: 'ev_04', text: '别让那张合影摆到桌上', points: 2 },
+      ],
+    },
+  ],
+};
 
 export const miniCase: CaseFile = {
   schemaVersion: 2, id: 'mini-case', theme: 'tutorial', title: '示例案件', subtitle: '只用于开发和测试的占位案件', era: '示例年代', place: '示例地点',
@@ -144,6 +245,7 @@ export const miniCase: CaseFile = {
     { time: '18:50', text: '示例真相：盒子被搬上阁楼。', sceneId: 'sc_4', characterIds: ['ch_b'] },
     { time: '19:00', text: '示例真相：大家发现盒子不见了。', sceneId: 'sc_1' },
   ],
+  classic,
 };
 
 function topic(id: Id, characterId: Id, label: string, keywords: string[], gives?: CaseFile['topics'][number]['gives'], requires?: CaseFile['topics'][number]['requires'], act?: 1 | 2): CaseFile['topics'][number] {

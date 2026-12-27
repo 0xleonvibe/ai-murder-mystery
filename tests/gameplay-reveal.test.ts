@@ -236,11 +236,11 @@ console.log('B5 presentClue rejects an undiscovered clue:');
     characterMemories: { k: memory({ id: 'k' }), d: memory({ id: 'd' }) },
     discoveredClues: { 'P-KILLER': [clueA] },
   });
-  const elsewhere = refusal(() => presentClue(room, scenario, 'P-DET', 'cA')); // P-DET never discovered it
+  const elsewhere = refusal(() => presentClue(room, 'P-DET', 'cA')); // P-DET never discovered it
   check('refuses a clue that is not in that player\'s notebook', elsewhere === 'not_available 你手里没有这条线索。');
-  check('gives the same answer for an id nobody discovered', refusal(() => presentClue(room, scenario, 'P-KILLER', 'does-not-exist')) === elsewhere);
+  check('gives the same answer for an id nobody discovered', refusal(() => presentClue(room, 'P-KILLER', 'does-not-exist')) === elsewhere);
   const searching = { ...room, currentPhase: 'INVESTIGATION_1' };
-  check('refuses while nobody may talk', refusal(() => presentClue(searching, scenario, 'P-KILLER', 'cA')) === 'wrong_stage 现在不能说话，等到讨论的时候再说。');
+  check('refuses while nobody may talk', refusal(() => presentClue(searching, 'P-KILLER', 'cA')) === 'wrong_stage 现在不能说话，等到讨论的时候再说。');
 }
 
 console.log('B5 presentClue publishes the clue to the whole table:');
@@ -249,16 +249,16 @@ console.log('B5 presentClue publishes the clue to the whole table:');
     characterMemories: { k: memory({ id: 'k' }), d: memory({ id: 'd' }) },
     discoveredClues: { 'P-KILLER': [clueA] },
   });
-  const next = presentClue(room, scenario, 'P-KILLER', 'cA');
+  const next = presentClue(room, 'P-KILLER', 'cA');
 
   check('clue added to publicClues', next.publicClues.some((c: { id: string }) => c.id === 'cA'));
   const [shown, ...more] = next.groupChatHistory.slice(room.groupChatHistory.length);
   check('exactly one line in the group chat, and it is nobody\'s', more.length === 0 && shown?.role === 'system');
   check('it says what is shown and who shows it, without a name in the text', JSON.stringify([shown.kind, shown.clueId, shown.by, shown.content]) === '["shown","cA","pk","门闩内侧有角色-k的血指纹"]', JSON.stringify(shown));
-  check('whoever it names is suspected, though not by themselves', next.characterMemories.d.suspicions[0].characterId === 'k' && next.characterMemories.k.suspicions.length === 0);
+
 
   // Idempotent: presenting the same clue again is a no-op.
-  const again = presentClue(next, scenario, 'P-KILLER', 'cA');
+  const again = presentClue(next, 'P-KILLER', 'cA');
   check('idempotent: nothing changes', again === next);
 
   // Isolation: the raw engine room still carries significance internally...
@@ -321,23 +321,24 @@ console.log('C9 tie detection + single-revote transition:');
 {
   const tie = baseRoom({ currentPhase: 'VOTING', votes: { 'P-KILLER': 'k', 'P-DET': 'd' } });
   const t = tallyVotes(tie, scenario);
-  check('tie: isTie true when the top count is shared', t.isTie === true);
+  check('tie: whoever shares the top count', t.tied.join() === 'k,d', t.tied.join());
   check('tie: no sole accused on a tie', t.accusedCharacterId === null);
 
   const clear = baseRoom({ currentPhase: 'VOTING', votes: { 'P-KILLER': 'k', 'P-DET': 'k', 'npc:z': 'd' } });
   const c = tallyVotes(clear, scenario);
-  check('no tie: sole leader wins (npc votes counted in the tally)', c.isTie === false && c.accusedCharacterId === 'k');
+  check('no tie: sole leader wins (npc votes counted in the tally)', c.tied.length === 0 && c.accusedCharacterId === 'k');
 
-  const revoted = voteAgain(tie);
+  const revoted = voteAgain(tie, scenario);
   const message = revoted.groupChatHistory.at(-1)!;
   check('revote: votes cleared', Object.keys(revoted.votes).length === 0);
   check('revote: voteRevoteCount set to 1', revoted.voteRevoteCount === 1);
   check('revote: phase stays VOTING (no advance to REVEAL)', revoted.currentPhase === 'VOTING');
   check('revote: one more line in the group chat', revoted.groupChatHistory.length === tie.groupChatHistory.length + 1);
   check(
-    'revote: GM prompt is a system message with the expected copy',
-    message.role === 'system' && message.content === '票数一样多，大家再投一次。要是还分不出来，凶手就脱身了。',
+    'revote: the host says between whom, and with how many votes each',
+    message.role === 'system' && message.content === '角色-k、角色-d，每人 1 票，分不出来。大家再投一次，只在这 2 个人里选。要是还分不出来，谁也不指认，凶手就脱身了。', message.content,
   );
+  check('revote: everybody sees between whom', projectRoomForPlayer(revoted, scenario, 'P-DET')!.room.runoff?.join() === 'k,d');
   const tieAgain = moveOn({ ...revoted, votes: { 'P-KILLER': 'k', 'P-DET': 'd' } }, scenario, 'P-KILLER', {}, 0);
   const { reveal } = projectRoomForPlayer(tieAgain, scenario, 'P-KILLER')!;
   check('revote: after a second tie the culprit gets away', tieAgain.currentPhase === 'REVEAL' && reveal?.accusedCharacterId === null && reveal.groupCorrect === false && reveal.outcome === 'win');

@@ -2,35 +2,30 @@
   .statements-by {
     display: grid;
     grid-template: auto auto / 104px minmax(0, 1fr);
+    align-items: start;
     column-gap: 26px;
   }
   .statements-by + .statements-by { margin-top: 28px; }
-  .statements-by > .id-photo { grid-row: 1 / span 2; align-self: start; }
+  .statements-by-photo { grid-row: 1 / span 2; }
   .statements-by > header {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 2px 14px;
   }
-  .statements-by h3 {
-    font-size: 26px;
-    line-height: 1.2;
-    letter-spacing: .04em;
-  }
-  .statements-by header p {
+  .statements-by > header > p {
     color: var(--ink-soft);
     font-size: var(--t-small);
     font-weight: 600;
   }
   [data-size='compact'] .statements-by { grid-template-columns: 68px minmax(0, 1fr); column-gap: 18px; }
-  [data-size='compact'] .statements-by h3 { font-size: 23px; }
 
   /* The lines get the whole width of a phone. */
-  [data-layout='tall'][data-size='compact'] .statements-by > .id-photo { grid-row: 1; }
+  [data-layout='tall'][data-size='compact'] .statements-by-photo { grid-row: 1; }
   [data-layout='tall'][data-size='compact'] .statements-by > header {
     flex-direction: column;
-    justify-content: center;
+    align-self: center;
     gap: 0;
   }
-  [data-layout='tall'][data-size='compact'] .statements-by > ul { grid-column: 1 / -1; margin-top: 6px; }
+  [data-layout='tall'][data-size='compact'] .statement-lines { grid-column: 1 / -1; margin-top: 6px; }
 }

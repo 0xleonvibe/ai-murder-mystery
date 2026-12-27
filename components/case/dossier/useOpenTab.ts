@@ -2,20 +2,27 @@
 
 import { useEffect } from 'react';
 
-import type { FileTab } from '@/lib/client/nav';
+import { useNav, type FileTab } from '@/lib/client/nav';
 import { readStored, writeStored } from '@/lib/client/storage';
 import type { CaseView, Id } from '@/types/case';
 
 import { useView } from '../useView';
 
-const KEY = 'mm:file-tab';
 const TABS: readonly FileTab[] = ['evidence', 'statements', 'people', 'timeline'];
 
-/** The tab the file is open at: the one that was asked for, the one `focus` is on, or the one it was closed at. */
-export function useOpenTab(tab: FileTab | undefined, focus: Id | undefined): FileTab {
+/**
+ * The page the file is open at: the one that was asked for, the one `focus` is on, one with something new on it, or the
+ * one it was closed at in this room. From then on the address names it, so nothing a partner finds turns the page.
+ */
+export function useOpenTab(asked: FileTab | undefined, focus: Id | undefined, unseen: readonly Id[]): FileTab {
   const view = useView();
-  const open = tab ?? tabOf(view, focus) ?? TABS.find(id => id === readStored(KEY)) ?? 'evidence';
-  useEffect(() => writeStored(KEY, open), [open]);
+  const { go } = useNav();
+  const key = `mm:file-tab:${view.roomId}`;
+  const open = asked ?? tabOf(view, focus) ?? tabOf(view, unseen[0]) ?? TABS.find(tab => tab === readStored(key)) ?? 'evidence';
+  useEffect(() => {
+    if (asked) writeStored(key, asked);
+    else go('file', { tab: open, id: focus });
+  }, [asked, open, focus, key, go]);
   return open;
 }
 

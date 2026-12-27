@@ -34,7 +34,7 @@ export interface StageChange {
   from: CaseStage;
   to: CaseStage;
   ending?: EndingId;
-  /** Who leads the room, and so has taken everybody there. */
+  /** Who leads the room, and so has taken everybody there: 「你」 if the player has done it in another window. */
   leader: string;
   /** Something the player did has not been answered yet, and may still bring lines that belong to the old stage. */
   isEarly: boolean;

@@ -148,6 +148,19 @@
     overflow-wrap: anywhere;
   }
 
+  .classic-scores-side {
+    margin-bottom: 6px;
+    padding: 0 8px 12px 6px;
+    border-bottom: 2px solid var(--print);
+    font-size: var(--t-body);
+    font-weight: 600;
+    line-height: 1.55;
+  }
+  .classic-scores-side b {
+    display: block;
+    font-size: var(--t-say);
+    font-weight: 900;
+  }
   .classic-scores > li {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -171,9 +184,10 @@
   }
   .classic-scores ul li {
     display: flex;
-    align-items: center;
+    align-items: start;
     gap: 8px;
     min-height: 32px;
+    padding-block: 4px;
   }
   .classic-scores ul b {
     margin-left: auto;
@@ -183,6 +197,7 @@
     flex: none;
     width: 20px;
     height: 20px;
+    margin-top: 3px;
     color: var(--print);
   }
   .classic-scores ul [data-missed] {

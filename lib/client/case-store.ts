@@ -136,11 +136,12 @@ function stageChange(opened: Room): StageChange | null {
   const { view: shown, pending } = useCaseStore.getState();
   const next = opened.latest;
   if (!shown || !next || next.stage === shown.stage) return null;
+  const host = hostOf(next.detectives);
   return {
     from: shown.stage,
     to: next.stage,
     ending: next.epilogue?.ending,
-    leader: hostOf(next.detectives)?.name ?? '',
+    leader: (host?.isSelf ? '你' : host?.name) ?? '',
     isEarly: pending.length > 0,
     swap: () => {
       if (opened !== room || useCaseStore.getState().view?.stage !== shown.stage) return;

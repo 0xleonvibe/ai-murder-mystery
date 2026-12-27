@@ -4,14 +4,14 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
-import { Rule, Sheet, Stub, Stubs, Tied, useCover, useStage, Words } from '@/components/kit';
+import { bringIntoView, Rule, Sheet, Stub, Stubs, Tied, useCover, useStage, Words } from '@/components/kit';
 import { act } from '@/lib/client/case-store';
 import { useHold, useOwnLines } from '@/lib/client/moments';
 import { readStored, writeStored } from '@/lib/client/storage';
+import { cn } from '@/lib/utils';
 import type { EvidenceView, Id } from '@/types/case';
 
 import { useView } from '../useView';
-import { centre } from './centre';
 import { Finding } from './closeup/Finding';
 import type { Handling } from './closeup/handling';
 import { ReadablePage } from './closeup/ReadablePage';
@@ -119,6 +119,7 @@ function CloseUp({ evidence, onClose, onFile }: Ways & { evidence: EvidenceView 
         stock="kraft"
         label="说明"
         eyeletRef={eyelet}
+        className="closeup-tag"
         footer={(
           <Stubs>
             {!reading && <Stub label={near ? '拿远些' : '凑近看'} onPress={() => { if (near) stepBack(); else handling?.approach(); }} />}
@@ -128,7 +129,7 @@ function CloseUp({ evidence, onClose, onFile }: Ways & { evidence: EvidenceView 
           </Stubs>
         )}
       >
-        <h2 className="closeup-title woodtype" data-long={[...evidence.title].length > 8 || undefined}><Words text={evidence.title} /></h2>
+        <h2 className={cn('closeup-title woodtype', [...evidence.title].length > 8 ? 'text-head' : 'text-title')}><Words text={evidence.title} /></h2>
         {/* Above the text: at the end of it nobody with a small screen would see it. */}
         {hint && !reading && <p className="mt-1 text-center text-small font-semibold text-ink-soft">拖着它能转，连点两下能凑近看。</p>}
         <p className="mt-2 text-body font-semibold whitespace-pre-line"><Tied text={evidence.text} /></p>
@@ -149,12 +150,12 @@ function CloseUp({ evidence, onClose, onFile }: Ways & { evidence: EvidenceView 
 }
 
 /** A small tag may have to be pushed up to show what was written on it. */
-const toLastNote = (note: HTMLElement | null) => centre(note);
+const toLastNote = (note: HTMLElement | null) => bringIntoView(note);
 
 /** Upright, the thing lies above its tag, and the tag is as high as its text. */
 function useTagSize(root: RefObject<HTMLElement | null>, eyelet: RefObject<HTMLElement | null>): void {
   useEffect(() => {
-    const tag = eyelet.current?.closest<HTMLElement>('.sheet');
+    const tag = eyelet.current?.closest<HTMLElement>('.closeup-tag');
     if (!tag) return;
     const observer = new ResizeObserver(() => root.current?.style.setProperty('--tag-height', `${tag.offsetHeight}px`));
     observer.observe(tag);

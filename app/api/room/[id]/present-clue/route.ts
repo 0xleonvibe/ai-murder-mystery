@@ -11,7 +11,7 @@ import { changeRoom } from '@/lib/store/rooms';
 /** Shows everybody a clue out of one's own notebook. */
 export const POST = route('Present clue', async (req, { id }: { id: string }) => {
   const { player, scenario, body: { clueId } } = await takeClassicRequest(req, id, presentRequest);
-  const change = changeRoom(id, current => ({ next: presentClue(current, scenario, player.id, clueId) }));
+  const change = changeRoom(id, current => ({ next: presentClue(current, player.id, clueId) }));
   if (!change) throw roomNotFound();
   const { before, room } = change;
   tellLines(change);

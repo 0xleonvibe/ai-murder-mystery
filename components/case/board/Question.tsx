@@ -7,8 +7,9 @@ import { CardFace, CardTray, InkButton, Lamp, Paper, Pin, Stamp, TextButton, Tie
 import { usePending } from '@/lib/client/case-store';
 import { useNav } from '@/lib/client/nav';
 import { useUnseen } from '@/lib/client/unseen';
-import type { CardView, DeductionView, Id } from '@/types/case';
+import type { DeductionView, Id } from '@/types/case';
 
+import { cardsOf } from '../talk/lines';
 import { useView } from '../useView';
 import { Conclusion } from './Conclusion';
 import { Explanations } from './Explanations';
@@ -32,11 +33,12 @@ interface QuestionProps {
 
 /** One question with its slots around it. In front lies what is needed next: cards, the seal, explanations, the conclusion. */
 export function Question({ question, next, isTrayOut }: QuestionProps) {
-  const { roomId, evidence, statements, facts, assets } = useView();
-  const { layout } = useStage();
+  const view = useView();
+  const { roomId, assets } = view;
+  const isWall = useStage().layout === 'short';
   const unseen = useUnseen().file;
   const waiting = usePending();
-  const cards: CardView[] = [...evidence, ...statements, ...facts];
+  const cards = cardsOf(view);
   const work = useWork(question, cards);
   const { phase, placed, inPlace, pulling, options } = work;
   const used = deadEnds(work.tried, placed);
@@ -49,7 +51,7 @@ export function Question({ question, next, isTrayOut }: QuestionProps) {
   };
   const desk = useRef<HTMLDivElement>(null);
   useGlide(desk, phase);
-  const { grip, tappedAt, held, dragged, ghost, over } = useGrip(desk, { cards, sideways: layout === 'short', onDrop: phase === 'collect' ? put : undefined });
+  const { grip, tappedAt, held, dragged, ghost, over } = useGrip(desk, { cards, sideways: isWall, onDrop: phase === 'collect' ? put : undefined });
 
   const select = (selected: Id[]) => {
     const added = selected.find(id => !inPlace.includes(id));
@@ -60,7 +62,7 @@ export function Question({ question, next, isTrayOut }: QuestionProps) {
   const knots = useMemo(() => Array.from({ length: question.slots }, () => createRef<HTMLElement>()), [question.slots]);
   const cardOf = (id: Id | null) => cards.find(card => card.id === id);
   return (
-    <div ref={desk} className="question" data-phase={phase} {...grip}>
+    <div ref={desk} className="question" data-phase={phase} data-tied={work.isTied || undefined} {...grip}>
       <section className="question-desk" aria-label={question.question}>
         <QuestionPaper question={question} work={work}>
           {placed.map((_, i) => <Pin key={i} ref={knots[i]} className="question-knot" />)}
@@ -85,7 +87,7 @@ export function Question({ question, next, isTrayOut }: QuestionProps) {
         <AnimatePresence>
           {(phase === 'collect' || phase === 'connect') && (
             <Panel key="cards" isOut={isTrayOut} hidden={phase === 'connect'}>
-              <CardTray cards={cards} selected={inPlace} onSelect={select} max={question.slots} filters memory={`${roomId}/board`} assets={assets?.evidence} used={used} fresh={unseen.filter(id => !used.includes(id))} />
+              <CardTray cards={cards} selected={inPlace} onSelect={select} max={question.slots} away={dragged ? [...inPlace, dragged.card.id] : true} wall={isWall} filters memory={`${roomId}/board`} assets={assets?.evidence} used={used} fresh={unseen.filter(id => !used.includes(id))} />
             </Panel>
           )}
           {phase === 'connect' && (
@@ -97,7 +99,7 @@ export function Question({ question, next, isTrayOut }: QuestionProps) {
             </Panel>
           )}
           {phase === 'explain' && options && (
-            <Panel key="explain"><Explanations options={options} picked={work.picked} onPick={work.explain} /></Panel>
+            <Panel key="explain"><Explanations options={options} onSettle={work.explain} /></Panel>
           )}
           {phase === 'solved' && <Panel key="solved"><Conclusion fact={question.fact} next={next} /></Panel>}
         </AnimatePresence>
@@ -112,7 +114,7 @@ export function Question({ question, next, isTrayOut }: QuestionProps) {
       </AnimatePresence>
       {dragged && (
         <div ref={ghost} className="question-ghost" style={{ left: dragged.start.left, top: dragged.start.top, width: dragged.room, height: dragged.start.height, transform: `translate(${dragged.offset.x}px, ${dragged.offset.y}px)` }}>
-          <CardFace card={dragged.card} asset={assets?.evidence[dragged.card.id]} size="tray" />
+          <CardFace card={dragged.card} asset={assets?.evidence[dragged.card.id]} size={isWall ? 'wall' : 'tray'} />
         </div>
       )}
     </div>
@@ -126,8 +128,8 @@ function QuestionPaper({ question: { question, core, status, slots }, work: { ph
   return (
     <Paper lift="high" className="question-paper">
       {size === 'compact' && <TextButton label="全部疑问" onPress={() => go('board')} className="question-back" />}
-      <p className="printed">{core ? '关键疑问' : '疑问'}</p>
-      <h2><Tied text={question} /></h2>
+      <p className="question-rank printed">{core ? '关键疑问' : '疑问'}</p>
+      <h2 className="text-sub"><Tied text={question} /></h2>
       <p role="status" className="question-state" data-missed={attempt && phase === 'collect' ? true : undefined}>
         {words.split(/(?<=。)/).map(sentence => <span key={sentence}>{sentence}</span>)}
       </p>

@@ -2,10 +2,12 @@
 
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 
-import { bringIntoView, feedback, isReadToTheEnd, Paper, readOn, useStage, useTypewriter, useVoice } from '@/components/kit';
+import { feedback, isReadToTheEnd, Paper, readOn, useStage, useTypewriter, useVoice } from '@/components/kit';
 import { audio } from '@/lib/client/audio';
 import { useSettings } from '@/lib/client/settings';
 import type { VoiceClip } from '@/types/case';
+
+import { useKeptInSight } from '../finale/useKeptInSight';
 
 export interface StripHandle {
   /** Completes the sentence, scrolls on in a very long one, or goes on to the next. */
@@ -40,10 +42,8 @@ export function Strip({ text, voice, onRead, ref }: StripProps) {
       else readOn(strip.current!);
     },
   }), [complete, onRead, finish]);
-  useEffect(() => {
-    feedback('present', 'warning');
-    bringIntoView(strip.current!, 'smooth');
-  }, []);
+  useEffect(() => { feedback('present', 'warning'); }, []);
+  useKeptInSight(Boolean(ref), () => strip.current!);
   return (
     <li ref={strip}>
       <Paper cut="strip" className="strip-paper">

@@ -342,7 +342,7 @@ console.log('stages');
   hold();
   server.teammate({ type: 'advance', from: 'act1' });
   await hear(server);
-  check('whoever is in the middle of something hears who has gone on', useMoment.getState().moment === null && useMoment.getState().held?.leader === '沈砚');
+  check('whoever is in the middle of something hears who has gone on, here they have done it in another window', useMoment.getState().moment === null && useMoment.getState().held?.leader === '你');
   const sent = requests.length;
   check('a question is not sent to a room that has moved on', !await askFreely({ characterId: 'ch_a', text: '在吗' }, () => {}) && requests.length === sent);
   check('the player goes after the others instead', await playAll() === 'stage' && shown().view?.stage === 'interlude');

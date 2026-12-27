@@ -140,7 +140,7 @@
   }
   /* On one line as long as the letters stay large enough: the room is needed for the excuse that has to be answered. */
   .brief-demand > p {
-    font-size: clamp(18px * var(--fs, 1), 100cqw / (var(--letters) + .4), 23px);
+    font-size: clamp(17px * var(--fs, 1), 100cqw / (var(--letters) + .4), 23px);
     font-weight: 900;
     line-height: 1.5;
     text-wrap: balance;

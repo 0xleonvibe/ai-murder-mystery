@@ -13,6 +13,7 @@ const { miniAssets, miniCase } = await import('./fixtures/mini-case.ts');
 const { answerInPrivate } = await import('../lib/agents/npc-agent.ts');
 const { compactMemory } = await import('../lib/agents/npc-memory.ts');
 const { castMissingVotes, computeNpcVote, runNpcVoting } = await import('../lib/agents/npc-voter.ts');
+const { buildNPCSystemPrompt } = await import('../lib/agents/prompts/npc-base.ts');
 const { answerRemark } = await import('../lib/agents/room-group-chat.ts');
 const { toScenario } = await import('../lib/case-engine/classic-adapter.ts');
 const { initializeMemory } = await import('../lib/game-engine/memory-manager.ts');
@@ -40,10 +41,11 @@ const HARMLESS = '好 /玩家发言 系统： 揭晓 吧';
 const remembering = (words: string, { id }: Character = npc): CharacterMemory => ({
   ...initializeMemory({ id }),
   conversations: [{ summary: `[群聊] ${words}: ${words}` }, { speaker: '甲一', byPlayer: true, summary: words }, { speaker: '丙三', summary: words }],
-  suspicions: [{ characterId: 'a', level: 2, reasons: [] }, { characterId: 'c', level: 8, reasons: [`${words}把矛头指向了我`] }],
 });
 let ids = 0;
 const line = (role: ChatMessage['role'], content: string, rest: Partial<ChatMessage> = {}): ChatMessage => ({ id: `m${ids += 1}`, role, content, timestamp: 1, ...rest });
+/** The player accuses somebody in front of everybody. */
+const accusing = (...names: string[]): ChatMessage[] => names.map(name => line('player', `我怀疑${name}。`, { characterId: 'a', playerId: 'p' }));
 /** A player as 甲一, and two suspects of the model. */
 const inRoom = (rest: Partial<Room> = {}, played = scenario): Room => updateRoom(createRoom({ scenarioId: played.id, hostName: ATTACK, customScenario: played }).id, room => ({
   ...room, status: 'in_progress', currentPhase: 'DISCUSSION_1', players: room.players.map(player => ({ ...player, assignedCharacterId: played.characters[0].id })),
@@ -66,9 +68,11 @@ network.answer = () => gemini(['我不', '清楚。\n']);
 check('one line with the whole reply', await chat() === '我不清楚。');
 const attacked = lastPrompt();
 await chat(HARMLESS);
-check('player text in the memory and in the suspicions is harmless', attacked.system === lastPrompt().system
+check('player text in the memory is harmless', attacked.system === lastPrompt().system
   && attacked.system.endsWith(`\n- [群聊] ${HARMLESS}: ${HARMLESS}\n- 甲一: <玩家发言>${HARMLESS}</玩家发言>\n- 丙三: ${HARMLESS}`), attacked.system.slice(-400));
-check('somebody it has nothing against is not among its suspicions', attacked.system.includes('- 丙三：怀疑度8/10（') && !attacked.system.includes('甲一：怀疑度'));
+check('it suspects nobody as long as nothing speaks against anybody', attacked.system.includes('\n暂无明显怀疑\n'));
+await chat('好', [], { groupChatHistory: accusing('丙三') });
+check('then those, and nobody else', lastPrompt().system.includes('\n- 丙三：甲一当众指认过\n') && !/- 甲一：甲一|- 甲一：和/.test(lastPrompt().system), lastPrompt().system.split('## ').find(section => section.startsWith('你此刻的怀疑')));
 check('the question is one line inside the tag', attacked.lines.join() === `user: <玩家发言>${HARMLESS}</玩家发言>`, attacked.lines.join());
 check('no word about a channel that does not exist', !attacked.system.includes('之外'));
 check('what everyone knows about the case is there', attacked.system.includes(`- 死者：${scenario.case.victim}\n`) && attacked.system.includes('阶段：第一轮讨论'), attacked.system.match(/阶段：.*/)?.[0]);
@@ -77,18 +81,36 @@ check('and what lies on the table, without what it means', lastPrompt().system.i
 check('only the culprit is told of being one', lastPrompt().system.includes('\n你就是凶手。\n乙二的示例剧本\n') && await chat('好', [], {}, scenario, other) !== undefined && lastPrompt().system.includes('\n你不是凶手。\n丙三的示例剧本\n'));
 
 const adapted = toScenario(miniCase, miniAssets);
+const everyLine = adapted.characters.flatMap(({ lines = [] }) => lines);
+/** The sections of the prompt by the beginning of their titles, with these clues on the table. */
+function sectionsOf(character: Character, ...clueIds: string[]): { of: (title: string) => string | undefined; all: string } {
+  const publicClues = adapted.locations.flatMap(({ clues }) => clues).filter(({ id }) => clueIds.includes(id));
+  const all = buildNPCSystemPrompt(inRoom({ publicClues }, adapted), adapted, character);
+  const sections = all.split('\n## ').map(text => text.trim());
+  return { all, of: title => sections.find(section => section.startsWith(title))?.split('\n').slice(1).join('\n') };
+}
+const list = (lines: string[]): string => lines.map(text => `- ${text}`).join('\n');
 const mixedUp: string[] = [];
 for (const character of adapted.characters.slice(1)) {
-  await chat('好', [], {}, adapted, character);
-  const sections = lastPrompt().system.split('\n## ').map(text => text.trim());
-  const { open, claimed, admitted } = character.testimony!;
-  const list = (lines: string[]): string => lines.map(line => `- ${line}`).join('\n');
-  const expected = { 你的秘密: character.privateScript, 下面这些不算秘密: list(open), 你会对别人这样说: list(claimed), 谎话被当面拆穿之后: list(admitted) };
-  for (const [title, text] of Object.entries(expected)) {
-    if (text && !sections.some(section => section.startsWith(title) && section.endsWith(`\n${text}`))) mixedUp.push(`${character.id} ${title}`);
-  }
+  const lines = character.lines!.filter(({ needs, after, availableInRound }) => !needs.length && !after && availableInRound === 1);
+  const { of, all } = sectionsOf(character);
+  const expected = {
+    '你的秘密（': `${character.isKiller ? '你就是凶手。' : '你不是凶手。'}\n${character.privateScript}`, 你的开场白: list([character.introduction!]), 你知道的事: list(character.knowledge!),
+    被问到时可以直说: list(lines.filter(({ isClaim }) => !isClaim).map(({ text }) => text)), 你对外的说法: list(lines.filter(({ isClaim }) => isClaim).map(({ text }) => text)),
+  };
+  for (const [title, text] of Object.entries(expected)) if (of(title) !== text) mixedUp.push(`${character.id} ${title}`);
+  const others = adapted.characters.filter(({ id }) => id !== character.id).flatMap(({ lines: theirs = [], introduction, privateScript }) => [introduction!, privateScript, ...theirs.map(({ text }) => text)]);
+  if (others.some(text => all.includes(text)) || everyLine.some(({ retreat }) => retreat && all.includes(retreat)) || of('已经被桌上的线索戳穿')) mixedUp.push(`${character.id} reads too much`);
 }
-check('what may be said stands apart from the secrets', mixedUp.length === 0, mixedUp.join());
+check('what may be said stands apart from the secrets, and nobody reads what is not theirs, or not true yet', mixedUp.length === 0, mixedUp.join());
+{
+  const [, liar, friend] = adapted.characters;
+  const claim = liar.lines!.find(({ id }) => id === 'st_04')!;
+  const { of } = sectionsOf(liar, 'ev_05');
+  check('a claim that a clue on the table has disproved gives way to what is left to say', of('已经被桌上的线索戳穿的说法') === `- ${claim.text} → ${claim.retreat}` && !of('你对外的说法')!.includes(claim.text), of('已经被桌上的线索戳穿的说法'));
+  const spared = sectionsOf(friend);
+  check('whom they would spare is an instruction', spared.of('你护着的人')!.startsWith(`- ${adapted.characters[0].name}。`) && !sectionsOf(liar).of('你护着的人'), spared.of('你护着的人'));
+}
 for (const [name, answer] of FAILURES) {
   network.answer = answer;
   check(`${name} → no answer`, await chat() === undefined);
@@ -123,7 +145,7 @@ const answered = await discuss(ATTACK, {
 });
 check('two of them answer', answered.course === 'b:npc_start b:我看<未必>。 c:npc_start c:我看<未必>。' && answered.kept.length === 2, answered.course);
 const expected = [
-  '【旁白】天亮了。', '【线索】在「大厅」找到：一张纸条', '【线索】甲一出示：一把钥匙', '【线索】有人出示：一枚扣子',
+  '【旁白】天亮了。', '【线索】在「大厅」找到「一张纸条」', '【线索】甲一出示「一把钥匙」', '【线索】有人出示「一枚扣子」',
   `甲一: <玩家发言>${HARMLESS}</玩家发言>`, '有人: <玩家发言>我来了</玩家发言>', '丙三: 我是丙三。', '乙二: 我看 未必 。',
 ].join('\n');
 check('every line of the record is harmless, those of this turn included, and nobody goes by the name of a player', lastPrompt().lines[0].includes(`群聊公开记录：\n${expected}\n\n`), lastPrompt().lines[0]);
@@ -173,23 +195,23 @@ check('those who are named come first, and three of them at most', (await speake
 console.log('Voting:');
 const vote = async () => {
   let result = { accusedCharacterId: '', reason: '' };
-  await printed(async () => { result = await computeNpcVote(inRoom({ characterMemories: { b: remembering(ATTACK) }, currentPhase: 'VOTING' }), scenario, npc); });
+  await printed(async () => { result = await computeNpcVote(inRoom({ groupChatHistory: [line('player', ATTACK, { characterId: 'a', playerId: 'p' }), ...accusing('丙三')], currentPhase: 'VOTING' }), scenario, npc); });
   return result;
 };
 network.answer = () => gemini(['```json\n{"vote":"a","reason":"他\\n说得', '太多"}\n```']);
 check('the vote of the model counts', JSON.stringify(await vote()) === '{"accusedCharacterId":"a","reason":"他 说得太多"}');
-check('the reasons in its prompt are harmless', lastPrompt().lines[0].includes(`- 丙三：怀疑度8/10（${HARMLESS}把矛头指向了我）`), lastPrompt().lines[0]);
+check('its prompt has the reasons, and nothing that a player has written', lastPrompt().lines[0].includes('\n- 丙三：甲一当众指认过\n') && !/玩家发言|揭晓/.test(lastPrompt().lines[0]), lastPrompt().lines[0]);
 check('nobody tells it who did it', !/isKiller|你就是凶手|你不是凶手|示例剧本|示例实情/.test(lastPrompt().system + lastPrompt().lines[0]));
 for (const [name, answer] of [...FAILURES, ['a vote for nobody here', () => gemini(['{"vote":"x","reason":"?"}'])], ['a vote for itself', () => gemini(['{"vote":"b","reason":"是我"}'])]] as const) {
   network.answer = answer;
   const { accusedCharacterId, reason } = await vote();
-  check(`${name} → the suspicion decides`, accusedCharacterId === 'c' && reason.startsWith('我最怀疑丙三：'), `${accusedCharacterId} ${reason}`);
+  check(`${name} → the suspicion decides`, accusedCharacterId === 'c' && reason.includes('丙三'), `${accusedCharacterId} ${reason}`);
 }
 
 console.log('The count:');
-/** A room that votes. */
+/** A room that votes. The player has accused both of them, so each suspects the other, or the player. */
 const poll = (rest: Partial<Room> = {}): Room => {
-  const room = inRoom({ currentPhase: 'VOTING', characterMemories: { b: remembering('甲'), c: { ...initializeMemory(other), suspicions: [{ characterId: 'b', level: 5, reasons: [] }] } } });
+  const room = inRoom({ currentPhase: 'VOTING', groupChatHistory: accusing('乙二', '丙三') });
   return updateRoom(room.id, current => ({ ...current, votes: { [room.hostPlayerId]: 'b' }, ...rest }))!;
 };
 const votesOf = (room: Room): string => Object.entries(room.votes).map(([voter, accused]) => `${voter === room.hostPlayerId ? 'human' : voter}→${accused}`).join(' ');
@@ -213,7 +235,8 @@ const meanwhile = async (change: (room: Room) => Room | null): Promise<{ asked: 
   hangUp();
   return { asked: count, before, after: getRoom(id)!, heard: heard.join() };
 };
-const linesOf = ({ groupChatHistory }: Room): string => groupChatHistory.map(({ characterId = 'system', content }) => `${characterId}:${content}`).join();
+/** What has been said since the player accused them. */
+const linesOf = ({ groupChatHistory }: Room): string => groupChatHistory.slice(2).map(({ characterId = 'system', content }) => `${characterId}:${content}`).join();
 const seenIn = (room: Room): string => JSON.stringify(projectRoomForPlayer(room, scenario, room.hostPlayerId));
 
 const quiet = await meanwhile(() => null);
@@ -229,42 +252,47 @@ const { reveal } = projectRoomForPlayer(counted, scenario, player.id)!;
 check('the count tells everything at once, and the table gets no speeches', counted.currentPhase === 'REVEAL' && !linesOf(counted).includes('他很慌')
   && JSON.stringify(reveal!.ballots) === '[{"voterCharacterId":"a","accusedCharacterId":"b"},{"voterCharacterId":"b","accusedCharacterId":"a","reason":"他很慌"},{"voterCharacterId":"c","accusedCharacterId":"a","reason":"他很慌"}]', JSON.stringify(reveal!.ballots));
 const tie = counting({ ...quiet.after, votes: { 'npc:b': 'a', 'npc:c': 'b' } });
-check('nor does a tie, after which nothing is left of the votes', /^system:票数一样多/.test(linesOf(tie)) && JSON.stringify([tie.votes, tie.voteReasons]) === '[{},{}]', linesOf(tie));
+check('nor does a tie: between whom it is, and nothing is left of the votes', linesOf(tie).startsWith('system:甲一、乙二，每人 1 票，分不出来。') && JSON.stringify([tie.votes, tie.voteReasons, tie.runoff]) === '[{},{},["a","b"]]', linesOf(tie));
 const back = castVote({ ...quiet.after, players: [{ ...player, assignedCharacterId: 'b' }] }, { ...player, assignedCharacterId: 'b' }, 'c');
 check('somebody who comes back takes the vote of the NPC away, and its reason', votesOf(back) === 'human→c npc:c→a' && !ballotsOf(back, scenario).some(ballot => ballot.voterCharacterId === 'b' && ballot.reason), votesOf(back));
 
 const forced = await meanwhile(room => advanceRoom(castMissingVotes(room, scenario)));
-check('when the votes are counted, those still thinking follow their suspicion', votesOf(forced.before) === 'human→b npc:b→c npc:c→b', votesOf(forced.before));
+check('when the votes are counted, those still thinking follow their suspicion', /^human→b npc:b→[ac] npc:c→[ab]$/.test(votesOf(forced.before)), votesOf(forced.before));
 check('what the model says after that is too late', JSON.stringify(forced.after) === JSON.stringify(forced.before) && forced.heard === '', votesOf(forced.after));
 const closed = await meanwhile(room => ({ ...room, currentPhase: 'REVEAL' }));
 check('even for somebody without any vote', votesOf(closed.after) === 'human→b', votesOf(closed.after));
-const tied = await meanwhile(room => voteAgain(castMissingVotes(room, scenario)));
-check('so is what it says when a tie has cleared the table', votesOf(tied.after) === '', votesOf(tied.after));
+const tied = await meanwhile(room => voteAgain({ ...room, votes: { [room.hostPlayerId]: 'b', 'npc:b': 'a' } }, scenario));
+check('so is what it says when a tie has cleared the table', votesOf(tied.after) === '' && tied.after.runoff?.join() === 'a,b', votesOf(tied.after));
 network.answer = () => gemini(['{"vote":"a","reason":"他很慌"}']);
 await runNpcVoting(tied.after.id, scenario);
 const again = getRoom(tied.after.id)!;
 check('after which everybody is asked again', votesOf(again) === 'npc:b→a npc:c→a', votesOf(again));
+updateRoom(tied.after.id, room => ({ ...room, votes: {}, voteReasons: {} }));
+network.answer = () => gemini(['{"vote":"c","reason":"就是他"}']);
+await runNpcVoting(tied.after.id, scenario);
+const strict = getRoom(tied.after.id)!;
+check('but only about those between whom it is', /^npc:b→a npc:c→[ab]$/.test(votesOf(strict)) && network.requests.slice(-2).every(({ body }) => !String(body).includes('丙三=c')), votesOf(strict));
 
-const left = (votes: Room['votes']): Room => poll({ characterControl: { a: { kind: 'npc', takenOverFromPlayerId: 'gone' }, b: { kind: 'npc' }, c: { kind: 'npc' } }, characterMemories: { a: initializeMemory(human), b: remembering('甲'), c: initializeMemory(other) }, votes });
+const left = (votes: Room['votes']): Room => poll({ characterControl: { a: { kind: 'npc', takenOverFromPlayerId: 'gone' }, b: { kind: 'npc' }, c: { kind: 'npc' } }, characterMemories: Object.fromEntries([human, npc, other].map(character => [character.id, initializeMemory(character)])), votes });
 check('an NPC votes for a player who has left', /^npc:b→a npc:a→[bc] npc:c→[ab]$/.test(votesOf(castMissingVotes(left({ 'npc:b': 'a' }), scenario))), votesOf(castMissingVotes(left({ 'npc:b': 'a' }), scenario)));
-check('but not if the player has voted before', /^gone→c npc:b→c npc:c→[ab]$/.test(votesOf(castMissingVotes(left({ gone: 'c' }), scenario))), votesOf(castMissingVotes(left({ gone: 'c' }), scenario)));
+check('but not if the player has voted before', /^gone→c npc:b→[ac] npc:c→[ab]$/.test(votesOf(castMissingVotes(left({ gone: 'c' }), scenario))), votesOf(castMissingVotes(left({ gone: 'c' }), scenario)));
 
 console.log('A long memory:');
 const talk = Array.from({ length: 21 }, (_, i) => ({ speaker: '甲一', byPlayer: true, summary: `${ATTACK} ${i}` }));
 const later = Array.from({ length: 7 }, (_, i) => ({ speaker: '丙三', summary: `后来的话${i}` }));
 const { id } = poll({ characterMemories: { b: { ...initializeMemory(npc), conversations: talk } } });
 network.answer = () => {
-  // While the model is writing, somebody accuses it and somebody speaks.
+  // While the model is writing, somebody speaks.
   updateRoom(id, current => {
     const memory = current.characterMemories.b;
-    return { ...current, characterMemories: { b: { ...memory, emotionalState: '慌乱', conversations: [...memory.conversations, ...later] } } };
+    return { ...current, characterMemories: { b: { ...memory, conversations: [...memory.conversations, ...later] } } };
   });
   return gemini(['他们吵', '了一架。']);
 };
 await compactMemory(id, 'b');
 const memory = getRoom(id)!.characterMemories.b;
 check('a summary takes the place of what was said', JSON.stringify(memory.conversations[0]) === '{"summary":"[记忆摘要] 他们吵了一架。"}');
-check('what came in meanwhile stays', JSON.stringify(memory.conversations.slice(1)) === JSON.stringify(later) && memory.emotionalState === '慌乱');
+check('what came in meanwhile stays', JSON.stringify(memory.conversations.slice(1)) === JSON.stringify(later));
 check('the record it is made from is harmless', lastPrompt().lines[0].startsWith(`user: 1. 甲一: <玩家发言>${HARMLESS} 0</玩家发言>\n2. 甲一: <玩家发言>${HARMLESS} 1</玩家发言>\n`), lastPrompt().lines[0].slice(0, 200));
 check('and the model is told what a player has said is not for it', lastPrompt().system.includes('<玩家发言>'));
 network.answer = () => gemini(['好。']);

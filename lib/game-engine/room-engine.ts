@@ -5,7 +5,7 @@ import type { Player, Room, Scenario } from '@/types/game';
 
 import { Refusal } from '../room/errors.ts';
 import { FLOWS, minutesOf } from './flow.ts';
-import { initializeMemory, weighClues } from './memory-manager.ts';
+import { initializeMemory } from './memory-manager.ts';
 import { requirePlaying } from './phase-gate.ts';
 import { getNextPhase, narrationForPhase, roundForPhase } from './phase-manager.ts';
 import { systemMessage } from './system-message.ts';
@@ -63,8 +63,8 @@ interface Step {
 }
 
 /**
- * Moves a game on, with the words that go with it. After a tie everybody votes once more instead; when that does not
- * decide it either, the culprit gets away.
+ * Moves a game on, with the words that go with it. After a tie everybody votes once more instead, between those with the
+ * most votes; when that does not decide it either, nobody is accused and the culprit gets away.
  */
 export function moveOn(room: Room, scenario: Scenario, playerId: string, { expectedPhase, force, auto }: Step, now: number): Room {
   if (auto) {
@@ -80,7 +80,7 @@ export function moveOn(room: Room, scenario: Scenario, playerId: string, { expec
     if (!auto && !force && !connectedHumanVoteState(room).allHumansVoted) {
       throw new Refusal('awaiting_votes', '还有人没投票。可以再等等，也可以不等他们，直接揭晓。');
     }
-    if (!room.voteRevoteCount && tallyVotes(room, scenario).isTie) return withClock(voteAgain(room), scenario, now);
+    if (!room.voteRevoteCount && tallyVotes(room, scenario).tied.length) return withClock(voteAgain(room, scenario), scenario, now);
   }
 
   const next = advanceRoom(room);
@@ -88,8 +88,13 @@ export function moveOn(room: Room, scenario: Scenario, playerId: string, { expec
 }
 
 /** After a tie, for the one time that this is done. */
-export function voteAgain(room: Room): Room {
-  return sayAloud({ ...room, votes: {}, voteReasons: {}, voteRevoteCount: 1 }, systemMessage('票数一样多，大家再投一次。要是还分不出来，凶手就脱身了。'));
+export function voteAgain(room: Room, scenario: Scenario): Room {
+  const { tied, tally } = tallyVotes(room, scenario);
+  const names = scenario.characters.filter(({ id }) => tied.includes(id)).map(({ name }) => name).join('、');
+  return sayAloud(
+    { ...room, votes: {}, voteReasons: {}, voteRevoteCount: 1, runoff: tied },
+    systemMessage(`${names}，每人 ${tally[0].votes} 票，分不出来。大家再投一次，只在这 ${tied.length} 个人里选。要是还分不出来，谁也不指认，凶手就脱身了。`),
+  );
 }
 
 // ───────────────────────── players who are away ─────────────────────────
@@ -102,7 +107,7 @@ export function takeOverSeatAsNpc(room: Room, scenario: Scenario, characterId: s
   return {
     ...room,
     characterControl: { ...room.characterControl, [characterId]: { kind: 'npc', takenOverFromPlayerId: control.playerId } },
-    characterMemories: { ...room.characterMemories, [characterId]: weighClues(initializeMemory(character), room.publicClues, scenario.characters) },
+    characterMemories: { ...room.characterMemories, [characterId]: initializeMemory(character) },
   };
 }
 

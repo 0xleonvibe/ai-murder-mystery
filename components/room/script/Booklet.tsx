@@ -4,14 +4,14 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 
 import { feedback, Paper, Sheet, Slip, Spine, Tabs, useStage } from '@/components/kit';
 import { usePress } from '@/lib/client/use-press';
-import type { Character } from '@/types/game';
+import type { CharacterScript } from '@/types/game';
 
 import { CHAPTERS, Chapter, type ChapterId } from './chapters';
 import type { Open } from './Script';
 import './script.css';
 
 interface BookletProps {
-  character: Character;
+  character: CharacterScript;
   open: Open;
   onOpen: (open: Open) => void;
 }

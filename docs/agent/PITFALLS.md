@@ -178,8 +178,10 @@ Going back across a reload to an entry with another query loads the whole page a
 without a network. The place inside a room is therefore kept behind the `#`.
 
 ### WebKit takes a moving element for a jump of the page
-- **Symptom:** a scroll container scrolls against an animation inside it, the camera stops in the wrong place.
-- **Cause:** scroll anchoring also reacts to `transform` animations within the container.
+- **Symptom:** a scroll container scrolls against an animation inside it, the camera stops in the wrong place. Or a page that
+  scrolls smoothly to something new while something above it gets lower stops far too early. Not every time: it depends on how
+  long a frame takes, so one correct picture proves nothing.
+- **Cause:** scroll anchoring also reacts to `transform` animations within the container, and it is added to a smooth scroll.
 - **Do:** `overflow-anchor: none` on every container that is moved by code.
 
 ### nginx holds back the live events

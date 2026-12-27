@@ -64,7 +64,6 @@ export function usePull(desk: RefObject<HTMLElement | null>, { sideways, onDrop 
     const stop = () => {
       tracking.abort();
       isPulled.current = false;
-      face.removeAttribute('data-pulled');
       setDragged(undefined);
       setOver(undefined);
     };
@@ -77,7 +76,6 @@ export function usePull(desk: RefObject<HTMLElement | null>, { sideways, onDrop 
         if (Math.hypot(x, y) <= SLOP_PX) return;
         if (isReading() || (sideways ? isScroll(-x, y) : isScroll(-y, x))) return stop();
         isPulled.current = true;
-        face.setAttribute('data-pulled', '');
         setDragged({ card, start, offset: { x, y }, room: roomIn(row) });
         feedback('page');
       }

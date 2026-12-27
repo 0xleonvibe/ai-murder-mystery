@@ -1,93 +1,24 @@
 @layer components {
-  .timeline-again {
-    grid-column: 3;
-    display: flex;
-    gap: 14px;
-  }
-  .timeline-hours {
-    --axis: 104px;
-    position: relative;
-    padding: 6px 0 24px;
-  }
-  /* 「戌时（19:30）」, in two lines */
-  .timeline-hours[data-worded] { --axis: 122px; }
-  /* the cord everything hangs on */
-  .timeline-hours::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc((100% - var(--axis)) / 2.7);
-    width: var(--axis);
-    background: var(--img-cord-y) 50% 0 / 13px repeat-y;
-  }
-  .timeline-hour {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--axis) minmax(0, 1.7fr);
-    align-items: start;
-  }
-  /* The more time went by, the longer the piece of cord. */
-  .timeline-hour + .timeline-hour { margin-top: clamp(16px, var(--since) * 1.4px, 96px); }
-
-  .paper.timeline-hour-time {
-    /* in sight for as long as anything of that time is */
-    position: sticky;
-    z-index: 1;
-    top: 10px;
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: center;
-    padding: 15px 12px 5px;
-    font-size: 21px;
-    font-weight: 900;
-    line-height: 1.2;
-    text-align: center;
-  }
-  .timeline-hour-time .timeline-hour-pin { top: 7px; left: 50%; scale: .8; }
-  .timeline-hour-known {
-    grid-column: 1;
-    grid-row: 1;
-    display: grid;
-    gap: 6px;
-    padding: 13px 14px 0 0;
-    font-size: var(--t-body);
-    font-weight: 700;
-    line-height: 1.55;
-    text-align: right;
-  }
-  .timeline-hour-claims {
-    grid-column: 3;
-    grid-row: 1;
+  .moment-claims {
     display: flex;
     flex-wrap: wrap;
     gap: 10px 14px;
-    padding-left: 14px;
   }
-  .timeline-hour-claims > li { flex: 1 1 220px; max-width: 420px; }
-  .paper.timeline-hour-claim {
+  .moment-claims > li { flex: 1 1 220px; max-width: 420px; }
+  .moment-claim {
     height: 100%;
     padding: 12px 16px 14px;
     font-size: var(--t-body);
     font-weight: 600;
     line-height: 1.55;
   }
-  .timeline-hour-claim b {
+  .moment-claim b {
     display: block;
     color: var(--print-type);
     font-size: var(--t-small);
     font-weight: 800;
   }
-  .timeline-hour-claim[data-sought] { --print-on: linear-gradient(rgb(255 250 234 / .6), rgb(255 250 234 / .6)); }
-
-  /* Upright: the cord runs down the left side, and everything hangs to the right of it. */
-  [data-layout='tall'] .timeline-hours { --axis: 74px; }
-  [data-layout='tall'] .timeline-hours[data-worded] { --axis: 98px; }
-  [data-layout='tall'] .timeline-hours::before { left: 0; }
-  [data-layout='tall'] .timeline-hour { grid-template-columns: var(--axis) minmax(0, 1fr); row-gap: 8px; }
-  [data-layout='tall'] .paper.timeline-hour-time { grid-column: 1; grid-row: 1 / span 2; padding: 14px 8px 4px; font-size: 18px; }
-  [data-layout='tall'] .timeline-hour-known { grid-column: 2; grid-row: auto; padding: 8px 0 0 12px; text-align: left; }
-  [data-layout='tall'] .timeline-hour-claims { grid-column: 2; grid-row: auto; gap: 10px; padding: 2px 0 0 10px; }
+  .moment-claim[data-sought] { --print-on: linear-gradient(rgb(255 250 234 / .6), rgb(255 250 234 / .6)); }
   /* Side by side, unless one of them would then have more than four lines. */
-  [data-layout='tall'][data-size='compact'] .timeline-hour-claims > li { flex-basis: max(128px, var(--letters) * var(--t-body) / 4 + 32px); }
+  [data-layout='tall'][data-size='compact'] .moment-claims > li { flex-basis: max(128px, var(--letters) * var(--t-body) / 4 + 32px); }
 }

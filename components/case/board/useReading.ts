@@ -19,7 +19,7 @@ export function useReading(desk: RefObject<HTMLElement | null>) {
     setCard(next);
     if (next) feedback('page');
   };
-  const page = () => desk.current?.querySelector('.question-reading .scroll-fade');
+  const page = () => desk.current?.querySelector('.board-reading-text');
 
   return {
     card, isOpen, show,

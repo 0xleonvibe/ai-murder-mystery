@@ -3,9 +3,9 @@
 
 import type { ChatMessage, Clue, GamePhase, InvestigationLocation, Room, Scenario } from '@/types/game';
 
+import { prerequisitesOf } from '../clues.ts';
 import { Refusal } from '../room/errors.ts';
 import { FLOWS } from './flow.ts';
-import { weighClues } from './memory-manager.ts';
 import { requirePhase } from './phase-gate.ts';
 import { getPhaseConfig } from './phase-manager.ts';
 import { systemMessage } from './system-message.ts';
@@ -67,8 +67,7 @@ export function investigateRoom(room: Room, scenario: Scenario, playerId: string
   const own = new Set(notebook.map(({ id }) => id));
   const onTable = new Set(room.publicClues.map(({ id }) => id));
   const newlyFound = location.clues
-    .filter(({ availableInRound, prerequisite }) =>
-      availableInRound <= round && (prerequisite === undefined || own.has(prerequisite) || onTable.has(prerequisite)))
+    .filter(clue => clue.availableInRound <= round && prerequisitesOf(clue).every(id => own.has(id) || onTable.has(id)))
     .filter(({ id, type }) => !own.has(id) && !(type === 'public' && onTable.has(id)))
     .map(clue => ({ ...clue, foundBy: playerId, foundAt: location.name }));
 
@@ -82,7 +81,7 @@ export function investigateRoom(room: Room, scenario: Scenario, playerId: string
   }
   return {
     room: {
-      ...layOut(room, scenario, forAll, lines),
+      ...layOut(room, forAll, lines),
       discoveredClues: { ...room.discoveredClues, [playerId]: [...notebook, ...newlyFound] },
       searches: { ...room.searches, [searchKey(room, playerId)]: [...before, locationId] },
     },
@@ -91,18 +90,14 @@ export function investigateRoom(room: Room, scenario: Scenario, playerId: string
 }
 
 /** Shows everybody a clue out of the player's own notebook. Nothing happens when it is on the table already. */
-export function presentClue(room: Room, scenario: Scenario, playerId: string, clueId: string): Room {
+export function presentClue(room: Room, playerId: string, clueId: string): Room {
   requirePhase(room, 'allowsChat');
   const clue = room.discoveredClues[playerId]?.find(({ id }) => id === clueId);
   if (!clue) throw new Refusal('not_available', '你手里没有这条线索。');
   if (room.publicClues.some(({ id }) => id === clueId)) return room;
 
   const by = room.players.find(({ id }) => id === playerId)?.publicId;
-  return layOut(room, scenario, [clue], [systemMessage(clue.content, { kind: 'shown', clueId, by })]);
+  return layOut(room, [clue], [systemMessage(clue.content, { kind: 'shown', clueId, by })]);
 }
 
-/** Clues on the table are read by every NPC. */
-function layOut(room: Room, { characters }: Scenario, clues: Clue[], messages: ChatMessage[]): Room {
-  const characterMemories = Object.fromEntries(Object.entries(room.characterMemories).map(([id, memory]) => [id, weighClues(memory, clues, characters)]));
-  return sayAloud({ ...room, publicClues: [...room.publicClues, ...clues], characterMemories }, ...messages);
-}
+const layOut = (room: Room, clues: Clue[], messages: ChatMessage[]): Room => sayAloud({ ...room, publicClues: [...room.publicClues, ...clues] }, ...messages);

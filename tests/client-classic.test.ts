@@ -51,7 +51,7 @@ const line = (playerId: string, content: string): PublicMessage & { playerId: ne
 const heard = (move: 'group-chat' | 'private-chat') => (room: Room): Room => {
   const { id, message, targetCharacterId } = latest(`/${move}`).body as { id: string; message: string; targetCharacterId?: string };
   const said: ChatMessage = { id, role: 'player', characterId: targetCharacterId ?? YOU, playerId: 'p0', content: message, timestamp: Date.now() };
-  return targetCharacterId ? writeInPrivate(room, said) : speakUp(room, scenario, said);
+  return targetCharacterId ? writeInPrivate(room, said) : speakUp(room, said);
 };
 
 console.log('acting');
@@ -70,7 +70,7 @@ console.log('acting');
   await latest('/investigate').answer({ result: { newlyFound } });
   check('nor is there a second try before the room shows what has come of the first', await search('sc_1') === null && sentTo('/investigate').length === 1 && shown().busy.includes('search'));
   await answerState(table);
-  check('then the finds are there', (await first)?.map(({ id }) => id).join() === 'ev_01,ev_02' && shown().view?.room.yourClues.length === 2 && !shown().busy.length);
+  check('then the finds are there', (await first)?.map(({ id }) => id).join() === 'sight_sc_1_1,ev_01,ev_02' && shown().view?.room.yourClues.length === 3 && !shown().busy.length);
 
   const refused = search('sc_1');
   await latest('/investigate').answer({ code: 'not_available', error: '这一轮能搜的次数用完了。' }, 409);
@@ -292,12 +292,13 @@ console.log('messages');
 {
   const table = new Table('INVESTIGATION_1').change(room => investigateRoom(room, scenario, 'p1', 'sc_1').room);
   const read = () => table.view().room.groupChatHistory.map(message => readMessage(message, table.view()));
-  const [found, note] = read();
+  const [sight, found, note] = read();
   const place = scenario.locations.find(({ id }) => id === 'sc_1')!.name;
   check('a clue for everybody lies on the table as one, with its place', found.kind === 'clue' && found.clue.id === 'ev_01' && found.clue.title === '空底座' && found.clue.place === place && !found.shownBy, JSON.stringify(found));
+  check('so does what everybody can see there', sight.kind === 'clue' && sight.clue.title === `${place}所见` && sight.clue.place === place, JSON.stringify(sight));
   check('of the others there is a note', note.kind === 'note' && note.text.includes(place), JSON.stringify(note));
 
-  table.change(room => presentClue({ ...room, currentPhase: 'DISCUSSION_2' }, scenario, 'p1', 'ev_02'));
+  table.change(room => presentClue({ ...room, currentPhase: 'DISCUSSION_2' }, 'p1', 'ev_02'));
   const shownClue = read().at(-1)!;
   check('a clue that is shown bears the name of the character', shownClue.kind === 'clue' && shownClue.clue.id === 'ev_02' && shownClue.shownBy === scenario.characters[1].name && shownClue.clue.place === undefined, JSON.stringify(shownClue));
 

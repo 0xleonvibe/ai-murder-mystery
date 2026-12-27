@@ -56,6 +56,20 @@
   [data-size='compact'] .classic-laid-out-photo {
     width: 72px;
   }
+  .classic-laid-out[data-brief] .classic-laid-out-tag {
+    grid-template-rows: 1fr 1fr;
+    padding-block: 8px;
+  }
+  .classic-laid-out[data-brief] .classic-laid-out-tag > span {
+    align-self: end;
+  }
+  .classic-laid-out[data-brief] .classic-laid-out-photo {
+    grid-row: 1 / span 2;
+    width: 56px;
+  }
+  .classic-laid-out[data-brief] .classic-laid-out-lens {
+    grid-row: 1 / span 2;
+  }
 
   /* ── a clue taken up ── */
   .classic-clue-title {

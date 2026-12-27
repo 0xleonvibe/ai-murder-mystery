@@ -1,6 +1,6 @@
 // A detail and the note about it: how large the ring round it is, how near the thing is brought, and where both are held.
 
-import { clamp } from './body.ts';
+import { clamp } from '../../../../lib/math.ts';
 import { NEAR, type Place } from './pose.ts';
 
 export interface Size {

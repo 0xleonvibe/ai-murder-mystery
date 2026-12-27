@@ -234,11 +234,9 @@ check('verifyToken rejects empty and malformed tokens', verifyToken('room-1', ''
 console.log('NPC system prompt (KI-037 public facts / KI-040 injection guard):');
 const { buildNPCSystemPrompt } = await import('../lib/agents/prompts/npc-base.ts');
 const { initializeMemory, appendConversation } = await import('../lib/game-engine/memory-manager.ts');
-/** The prompt of the culprit, who remembers `memory`. */
-const promptOf = (memory = {}): string => {
-  const played = { ...playing, characterMemories: { killer: { ...initializeMemory(scenario.characters[0]), ...memory } } };
-  return buildNPCSystemPrompt(played, scenario, scenario.characters[0]);
-};
+/** The prompt of the culprit, at a table where something has happened. */
+const promptOf = (change: Partial<Room> = {}): string =>
+  buildNPCSystemPrompt({ ...playing, characterMemories: { killer: initializeMemory(scenario.characters[0]) }, ...change }, scenario, scenario.characters[0]);
 const npcPrompt = promptOf();
 // KI-037 — the public case facts every human already sees must be in the NPC prompt.
 check('prompt has 案件公开事实 section', npcPrompt.includes('案件公开事实'));
@@ -292,34 +290,26 @@ check('C10: without a model, a long memory shrinks to its last lines, which stay
 check('C10: a short one is left alone', (await compacted(20)).length === 20);
 
 console.log('What an NPC suspects (KI-010):');
-const SUSPICION_SENTINEL = 'SUSPICION-REASON-SENTINEL-7c1d9';
-const SELF_SUSPICION_SENTINEL = 'SELF-SUSPICION-SHOULD-NOT-RENDER-3e8f1';
-const suspicionPrompt = promptOf({
-  suspicions: [
-    { characterId: 'other', level: 7, reasons: [SUSPICION_SENTINEL] }, // toward another character → rendered
-    { characterId: 'killer', level: 9, reasons: [SELF_SUSPICION_SENTINEL] }, // self → must be filtered out
-  ],
-  emotionalState: '慌乱',
-});
-check('D4 prompt has the 你此刻的怀疑 section', suspicionPrompt.includes('你此刻的怀疑'));
-check('D4 prompt renders the seeded suspicion reason', suspicionPrompt.includes(SUSPICION_SENTINEL));
-check('D4 prompt renders the cornered-defense guidance', suspicionPrompt.includes('越被逼到墙角越要辩得凶'));
-check('D4 prompt never renders a self-suspicion', !suspicionPrompt.includes(SELF_SUSPICION_SENTINEL));
+const { moodOf, suspicionsOf } = await import('../lib/game-engine/suspicion.ts');
+const spoken = (characterId: string, content: string): ChatMessage => ({ id: content, role: 'player', characterId, playerId: 'x', content, timestamp: 1 });
+const onTable = (id: string, content: string, significance = 's') => ({ id, content, type: 'public' as const, significance, availableInRound: 1 });
+const suspicionPrompt = promptOf({ publicClues: [onTable('c1', '指印：O的指印'), onTable('c2', '手套：K的手套'), onTable('c3', '灯：没有油了', 'O')], groupChatHistory: [spoken('other', '凶手就是K！')] });
+const suspicions = suspicionPrompt.split('## 你此刻的怀疑')[1].split('## ')[0];
+check('whom a clue on the table names, and who points at it', suspicions.includes('- O：和「指印」有牵扯，把矛头指向了我'), suspicions);
+check('never itself, nor whom only the author would suspect', !/「手套」|「灯」|- K：/.test(suspicions), suspicions);
+check('D4 prompt renders the cornered-defense guidance', suspicions.includes('越被逼到墙角越要辩得凶') && suspicionPrompt.includes('你的情绪：慌乱'));
+check('nothing to begin with', npcPrompt.includes('暂无明显怀疑') && npcPrompt.includes('你的情绪：警惕'));
 check('D4 prompt still hides the solution + another character secrets', !suspicionPrompt.includes('SECRET-TRUTH') && !suspicionPrompt.includes('SECRET-SCRIPT-O') && !suspicionPrompt.includes('SECRET-2') && !suspicionPrompt.includes('SECRET-SIGNIFICANCE') && !suspicionPrompt.includes('SECRET-EVENT'));
 
-// Isolation lock — emotion/suspicion are NPC-internal + SERVER-ONLY: they must NEVER reach a client.
-// Seed a room's characterMemories with distinctive sentinels, then serialize-scan the whole projection.
-const EMOTION_SENTINEL = 'EMOTION-STATE-SENTINEL-4b8e2';
-const SUSPICION_LOCK_SENTINEL = 'SUSPICION-LOCK-SENTINEL-1a2b3';
+// Isolation lock: what an NPC remembers and thinks of the others stays on the server.
+const MEMORY_SENTINEL = 'MEMORY-SENTINEL-1a2b3';
 const memRoom = {
-  ...playing,
-  characterMemories: {
-    killer: { ...initializeMemory(scenario.characters[0]), suspicions: [{ characterId: 'other', level: 8, reasons: [SUSPICION_LOCK_SENTINEL] }], emotionalState: EMOTION_SENTINEL },
-  },
+  ...playing, publicClues: [onTable('c1', '指印：O的指印')],
+  characterMemories: { killer: { characterId: 'killer', conversations: [{ speaker: 'O', summary: MEMORY_SENTINEL }] } },
 };
 const memBlob = JSON.stringify(projectRoomForPlayer(memRoom, scenario, playerId));
-check('D4 isolation: NPC emotionalState never reaches a client projection', !memBlob.includes(EMOTION_SENTINEL));
-check('D4 isolation: NPC suspicion reason never reaches a client projection', !memBlob.includes(SUSPICION_LOCK_SENTINEL));
+check('D4 isolation: nothing that an NPC remembers reaches a client', buildNPCSystemPrompt(memRoom, scenario, scenario.characters[0]).includes(MEMORY_SENTINEL) && !memBlob.includes(MEMORY_SENTINEL));
+check('D4 isolation: nor does what it suspects or how it feels', suspicionsOf(memRoom, scenario, 'killer').length === 1 && !/有牵扯|警惕|"(suspicions|emotionalState|level|reasons)"/.test(memBlob));
 
 console.log('Realtime bus:');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -380,7 +370,7 @@ check('D1: yourCharacter.privateScript is the requester own script', d2View.your
 check('D1: the OTHER character secret script/truth never appear in the view', !d2Blob.includes('SECRET-SCRIPT-K') && !d2Blob.includes('SECRET-TRUTH'));
 check('D1: room.publicClues and room.yourClues are arrays', Array.isArray(d2View.room.publicClues) && Array.isArray(d2View.room.yourClues));
 
-console.log('D2 takeover NPC memory (public clues only, no significance):');
+console.log('D2 takeover: the NPC knows what lies on the table, and nothing else:');
 const takenOver = takeOverSeatAsNpc({
   ...room,
   characterControl: { killer: { kind: 'human', playerId: 'P_IDLE' } },
@@ -390,9 +380,11 @@ const takenOver = takeOverSeatAsNpc({
   ],
   discoveredClues: { P_IDLE: [{ id: 'pcC', content: 'PRIVATE-CLUE-C：O的手套', type: 'private', significance: 'SECRET-SIG-C', availableInRound: 1 }] },
 }, scenario, 'killer');
-const takeoverMem = takenOver.characterMemories.killer;
 check('the seat remembers whom it belonged to', JSON.stringify(takenOver.characterControl.killer) === '{"kind":"npc","takenOverFromPlayerId":"P_IDLE"}');
-check('the NPC suspects whom a clue on the table names, not what it means nor what the player had found alone', JSON.stringify(takeoverMem.suspicions) === '[{"characterId":"other","level":4,"reasons":["和「PUB-CLUE-A」有牵扯"]}]', JSON.stringify(takeoverMem));
+check('it remembers nothing, neither from the player nor from the author', JSON.stringify(takenOver.characterMemories.killer) === '{"characterId":"killer","conversations":[]}', JSON.stringify(takenOver.characterMemories.killer));
+const suspected = JSON.stringify(suspicionsOf(takenOver, scenario, 'killer'));
+check('it suspects whom a clue on the table names, not what it means nor what the player had found alone', suspected === '[{"characterId":"other","level":1,"clueName":"PUB-CLUE-A","reasons":["和「PUB-CLUE-A」有牵扯"]}]', suspected);
+check('and is calm', moodOf(takenOver, scenario, 'killer') === '警惕');
 
 console.log('D2 room-bus connection refcount (markConnected / markDisconnected):');
 const rc1 = markConnected('rc-room', 'rc-player');

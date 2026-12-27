@@ -1,6 +1,6 @@
 // The screens of the investigation as entries of the browser's history. The open screen is written into the address, so
 // that a reload or a link leads to the same place, and every step is an entry, so that the back key and the edge swipe
-// work: whatever is played on top → layer → previous screen → map → home page.
+// work: whatever is played or said → layer → previous screen → map → home page.
 //
 // It stands behind the `#` and not in the query. Next takes the query for a part of the page: on the way back to an entry
 // from before a reload it would load the whole page again, and without a connection end on an error page.
@@ -114,7 +114,9 @@ function lay(steps: string[]): void {
 
 /** Not before the first tap, because Chrome's back button skips entries that appeared without one. */
 function onTap(): void {
-  if (!trail()) lay(wayHere());
+  if (trail()) return;
+  lay(wayHere());
+  guardScreen();
 }
 
 function write(how: 'pushState' | 'replaceState', steps: string[]): void {
@@ -127,9 +129,13 @@ const ARRIVAL_MS = 1000;
 let travelling: ReturnType<typeof setTimeout> | undefined;
 let waiting: (() => void)[] = [];
 
+function setOff(): void {
+  travelling = setTimeout(arrive, ARRIVAL_MS);
+}
+
 function travel(steps: number): void {
   if (!steps) return;
-  travelling = setTimeout(arrive, ARRIVAL_MS);
+  setOff();
   history.go(steps);
 }
 
@@ -147,32 +153,53 @@ function whenArrived(step: () => void): void {
   else step();
 }
 
-// ───────────────────────── what is played on top ─────────────────────────
+// ───────────────────────── what comes before the screens ─────────────────────────
+
+/** What a screen has the back key do while it says something, see `useBackKey`. */
+let handler: (() => void) | undefined;
+
+/** Until the returned function is called, the back key does `onBack` and moves nothing. */
+export function holdBackKey(onBack: () => void): () => void {
+  handler = onBack;
+  guardScreen();
+  return () => {
+    if (handler !== onBack) return;
+    handler = undefined;
+    guardScreen();
+  };
+}
+
+/** What the back key ends before it moves a screen: first what is played on top of it, then what is said on it. */
+function interruption(): (() => void) | undefined {
+  const { moment, done } = useMoment.getState();
+  return moment ? done : handler;
+}
 
 /**
- * While something is played on top of the screens there is one more entry with the same address. The back key takes that
- * one, and ends what is played instead of moving the screen underneath.
+ * As long as there is something to end, one more entry with the same address lies on top of the others. The back key takes
+ * that one, and the screen underneath stays.
  */
-function holdBackKey(): void {
+function guardScreen(): void {
   const steps = trail();
   if (travelling || !steps) return;
   const [below, top] = steps.slice(-2);
-  const held = below === top, playing = useMoment.getState().moment !== null;
-  if (playing && !held) write('pushState', [...steps, currentAddress()]);
-  if (held && !playing) travel(-1);
+  const isGuarded = below === top, isBusy = interruption() !== undefined;
+  if (isBusy && !isGuarded) write('pushState', [...steps, currentAddress()]);
+  if (isGuarded && !isBusy) travel(-1);
 }
 
 function onPopState(): void {
-  const { moment, done } = useMoment.getState();
+  const interrupt = interruption();
   // Nobody here has asked for this step: it was the back key, or a swipe from the edge.
-  if (moment && !travelling) {
-    done();
-    if (travelling) return;
+  if (interrupt && !travelling) {
+    // Whatever follows from it waits until it is known where the player ends up.
+    setOff();
+    interrupt();
     // The entry is still there, one step ahead. Chrome's back button would skip a new one, for want of a tap.
-    if (useMoment.getState().moment) return travel(1);
+    if (interruption()) return history.go(1);
   }
   arrive();
-  holdBackKey();
+  guardScreen();
 }
 
 // ───────────────────────── moving ─────────────────────────
@@ -264,9 +291,11 @@ function listen(): () => void {
       if (view && before && view.stage !== before.stage) go('map');
     }),
     useMoment.subscribe(({ moment }, { moment: before }) => {
-      if (!moment !== !before) holdBackKey();
+      if (!moment !== !before) guardScreen();
     }),
   ];
+  // The page may have been loaded again in the middle of something, which is over now.
+  guardScreen();
   return () => {
     window.removeEventListener('popstate', onPopState);
     document.removeEventListener('click', onTap, { capture: true });

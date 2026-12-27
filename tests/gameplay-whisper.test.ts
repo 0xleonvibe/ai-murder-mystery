@@ -68,17 +68,43 @@ console.log('One question, one answer:');
 console.log('What they say without a model:');
 {
   const room = openTable('DISCUSSION_1');
-  updateRoom(room.id, current => speakUp(current, scenario, { id: 'aloud', role: 'npc', characterId: second.id, content: '我从没进过仓库。', timestamp: 1 }));
-  await ask(room, second.id, 'q1', '你还知道什么？');
-  check('something that this player has not heard yet', threadOf(room, second.id).at(-1)!.endsWith('仓库的钥匙一直在甲一那里。'), threadOf(room, second.id).at(-1));
-  await ask(room, second.id, 'q2', '还有呢？');
-  await ask(room, second.id, 'q3', '没有别的了？');
-  const [one, other] = [threadOf(room, second.id)[3], threadOf(room, second.id)[5]];
-  check('until nothing is left, which they say in more than one way', one !== other && [one, other].every(line => !/仓库|甲一|六点/.test(line)), `${one} | ${other}`);
+  // Of what they do for a living nobody hears unasked, nor of what they claim.
+  const topics = second.lines!.filter(({ about }) => about && about !== 'self').map(({ text }) => text);
+  const [again, done] = [second.phrases!.again, second.phrases!.done];
+  updateRoom(room.id, current => speakUp(current, { id: 'aloud', role: 'npc', characterId: second.id, content: topics[0], timestamp: 1 }));
+  const questions = ['你还知道什么？', '还有呢？', `${second.name}，说说看。`, '没有别的了？', '你怎么看？', '还有什么要说的吗？'];
+  for (const [i, words] of questions.entries()) await ask(room, second.id, `q${i}`, words);
+  const answers = threadOf(room, second.id).filter(line => line.startsWith('npc')).map(line => line.slice(4));
+  check('whoever asks for nothing in particular hears something new every time, though not what everybody has heard', answers.slice(0, topics.length - 1).sort().join() === topics.slice(1).sort().join(), answers.join(' | '));
+  const last = answers.slice(topics.length - 1);
+  check('until nothing is left, which they say in more than one way', last.length === 2 && new Set(last).size === 2 && last.every(line => done.includes(line)), last.join(' | '));
+  await ask(room, second.id, 'q8', '甲一这个人怎么样？');
+  check('a question that has been answered at the table gets the same answer, as one', again.some(words => threadOf(room, second.id).at(-1) === `npc ${words}${topics[0]}`), threadOf(room, second.id).at(-1));
+  await ask(room, second.id, 'q9', '你吃过晚饭没有？');
+  check('nobody makes up an answer', second.phrases!.dodge.includes(threadOf(room, second.id).at(-1)!.slice(4)), threadOf(room, second.id).at(-1));
+}
+{
+  // The guest book disproves what 甲一 says, whom the player plays, and the box what 乙二 says.
+  const room = openTable('DISCUSSION_1');
+  const lay = (...ids: string[]) => updateRoom(room.id, current => ({ ...current, publicClues: scenario.locations.flatMap(({ clues }) => clues).filter(({ id }) => ids.includes(id)) }));
+  await ask(room, third.id, 'q1', '你怀疑谁？');
+  check('as long as nothing speaks against anybody, nobody is suspected', third.phrases!.dodge.includes(threadOf(room, third.id).at(-1)!.slice(4)), threadOf(room, third.id).at(-1));
+  lay('ev_02');
+  await ask(room, second.id, 'q2', '说说看。');
+  check('they ask the player about what the player has to answer for', second.phrases!.ask.some(words => `npc ${words.replaceAll('{name}', first.name).replaceAll('{clue}', '签到簿')}` === threadOf(room, second.id).at(-1)), threadOf(room, second.id).at(-1));
+  await ask(room, second.id, 'q3', '你怀疑谁？');
+  check('but not that it is the player whom they suspect', second.phrases!.dodge.includes(threadOf(room, second.id).at(-1)!.slice(4)), threadOf(room, second.id).at(-1));
+  lay('ev_02', 'ev_05');
+  for (const [i, words] of ['说说看。', '还有呢？', '你怀疑谁？', '凶手到底是谁？'].entries()) await ask(room, third.id, `r${i}`, words);
+  const heard = threadOf(room, third.id).filter(line => line.startsWith('npc')).map(line => line.slice(4));
+  const suspect = third.phrases!.suspect.map(words => words.replaceAll('{name}', second.name).replaceAll('{clue}', '木箱'));
+  check('nobody is asked who is not there', !heard.some(line => third.phrases!.ask.some(words => line === words.replaceAll('{name}', second.name).replaceAll('{clue}', '木箱'))), heard.join(' | '));
+  check('whoever asks whom they suspect is told, and why', suspect.includes(heard[3]), heard[3]);
+  check('and the same again', third.phrases!.again.some(words => heard[4] === `${words}${heard[3]}`), heard[4]);
 }
 {
   const room = openTable('DISCUSSION_1');
-  const [base] = scenario.locations[0].clues;
+  const base = scenario.locations[0].clues.find(({ id }) => id === 'ev_01')!;
   await ask(room, third.id, 'q1', '底座背面是怎么回事？');
   const before = threadOf(room, third.id).at(-1)!;
   updateRoom(room.id, current => ({ ...current, discoveredClues: { [room.players[0].id]: [base] } }));

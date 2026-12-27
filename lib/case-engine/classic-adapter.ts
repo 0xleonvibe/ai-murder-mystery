@@ -1,11 +1,12 @@
 // Turns a case into the older structure of classic mode, where every player is one of the suspects. Pure. The result
 // holds the solution just like the case: players only ever get what lib/scenarios/projection.ts picks from it.
+// `file.classic` has what this mode needs on top. Without it, a case gets by with what was written for detectives.
 
-import type { Act, CaseAssets, CaseCharacter, CaseFile, Evidence, Gains, Id, ImageAsset, Statement } from '@/types/case';
-import type { Character, CharacterTestimony, Clue, InvestigationLocation, PreparedLine, Scenario } from '@/types/game';
+import type { Act, CaseAssets, CaseCharacter, CaseFile, ClassicRole, Condition, Contradiction, Evidence, Id, ImageAsset, Statement } from '@/types/case';
+import type { Character, Clue, InvestigationLocation, PreparedLine, Scenario } from '@/types/game';
 
-import { gainIds, indexCase, isAvailable, sceneOpen } from './rules.ts';
-import type { Has } from './rules.ts';
+import { gainIds, holds, indexCase } from './rules.ts';
+import { stepsOf } from './solver.ts';
 
 const DIFFICULTY = { 1: 'easy', 2: 'medium', 3: 'hard' } as const;
 
@@ -16,7 +17,7 @@ export function toScenario(file: CaseFile, assets: CaseAssets | null): Scenario 
     id: file.id,
     theme: file.theme,
     title: file.title,
-    description: file.blurb,
+    description: file.classic?.blurb ?? file.blurb,
     playerCount: { min: 1, max: file.characters.length },
     difficulty: DIFFICULTY[file.difficulty],
     estimatedDuration: file.estimatedMinutes,
@@ -44,10 +45,12 @@ export function toScenario(file: CaseFile, assets: CaseAssets | null): Scenario 
         time, event: text, involvedCharacters: characterIds.filter(id => cast.has(id)), isPublicKnowledge: false,
       })),
     ],
+    narrations: file.classic?.narrations,
   };
 }
 
 function toCharacter(file: CaseFile, person: CaseCharacter, portrait: ImageAsset | undefined): Character {
+  const role = file.classic?.roles.find(({ characterId }) => characterId === person.id);
   return {
     id: person.id,
     name: person.name,
@@ -56,86 +59,153 @@ function toCharacter(file: CaseFile, person: CaseCharacter, portrait: ImageAsset
     personality: person.personality,
     speakingStyle: person.speakingStyle,
     portrait,
-    publicInfo: person.intro,
+    // The title stands next to the name already.
+    publicInfo: person.intro.startsWith(`${person.title}，`) ? person.intro.slice(person.title.length + 1) : person.intro,
     privateScript: person.privateScript,
-    testimony: toTestimony(file, person),
-    lines: toLines(file, person),
     isKiller: person.isCulprit,
     relationships: person.relationships,
     objectives: person.objectives,
     alibi: person.alibi,
     secrets: person.secrets,
+    introduction: role?.introduction,
+    knowledge: person.knowledge,
+    lines: [...answersOf(file, role), ...statementsOf(file, person, role)],
+    phrases: role?.phrases,
+    spares: role?.spares,
+    goals: role?.goals,
   };
 }
 
-/** What authored answers bring out in detective mode. Here whoever plays the suspect, human or model, has to be told. */
-function toTestimony(file: CaseFile, person: CaseCharacter): CharacterTestimony {
-  const unforced = playThrough(file, { spared: person.id });
-  const claims = (test: (claim: Statement) => boolean): string[] =>
-    file.statements.filter(claim => claim.characterId === person.id && test(claim)).map(claim => claim.text);
-  return {
-    open: [...person.knowledge, ...claims(claim => unforced.has(claim.id) && claim.truth === 'true')],
-    claimed: claims(claim => unforced.has(claim.id) && claim.truth !== 'true'),
-    admitted: claims(claim => !unforced.has(claim.id)),
-  };
+// ───────────────────────── what somebody has to say ─────────────────────────
+
+/** What was written for this mode. Nothing in it has to be found first. */
+function answersOf({ victim }: CaseFile, role: ClassicRole | undefined): PreparedLine[] {
+  return (role?.answers ?? []).map(({ about, text, keywords }) => {
+    const line = { text, availableInRound: 1, needs: [] };
+    return about === victim.id ? { ...line, about: 'victim', keywords: [victim.name, '死者', ...keywords] } : { ...line, about, keywords };
+  });
 }
 
 /**
- * What anybody can hear from a suspect for the asking, whether it is true or not, in the order in which it comes up. Where
- * detective mode needs a card to get it out of them, it is about that card: before that is on the table, it would tell of
- * something that nobody has found.
+ * What detectives take down. Where they need a card for it, the statement is about that card: before somebody has found it,
+ * it would tell of something that nobody knows. What they have to force out of somebody stays unsaid until the claim before
+ * it is broken.
  */
-function toLines(file: CaseFile, { id }: CaseCharacter): PreparedLine[] {
-  const unforced = playThrough(file, { spared: id });
-  const without = file.evidence.map(item => ({ item, rest: playThrough(file, { spared: id, missing: item.id }) }));
-  return [...unforced].flatMap(([statementId, { act }]) => {
-    const claim = file.statements.find(statement => statement.id === statementId && statement.characterId === id);
-    if (!claim) return [];
-    const needs = without.filter(({ rest }) => !rest.has(statementId)).map(({ item }) => item.id);
-    return [{ text: claim.text, availableInRound: act, needs, keywords: wordsAbout(file, statementId) }];
+function statementsOf(file: CaseFile, { id }: CaseCharacter, role: ClassicRole | undefined): PreparedLine[] {
+  const lies = file.contradictions.filter(({ characterId }) => characterId === id);
+  const forced = playThrough(file);
+  const unforced = playThrough(file, lies.map(lie => lie.id));
+  const without = file.evidence.map(item => ({ item, rest: playThrough(file, [...lies.map(lie => lie.id), item.id]) }));
+  const order = [...forced.keys()];
+  /** The last lie that has to be exposed before a statement comes out. */
+  const lieBefore = (claim: Statement): Contradiction | undefined => {
+    const before = lies.filter(lie => order.indexOf(lie.id) < order.indexOf(claim.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    return before.findLast(lie => !playThrough(file, [lie.id]).has(claim.id)) ?? before.at(-1);
+  };
+
+  return file.statements.filter(({ characterId }) => characterId === id).map(claim => {
+    const lie = lies.find(({ statementId }) => statementId === claim.id);
+    const isFree = unforced.has(claim.id);
+    return {
+      id: claim.id,
+      text: claim.text,
+      availableInRound: (isFree ? unforced : forced).get(claim.id)?.act ?? 1,
+      needs: isFree ? without.filter(({ rest }) => !rest.has(claim.id)).map(({ item }) => item.id) : [],
+      keywords: wordsAbout(file, claim.id),
+      ...(claim.truth === 'true' ? {} : { isClaim: true }),
+      ...(lie ? { brokenBy: breaksOf(file, lie), retreat: role?.retreats.find(({ contradictionId }) => contradictionId === lie.id)?.text } : {}),
+      ...(isFree ? {} : { after: lieBefore(claim)?.statementId }),
+    };
   });
+}
+
+/** What everybody at the table has to know before a claim falls. Nobody draws conclusions there, so what needs one never does. */
+function breaksOf(file: CaseFile, { cardIds, requires }: Contradiction): string[][] {
+  const isDrawn = (id: Id): boolean => id.startsWith('fa_');
+  const first = requires?.all ?? [];
+  if (first.some(isDrawn)) return [];
+  const known = cluesFor(file, requires);
+  return cardIds.filter(id => !isDrawn(id)).map(id => [...new Set([id, ...known, ...first.filter(other => other.startsWith('st_'))])]);
 }
 
 /** The words of the questions that bring a statement out, and the names of the things that do. */
 function wordsAbout(file: CaseFile, statementId: Id): string[] {
-  const givesIt = ({ gives }: { gives?: Gains }): boolean => gives?.statements?.includes(statementId) ?? false;
+  const givesIt = ({ gives }: { gives?: { statements?: Id[] } }): boolean => gives?.statements?.includes(statementId) ?? false;
   const nameOf = (cardId: Id): string[] => file.evidence.filter(({ id }) => id === cardId).map(({ name }) => name);
   return [...new Set([
     ...file.topics.filter(givesIt).flatMap(({ label, keywords }) => [label, ...keywords]),
     ...file.reactions.filter(givesIt).flatMap(({ cardId }) => nameOf(cardId)),
-    ...file.evidence.flatMap(({ name, examine = [] }) => (examine.some(givesIt) ? [name] : [])),
+    ...file.evidence.flatMap(({ name, examine = [] }) => examine.filter(givesIt).flatMap(({ label }) => [name, label])),
   ])];
 }
 
-/** One for every scene with evidence: searching a place where nothing can be found would only waste a turn. */
+// ───────────────────────── what there is to find ─────────────────────────
+
+/** One for every scene with something in it: searching a place where nothing can be found would only waste a turn. */
 function toLocations(file: CaseFile, assets: CaseAssets | null): InvestigationLocation[] {
-  const finds = playThrough(file);
-  return file.scenes.map(scene => ({
-    id: scene.id,
-    name: scene.name,
-    description: scene.description,
-    picture: assets?.scenes[scene.id],
-    clues: file.evidence.flatMap(item => {
-      const find = finds.get(item.id);
-      return find?.sceneId === scene.id ? [toClue(file, item, find.act, assets?.evidence[item.id])] : [];
-    }),
-  })).filter(location => location.clues.length > 0);
+  const { finds = [], sights = [] } = file.classic ?? {};
+  const met = playThrough(file);
+  const places = new Map(file.evidence.flatMap(({ id }) => {
+    const find = finds.find(({ cardId }) => cardId === id) ?? met.get(id);
+    return find ? [[id, find] as const] : [];
+  }));
+  return file.scenes.map(({ id, name, description }) => ({
+    id,
+    name,
+    description,
+    picture: assets?.scenes[id],
+    clues: [
+      ...sights.filter(({ sceneId }) => sceneId === id).map(({ act, text }): Clue => ({
+        id: sightId(id, act), content: `${name}所见：${text}`, type: 'public', significance: '', availableInRound: act, picture: assets?.scenes[id],
+      })),
+      ...file.evidence.filter(item => places.get(item.id)?.sceneId === id).map(item => {
+        const needs = finds.some(({ cardId }) => cardId === item.id) ? [] : leadsTo(file, item.id);
+        // Whatever leads to it may lie somewhere else than in detective mode, and come later.
+        const act = Math.max(...[item.id, ...needs].map(other => places.get(other)?.act ?? 1));
+        return toClue(file, item, act, needs, assets?.evidence[item.id]);
+      }),
+    ],
+  })).filter(({ clues }) => clues.length > 0);
 }
 
-function toClue(file: CaseFile, item: Evidence, act: Act, picture: ImageAsset | undefined): Clue {
+const sightId = (sceneId: Id, act: Act): string => `sight_${sceneId}_${act}`;
+
+function toClue(file: CaseFile, item: Evidence, availableInRound: number, prerequisite: Id[], picture: ImageAsset | undefined): Clue {
+  const { pocketable = file.evidence.filter(({ kind }) => kind === 'document' || kind === 'photo').map(({ id }) => id), finds = [] } = file.classic ?? {};
   return {
     id: item.id,
     content: [
-      `${item.name}：${item.text}`,
+      `${item.name}：${finds.find(({ cardId }) => cardId === item.id)?.text ?? item.text}`,
       ...(item.document ? [`内容：\n${item.document}`] : []),
       ...(item.examine ?? []).map(point => `${point.label}：${point.text}`),
     ].join('\n'),
-    // Papers and photos can be read and pocketed unnoticed. Anything else is there for the whole table to see.
-    type: item.kind === 'document' || item.kind === 'photo' ? 'private' : 'public',
+    // Whoever finds it may keep quiet about it. Anything else is there for the whole table to see.
+    type: pocketable.includes(item.id) ? 'private' : 'public',
     significance: speaksAgainst(file, item.id),
-    availableInRound: act,
+    availableInRound,
+    ...(prerequisite.length ? { prerequisite } : {}),
     picture,
   };
+}
+
+/** The clues without which nobody finds a piece of evidence. None, if there is a way to it that needs nothing. */
+function leadsTo(file: CaseFile, cardId: Id): Id[] {
+  const ways = [
+    ...file.scenes.flatMap(({ hotspots }) => hotspots).filter(({ gives }) => gives?.evidence?.includes(cardId)).map(({ requires }) => cluesFor(file, requires)),
+    ...file.evidence.filter(({ examine = [] }) => examine.some(({ gives }) => gives?.evidence?.includes(cardId))).map(({ id }) => [id]),
+  ];
+  return ways.sort((a, b) => a.length - b.length)[0] ?? [];
+}
+
+/** The clues that stand for a condition: a card, the one that something was found on, or what a place has to show. */
+function cluesFor(file: CaseFile, condition: Condition | undefined): Id[] {
+  return [...new Set((condition?.all ?? []).flatMap(id => {
+    if (id.startsWith('ev_')) return [id];
+    if (id.startsWith('ex_')) return file.evidence.filter(({ examine = [] }) => examine.some(point => point.id === id)).map(item => item.id);
+    const scene = file.scenes.find(({ hotspots }) => hotspots.some(hotspot => hotspot.id === id));
+    const found = scene?.hotspots.find(hotspot => hotspot.id === id)?.gives?.evidence ?? [];
+    return found.length ? found : (file.classic?.sights ?? []).filter(({ sceneId }) => sceneId === scene?.id).map(({ sceneId, act }) => sightId(sceneId, act)).slice(-1);
+  }))];
 }
 
 /** Names of the people a card incriminates. Only the solvability check reads this, players never get it. */
@@ -148,47 +218,23 @@ function speaksAgainst(file: CaseFile, cardId: Id): string {
 }
 
 /**
- * Classic mode knows neither conditions nor authored answers, so the case is played here by taking whatever is on
- * offer. The result tells for everything that can be had from which act on, and in which scene: what a person hands
- * over or says belongs to the room where they are usually met. Nobody ever exposes the lies of `spared`, and nobody ever
- * finds what is `missing`.
+ * Classic mode knows neither conditions nor authored answers, so the case is played here by taking whatever is on offer.
+ * The result tells for everything that can be had from which act on, and in which scene, in the order in which it comes up:
+ * what a person hands over or says belongs to the room where they are usually met. What is in `without` never happens, or
+ * is never found.
  */
-function playThrough(file: CaseFile, { spared, missing }: { spared?: Id; missing?: Id } = {}): Map<Id, { act: Act; sceneId: Id }> {
-  const index = indexCase(file);
-  const held = new Map<Id, { act: Act; sceneId: Id }>(file.characters.map(person => [person.id, { act: 1, sceneId: person.homeSceneId }]));
-  const has: Has = id => held.has(id);
-
-  /** `at` = a scene, or something whose scene is known by the time the source opens. */
-  let waiting: { open: (act: Act) => boolean; at: Id; gives: Id[] }[] = [];
-  const add = (open: (act: Act) => boolean, at: Id, gains: Gains | undefined, ...own: Id[]): void => {
-    waiting.push({ open, at, gives: [...own, ...gainIds(gains)] });
-  };
-  add(() => true, file.scenes[0].id, file.prologue.gives);
-  add(act => act === 2, file.scenes[0].id, file.interlude?.gives);
-  for (const scene of file.scenes) {
-    add(act => sceneOpen(index, scene, has, act), scene.id, undefined, scene.id);
-    for (const hotspot of scene.hotspots) add(act => has(scene.id) && isAvailable(hotspot, has, act), scene.id, hotspot.gives, hotspot.id);
-  }
-  for (const item of file.evidence) for (const point of item.examine ?? []) add(() => has(item.id), item.id, point.gives, point.id);
-  for (const topic of file.topics) add(act => isAvailable(topic, has, act), topic.characterId, topic.gives, topic.id);
-  for (const reaction of file.reactions) add(act => has(reaction.cardId) && isAvailable(reaction, has, act), reaction.characterId, reaction.gives);
-  for (const item of file.contradictions) {
-    if (item.characterId === spared) continue;
-    add(act => has(item.statementId) && item.cardIds.some(has) && isAvailable(item, has, act), item.characterId, item.gives, item.id);
-  }
-  for (const item of file.deductions) {
-    add(act => isAvailable(item, has, act) && item.proofs.some(proof => proof.every(has)), file.scenes[0].id, undefined, item.fact.id);
-  }
-
+function playThrough(file: CaseFile, without: Id[] = []): Map<Id, { act: Act; sceneId: Id }> {
+  const held = new Map<Id, { act: Act; sceneId: Id }>();
+  const has = (id: Id): boolean => held.has(id);
+  const take = (ids: Id[], act: Act, sceneId: Id): void => { for (const id of ids) if (!has(id) && !without.includes(id)) held.set(id, { act, sceneId }); };
+  let waiting = stepsOf(indexCase(file)).filter(({ id }) => !without.includes(id));
   for (const act of [1, 2] as const) {
+    take(gainIds((act === 1 ? file.prologue : file.interlude)?.gives), act, file.scenes[0].id);
     for (;;) {
-      const ready = waiting.filter(source => source.open(act));
+      const ready = waiting.filter(step => act >= step.act && holds(step.requires, has, act) && step.ready(has, act));
       if (!ready.length) break;
-      waiting = waiting.filter(source => !ready.includes(source));
-      for (const source of ready) {
-        const sceneId = held.get(source.at)?.sceneId ?? source.at;
-        for (const id of source.gives) if (!has(id) && id !== missing) held.set(id, { act, sceneId });
-      }
+      waiting = waiting.filter(step => !ready.includes(step));
+      for (const { at, gives } of ready) take(gives, act, held.get(at)?.sceneId ?? at);
     }
   }
   return held;

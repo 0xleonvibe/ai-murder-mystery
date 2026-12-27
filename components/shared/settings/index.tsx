@@ -10,6 +10,7 @@ import { useHapticsSupported } from '@/lib/client/haptics';
 import { useInstall } from '@/lib/client/install';
 import { useNav } from '@/lib/client/nav';
 import { useSettings, type Settings as Choices } from '@/lib/client/settings';
+import { forgetTold, useAnyTold } from '@/lib/client/tips';
 import { useUpdate } from '@/lib/client/update';
 import type { DialogueLine } from '@/types/case';
 
@@ -60,6 +61,7 @@ export function Settings({ classic }: SettingsProps) {
         <Switch label="减少动态" note="东西直接到位，不滑不晃" on={reduceMotion} onChange={on => set({ reduceMotion: on })} />
         {!classic && <Switch label="可疑处常亮" note="勘查时一直标着能看的地方" on={showHotspots} onChange={on => set({ showHotspots: on })} />}
         {!classic && <Switch label="新手提醒" note="头一回遇到的事，助手说一句" on={tips} onChange={on => set({ tips: on })} />}
+        {!classic && tips && <TellAgain />}
         {vibrates && <Switch label="震动" on={haptics} onChange={on => set({ haptics: on })} />}
         {fullscreen && <Switch label="全屏" on={fullscreen.active} onChange={fullscreen.toggle} />}
       </Group>
@@ -68,7 +70,7 @@ export function Settings({ classic }: SettingsProps) {
       {classic && <ClassicRoom code={classic} />}
       <Group title="关于">
         <p><Tied text={`${BRAND.name}。${BRAND.origin}即兴的回答不算证词。`} /></p>
-        <p>字体是 Noto Serif SC，按 <a href="/licenses/noto-serif-sc.txt" target="_blank" rel="noreferrer" className="-my-3 inline-block py-3 underline">SIL Open Font License 1.1</a> <span className="inline-block">使用。</span></p>
+        <p>字体是 Noto Serif SC，按 <a href="/licenses/noto-serif-sc.txt" target="_blank" rel="noreferrer" className="-my-3 inline-block py-3 underline">SIL Open Font License 1.1</a> <Tied text="使用。" /></p>
       </Group>
     </div>
   );
@@ -84,6 +86,23 @@ function Sample() {
   );
 }
 
+/** What this device has been told once is not repeated, unless the player wants it to be. */
+function TellAgain() {
+  const anyTold = useAnyTold();
+  const [asked, setAsked] = useState(false);
+  const tellAgain = () => {
+    forgetTold();
+    setAsked(true);
+  };
+  if (!anyTold && !asked) return null;
+  return (
+    <div className="settings-line">
+      <p role="status">{anyTold ? '说过的提醒不再重复' : '下一局起，从头提醒一遍'}</p>
+      {anyTold && <BrassButton label="重新看一遍" onPress={tellAgain} />}
+    </div>
+  );
+}
+
 /** Installing the game and changing to a new version, as long as there is something to do. */
 function AppSettings() {
   const install = useInstall();
@@ -93,7 +112,7 @@ function AppSettings() {
     <Group title="应用">
       {update && <div className="settings-line"><p>有新版本，换上不会丢进度</p><BrassButton label="换上" onPress={update} /></div>}
       {install?.kind === 'button' && <div className="settings-line"><p>装到桌面，打开就是全屏</p><BrassButton label="安装" onPress={install.install} /></div>}
-      {install?.kind === 'guide' && <p>想全屏玩：点浏览器的「分享」，再点「添加到主屏幕」。</p>}
+      {install?.kind === 'guide' && <p><Tied text="想全屏玩：点浏览器的「分享」，再点「添加到主屏幕」。" /></p>}
     </Group>
   );
 }

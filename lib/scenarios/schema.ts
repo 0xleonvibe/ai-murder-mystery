@@ -3,8 +3,10 @@
 
 import { z } from 'zod';
 
+import type { ClassicPhrase } from '@/types/case';
 import type { GamePhase, Scenario } from '@/types/game';
 
+import { prerequisitesOf } from '../clues.ts';
 import { FLOWS } from '../game-engine/flow.ts';
 
 const must = (what: string) => ({ error: ({ input }: { input?: unknown }) => (input === undefined ? `缺这一项，${what}` : what) });
@@ -34,6 +36,42 @@ const picture = fields({
 const perPhase = <T extends z.ZodType>(value: T) =>
   fields(Object.fromEntries(FLOWS.standard.map(phase => [phase, value.optional()])) as Record<GamePhase, z.ZodOptional<T>>).optional();
 
+const line = fields({
+  id: id.optional(),
+  text: filled,
+  availableInRound: round.default(1),
+  needs: list(text).default([]),
+  keywords: list(text).default([]),
+  about: text.optional(),
+  isClaim: yesOrNo.optional(),
+  brokenBy: list(list(text).min(1, '至少要有一个 id')).optional(),
+  retreat: filled.optional(),
+  after: text.optional(),
+});
+
+const PHRASES: ClassicPhrase[] = ['deny', 'shrug', 'dodge', 'again', 'done', 'ask', 'suspect', 'vote'];
+const phrases = fields(Object.fromEntries(PHRASES.map(kind => [kind, list(filled).min(1, '至少要有一句')])) as Record<ClassicPhrase, z.ZodArray<typeof filled>>);
+
+const points = number.int('要是整数').min(1, '最小是 1');
+const goal = z.discriminatedUnion('kind', [
+  fields({ kind: z.literal('vote_right'), text: filled, points }),
+  fields({ kind: z.literal('not_accused'), text: filled, points }),
+  fields({ kind: z.literal('votes_at_most'), votes: number.int('要是整数').min(0, '最小是 0'), text: filled, points }),
+  fields({ kind: z.literal('other_not_accused'), characterId: filled, text: filled, points }),
+  fields({ kind: z.literal(['card_shown', 'card_hidden']), cardId: filled, text: filled, points }),
+], must('只能是 vote_right、not_accused、votes_at_most、other_not_accused、card_shown 或 card_hidden'));
+
+interface Words {
+  privateScript: string;
+  introduction?: string;
+  knowledge?: string[];
+  lines?: { text: string }[];
+  testimony?: Record<string, string[]>;
+}
+/** What somebody has to go by who plays a character. */
+const wordsOf = ({ privateScript, introduction = '', knowledge = [], lines = [], testimony = {} }: Words): string =>
+  [privateScript, introduction, ...knowledge, ...lines.map(({ text }) => text), ...Object.values(testimony).flat()].join('');
+
 const character = fields({
   id,
   name: filled,
@@ -44,14 +82,19 @@ const character = fields({
   portrait: picture,
   publicInfo: text.min(50, '至少写 50 个字，大家靠它认识这个人'),
   privateScript: text,
+  introduction: filled.optional(),
+  knowledge: list(filled).optional(),
   testimony: fields({ open: list(text), claimed: list(text), admitted: list(text) }).optional(),
-  lines: list(fields({ text: filled, availableInRound: round.default(1), needs: list(text).default([]), keywords: list(text).default([]) })).optional(),
+  lines: list(line).optional(),
+  phrases: phrases.optional(),
+  spares: list(text).optional(),
+  goals: list(goal).min(1, '至少要有一个').optional(),
   isKiller: yesOrNo,
   relationships: list(fields({ characterId: filled, publicRelation: text, privateRelation: text })),
   objectives: list(fields({ description: filled, type: oneOf('primary', 'secondary'), isSecret: yesOrNo })).min(1, '至少要有一个'),
   alibi: fields({ claimed: text, truth: text }),
   secrets: list(text),
-}).refine(({ privateScript, testimony = {} }) => [privateScript, ...Object.values(testimony).flat()].join('').length >= 100, { path: ['privateScript'], message: '至少写 100 个字，演这个人全靠它' });
+}).refine(person => wordsOf(person).length >= 100, { path: ['privateScript'], message: '至少写 100 个字，演这个人全靠它' });
 
 const clue = fields({
   id,
@@ -59,7 +102,7 @@ const clue = fields({
   type: oneOf('public', 'private'),
   significance: text,
   availableInRound: round,
-  prerequisite: text.optional(),
+  prerequisite: z.union([text, list(text)], must('要是一条线索的 id，或者几条的列表')).optional(),
   picture,
 });
 
@@ -113,17 +156,30 @@ function* mismatches({ characters, locations, timeline }: Scenario): Generator<[
 
   const clues = locations.flatMap((place, i) => place.clues.map((entry, j) => ({ ...entry, path: ['locations', i, 'clues', j] })));
   yield* repeated(clues.map(({ id, path }) => [id, [...path, 'id']]));
-  const needs = new Map(clues.map(({ id, prerequisite }) => [id, prerequisite]));
-  for (const { id, prerequisite, path } of clues) {
-    if (prerequisite === undefined) continue;
-    if (!needs.has(prerequisite)) yield [[...path, 'prerequisite'], '没有这个 id 的线索'];
-    if (isNeededFor(id, prerequisite, needs)) yield [[...path, 'prerequisite'], '绕了一圈又要先有这条线索，谁也找不到它'];
+  const needs = new Map(clues.map(clue => [clue.id, prerequisitesOf(clue)]));
+  for (const { id, path } of clues) {
+    const first = needs.get(id)!;
+    if (first.some(other => !needs.has(other))) yield [[...path, 'prerequisite'], '没有这个 id 的线索'];
+    if (isNeededFor(id, first, needs)) yield [[...path, 'prerequisite'], '绕了一圈又要先有这条线索，谁也找不到它'];
   }
-  for (const [i, { lines = [] }] of characters.entries()) {
-    for (const [j, line] of lines.entries()) {
-      for (const [k, clue] of line.needs.entries()) {
-        if (!needs.has(clue)) yield [['characters', i, 'lines', j, 'needs', k], '没有这个 id 的线索'];
-      }
+
+  const lines = characters.flatMap((person, i) => (person.lines ?? []).map((entry, j) => ({ ...entry, path: ['characters', i, 'lines', j] })));
+  yield* repeated(lines.flatMap(({ id, path }) => (id === undefined ? [] : [[id, [...path, 'id']] as [string, Path]])));
+  const isLine = (id: string): boolean => lines.some(entry => entry.id === id);
+  const waits = new Map(lines.flatMap(({ id, after }) => (id === undefined ? [] : [[id, after === undefined ? [] : [after]] as const])));
+  for (const { id: own, path, needs: clueIds, brokenBy = [], about, after } of lines) {
+    for (const [k, id] of clueIds.entries()) if (!needs.has(id)) yield [[...path, 'needs', k], '没有这个 id 的线索'];
+    for (const [k, ids] of brokenBy.entries()) if (!ids.every(id => needs.has(id) || isLine(id))) yield [[...path, 'brokenBy', k], '没有这个 id 的线索，也没有这个 id 的台词'];
+    if (about !== undefined && !['victim', 'event', 'self'].includes(about) && !isPerson(about)) yield [[...path, 'about'], '没有这个 id 的人物，也不是 victim、event 或 self'];
+    const spoken = characters[path[1] as number].lines!;
+    if (after !== undefined && !spoken.some(({ id, brokenBy: breaks }) => id === after && breaks)) yield [[...path, 'after'], '这个人没有这个 id 的台词，或者那一句没有写 brokenBy'];
+    if (own !== undefined && isNeededFor(own, waits.get(own)!, waits)) yield [[...path, 'after'], '绕了一圈又要先等这一句，谁也听不到它'];
+  }
+  for (const [i, { spares = [], goals = [] }] of characters.entries()) {
+    for (const [j, id] of spares.entries()) if (!isPerson(id)) yield [['characters', i, 'spares', j], '没有这个 id 的人物'];
+    for (const [j, entry] of goals.entries()) {
+      if ('characterId' in entry && !isPerson(entry.characterId)) yield [['characters', i, 'goals', j, 'characterId'], '没有这个 id 的人物'];
+      if ('cardId' in entry && !needs.has(entry.cardId)) yield [['characters', i, 'goals', j, 'cardId'], '没有这个 id 的线索'];
     }
   }
 }
@@ -136,17 +192,21 @@ function* repeated(entries: [string, Path][]): Generator<[Path, string]> {
   }
 }
 
-function isNeededFor(id: string, other: string, needs: ReadonlyMap<string, string | undefined>): boolean {
+/** Whether something, a clue or a line, comes before one of those that come before it. */
+function isNeededFor(id: string, first: string[], needs: ReadonlyMap<string, string[]>): boolean {
+  const waiting = [...first];
   const passed = new Set<string>();
-  for (let next: string | undefined = other; next !== undefined && !passed.has(next); next = needs.get(next)) {
+  for (let next = waiting.pop(); next !== undefined; next = waiting.pop()) {
     if (next === id) return true;
+    if (!passed.has(next)) waiting.push(...needs.get(next) ?? []);
     passed.add(next);
   }
   return false;
 }
 
 const COUNTED: Record<string, string> = {
-  characters: '个人物', relationships: '条关系', objectives: '个目标', secrets: '个秘密', lines: '句台词', locations: '个地点', clues: '条线索', timeline: '条时间线',
+  characters: '个人物', relationships: '条关系', objectives: '个目标', goals: '件要做到的事', secrets: '个秘密', lines: '句台词',
+  locations: '个地点', clues: '条线索', timeline: '条时间线',
 };
 
 /** `['characters', 1, 'age']` → 第 2 个人物的 age */

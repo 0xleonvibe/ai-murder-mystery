@@ -1,14 +1,32 @@
-// What a suspect tells the others, apart from the script, which is for their own eyes.
+// What a character can say by now. Whoever plays it reads it in the script, and an NPC goes by it.
 
-import type { Character, CharacterTestimony } from '@/types/game';
+import type { Character, PreparedLine, Testimony } from '@/types/game';
 
-const PARTS: { part: keyof CharacterTestimony; title: string }[] = [
-  { part: 'open', title: '下面这些不算秘密，别人问起时可以照实说' },
-  { part: 'claimed', title: '你会对别人这样说，但并不完全属实' },
-  { part: 'admitted', title: '谎话被当面拆穿之后，你才会说' },
-];
+/** What is known to whoever listens. */
+export interface Known {
+  /** The clue round that is open. */
+  round: number;
+  /** Whether they have a clue, or have heard a line, by its id. */
+  has: (id: string) => boolean;
+}
 
-/** The parts that have something in them. */
-export function testimonyOf({ testimony }: Character): { title: string; lines: string[] }[] {
-  return PARTS.map(({ part, title }) => ({ title, lines: testimony?.[part] ?? [] })).filter(({ lines }) => lines.length > 0);
+export const isBroken = ({ brokenBy = [] }: PreparedLine, { has }: Known): boolean => brokenBy.some(ids => ids.every(has));
+
+/** The lines that make sense by now. A claim only falls by what lies on the `table`: nobody gives way to a clue in a pocket. */
+export function openLines(lines: PreparedLine[], known: Known, table = known): PreparedLine[] {
+  const isOpen = ({ availableInRound, needs, after }: PreparedLine): boolean =>
+    availableInRound <= known.round && needs.every(known.has) && (after === undefined || lines.some(line => line.id === after && isOpen(line) && isBroken(line, table)));
+  return lines.filter(isOpen);
+}
+
+/** The same for a player. Without `known` it is all there is to say, for when nothing has to be hidden any more. */
+export function testimonyOf({ introduction, knowledge = [], lines = [], testimony }: Character, known?: Known): Testimony {
+  if (testimony) return { introduction, knowledge, ...testimony, claimed: testimony.claimed.map(text => ({ text })) };
+  const open = known ? openLines(lines, known) : lines;
+  return {
+    introduction, knowledge,
+    open: open.filter(({ isClaim }) => !isClaim).map(({ text }) => text),
+    claimed: open.filter(({ isClaim }) => isClaim).map(({ text, retreat }) => ({ text, retreat })),
+    admitted: [],
+  };
 }

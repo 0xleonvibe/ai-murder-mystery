@@ -57,10 +57,12 @@ http，在浏览器里玩就行。
 |---|---|
 | `characters` | 至少两个人，几个人就是几个座位。恰好一个人的 `isKiller` 是 `true`。 |
 | `publicInfo` | 至少五十个字，人人看得到。 |
-| `privateScript` | 只有演他的人看得到，连同 `testimony` 至少一百个字。不用写谁是凶手，第一页会按 `isKiller` 写明。 |
-| `testimony` | 可以不写。`open` 是能放心说的真话，`claimed` 是对别人的说法，`admitted` 是谎话被拆穿后才认的事。 |
-| `lines` | 可以不写。没有人演这个角色时，替他说的话：从第几轮起（`availableInRound`）、要先摆出哪些线索（`needs`）、别人问到什么词（`keywords`）。不写就用 `open` 和 `claimed` 里的句子；连这些也没有，这个角色就只作介绍和投票。 |
-| `locations` 里的 `clues` | 写成「名字：正文」。`public` 是搜到就给大家看，`private` 只有搜到的人知道。`availableInRound` 是第几轮起能搜到，`prerequisite` 是要先有哪条线索。 |
+| `privateScript` | 只有演他的人看得到，连同他要说的话至少一百个字。不用写谁是凶手，第一页会按 `isKiller` 写明。 |
+| 他要说的话 | 演他的人照着说，没有人演时程序替他说。省事的写法是 `testimony`：`open` 是能放心说的真话，`claimed` 是对别人的说法，`admitted` 是谎话被拆穿后才认的事。细的写法是 `introduction`（开场白）、`knowledge`（知道的事）和下面的 `lines`，模板里人物一就是这样写的。都不写，没人演的时候他就只作介绍和投票。 |
+| `lines` | 一句一条：从第几轮起说（`availableInRound`）、要先摆出哪些线索（`needs`）、别人问到什么词（`keywords`）、说的是谁（`about`：人物的 `id`，或者 `victim`、`event`、`self`）。`isClaim` 标出对外的说法，`brokenBy` 写哪些线索上桌就戳穿它，`retreat` 是改口以后的话，`after` 是要等哪一句被戳穿才说。 |
+| `phrases`、`spares` | 可以不写。前者是没人演时他推托、否认、质问别人的口头话，不写就用通用的；后者是他不肯当众指认的人。 |
+| `goals` | 可以不写。揭晓时按它算分，写法看模板，不写就是三件通用的：没被错当成凶手、一票没得、投对凶手。 |
+| `locations` 里的 `clues` | 写成「名字：正文」。`public` 是搜到就给大家看，`private` 只有搜到的人知道。`availableInRound` 是第几轮起能搜到，`prerequisite` 是要先有哪条线索，几条就写成列表。 |
 | `significance` | 线索说明什么、指向谁。玩家看不到，检查时用它看凶手有没有线索指着。 |
 | `timeline` | `isPublicKnowledge` 是 `true` 的才给玩家看。 |
 | `estimatedDuration` | 标准局大约几分钟，各阶段按它分。想自己定，加一格 `phaseDurations`，写法同 `narrations`，单位是分钟。 |

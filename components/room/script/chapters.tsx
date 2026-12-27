@@ -5,8 +5,7 @@ import { Fragment, type ReactNode } from 'react';
 import { leaveAtTop, SheetHead, Words } from '@/components/kit';
 import { Phrases } from '@/components/shared/Phrases';
 import { useCast } from '@/lib/client/classic/cast';
-import { testimonyOf } from '@/lib/scenarios/testimony';
-import type { Character } from '@/types/game';
+import type { CharacterScript } from '@/types/game';
 
 import { Face } from '../cast/Face';
 import { Prose } from '../shell/Prose';
@@ -20,16 +19,16 @@ export const CHAPTERS = [
 ] as const;
 export type ChapterId = (typeof CHAPTERS)[number]['id'];
 
-export function Chapter({ id, character }: { id: ChapterId; character: Character }) {
+export function Chapter({ id, character }: { id: ChapterId; character: CharacterScript }) {
   return <Page key={id} character={character}>{CONTENT[id](character)}</Page>;
 }
 
 /** All of it in one go: once the game is over there is nothing to hide. */
-export function WholeScript({ character }: { character: Character }) {
+export function WholeScript({ character }: { character: CharacterScript }) {
   return <Page character={character}>{CHAPTERS.map(({ id }) => <Fragment key={id}>{CONTENT[id](character)}</Fragment>)}</Page>;
 }
 
-function Page({ character, children }: { character: Character; children: ReactNode }) {
+function Page({ character, children }: { character: CharacterScript; children: ReactNode }) {
   return (
     <article ref={leaveAtTop} className="classic-chapter">
       <SheetHead title={character.name} note={`${character.occupation}，${character.age} 岁`} className="mb-0" />
@@ -38,7 +37,7 @@ function Page({ character, children }: { character: Character; children: ReactNo
   );
 }
 
-const CONTENT: Record<ChapterId, (character: Character) => ReactNode> = {
+const CONTENT: Record<ChapterId, (character: CharacterScript) => ReactNode> = {
   life: ({ isKiller, publicInfo, privateScript, personality, speakingStyle }) => (
     <>
       <Lot isCulprit={isKiller} />
@@ -48,16 +47,22 @@ const CONTENT: Record<ChapterId, (character: Character) => ReactNode> = {
       <Part title="说话的样子">{speakingStyle}</Part>
     </>
   ),
-  night: character => (
+  night: ({ alibi, testimony: { introduction = '', knowledge, open, claimed, admitted } }) => (
     <>
-      <Part title="案发时你在哪，对外这么说">{character.alibi.claimed}</Part>
-      <Part title="实际上">{character.alibi.truth}</Part>
-      {testimonyOf(character).map(({ title, lines }) => <List key={title} title={title} items={lines.map(text => ({ text }))} />)}
+      <Part title="开场可以这么说，也可以换成自己的话">{introduction}</Part>
+      <Part title="案发时你在哪，对外这么说">{alibi.claimed}</Part>
+      <Part title="实际上">{alibi.truth}</Part>
+      <List title="你知道的事" items={knowledge.map(text => ({ text }))} />
+      <List title="别人问起，可以照实说" items={open.map(text => ({ text }))} />
+      <List title="对外的说法，并不完全属实" items={claimed} />
+      <List title="谎话被当面拆穿之后，你才会说" items={admitted.map(text => ({ text }))} />
     </>
   ),
-  aims: ({ objectives, secrets }) => (
+  aims: ({ goals, objectives, secrets }) => (
     <>
-      <List title="你要做到" items={objectives.map(({ description, type, isSecret }) => ({ text: description, note: [type === 'primary' && '最要紧', isSecret && '别说出去'].filter(Boolean).join('，') }))} />
+      {goals.length > 0
+        ? <List title="你要做到，揭晓时按这几件算分" items={goals.map(({ text, points }) => ({ text, note: `${points} 分` }))} />
+        : <List title="你要做到" items={objectives.map(({ description, type, isSecret }) => ({ text: description, note: [type === 'primary' && '最要紧', isSecret && '别说出去'].filter(Boolean).join('，') }))} />}
       <List title="别让人知道" items={secrets.map(text => ({ text }))} />
     </>
   ),
@@ -84,19 +89,32 @@ function Part({ title, children }: { title: string; children: string }) {
   );
 }
 
-function List({ title, items }: { title: string; items: { text: string; note?: string }[] }) {
+interface Item {
+  text: string;
+  note?: string;
+  /** What to say instead, once it has been disproved. */
+  retreat?: string;
+}
+
+function List({ title, items }: { title: string; items: Item[] }) {
   if (!items.length) return null;
   return (
     <section>
       <h2 className="printed"><Phrases text={title} /></h2>
       <ol className="classic-chapter-list">
-        {items.map(({ text, note }, i) => <li key={i}><Prose text={text} />{note && <small>{note}</small>}</li>)}
+        {items.map(({ text, note, retreat }, i) => (
+          <li key={i}>
+            <Prose text={text} />
+            {note && <small>{note}</small>}
+            {retreat && <Prose className="classic-chapter-retreat" lead={<span className="printed">要是被戳穿，就改口说 </span>} text={retreat} />}
+          </li>
+        ))}
       </ol>
     </section>
   );
 }
 
-function Others({ character }: { character: Character }) {
+function Others({ character }: { character: CharacterScript }) {
   const people = useCast();
   return people.filter(person => person.id !== character.id).map(person => {
     const relation = character.relationships.find(({ characterId }) => characterId === person.id);

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { feedback } from '@/components/kit';
 import { act } from '@/lib/client/case-store';
 import { present } from '@/lib/client/moments';
+import { wait } from '@/lib/math';
 import type { CardView, DeductionView, Id } from '@/types/case';
 
 import { attemptWith, useNotes } from './notes';
@@ -17,14 +18,14 @@ const SEAL_MS = 1100;
 /** What the player does next. */
 type Phase = 'collect' | 'connect' | 'explain' | 'solved';
 
-const pause = (ms: number) => new Promise<void>(resolve => { setTimeout(resolve, ms); });
-
-/** Filling the slots, tying everything together, picking an explanation: the state of one question and its moves. */
+/** Filling the slots, tying everything together, settling on an explanation: the state of one question and its moves. */
 export function useWork(question: DeductionView, cards: readonly CardView[]) {
   const [notes, note] = useNotes(question);
   const [pulling, setPulling] = useState(false);
-  /** The explanation that is being weighed, among those that were there. A solved question no longer has them. */
-  const [picked, setPicked] = useState<{ id: string; options: DeductionView['options'] }>();
+  /** Tied together just now and not before: a jerk goes through the cards. */
+  const [isTied, setTied] = useState(false);
+  /** The explanations, while one of them is being weighed. A solved question no longer has them. */
+  const [weighed, setWeighed] = useState<DeductionView['options']>();
   /** Solved just now and not before: the seal comes down in front of the player. */
   const [isSealed, setSealed] = useState(false);
 
@@ -35,14 +36,14 @@ export function useWork(question: DeductionView, cards: readonly CardView[]) {
   const placed = Array.from({ length: collecting ? slots : chosen.length }, (_, slot) => cards.find(({ id }) => id === chosen[slot])?.id ?? null);
   const inPlace = placed.filter(id => id !== null);
   const attempt = inPlace.length === slots ? attemptWith(notes.tried, inPlace) : undefined;
-  const options = picked?.options ?? question.options;
+  const options = weighed ?? question.options;
 
   const phase: Phase = collecting
     ? inPlace.length === slots && !attempt ? 'connect' : 'collect'
-    : options && (picked || status === 'linked') ? 'explain' : 'solved';
+    : options && (weighed || status === 'linked') ? 'explain' : 'solved';
 
   return {
-    phase, placed, inPlace, attempt, pulling, options, picked: picked?.id, isSealing: isSealed || picked !== undefined, tried: notes.tried,
+    phase, placed, inPlace, attempt, pulling, isTied, options, isSealing: isSealed || weighed !== undefined, tried: notes.tried,
 
     /** Into this slot, or the first empty one. Whatever was there goes back. */
     put(id: Id, slot = placed.indexOf(null)): void {
@@ -54,9 +55,11 @@ export function useWork(question: DeductionView, cards: readonly CardView[]) {
     async connect(): Promise<void> {
       if (pulling) return;
       setPulling(true);
-      const [outcome] = await Promise.all([act({ type: 'link', deductionId, cardIds: inPlace }), pause(PULL_MS)]);
-      if (outcome?.effect === 'linked') feedback('link', 'success');
-      else if (outcome?.result === 'miss') {
+      const [outcome] = await Promise.all([act({ type: 'link', deductionId, cardIds: inPlace }), wait(PULL_MS)]);
+      if (outcome?.effect === 'linked') {
+        setTied(true);
+        feedback('link', 'success');
+      } else if (outcome?.result === 'miss') {
         note({ tried: [...notes.tried, { cards: inPlace, hits: outcome.hits ?? 0 }] });
         feedback('miss', 'warning');
       }
@@ -64,18 +67,18 @@ export function useWork(question: DeductionView, cards: readonly CardView[]) {
       await present(outcome, { skipLines: true }); // how many are of use is written under the question
     },
     async explain(optionId: string): Promise<void> {
-      if (picked) return;
-      setPicked({ id: optionId, options });
+      if (weighed) return;
+      setWeighed(options);
       const outcome = await act({ type: 'conclude', deductionId, optionId });
       if (outcome?.effect === 'solved') {
         setSealed(true);
-        await pause(SEAL_MS);
+        await wait(SEAL_MS);
         await present(outcome);
       } else {
         if (outcome?.lines.length) feedback('miss', 'warning');
         void present(outcome, { skipLines: true }); // the reason is written on the explanation
       }
-      setPicked(undefined);
+      setWeighed(undefined);
     },
   };
 }

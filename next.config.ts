@@ -29,13 +29,15 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: false },
   headers: async () => [
     // File names are content hashes. (Next takes this header off again when the file does not exist.)
-    ...["/cases/:path*", "/audio/:path*", "/voices/:path*", "/brand/:path*"].map(source => ({
+    ...["/cases/:path*", "/audio/:path*", "/voices/:path*", "/brand/:path*", "/fonts/:path*"].map(source => ({
       source,
       headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
     })),
     // The textures of the kit keep their names. The browser uses what it has and asks behind the scenes, so an update shows
     // up at the second visit.
     { source: "/ui/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=0, stale-while-revalidate=31536000" }] },
+    // Chrome asks for the icon again with every change of the address, and a change of screen is one.
+    ...["/favicon.ico", "/icons/:path*"].map(source => ({ source, headers: [{ key: "Cache-Control", value: "public, max-age=86400" }] })),
     {
       source: "/sw.js",
       headers: [

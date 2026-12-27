@@ -13,7 +13,7 @@ import type { ChatMessage } from '@/types/game';
  * it is: what a player says is heard at once, and whoever has an answer takes their time over it.
  */
 export const POST = route('Group chat', async (req, { id }: { id: string }) => {
-  const { player, scenario, body } = await takeClassicRequest(req, id, groupChatRequest);
+  const { player, body } = await takeClassicRequest(req, id, groupChatRequest);
   const isNudge = 'nudge' in body;
   const words = isNudge ? '' : body.message;
   if (!isNudge && !words) throw new Refusal('bad_request', '还没写要说什么。');
@@ -22,7 +22,7 @@ export const POST = route('Group chat', async (req, { id }: { id: string }) => {
   const line: ChatMessage | null = isNudge ? null : { id: body.id, role: 'player', characterId, playerId, content: words, timestamp: Date.now() };
   const change = changeRoom(id, room => {
     requirePhase(room, 'allowsChat');
-    return { next: line && speakUp(room, scenario, line) };
+    return { next: line && speakUp(room, line) };
   });
   if (!change) throw roomNotFound();
   const { before, room } = change;

@@ -26,6 +26,7 @@ import { SIZES, eachBrowser, open, settle } from '../dev/browser.mjs';
 import { RemoteRoom } from '../dev/room.ts';
 import { route } from '../dev/route.ts';
 import { isSlot } from '../dev/slots.mjs';
+import { hiddenBy } from './hidden.ts';
 
 const PICTURES = path.resolve(import.meta.dirname, '../../.asset-runs/screens/documents');
 /** Also an iPad held upright, with every bar that Safari has. */
@@ -50,16 +51,6 @@ const documents = listCases().filter(({ file }) => file.id !== miniCase.id).flat
   return [{ id: idIn(id), kind: 'evidence', title: name, brief, category: kind, text, document, points: examine.map(point => ({ id: idIn(point.id), label: point.label })) }];
 }));
 
-/** Runs in the page: why a player cannot see all of this element. */
-function hiddenBy(selector: string): string | undefined {
-  const element = document.querySelector(selector);
-  if (!element) return 'missing';
-  const { left, top, right, bottom, width, height } = element.getBoundingClientRect(), inset = [0.08, 0.5, 0.92];
-  if (left < 0 || top < 0 || right > innerWidth || bottom > innerHeight) return `off the screen: ${[left, top, right, bottom].map(Math.round).join()}`;
-  const isCovered = inset.some(x => inset.some(y => !element.contains(document.elementFromPoint(left + width * x, top + height * y))));
-  return isCovered ? 'covered' : undefined;
-}
-
 const RING = '.readable .ringed', MARK = '.rings-below', CHIT = '.readable > .finding', DONE = `${CHIT} .text-button`, WRITTEN = '.just-noted dt';
 
 /** Taps the middle of something, without scrolling to it first as Playwright would. */
@@ -74,17 +65,18 @@ async function problemsOf(page: Page): Promise<string[]> {
     const hidden = await page.evaluate(hiddenBy, selector);
     if (hidden) found.push(`${what} ${hidden}`);
   };
-  if (await page.evaluate(hiddenBy, RING)) {
+  const mark = page.locator(MARK);
+  if (await mark.count()) {
     await expect('mark', MARK);
-    const { height = 0 } = await page.locator(MARK).boundingBox() ?? {};
-    if (height < 44) return [...found, `mark only ${Math.round(height)} px high`];
+    const { height } = (await mark.boundingBox())!;
+    if (height < 44) found.push(`mark only ${Math.round(height)} px high`);
     await tap(page, MARK);
-    await settle(page, 700);
+    await settle(page, 600);
+    await expect('ring the mark leads to', RING);
   }
-  await expect('ring before', RING);
   await tap(page, RING);
   await page.locator(DONE).waitFor({ timeout: 8000 });
-  await settle(page, 700);
+  await settle(page, 500);
   await expect('ring', RING);
   await expect('chit', CHIT);
   await expect('button', DONE);
@@ -93,7 +85,7 @@ async function problemsOf(page: Page): Promise<string[]> {
   if (found.length) return found;
   await tap(page, DONE);
   await page.locator(WRITTEN).waitFor({ timeout: 8000 });
-  await settle(page, 500);
+  await settle(page, 300);
   await expect('words on the tag', WRITTEN);
   return found;
 }
@@ -134,7 +126,7 @@ await eachBrowser(values.engines.split(','), async (browser, engine) => {
     for (const { id } of documents) {
       await page.evaluate(hash => { location.hash = hash; }, `s=file&tab=evidence&id=${id}`);
       await page.locator(RING).first().waitFor({ timeout: 20_000 });
-      await settle(page, 600);
+      await settle(page, 300);
       looks += 1;
       const found = await problemsOf(page).catch((error: Error) => [error.message.split('\n')[0]]);
       if (!found.length) continue;

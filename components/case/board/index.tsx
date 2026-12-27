@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { Art, useStage } from '@/components/kit';
+import { useStage } from '@/components/kit';
 import { useNav } from '@/lib/client/nav';
 import { useUnseen } from '@/lib/client/unseen';
 import type { DeductionView, Id } from '@/types/case';
@@ -13,9 +13,9 @@ import './Board.css';
 import { Question } from './Question';
 import { QuestionList } from './QuestionList';
 
-/** 推理: the questions of the case, pinned up in a row, and the one that is being worked on. */
+/** 推理: a board with the questions of the case pinned up in a row, and the one that is being worked on. */
 export function Board({ deductionId }: { deductionId?: Id }) {
-  const { deductions, assets } = useView();
+  const { deductions } = useView();
   const { go } = useNav();
   const { layout, size } = useStage();
   const unseen = useUnseen().board;
@@ -30,17 +30,14 @@ export function Board({ deductionId }: { deductionId?: Id }) {
   const next = questions.find(({ id, status }) => id !== open?.id && status !== 'solved');
 
   return (
-    <>
-      {assets && <Art asset={assets.keyart} blur dim={0.5} className="touch-none" />}
+    <div className="board">
       <h1 className="sr-only">推理</h1>
-      <div className="board">
-        {questions.length === 0 && (
-          <Blank title="还没有疑问" text="证物和证词对不上的地方，会变成疑问钉到这里。先去现场多看几处，再找人多问几句。" action={{ label: '打开地图', onPress: () => go('map') }} />
-        )}
-        {questions.length > 0 && (both || !open) && <QuestionList questions={questions} current={open?.id} unseen={unseen} across={layout === 'short' || (layout === 'tall' && both)} onOpen={() => setSwitched(true)} />}
-        {open && <Question key={open.id} question={open} next={next?.id} isTrayOut={both && hasSwitched} />}
-      </div>
-    </>
+      {questions.length === 0 && (
+        <Blank title="还没有疑问" text="证物和证词对不上的地方，会变成疑问钉到这里。先去现场多看几处，再找人多问几句。" action={{ label: '打开地图', onPress: () => go('map') }} />
+      )}
+      {questions.length > 0 && (both || !open) && <QuestionList questions={questions} current={open?.id} unseen={unseen} across={layout === 'short' || (layout === 'tall' && both)} onOpen={() => setSwitched(true)} />}
+      {open && <Question key={open.id} question={open} next={next?.id} isTrayOut={both && hasSwitched} />}
+    </div>
   );
 }
 

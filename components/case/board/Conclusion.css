@@ -1,5 +1,5 @@
 @layer components {
-  .paper.outcome-slip {
+  .outcome-slip {
     --air: 26px;
     --sides: 32px;
     display: flex;
@@ -11,14 +11,13 @@
     padding: var(--air) var(--sides) 18px;
   }
   /* Wider rather than higher: below the question hang the cards that prove it. */
-  [data-layout='wide'] .paper.outcome-slip { width: min(100%, 760px); }
-  .outcome-slip h3 { font-size: calc(var(--t-title) * .74); line-height: 1.25; }
-  .outcome-slip .text-button { align-self: flex-end; }
-  [data-size='compact'] .paper.outcome-slip { --air: 22px; --sides: 26px; margin-bottom: 10px; padding-bottom: 12px; }
-  [data-layout='short'] .paper.outcome-slip { width: 100%; }
+  [data-layout='wide'] .outcome-slip { width: min(100%, 760px); }
+  .outcome-next { align-self: flex-end; }
+  [data-size='compact'] .outcome-slip { --air: 22px; --sides: 26px; margin-bottom: 10px; padding-bottom: 12px; }
+  [data-layout='short'] .outcome-slip { width: 100%; }
   /* Where every line counts, the button goes up to the heading. */
   @media (max-height: 700px) {
-    .stage .paper.outcome-slip { --air: 18px; margin-bottom: 10px; padding-bottom: 20px; }
-    .outcome-slip .text-button { position: absolute; top: calc(var(--air) - 11px); right: var(--sides); }
+    .stage .outcome-slip { --air: 18px; margin-bottom: 10px; padding-bottom: 20px; }
+    .outcome-next { position: absolute; top: calc(var(--air) - 11px); right: var(--sides); }
   }
 }

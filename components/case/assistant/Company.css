@@ -18,10 +18,11 @@
     height: 100%;
     padding: 12vh 0 calc(12px + var(--safe-b, 0px)) 26px;
     text-align: start;
-    outline-offset: -8px !important;
+    outline-offset: -8px;
   }
   [data-layout='short'] .company {
     --lamp: 172px;
+    width: calc(100% - var(--rail-l) - var(--page-w) - var(--edge));
     padding-left: 14px;
   }
   [data-layout='tall'] .company {
