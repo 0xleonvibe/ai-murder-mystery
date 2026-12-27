@@ -18,7 +18,7 @@ Pass a cache folder of your own: `npm install --cache <folder>`.
 
 ### Two instances of the app overwrite each other's `.next`
 Start extra ones with `node scripts/dev/serve.mjs wN`. Next adds `.next-wN/types` to `tsconfig.json` on its own when it is
-missing, which would race between instances; w1–w20 are listed already.
+missing. Leave that out of commits. Before many are started at once, add the lines for all of them: the instances race.
 
 ### A build folder holds a link to the real `better-sqlite3`
 `.next*/node_modules` and `.next*/dev/node_modules` link into `node_modules`. Delete build folders with `rm -rf` in Git Bash,

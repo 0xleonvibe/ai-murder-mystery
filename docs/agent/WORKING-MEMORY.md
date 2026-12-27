@@ -30,6 +30,5 @@ What is left undone on purpose stands in KNOWN-ISSUES (KI-122 … KI-127).
 
 **Before release**
 - Check the name 「提灯问案」 once more.
-- Reduce the `.next-wN` entries in `tsconfig.json` to one.
 - Real devices: the checklist at the end of `docs/design/CLIENT-API.md`, sound on the iPad first (KI-101, KI-102).
 - `docker compose up -d --build` on a machine that has Docker.
