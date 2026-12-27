@@ -13,6 +13,7 @@ import { useFocusOnArrival } from '../finale/useFocusOnArrival';
 import { useView } from '../useView';
 import { CaseBook } from './CaseBook';
 import './Closing.css';
+import { keepPart } from './progress';
 import { useSequence } from './useSequence';
 
 interface ClosingProps {
@@ -30,7 +31,7 @@ const COLD = { shut: 700, landed: 560, dark: 420, sealed: 1100, done: 800 };
  * goes out first, and what is stamped in the dark is 悬案.
  */
 export function Closing({ running, onOpen }: ClosingProps) {
-  const { assets, epilogue } = useView();
+  const { roomId, assets, epilogue } = useView();
   const { reducedMotion } = useStage();
   const rank = epilogue?.truth?.score.rank;
   const solved = isSolved(epilogue);
@@ -42,6 +43,7 @@ export function Closing({ running, onOpen }: ClosingProps) {
   useEffect(() => { if (landed) feedback('close', 'heavy'); }, [landed]);
   useEffect(() => { if (dark) audio.play('fail'); }, [dark]);
   useEffect(() => { if (done && solved) audio.play('win'); }, [done, solved]);
+  useEffect(() => { if (epilogue) keepPart(roomId, epilogue, done ? 'file' : 'closing'); }, [roomId, epilogue, done]);
 
   const seals: StampKind[] = solved ? ['closed', ...(rank ? [`rank-${rank}` as const] : [])] : ['cold'];
   const pressed = solved ? Number(sealed) + Number(has('ranked')) : Number(sealed);

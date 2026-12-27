@@ -2,8 +2,8 @@
 
 import type { ReactNode } from 'react';
 
-import { Layer, Plate, useStage } from '@/components/kit';
-import { Settings } from '@/components/shared/settings';
+import { Plate, useStage } from '@/components/kit';
+import { SettingsLayer } from '@/components/shared/settings';
 import { useConnection } from '@/lib/client/case-store';
 import { useNav } from '@/lib/client/nav';
 
@@ -12,7 +12,7 @@ import { useNav } from '@/lib/client/nav';
  * settings, and trouble with the connection, which takes the place of everything else.
  */
 export function HeadPlate({ children }: { children?: ReactNode }) {
-  const { layers, openLayer, closeLayer } = useNav();
+  const { openLayer } = useNav();
   const { layout } = useStage();
   const offline = useConnection() === 'reconnecting';
   return (
@@ -26,7 +26,7 @@ export function HeadPlate({ children }: { children?: ReactNode }) {
       >
         {children}
       </Plate>
-      <Layer open={layers.includes('settings')} title="设置" surface="brass" onClose={() => closeLayer('settings')}><Settings /></Layer>
+      <SettingsLayer />
     </>
   );
 }

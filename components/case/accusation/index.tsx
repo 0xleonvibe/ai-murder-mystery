@@ -13,7 +13,6 @@ import '../finale/arriving.css';
 import { AtHand } from '../finale/AtHand';
 import { HeadPlate } from '../finale/HeadPlate';
 import { NameSeal } from '../finale/NameSeal';
-import { useWords } from '../finale/useWords';
 import { useView } from '../useView';
 import './Accusation.css';
 import { Choices } from './Choices';
@@ -43,7 +42,6 @@ export function Accusation() {
   const [sealed, setSealed] = useState(false);
   const frame = useRef<HTMLSpanElement>(null);
   const bar = useRef<HTMLButtonElement>(null);
-  useWords();
 
   const mayDecide = selfOf(detectives)?.isHost;
   const signature = hostOf(detectives)?.name ?? '';

@@ -13,7 +13,6 @@ import { GoOn } from '../finale/GoOn';
 import { HeadPlate } from '../finale/HeadPlate';
 import { Opponent } from '../finale/Opponent';
 import { Retort } from '../finale/Retort';
-import { useWords } from '../finale/useWords';
 import { useScore } from '../shell/useScore';
 import { useView } from '../useView';
 import { Brief } from './Brief';
@@ -75,7 +74,6 @@ export function Showdown() {
     return () => clearTimeout(timer);
   }, [isOver]);
   useScore(isOver ? null : left <= 1 ? 'tension' : 'showdown');
-  useWords();
   useEffect(() => { preloadTear(theme).catch(() => {}); }, [theme]);
   usePreload(assets ? [
     ...SUDDEN.map(sudden => spriteFor(theme, assets.sprites[opponentId], sudden).src),
