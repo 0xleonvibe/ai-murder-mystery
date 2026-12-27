@@ -7,6 +7,9 @@ const MOST = 8;
 const small = (asset: ImageAsset | undefined) => asset?.sm ?? asset?.src;
 const isThere = (src: string | undefined): src is string => Boolean(src);
 
+/** What the board is made of. Only the stylesheet names it, so nobody would ask for it before the board is on the screen. */
+export const boardPicture = ({ case: { theme } }: CaseView): string => `/ui/${theme}/board.webp`;
+
 /** What a screen opens with, as the files <Art>, <Sprite> and <Photo> are going to ask for. */
 export function firstPictures(view: CaseView, { screen, params }: Pick<Place, 'screen' | 'params'>): string[] {
   const { assets, case: { assistant }, evidence, scenes, suspects, stage } = view;
@@ -33,6 +36,7 @@ export function firstPictures(view: CaseView, { screen, params }: Pick<Place, 's
       case 'map': return [assets.keyart.src, ...scenes.filter(({ locked }) => !locked).map(({ id }) => small(assets.scenes[id]))];
       case 'talk': return suspects.map(({ id }) => small(faceOf(id)));
       case 'help': return [assets.keyart.blur, faceOf(assistant.id)?.src];
+      case 'board': return [boardPicture(view), ...evidence.map(({ id }) => small(assets.evidence[id]))];
       default: return [assets.keyart.src, ...evidence.map(({ id }) => small(assets.evidence[id]))];
     }
   };
