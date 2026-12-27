@@ -11,6 +11,7 @@ import type { ActionOutcome, CardView, CaseAction, CaseStage, DialogueLine, Endi
 
 import { hush, type Hush } from './feed.ts';
 import { getSettings } from './settings.ts';
+import { noteTold, wasTold } from './tips.ts';
 
 /** `id` is a different one every time, for React keys: two moments of the same kind can follow each other. */
 export type Moment = Part & { id: number };
@@ -208,7 +209,8 @@ function cuesOf(outcome: Outcome, skipLines: boolean): Cue[] {
   });
   if (outcome.gained.length) cues.push({ kind: 'cards', cards: outcome.gained });
   if (outcome.unlockedScenes.length) cues.push({ kind: 'scenes', scenes: outcome.unlockedScenes });
-  if (outcome.tip && getSettings().tips) cues.push({ kind: 'tip', text: outcome.tip.text });
+  const { tip } = outcome;
+  if (tip && getSettings().tips && !wasTold(tip.key)) cues.push({ kind: 'tip', text: tip.text }, () => noteTold(tip.key));
   return outcome.effect === 'stage' && !ends ? ['stage', ...cues] : cues;
 }
 

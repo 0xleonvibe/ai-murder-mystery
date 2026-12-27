@@ -7,6 +7,7 @@ import type { CaseAction, CaseStage, EndingId } from '@/types/case';
 
 import { expectLines, finishReading, follow, giveTimeToRead, hold, present, resetMoments, useMoment, wakeMoments, type Moment, type Outcome } from '../lib/client/moments.ts';
 import { useSettings } from '../lib/client/settings.ts';
+import { forgetTold } from '../lib/client/tips.ts';
 import { check, finish } from './support/check.ts';
 
 const confront: CaseAction = { type: 'confront', characterId: 'ch_a', statementId: 'st_01', cardId: 'ev_02' };
@@ -51,8 +52,12 @@ console.log('order');
   await settle();
   check('then the screen goes on', over);
 
+  void present(full);
+  check('a tip is played once on this device', await playAll() === effect.replace(',tip', ''));
+  forgetTold();
   void present(full, { skipLines: true });
   check('lines the screen has played itself are left out', await playAll() === effect.replace('lines,', ''));
+  forgetTold();
   useSettings.setState({ tips: false });
   void present(full);
   check('no tips for players who do not want any', await playAll() === effect.replace(',tip', ''));
@@ -131,6 +136,7 @@ console.log('stages');
   expectLines('o1');
   moveTo('act2');
   check('the stage waits for lines that have not been presented yet', playing() === undefined && stage.shown === 'accusation');
+  forgetTold();
   void present({ ...everything() }, { skipLines: true });
   check('and for everything else the action brought', await playAll() === 'breakthrough,cards,scenes,tip,stage');
 

@@ -79,7 +79,7 @@ const ask = async (topicId: Id) => {
 | 动作 | 要知道的 |
 |---|---|
 | `visit` `meet` | 进屏幕时在 effect 里发，只在 `!scene.visited`、`!person.met` 时发。`visit` 的台词就是 `scene.description`，屏幕自己会写出来的话用 `skipLines` |
-| `inspect` `examine` `ask` | 做过的可以再发，给同样的文字，`result` 是 `'noop'`。勘查点取走过什么在 `hotspot.gave` |
+| `inspect` `examine` `ask` | 做过的可以再发，给同样的文字，`result` 是 `'noop'`。勘查点取走过什么在 `hotspot.gave`。看得见、还查不了的地方在 `scene.notYet`：点了只说它的 `text`，不发请求 |
 | `hint` | 说过的话在 `view.hint`（下一步）和 `deduction.hint`（某个疑问）的 `said` 里，从含糊到直白，全房间一样，所以用 `skipLines`。`price` 是下一句扣几分；没有 `price` 就是说到头了。`view.hintsUsed` 是全队扣过分的次数 |
 | `show` | `result` 是 `'miss'`：他对这张卡没有写好的反应，改成即兴回答，见「自由提问」 |
 | `confront` | 没对上时 `effect` 是 `'credibility_lost'`。没有 `effect` 的 `'miss'` 是「方向对了，还差点什么」，不扣信誉。对过没对上的在 `suspect.tried` 里（`near` 是差一点的），给他看过的卡在 `suspect.shown` 里 |
@@ -136,7 +136,7 @@ export function Performance() {
 | `effect` | `effect`：`breakthrough` `linked` `solved` `refuted` `credibility_lost` `miss`；`action`：玩家做的那件事，证词、卡片、疑问的 id 都在里面 |
 | `cards` | `cards`：新得的证物、证词、结论 |
 | `scenes` | `scenes`：新开放的地方，`{ id, name }` |
-| `tip` | `text`：助手的新手提醒，玩家关掉了就不会来 |
+| `tip` | `text`：助手的新手提醒，玩家关掉了、或者这台设备上说过了（`tips.ts`），就不会来。这一局说过的按先后在 `view.tips`，助手页可以翻看 |
 | `stage` | `from`、`to`、`swap` |
 | `ending` | `ending`、`swap` |
 

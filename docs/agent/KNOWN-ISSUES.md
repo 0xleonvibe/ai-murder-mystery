@@ -21,8 +21,6 @@
 
 Found by the reviewers of 27 December, none of them in the way of a game.
 
-- **KI-121 · Reminders for beginners** start again with every game. `lib/client/tips.ts` can remember across games what somebody
-  has been told, `components/case/shell/moments` does not ask it yet.
 - **KI-122 · Keyboard and screen reader.** Enter and space do not put away the slip of a search (Escape does). In the tray of
   cards every card is a stop for Tab. After a change of screen a screen reader is not told where it is, it reads the statements
   of the file as "9 pieces", and what the assistant says sits inside a button, where TalkBack may leave it out.

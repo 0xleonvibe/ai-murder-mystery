@@ -20,7 +20,7 @@ four together, a tutorial and three full cases, classic mode on the same cases. 
 
 **Then:** one production build, `scripts/e2e/matrix.mjs` (whole games in both engines at tablet and phone sizes), the other
 scripts of `scripts/e2e/`, one last look by agy and codex, `npm run build` and `npm run play` on Windows, clean-up.
-What is left undone on purpose stands in KNOWN-ISSUES (KI-121 … KI-126).
+What is left undone on purpose stands in KNOWN-ISSUES (KI-122 … KI-126).
 
 **Rules that are easy to forget**
 - Claude does not open `content/**`, `data/cases/**`, `data/scenarios/**`, `.agy-runs/**` (see DECISIONS). Screens are
