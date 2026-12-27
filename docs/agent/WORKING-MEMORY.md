@@ -3,7 +3,7 @@
 > Scratch state for the *current* phase of work. Rewrite freely. "Where we are right now."
 > Earlier phases: `git log -p docs/agent/WORKING-MEMORY.md`.
 
-## 2026-12-26 — The rebuild 「提灯问案」 is in progress, nothing committed yet
+## 2026-12-26 — The rebuild 「提灯问案」 is in progress, on the local branch `feat/tideng-wenan`
 
 **Goal:** a premium detective game for iPad and Android tablets and phones: installable web app, single player first, up to
 four together, a tutorial and three full cases, classic mode on the same cases. Read `docs/design/GDD.md` (rules),
@@ -31,9 +31,9 @@ on screen, reviewed by agy and codex → voices → documents, clean-up.
   developed and photographed with the development case (`scripts/dev/seed.ts`, also `classic-<phase>`) and, for real sizes,
   with the wordless copies of the real cases (`MM_WORDLESS=1`, `scripts/dev/tour.ts`).
 - `.agy-runs/` and `.asset-runs/` are local work folders, git-ignored.
-- Commit and push only when the owner asks. They were surprised on 27 December that nothing had been committed; the offer is on the
-  table: a new local branch, three commits (code and documents, scripts and case data, pictures and sound), no push, and
-  from then on a commit at every stage. Waiting for their word.
+- Commit on `feat/tideng-wenan` at every finished stage, without asking (the owner's word of 27 December): code and documents,
+  scripts and case data, pictures and sound in separate commits, so that one of them can be left out later. Only the host of
+  the session commits. No push, no merge into `main`, no pull request without the owner: the repository contains all solutions.
 
 **Before release**
 - Check the name 「提灯问案」 once more.
