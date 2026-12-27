@@ -164,6 +164,8 @@
   @media (max-height: 1080px) {
     [data-layout='tall'][data-size='regular'] .question-desk { padding-top: 8px; }
     [data-layout='tall'][data-size='regular'] .question-paper { padding-block: 14px 28px; }
+    [data-layout='tall'][data-size='regular'] .question:is([data-phase='explain'], [data-phase='solved']) .question-desk { padding-bottom: 14px; }
+    [data-layout='tall'][data-size='regular'] .question[data-phase='explain'] .question-state { position: absolute; clip-path: inset(50%); }
   }
   [data-size='regular'] .question-paper > .question-seal { --stamp: 66px; top: auto; right: 14px; bottom: 5px; }
   [data-size='regular'] .question-paper > .question-knot { top: 40%; left: 9px; }

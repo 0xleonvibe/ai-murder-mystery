@@ -15,8 +15,8 @@
   .outcome-next { align-self: flex-end; }
   [data-size='compact'] .outcome-slip { --air: 22px; --sides: 26px; margin-bottom: 10px; padding-bottom: 12px; }
   [data-layout='short'] .outcome-slip { width: 100%; }
-  /* Where every line counts, the button goes up to the heading. */
-  @media (max-height: 700px) {
+  /* Where every line counts, the button goes up to the heading. Upright on an iPad there is the row of all questions above. */
+  @media (max-height: 700px), (min-width: 600px) and (max-width: 899px) and (max-height: 1080px) {
     .stage .outcome-slip { --air: 18px; margin-bottom: 10px; padding-bottom: 20px; }
     .outcome-next { position: absolute; top: calc(var(--air) - 11px); right: var(--sides); }
   }

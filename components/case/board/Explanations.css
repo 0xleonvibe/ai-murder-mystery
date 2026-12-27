@@ -16,9 +16,9 @@
   }
   .explanations-seal { justify-self: center; max-width: 300px; }
 
-  /* Where the sheet is wide or low, the seal stands upright at its end. */
-  :is([data-layout='wide'], [data-layout='short']) .explanations { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; }
-  :is([data-layout='wide'], [data-layout='short']) .explanations-seal {
+  /* Except upright on a phone, the seal stands at their end: height is what the sheet has least of. */
+  :is([data-size='regular'], [data-layout='short']) .explanations { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto; }
+  :is([data-size='regular'], [data-layout='short']) .explanations-seal {
     align-self: center;
     width: 62px;
     height: 100%;
@@ -28,8 +28,9 @@
     writing-mode: vertical-rl;
   }
   /* WebKit puts the spacing in front of the letters in vertical text, and the word would hang too low. */
-  :is([data-layout='wide'], [data-layout='short']) .explanations-seal > span { letter-spacing: 0; text-indent: 0; }
+  :is([data-size='regular'], [data-layout='short']) .explanations-seal > span { letter-spacing: 0; text-indent: 0; }
 
+  [data-layout='tall'][data-size='regular'] .explanations { width: min(100% - 2 * var(--edge), 760px); }
   [data-layout='wide'] .explanations { width: min(100% - 40px, 1040px); padding: 18px 20px 14px; }
   [data-layout='wide'] .explanations ul { display: flex; align-items: start; gap: 12px; }
   [data-layout='wide'] .explanations li { flex: 1 1 0; }
