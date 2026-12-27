@@ -2,6 +2,8 @@
   .showdown {
     /* how high the cards stand, with the keys below them */
     --hand: calc(var(--card-h) + 62px);
+    /* How high the paper with the answer is. Until that is there it counts as the cards before it, so that nothing moves twice. */
+    --retort: calc(var(--hand) - 4px);
     --page: 440px;
     --photo: 74px; /* of the accused, on the report: as wide as this, and what the first strip has to cover */
     position: absolute;
@@ -13,6 +15,7 @@
   [data-layout='wide'] .showdown { --photo: 120px; }
   [data-layout='short'] .showdown {
     --hand: calc(var(--card-h) + 58px);
+    --retort: calc(var(--hand) - 22px);
     --page: max(47%, 372px);
     --photo: 58px;
   }

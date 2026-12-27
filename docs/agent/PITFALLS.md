@@ -173,6 +173,14 @@ Blurred backgrounds are files (`ImageAsset.blur`). Animate only `transform` and 
 ### Chrome's back button skips history entries that appeared without a tap
 Call `go` and `openLayer` only in event handlers.
 
+### WebKit takes 100 history calls in ten seconds, the next one ends the page
+- **Symptom:** a script that plays fast lands on "This page couldn't load", in WebKit only and not every time. The console says
+  "Attempt to use history.replaceState() more than 100 times per 10 seconds".
+- **Cause:** Next writes the address while it renders, so nobody can catch the error. Whatever is played costs three calls:
+  one of `guardScreen` in `lib/client/back-stack.ts`, two of Next. People need about 20 in ten seconds, and `guardScreen` stands
+  back when there were 25 writes of our own.
+- Never write to the history in a loop or while something is dragged.
+
 ### Next treats the query string as part of the page
 Going back across a reload to an entry with another query loads the whole page again, which ends on the browser's error page
 without a network. The place inside a room is therefore kept behind the `#`.
@@ -254,6 +262,12 @@ if it comes back in the very moment the exit has ended: a black screen. Give it 
   empty component inside `mode="wait"` makes it worse: for a moment neither the old nor the new part is there.
 - **Do:** `<LayoutGroup>` around both. Only what has an `exit` goes into `<AnimatePresence>`, everything else into `onExitComplete`.
   What depends on the other part being there: `:has()`, so that both change in the same frame.
+
+### Two transitions that belong together do not start together
+- **Symptom:** an element that moves and grows at the same moment dips first and then comes back up.
+- **Cause:** Chrome runs `translate`, `transform` and `opacity` on the compositor at once, while `max-height` waits two frames for it.
+- **Do:** both by layout properties (`bottom` and `max-height`), or both by `transform`. And give a size that is only measured later a
+  first value that is about right, or everything that depends on it moves twice.
 
 ### Reduced motion in WebKit
 A tiny `transition-duration` for every element makes Safari start the transitions of type sizes over and over. Motion's

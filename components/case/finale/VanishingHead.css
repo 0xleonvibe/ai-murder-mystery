@@ -2,9 +2,10 @@
   .vanishing-head {
     display: grid;
     grid-template: 1fr / minmax(0, 1fr);
-    transition: grid-template-rows .3s var(--slide), opacity .2s linear;
+    transition: grid-template-rows .3s var(--slide), opacity .2s .08s linear;
   }
-  .vanishing-head[data-away] { grid-template-rows: 0fr; opacity: 0; }
+  .vanishing-head > * { min-height: 0; } /* or it would have all of its height at once when it comes back */
+  .vanishing-head[data-away] { grid-template-rows: 0fr; opacity: 0; transition-delay: 0s; }
   .vanishing-head[data-away] > * { overflow: hidden; }
   /* It goes while the page is scrolling to what has just come. Safari would take that back by as much, even after the page has
      arrived, and leave the last lines out of sight. */

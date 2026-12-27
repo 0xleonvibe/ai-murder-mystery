@@ -29,13 +29,11 @@ interface PetitionProps {
   /** What lies on the signature: the empty square, the seal on its way, its impression. */
   seal: ReactNode;
   footer: ReactNode;
-  /** Only the blanks: the rest of the form is covered by what there is to choose from. */
-  folded: boolean;
   readOnly: boolean;
 }
 
 /** 结案呈文: the official form in which the detective names the culprit, and signs under the same oath as everybody else. */
-export function Petition({ draft, open, onOpen, frameRef, arriving, signature, seal, footer, folded, readOnly }: PetitionProps) {
+export function Petition({ draft, open, onOpen, frameRef, arriving, signature, seal, footer, readOnly }: PetitionProps) {
   const { code, assets, suspects, accusationForm, case: { theme, title } } = useView();
   const { layout } = useStage();
   const labels = blankLabels(theme);
@@ -49,7 +47,7 @@ export function Petition({ draft, open, onOpen, frameRef, arriving, signature, s
       <Rule />
     </header>
   );
-  const end = !folded && (
+  const end = (
     <div className="petition-foot">
       <div className="petition-end">
         <p className="petition-oath woodtype"><span>以上所述，</span><span>句句属实。</span></p>

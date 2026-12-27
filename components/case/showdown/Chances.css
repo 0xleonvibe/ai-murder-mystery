@@ -28,8 +28,8 @@
   [data-layout='short'] .chances { --lamp: 108px; right: calc(100% - 12px); bottom: -4px; }
   /* Whatever lies in front pushes it back: the cards, or the paper with the answer. */
   :is([data-layout='wide'], [data-layout='short']) .showdown[data-scene='answer'] .chances { transform: translateY(calc(var(--hand) * -1 + 18px)); }
-  [data-layout='wide'] .showdown[data-scene='reply'] .chances { transform: translateY(calc(var(--retort, 0px) * -1 + 14px)); }
-  [data-layout='short'] .showdown[data-scene='reply'] .chances { transform: translateY(calc(var(--retort, 0px) * -1 - 4px)); }
+  [data-layout='wide'] .showdown[data-scene='reply'] .chances { transform: translateY(calc(var(--retort) * -1 + 14px)); }
+  [data-layout='short'] .showdown[data-scene='reply'] .chances { transform: translateY(calc(var(--retort) * -1 - 4px)); }
 
   .chances-tag {
     position: absolute;

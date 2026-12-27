@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
 import './VanishingHead.css';
 
@@ -10,29 +10,24 @@ import './VanishingHead.css';
  */
 export function VanishingHead({ children }: { children: ReactNode }) {
   const head = useRef<HTMLDivElement>(null);
-  const [isAway, setAway] = useState(false);
   useEffect(() => {
     const own = head.current!, page = own.closest('.sheet-body');
     if (!page) return;
-    // Whether the page is too low for everything on it and the head, no matter whether that is there now.
+    // Whether the page is too low for everything on it and all of the head, no matter how much of that is there now.
     const measure = () => {
-      if (own.getAnimations().length) return; // on its way, and measured again when it has arrived
-      const { style } = own;
-      style.transition = 'none';
+      const { style } = own, seen = own.offsetHeight;
+      style.transitionProperty = 'opacity';
       style.gridTemplateRows = '1fr';
-      const isCrowded = page.scrollHeight > page.clientHeight + 1;
-      style.gridTemplateRows = '';
+      const whole = own.offsetHeight, isCrowded = page.scrollHeight > page.clientHeight + 1;
+      style.gridTemplateRows = `${whole && seen / whole}fr`;
       void own.offsetHeight; // back to what is seen, so that the change starts from there
-      style.transition = '';
-      setAway(isCrowded);
+      style.transitionProperty = style.gridTemplateRows = '';
+      // Not a frame later: what has just got room again must not begin to go.
+      own.toggleAttribute('data-away', isCrowded);
     };
     const sizes = new ResizeObserver(measure);
     for (const part of [page, ...page.children]) sizes.observe(part);
-    own.addEventListener('transitionend', measure);
-    return () => {
-      sizes.disconnect();
-      own.removeEventListener('transitionend', measure);
-    };
+    return () => sizes.disconnect();
   }, []);
-  return <div ref={head} className="vanishing-head" data-away={isAway || undefined}>{children}</div>;
+  return <div ref={head} className="vanishing-head">{children}</div>;
 }

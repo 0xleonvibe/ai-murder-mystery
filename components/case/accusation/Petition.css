@@ -37,6 +37,8 @@
   }
 
   .petition-foot { padding: var(--margins-below); }
+  /* Upright only the blanks are to be seen, from the first moment there is something to choose from below them to the last. */
+  [data-layout='tall'] .accusation-desk:has(> .at-hand) .petition-foot { display: none; }
   [data-layout='short'] .petition .sheet-body { margin-top: 4px; }
 
   .petition-head { position: relative; }

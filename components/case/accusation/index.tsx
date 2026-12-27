@@ -1,9 +1,9 @@
 'use client';
 
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { Art, Lamp, PlateKey, Sprite, useStage } from '@/components/kit';
+import { Art, Lamp, PlateKey, Sprite, takeFocus, useStage } from '@/components/kit';
 import { act, usePending } from '@/lib/client/case-store';
 import { present } from '@/lib/client/moments';
 import { hostOf, selfOf } from '@/lib/client/view';
@@ -13,7 +13,6 @@ import '../finale/arriving.css';
 import { AtHand } from '../finale/AtHand';
 import { HeadPlate } from '../finale/HeadPlate';
 import { NameSeal } from '../finale/NameSeal';
-import { useFocusOnArrival } from '../finale/useFocusOnArrival';
 import { useWords } from '../finale/useWords';
 import { useView } from '../useView';
 import './Accusation.css';
@@ -81,6 +80,8 @@ export function Accusation() {
 
   const empty = BLANKS.filter(blank => !draft[blank]).map(blank => blankLabels(theme)[blank]);
   const choosing = open !== null && !sealed;
+  // When the last slip has been taken away, a keyboard goes on at the seal.
+  const onCleared = () => { if (open === null) takeFocus(bar.current); };
   const conclusion = mayDecide
     ? <SealBar ref={bar} empty={empty} sealed={sealed} onCharge={setCharging} onSealed={() => setSealed(true)} />
     : <Deputy />;
@@ -100,7 +101,6 @@ export function Accusation() {
               frameRef={frame}
               arriving={flight?.id}
               signature={signature}
-              folded={choosing && layout === 'tall'}
               readOnly={sealed}
               seal={(
                 <span className="seal-spot">
@@ -112,11 +112,11 @@ export function Accusation() {
             />
             {sealed && pending && <span className="accusation-lamp"><Lamp size="100%" busy label="正在送呈" /></span>}
           </motion.div>
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" onExitComplete={onCleared}>
             {choosing && <Choices key={open} blank={open} draft={draft} taken={flight?.id} onPick={(id, from) => pick(open, id, from)} />}
-            {!choosing && !sealed && (layout === 'short'
-              ? <AtHand key="conclusion" label="落印" className="accusation-conclusion">{conclusion}</AtHand>
-              : <Onward key="onward" to={bar} />)}
+            {!choosing && !sealed && layout === 'short' && (
+              <AtHand key="conclusion" label="落印" className="accusation-conclusion">{conclusion}</AtHand>
+            )}
           </AnimatePresence>
         </LayoutGroup>
       </div>
@@ -126,12 +126,6 @@ export function Accusation() {
       </HeadPlate>
     </div>
   );
-}
-
-/** Shows nothing. When the last slip has been taken away, a keyboard goes on at the seal. */
-function Onward({ to }: { to: RefObject<HTMLElement | null> }) {
-  useFocusOnArrival(to);
-  return null;
 }
 
 /** The printed square beside the signature. Whoever does not have the seal reads who does. */

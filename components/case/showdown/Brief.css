@@ -33,11 +33,12 @@
     bottom: -14px;
     max-height: none;
   }
-  /* The cards are gone, and it comes nearer, up to the paper with the answer: how high that is turns out only now. */
+  /* The cards are gone, and it comes nearer, up to the paper with the answer. Not by translate: that would start two frames
+     before the height, and the upper edge would go down and up again. */
   [data-layout='tall'] .showdown[data-scene='reply'] .brief {
-    max-height: calc(77% - var(--retort, 132px));
-    translate: 0 calc(var(--hand) - 2px - var(--retort, 132px));
-    transition: translate .4s var(--slide);
+    bottom: calc(var(--retort) + 4px + var(--safe-b, 0px));
+    max-height: calc(77% - var(--retort));
+    transition: bottom .4s var(--slide), max-height .4s var(--slide);
   }
   [data-layout='tall'] .showdown[data-scene='over'] .brief {
     bottom: calc(8px + var(--safe-b, 0px));
