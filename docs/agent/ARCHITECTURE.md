@@ -189,7 +189,7 @@ Raw pictures and job logs are in `.asset-runs/`, script drafts and logs in `.agy
   | `matrix.mjs` | the last test of a build: whole games of every case with both of them, several at a time, can be interrupted |
   | `api.mjs` | every route over plain http: who may do what, what may never be in an answer, limits |
   | `flow.mjs`, `device.mjs` | what lies between the game and the browser: bad lines, two players, sound, cache, history, press |
-  | `board.ts`, `documents.ts` | the deduction board with every text at the length that the validator allows; whether what a ring on a document reveals is in sight at once |
+  | `board.ts`, `documents.ts` | the deduction board with every text at the length that the validator allows; whether what a ring on a document reveals is in sight at once. Both at all sizes of `screens.ts`, which adds an iPad with every bar of Safari and an iPhone with its notch |
   | `cast.mjs`, `news.mjs` | the group portrait of classic mode, whoever is under the finger is meant; the line about what the others do, which may not lie on anything |
 
   A script that needs both engines goes through `eachBrowser` in `browser.mjs`: one at a time, closed before the next one

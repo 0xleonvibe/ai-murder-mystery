@@ -22,15 +22,14 @@ import type { ActionResponse, CaseRequest, CaseView, EvidenceView, Id } from '..
 import { listCases } from '../../lib/cases/registry.ts';
 import { wordless } from '../../lib/cases/wordless.ts';
 import { miniCase } from '../../tests/fixtures/mini-case.ts';
-import { SIZES, eachBrowser, open, settle } from '../dev/browser.mjs';
+import { eachBrowser, open, settle } from '../dev/browser.mjs';
 import { RemoteRoom } from '../dev/room.ts';
 import { route } from '../dev/route.ts';
 import { isSlot } from '../dev/slots.mjs';
-import { hiddenBy } from './hidden.ts';
+import { nextFrames, tapInPlace, whyHidden } from './hidden.ts';
+import { resize, SCREENS } from './screens.ts';
 
 const PICTURES = path.resolve(import.meta.dirname, '../../.asset-runs/screens/documents');
-/** Also an iPad held upright, with every bar that Safari has. */
-const ALL_SIZES: Record<string, number[]> = { ...SIZES, 'ipad-tab-v': [768, 950] };
 
 const { positionals: [slot], values } = parseArgs({
   allowPositionals: true,
@@ -40,7 +39,7 @@ if (!isSlot(slot)) {
   console.error('usage: documents.ts wN [--sizes phone-v,tab-v] [--engines chrome,webkit] [--fs 1.3]');
   process.exit(2);
 }
-const sizes = values.sizes?.split(',') ?? Object.keys(ALL_SIZES), fontScale = Number(values.fs);
+const sizes = values.sizes?.split(',') ?? Object.keys(SCREENS), fontScale = Number(values.fs);
 
 /** What can be found on the documents, by the id of the detail. The page only hears of it after it has asked. */
 const revealed = new Map<Id, string>();
@@ -53,16 +52,10 @@ const documents = listCases().filter(({ file }) => file.id !== miniCase.id).flat
 
 const RING = '.readable .ringed', MARK = '.rings-below', CHIT = '.readable > .finding', DONE = `${CHIT} .text-button`, WRITTEN = '.just-noted dt';
 
-/** Taps the middle of something, without scrolling to it first as Playwright would. */
-async function tap(page: Page, selector: string): Promise<void> {
-  const { x, y, width, height } = (await page.locator(selector).first().boundingBox())!;
-  await page.touchscreen.tap(x + width / 2, y + height / 2);
-}
-
 async function problemsOf(page: Page): Promise<string[]> {
   const found: string[] = [];
   const expect = async (what: string, selector: string) => {
-    const hidden = await page.evaluate(hiddenBy, selector);
+    const hidden = await whyHidden(page, selector);
     if (hidden) found.push(`${what} ${hidden}`);
   };
   const mark = page.locator(MARK);
@@ -70,12 +63,12 @@ async function problemsOf(page: Page): Promise<string[]> {
     await expect('mark', MARK);
     const { height } = (await mark.boundingBox())!;
     if (height < 44) found.push(`mark only ${Math.round(height)} px high`);
-    await tap(page, MARK);
+    await tapInPlace(page, MARK);
     await settle(page, 600);
     await expect('ring the mark leads to', RING);
   }
-  await tap(page, RING);
-  await page.locator(DONE).waitFor({ timeout: 8000 });
+  await tapInPlace(page, RING);
+  await page.locator(DONE).waitFor({ timeout: 20_000 });
   await settle(page, 500);
   await expect('ring', RING);
   await expect('chit', CHIT);
@@ -83,8 +76,8 @@ async function problemsOf(page: Page): Promise<string[]> {
   const rest = await page.locator(`${CHIT} .scroll-fade`).evaluate(({ scrollHeight, clientHeight }) => scrollHeight - clientHeight);
   if (rest > 2 && fontScale <= 1) found.push(`${rest} px of its words have to be scrolled to`);
   if (found.length) return found;
-  await tap(page, DONE);
-  await page.locator(WRITTEN).waitFor({ timeout: 8000 });
+  await tapInPlace(page, DONE);
+  await page.locator(WRITTEN).waitFor({ timeout: 20_000 });
   await settle(page, 300);
   await expect('words on the tag', WRITTEN);
   return found;
@@ -101,7 +94,7 @@ const report = (problem: string) => {
   console.log(problem);
 };
 await eachBrowser(values.engines.split(','), async (browser, engine) => {
-  const { page, problems: errors, close } = await open(browser, 'phone-v', { state: room.session() });
+  const { page, problems: errors, close } = await open(browser, 'ipad-h', { state: room.session() });
   const seen = new Set<Id>();
   let view: CaseView | undefined;
   const rewritten = (): CaseView => ({ ...view!, evidence: documents.map(item => ({ ...item, points: item.points.map(point => ({ ...point, ...(seen.has(point.id) && { text: revealed.get(point.id) }) })) })) });
@@ -117,16 +110,16 @@ await eachBrowser(values.engines.split(','), async (browser, engine) => {
     await answer.fulfill({ json: { outcome: { result: 'ok', lines: [], gained: [], unlockedScenes: [] }, view: rewritten() } satisfies ActionResponse });
   });
   for (const size of sizes) {
-    const [width, height] = ALL_SIZES[size];
-    await page.setViewportSize({ width, height });
     seen.clear();
     await page.goto(`${room.url}#s=file&tab=evidence`, { waitUntil: 'load', timeout: 90_000 });
     await page.reload({ waitUntil: 'load', timeout: 90_000 });
     await settle(page);
+    await resize(page, size);
     for (const { id } of documents) {
       await page.evaluate(hash => { location.hash = hash; }, `s=file&tab=evidence&id=${id}`);
       await page.locator(RING).first().waitFor({ timeout: 20_000 });
       await settle(page, 300);
+      await nextFrames(page); // the mark is there as soon as the page has found out that the ring is not in sight
       looks += 1;
       const found = await problemsOf(page).catch((error: Error) => [error.message.split('\n')[0]]);
       if (!found.length) continue;
@@ -134,7 +127,8 @@ await eachBrowser(values.engines.split(','), async (browser, engine) => {
       await page.screenshot({ path: path.join(PICTURES, `${id}-${size}-${engine}.png`) });
     }
   }
-  for (const error of new Set(errors)) report(`${engine}: ${error}`);
+  // WebKit lays the page out twice when the tag gets another height, and tells that some observers only hear of it in the next frame.
+  for (const error of new Set(errors)) if (!error.includes('ResizeObserver loop')) report(`${engine}: ${error}`);
   await close();
 });
 

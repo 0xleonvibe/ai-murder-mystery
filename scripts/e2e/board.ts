@@ -1,10 +1,10 @@
-// Can everything in the slots of the board be read? Puts the longest statements and names that a case may have into them, in
-// both browser engines and at every size, while they are being picked, tied together, explained and solved. No word may end
-// in an ellipsis, be cut off, hang out of its paper or lie under something else. And as soon as an explanation is ticked,
-// the seal that settles it has to be in sight.
+// Can a question of the board and everything in its slots be read? Takes the longest question, statements and names that a
+// case may have, in both browser engines and at every size, while cards are being picked, tied together, explained and
+// solved. No word may end in an ellipsis, be cut off, hang out of its paper or lie under something else. And as soon as an
+// explanation is ticked, the seal that settles it has to be in sight.
 //
 //   node scripts/dev/serve.mjs w7
-//   node scripts/e2e/board.ts w7 [--sizes phone-v,tab-v] [--engines chrome]
+//   node scripts/e2e/board.ts w7 [--sizes phone-v,tab-v] [--engines chrome] [--phases explain]
 //
 // The room is real, a finished one of the development case, but what the page hears of it is rewritten on the way: every
 // text is as long as it may be, and the first question is in the phase that is looked at. So this holds for all cases, also
@@ -18,15 +18,15 @@ import type { Page } from 'playwright-core';
 
 import type { CaseView, DeductionView, Id } from '../../types/case.ts';
 
-import { shapeOf } from '../../components/kit/layout.ts';
 import { isInvestigating } from '../../lib/case-engine/index.ts';
 import { wordless } from '../../lib/cases/wordless.ts';
 import { miniCase } from '../../tests/fixtures/mini-case.ts';
-import { SIZES, eachBrowser, open, settle } from '../dev/browser.mjs';
+import { eachBrowser, open, settle } from '../dev/browser.mjs';
 import { RemoteRoom } from '../dev/room.ts';
 import { route } from '../dev/route.ts';
 import { isSlot } from '../dev/slots.mjs';
-import { hiddenBy } from './hidden.ts';
+import { whyHidden } from './hidden.ts';
+import { resize, SCREENS } from './screens.ts';
 
 const PICTURES = path.resolve(import.meta.dirname, '../../.asset-runs/screens/board');
 
@@ -47,13 +47,16 @@ interface Scene {
   hand: Kind[];
 }
 
-const { positionals: [slot], values } = parseArgs({ allowPositionals: true, options: { sizes: { type: 'string' }, engines: { type: 'string' } } });
+const { positionals: [slot], values } = parseArgs({
+  allowPositionals: true,
+  options: { sizes: { type: 'string' }, engines: { type: 'string', default: 'chrome,webkit' }, phases: { type: 'string' } },
+});
 if (!isSlot(slot)) {
-  console.error('usage: board.ts wN [--sizes phone-v,tab-v] [--engines chrome,webkit]');
+  console.error('usage: board.ts wN [--sizes phone-v,tab-v] [--engines chrome,webkit] [--phases tried,ready,explain,solved]');
   process.exit(2);
 }
-const sizes = (values.sizes?.split(',') ?? Object.keys(SIZES)) as (keyof typeof SIZES)[];
-const engines = (values.engines ?? 'chrome,webkit').split(',');
+const sizes = values.sizes?.split(',') ?? Object.keys(SCREENS);
+const phases = PHASES.filter(phase => values.phases?.split(',').includes(phase) ?? true);
 
 /** Placeholder text of so many characters, with a comma now and then. Another one for every `place`. */
 function words(length: number, place: number): string {
@@ -82,22 +85,35 @@ function stretch(view: CaseView, { phase, hand }: Scene): CaseView {
 /** One card of each kind, never the same one twice. */
 const cardsOf = (view: CaseView, hand: Kind[]): Id[] => hand.map((kind, i) => view[kind][hand.slice(0, i).filter(other => other === kind).length].id);
 
-/** Runs in the page. For every card in a slot what is wrong with its words. */
+/** Runs in the page. What is wrong with the words of the question, and with those of every card in a slot. */
 function unreadable(): string[] {
   const found: string[] = [];
-  const overlap = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
-  const slots = [...document.querySelectorAll<HTMLElement>('.slot')];
-  if (!slots.length || slots.some(element => !element.dataset.card)) return ['the slots are not full'];
-  for (const element of slots) {
-    const title = element.querySelector('.card-title')!, paper = element.querySelector('.card-paper')!.getBoundingClientRect();
+  const rowsOf = (words: Element) => {
     const range = document.createRange();
-    range.selectNodeContents(title);
-    const rows = [...range.getClientRects()].filter(({ width }) => width > 2);
-    const isCovered = ({ left, top, width, height }: DOMRect) => [0.1, 0.5, 0.9].some(x => [0.25, 0.75].some(y => !element.contains(document.elementFromPoint(left + width * x, top + height * y))));
-    const tell = (what: string) => found.push(`${element.dataset.card} ${what}`);
+    range.selectNodeContents(words);
+    return [...range.getClientRects()].filter(({ width }) => width > 2);
+  };
+  /** What is drawn there. A key can be touched a little beyond its edges as well. */
+  const seenAt = (x: number, y: number) => document.elementsFromPoint(x, y).find(element => {
+    const { left, top, right, bottom } = element.getBoundingClientRect();
+    return x >= left && x <= right && y >= top && y <= bottom;
+  });
+  const isCovered = (rows: DOMRect[], paper: Element) => rows.some(({ left, top, width, height }) => [0.1, 0.5, 0.9].some(x => [0.25, 0.75].some(y => !paper.contains(seenAt(left + width * x, top + height * y) ?? null))));
+  const overlap = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+
+  const question = document.querySelector('.question-paper')!;
+  // What only a screen reader needs has left its place.
+  const isPrinted = (words: Element) => words.checkVisibility({ visibilityProperty: true }) && getComputedStyle(words).position !== 'absolute';
+  if ([...question.querySelectorAll('h2, .question-back, .question-rank, .question-state')].filter(isPrinted).some(words => isCovered(rowsOf(words), question))) found.push('the question is covered or off the screen');
+
+  const slots = [...document.querySelectorAll<HTMLElement>('.slot')];
+  if (!slots.length || slots.some(slot => !slot.dataset.card)) return ['the slots are not full'];
+  for (const slot of slots) {
+    const title = slot.querySelector('.card-title')!, paper = slot.querySelector('.card-paper')!.getBoundingClientRect(), rows = rowsOf(title);
+    const tell = (what: string) => found.push(`${slot.dataset.card} ${what}`);
     if (title.scrollHeight - title.clientHeight > rows[0].height / 2 || title.scrollWidth - title.clientWidth > 2) tell('does not fit its box');
     if (rows.some(row => row.bottom > paper.bottom || row.left < paper.left || row.right > paper.right)) tell('hangs out of its paper');
-    if (rows.some(isCovered)) tell('is covered or off the screen');
+    if (isCovered(rows, slot)) tell('is covered or off the screen');
     if ([...document.querySelectorAll('.slot-pin, .card-stamp')].some(lying => rows.some(row => overlap(row, lying.getBoundingClientRect())))) tell('has something lying on it');
   }
   return found;
@@ -106,8 +122,7 @@ function unreadable(): string[] {
 /** What is wrong with the seal below the explanations once one of them is ticked. */
 async function afterTick(page: Page): Promise<string[]> {
   await page.locator('.explanations .option').first().tap();
-  await settle(page, 500);
-  const hidden = await page.evaluate(hiddenBy, '.explanations-seal');
+  const hidden = await whyHidden(page, '.explanations-seal');
   return hidden ? [`the seal is ${hidden}`] : [];
 }
 
@@ -121,8 +136,8 @@ const report = (problem: string) => {
   problems += 1;
   console.log(problem);
 };
-await eachBrowser(engines, async (browser, engine) => {
-  const { page, problems: errors, close } = await open(browser, sizes[0], { state: room.session() });
+await eachBrowser(values.engines.split(','), async (browser, engine) => {
+  const { page, problems: errors, close } = await open(browser, 'ipad-h', { state: room.session() });
   let view: CaseView | undefined, scene: Scene = { phase: 'ready', hand: HANDS[0] };
   await page.route('**/api/room/*/state', async answer => {
     view = await (await answer.fetch()).json() as CaseView;
@@ -132,7 +147,7 @@ await eachBrowser(engines, async (browser, engine) => {
   await settle(page);
   if (!view) throw new Error('the page has not asked for its room');
   const { roomId, deductions: [{ id }] } = view;
-  for (scene of PHASES.flatMap(phase => HANDS.map(hand => ({ phase, hand })))) {
+  for (scene of phases.flatMap(phase => HANDS.map(hand => ({ phase, hand })))) {
     // Which cards are in the slots is a note that the player's own device keeps: components/case/board/notes.ts
     const cards = cardsOf(view, scene.hand), notes = { [id]: { placed: cards, tried: scene.phase === 'tried' ? [{ cards, hits: 1 }] : [] } };
     await page.evaluate(([key, value, hash]) => {
@@ -144,13 +159,7 @@ await eachBrowser(engines, async (browser, engine) => {
     // The tray is highest with the names of the speakers above their statements.
     if (scene.phase === 'tried') await page.locator('.tray-filter', { hasText: '证词' }).tap();
     for (const size of sizes) {
-      const [width, height] = SIZES[size];
-      await page.setViewportSize({ width, height });
-      // On a busy machine it takes a while until the page has noticed.
-      await page.waitForFunction(shape => {
-        const stage = document.querySelector<HTMLElement>('.stage')?.dataset;
-        return innerWidth === shape.width && innerHeight === shape.height && stage?.layout === shape.layout && stage.size === shape.size;
-      }, { width, height, ...shapeOf(width, height) }, { timeout: 60_000 });
+      await resize(page, size);
       // Upright on a phone the tick at the size before has scrolled the whole page.
       await page.locator('.question').evaluate(question => { question.scrollTop = 0; });
       await settle(page, 350);

@@ -64,9 +64,10 @@
   @media (max-height: 700px) {
     .question[data-phase='explain'] .question-state { position: absolute; clip-path: inset(50%); }
   }
-  /* The longest question in two lines on a small phone as well. */
+  /* The longest question in two lines on a small phone as well: 16 letters fit into one of them, down to a width of 360px. */
   @media (max-height: 700px), (max-width: 380px) {
-    [data-layout='tall'][data-size='compact'] .question-paper { --t-sub: 18px; }
+    [data-layout='tall'][data-size='compact'] .question-paper { --t-sub: 18px; padding: 8px 16px 18px; }
+    [data-layout='tall'][data-size='compact'] .question-desk::before { min-height: 8px; }
   }
 
   [data-layout='tall'][data-size='compact'] .question {
@@ -100,17 +101,29 @@
   }
   [data-layout='short'] .question-paper { width: calc(100% - 14px); }
   [data-layout='short'] .question-slots { align-self: stretch; }
+  /* As low as a phone held sideways is with a bar of the browser. */
   @media (max-height: 400px) {
-    [data-layout='short'] .question-desk { overflow: hidden auto; overscroll-behavior-y: contain; }
-    [data-layout='short'] .question-paper { position: sticky; top: 0; z-index: 3; }
-  }
-  @media (max-height: 350px) {
-    [data-layout='short'] .question-desk { padding-block: calc(4px + var(--safe-t, 0px)) 2px; }
+    [data-layout='short'] .question-desk {
+      margin-bottom: calc(0px - var(--safe-b, 0px)); /* what is scrolled goes on below the home bar */
+      padding: calc(4px + var(--safe-t, 0px)) 2px calc(2px + var(--safe-b, 0px));
+      overflow: hidden auto;
+      overscroll-behavior-y: contain;
+    }
     [data-layout='short'] .question-desk::before { min-height: 4px; }
-    [data-layout='short'] .question-paper { --t-sub: 18px; padding: 4px 16px 12px; }
+    [data-layout='short'] .question-paper {
+      --t-sub: 18px;
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      align-self: start;
+      width: 100%;
+      max-width: calc(54vw - var(--rail-l) - var(--edge)); /* clear of the plate, which is as wide as a sheet */
+      padding: 4px 14px 12px;
+    }
     [data-layout='short'] .question-paper > .question-knot { top: calc(100% - 2px); }
     [data-layout='short'] .question-paper > h2 { margin-top: 0; }
     [data-layout='short'] .question-state { margin-top: 0; line-height: 1.35; }
+    [data-layout='short'] .question-slots { gap: 4px; }
   }
 
   /* With room on all sides the cords come from the edges of the question, and the cards hang just below it, as large as fits. */
@@ -147,6 +160,11 @@
     padding: clamp(12px, 2.4dvh, 22px) 30px clamp(27px, 4.2dvh, 40px);
     text-align: center;
   }
+  /* Upright the row of all questions is above it as well. In Safari, with all its bars, that leaves little air. */
+  @media (max-height: 1080px) {
+    [data-layout='tall'][data-size='regular'] .question-desk { padding-top: 8px; }
+    [data-layout='tall'][data-size='regular'] .question-paper { padding-block: 14px 28px; }
+  }
   [data-size='regular'] .question-paper > .question-seal { --stamp: 66px; top: auto; right: 14px; bottom: 5px; }
   [data-size='regular'] .question-paper > .question-knot { top: 40%; left: 9px; }
   [data-size='regular'] .question-paper > .question-knot:last-child { left: calc(100% - 9px); }
@@ -174,8 +192,16 @@
     padding-top: 200px;
     overflow-y: clip;
   }
+  [data-layout='tall'][data-size='compact'] .question-panel:has(.tray-names) { padding-top: 212px; } /* that is where the names are */
   [data-layout='tall'][data-size='compact'] .question:is([data-phase='explain'], [data-phase='solved']) > .question-panel { position: relative; padding-top: 224px; }
-  [data-layout='short'] .question-panel { grid-area: 1 / 2; padding-top: calc(var(--plate-h) + 4px + var(--safe-t, 0px)); }
+  [data-layout='short'] .question-panel {
+    --safe-l: 0px; /* both sides are clear of the edge already */
+    --safe-r: 0px;
+    grid-area: 1 / 2;
+    padding-top: calc(var(--plate-h) + 4px + var(--safe-t, 0px));
+  }
+  /* What hangs even lower is behind them. */
+  .question-panel:has(.tray-names) { z-index: 2; }
   .question-panel-piece {
     display: flex;
     flex-direction: column;

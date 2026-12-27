@@ -152,12 +152,15 @@ function CloseUp({ evidence, onClose, onFile }: Ways & { evidence: EvidenceView 
 /** A small tag may have to be pushed up to show what was written on it. */
 const toLastNote = (note: HTMLElement | null) => bringIntoView(note);
 
-/** Upright, the thing lies above its tag, and the tag is as high as its text. */
+/** The tag is as high as its text. The thing has to stay clear of it, and a chit covers it. */
 function useTagSize(root: RefObject<HTMLElement | null>, eyelet: RefObject<HTMLElement | null>): void {
   useEffect(() => {
     const tag = eyelet.current?.closest<HTMLElement>('.closeup-tag');
     if (!tag) return;
-    const observer = new ResizeObserver(() => root.current?.style.setProperty('--tag-height', `${tag.offsetHeight}px`));
+    const observer = new ResizeObserver(() => {
+      root.current?.style.setProperty('--tag-width', `${tag.offsetWidth}px`);
+      root.current?.style.setProperty('--tag-height', `${tag.offsetHeight}px`);
+    });
     observer.observe(tag);
     return () => observer.disconnect();
   }, [root, eyelet]);

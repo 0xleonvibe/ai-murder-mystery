@@ -2,7 +2,7 @@
   /* The cover of the volume serves as the desk. No navigation up here, so the tag gets its room. */
   .closeup {
     --rail-l: 0px;
-    --rail-b: 0px;
+    --rail-b: var(--safe-b, 0px);
     position: absolute;
     inset: 0;
     isolation: isolate;
@@ -23,7 +23,7 @@
   [data-layout='tall'] .closeup-tag { max-height: 46%; }
   [data-layout='short'] .closeup-tag {
     height: fit-content;
-    max-height: calc(100% - 26px);
+    max-height: calc(100% - 34px - var(--safe-b, 0px)); /* as much as its place is high */
     margin-block: auto;
   }
 

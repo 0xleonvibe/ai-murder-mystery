@@ -3,14 +3,17 @@
   .people-roster {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 112px);
-    justify-content: space-between;
+    grid-auto-columns: minmax(0, 124px);
+    justify-content: start;
     gap: 5px;
     margin: 0 -8px 20px;
   }
+  [data-layout='tall'][data-size='regular'] .people-roster { gap: 16px; margin-inline: 0; }
+  /* A little wider than the photograph: the smallest one has a name of three letters below it. */
   .people-face {
     position: relative;
     align-self: start;
+    margin-inline: -2px;
     font-size: 16px;
     font-weight: 700;
     line-height: 1.3;
@@ -19,7 +22,7 @@
     transition: transform .2s var(--settle);
   }
   .people-face:active { transform: scale(.96); transition-duration: .05s; }
-  .people-face-photo { --border: 3px; margin-bottom: 5px; }
+  .people-face-photo { --border: 3px; width: auto; margin: 0 2px 5px; }
   .people-face[aria-current] { font-weight: 900; }
   .people-face[aria-current]::after {
     content: '';

@@ -7,7 +7,7 @@
     position: absolute;
     inset: 0;
     display: grid;
-    padding: 0 0 var(--rail-b) var(--rail-l);
+    padding: 0 0 max(var(--rail-b), var(--safe-b, 0px)) var(--rail-l);
     background: var(--img-board) 50% 0 / cover;
   }
   /* A sheet is scrolled rather than laid over the cards it is about. */
@@ -19,16 +19,25 @@
     --card-h: clamp(160px, 24dvh, 196px);
     grid-template: var(--desk) var(--next) / var(--list) minmax(0, 1fr);
   }
-  [data-layout='tall'][data-size='regular'] .board { grid-template: auto var(--desk) var(--next) / minmax(0, 1fr); }
+  [data-layout='tall'][data-size='regular'] .board {
+    --card-h: clamp(160px, 17dvh, 196px);
+    grid-template: auto var(--desk) var(--next) / minmax(0, 1fr);
+  }
   [data-layout='tall'][data-size='compact'] .board { --card-h: clamp(124px, 19dvh, 142px); }
   /* A second row of cards, where it takes nothing from the question, not even with three long statements in its slots. */
   @media (min-height: 860px) {
     [data-layout='tall'][data-size='compact'] .board { --rows: 2; }
   }
-  /* The cards lie where every other screen has its sheet. */
+  /* The cards lie where every other screen has its sheet. Next to a notch the question keeps the width that its slots need. */
   [data-layout='short'] .board {
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr) max((100% + var(--rail-l) + var(--edge)) * .46, 330px);
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(330px, (100% + var(--rail-l) + var(--edge)) * .46, 100% - 302px);
     padding-right: var(--edge);
+  }
+
+  /* Where no navigation is below it, the wood of the tray goes on to the edge of the screen. Its keys stay clear of the home bar. */
+  :is([data-layout='wide'], [data-layout='short']) .board .tray-lip {
+    margin-bottom: calc(0px - var(--safe-b, 0px));
+    padding-bottom: var(--safe-b, 0px);
   }
 
   /* What is pinned up lies right on the board, and the lamp is near: a harder shadow than that of paper on a desk. */

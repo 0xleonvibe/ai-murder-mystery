@@ -17,19 +17,18 @@
     line-height: 1.6;
   }
   .statement-line-time { color: var(--print-type); font-weight: 800; }
+  /* What became of it stands next to the words, or under them where fewer than 14 letters would be left in a row. */
   .statement-line-words {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) fit-content(17em);
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 2px 20px;
   }
+  .statement-line-words > :first-child { flex: 1 1 14em; }
   .statement-line-dab { top: 8px; right: auto; left: -9px; }
   /* what the page was opened for */
   .statement-line[data-sought] { background: linear-gradient(90deg, rgb(255 250 234 / .8), rgb(255 250 234 / .3)); }
 
-  /* Not wide enough for three columns: what became of it goes under the words. */
-  [data-layout='tall'] .statement-line-words,
-  .people-record .statement-line-words { grid-template-columns: minmax(0, 1fr); }
   [data-layout='tall'][data-size='compact'] .statement-lines,
   .people-record .statement-lines { grid-template-columns: fit-content(4em) minmax(0, 1fr); }
 }

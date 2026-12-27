@@ -70,7 +70,7 @@
   flex-wrap: wrap;
   align-content: flex-start;
   align-items: stretch;
-  padding: var(--air) 12px 16px;
+  padding: var(--air) 8px 16px;
   touch-action: pan-y;
 }
 /* the mark below them: a row of its own, which must not add another gap */
@@ -79,6 +79,14 @@
 }
 .tray[data-wall] > .tray-lip {
   margin-top: 0;
+}
+/* Here the names are in front: what is scrolled away goes behind them. */
+.tray[data-wall] > .tray-names {
+  z-index: 2;
+}
+.tray[data-wall] .tray-name {
+  height: calc(var(--tab) + 3px);
+  padding-bottom: 4px;
 }
 /* not drawn, but gone */
 .tray .card[data-dim][data-selected] {
