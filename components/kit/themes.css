@@ -14,6 +14,7 @@
   --img-board: url(/ui/tutorial/board.webp); /* what the board of deductions is made of */
   --img-cord: url(/ui/tutorial/cord.webp);
   --img-cord-y: url(/ui/tutorial/cord-y.webp);
+  --img-loop: url(/ui/tutorial/loop.webp);
   --img-stitch-top: url(/ui/tutorial/stitch-top.webp);
   --img-stitch-bottom: url(/ui/tutorial/stitch-bottom.webp);
   --img-stitch-top-short: url(/ui/tutorial/stitch-top-short.webp);
@@ -37,6 +38,7 @@
   --img-board: url(/ui/storm/board.webp);
   --img-cord: url(/ui/storm/cord.webp);
   --img-cord-y: url(/ui/storm/cord-y.webp);
+  --img-loop: url(/ui/storm/loop.webp);
   --img-stitch-top: url(/ui/storm/stitch-top.webp);
   --img-stitch-bottom: url(/ui/storm/stitch-bottom.webp);
   --img-stitch-top-short: url(/ui/storm/stitch-top-short.webp);
@@ -57,6 +59,7 @@
   --img-board: url(/ui/tang/board.webp);
   --img-cord: url(/ui/tang/cord.webp);
   --img-cord-y: url(/ui/tang/cord-y.webp);
+  --img-loop: url(/ui/tang/loop.webp);
   --img-stitch-top: url(/ui/tang/stitch-top.webp);
   --img-stitch-bottom: url(/ui/tang/stitch-bottom.webp);
   --img-stitch-top-short: url(/ui/tang/stitch-top-short.webp);
@@ -77,6 +80,7 @@
   --img-board: url(/ui/shanghai/board.webp);
   --img-cord: url(/ui/shanghai/cord.webp);
   --img-cord-y: url(/ui/shanghai/cord-y.webp);
+  --img-loop: url(/ui/shanghai/loop.webp);
   --img-stitch-top: url(/ui/shanghai/stitch-top.webp);
   --img-stitch-bottom: url(/ui/shanghai/stitch-bottom.webp);
   --img-stitch-top-short: url(/ui/shanghai/stitch-top-short.webp);

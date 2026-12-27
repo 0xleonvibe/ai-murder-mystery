@@ -37,6 +37,8 @@ interface SpeechProps {
   pending?: boolean;
   /** Without 问 and 答 in front of the lines. */
   plain?: boolean;
+  /** Keeps room for the longest line from the start. In an upright window it always does. */
+  roomy?: boolean;
   ref?: Ref<SpeechHandle>;
   className?: string;
 }
@@ -52,7 +54,7 @@ export function Speech(props: SpeechProps) {
   return props.lines.length > 0 && <Conversation {...props} />;
 }
 
-function Conversation({ lines, onLine, onRecord, onDone, pending, plain, ref, className }: SpeechProps) {
+function Conversation({ lines, onLine, onRecord, onDone, pending, plain, roomy, ref, className }: SpeechProps) {
   const [index, setIndex] = useState(0);
   const [fast, setFast] = useState(false);
   const current = useRef<LineHandle>(null);
@@ -76,6 +78,7 @@ function Conversation({ lines, onLine, onRecord, onDone, pending, plain, ref, cl
     <div
       className={cn('spoken', className)}
       data-aside={mark === '' || undefined}
+      data-roomy={roomy || undefined}
       data-sealed={lines.some(({ records }) => records !== undefined) || undefined}
       {...press}
     >

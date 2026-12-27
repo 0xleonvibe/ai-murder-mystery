@@ -108,7 +108,7 @@ export function CardTray({ cards, selected, onSelect, max = 1, away, wall, filte
   useLayoutEffect(() => {
     const row = grooveOf(tray.current), place = places.current?.get(choice);
     if (!row || !dealt) return;
-    cutInHalf(row);
+    cutAtEdge(row);
     const item = place && place !== 'end' ? row.querySelector(`[data-card="${place.item}"]`) : undefined;
     if (place === 'end') bringBack(place, row);
     else if (place && item) bringBack({ ...place, item }, row);
@@ -131,7 +131,7 @@ export function CardTray({ cards, selected, onSelect, max = 1, away, wall, filte
   );
   return (
     <div ref={tray} className="tray" data-dealt={dealt || undefined} data-wall={wall || undefined} onClick={reveal}>
-      <ScrollFade axis={wall ? 'y' : 'x'} className="tray-cards" arrange={cutInHalf} onScroll={event => keepPlace(event.currentTarget)}>
+      <ScrollFade axis={wall ? 'y' : 'x'} className="tray-cards" arrange={cutAtEdge} onScroll={event => keepPlace(event.currentTarget)}>
         {dealt && shown.map(card => {
           const position = selected.indexOf(card.id);
           return (
@@ -182,22 +182,25 @@ function recall(name: string, hand: CardView[]): Memory | undefined {
 
 const grooveOf = (tray: HTMLElement | null) => tray?.querySelector<HTMLElement>('.tray-cards');
 
+/** How much of the last card in sight has to show, and how much of it may. */
+const LEAST = 1 / 3, MOST = 2 / 3;
+
 /**
- * Makes the first cards of a row a little wider, until the last one in sight is cut in the middle by the edge of the
- * tray. Otherwise that may fall between two cards, and the row looks as if it were all there is. Where there are several
- * rows, the cards one above the other are equally wide.
+ * Makes the first cards of a row a little wider, until the edge of the tray cuts through the last one in sight.
+ * Otherwise it may fall between two cards, and the row looks as if it were all there is. Where there are several rows,
+ * the cards one above the other are equally wide.
  */
-function cutInHalf(row: HTMLElement): void {
+function cutAtEdge(row: HTMLElement): void {
   const cards = [...row.querySelectorAll<HTMLElement>('.card')], { paddingLeft, columnGap, gridTemplateRows } = getComputedStyle(row);
   const rows = gridTemplateRows.split(' ').length;
   const widerOf = (card: HTMLElement) => parseFloat(card.style.getPropertyValue('--wider')) || 0;
   const widths = cards.filter((_, i) => i % rows === 0).map(card => card.offsetWidth - widerOf(card));
   let end = parseFloat(paddingLeft), wider = 0, count = 0;
   for (const [i, width] of widths.entries()) {
-    const spare = row.clientWidth - end - width / 2;
-    if (spare < 0) break;
+    const rest = row.clientWidth - end;
+    if (rest < width * LEAST) break;
     // There is always a whole one to begin with.
-    if (i) [wider, count] = [spare / (i + 0.5), i + 1];
+    if (i) [wider, count] = [Math.max(0, rest - width * MOST) / (i + MOST), i + 1];
     end += width + parseFloat(columnGap);
     if (i === widths.length - 1 && end <= row.clientWidth) count = 0;
   }

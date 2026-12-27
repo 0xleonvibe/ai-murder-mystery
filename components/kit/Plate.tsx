@@ -20,20 +20,23 @@ type PlateProps = {
   credibility: number;
   /** 0–1, how close the investigation is to its next step. */
   progress: number;
+  /** Set = that step can be taken. The gauge catches the light, and a tap on it leads there. */
+  onProgress?: () => void;
   children?: undefined;
 } | {
   credibility?: undefined;
   progress?: undefined;
+  onProgress?: undefined;
   /** Engraved on it instead, where there is nothing to be measured. */
   children?: ReactNode;
 });
 
 /** The standing plate: credibility, progress and settings. */
-export function Plate({ credibility, progress, children, status, fit, onSettings, className }: PlateProps) {
+export function Plate({ credibility, progress, onProgress, children, status, fit, onSettings, className }: PlateProps) {
   const trouble = status !== undefined && <span role="status" className="plate-status"><i />{status}</span>;
   return (
     <div className={cn('plate brass', className)} data-fit={fit || undefined}>
-      {credibility === undefined ? trouble || children : <><Credibility value={credibility} />{trouble || <Progress at={progress} />}</>}
+      {credibility === undefined ? trouble || children : <><Credibility value={credibility} />{trouble || <Progress at={progress} onPress={onProgress} />}</>}
       <button type="button" aria-label="设置" className="knob" onClick={() => { feedback('tap'); onSettings(); }}><Icon name="settings" /></button>
     </div>
   );
@@ -63,6 +66,8 @@ function Credibility({ value }: { value: number }) {
   return <><span>信誉</span><Studs lit={value} of={FULL} label={`信誉 ${value}，满分 ${FULL}`} /></>;
 }
 
-function Progress({ at }: { at: number }) {
-  return <span className="plate-progress"><Scale at={at} label={`调查进度百分之 ${Math.round(at * 100)}`} /><span aria-hidden>进度</span></span>;
+function Progress({ at, onPress }: { at: number; onPress?: () => void }) {
+  const gauge = <span className="plate-progress"><Scale at={at} label={`调查进度百分之 ${Math.round(at * 100)}`} /><span aria-hidden>进度</span></span>;
+  if (!onPress) return gauge;
+  return <button type="button" className="plate-way" onClick={() => { feedback('tap'); onPress(); }}>{gauge}<span className="sr-only">，可以往下走了</span></button>;
 }

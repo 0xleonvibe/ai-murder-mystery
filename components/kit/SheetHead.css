@@ -24,6 +24,7 @@
 /* As high as a line of the title. What is higher stands out evenly above and below. */
 .sheet-head-end {
   float: right;
+  margin-left: 14px;
   display: flex;
   align-items: center;
   height: var(--line);

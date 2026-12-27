@@ -7,14 +7,14 @@ export function axesOf(element: Element): { x: boolean; y: boolean } {
   return { x: /auto|scroll/.test(overflowX), y: /auto|scroll/.test(overflowY) };
 }
 
-/** What scrolls an element, if there is more than fits. */
+/** What an element moves with: the nearest page around it that has more on it than fits. What is stuck to a page does not move. */
 function pageOf(element: Element): HTMLElement | undefined {
-  let page = element.parentElement;
-  for (; page; page = page.parentElement) {
+  for (let page = element.parentElement; page; page = page.parentElement) {
     const { x, y } = axesOf(page);
-    if (x || y) break;
+    if ((x && page.scrollWidth > page.clientWidth + 1) || (y && page.scrollHeight > page.clientHeight + 1)) return page;
+    if (/sticky|fixed/.test(getComputedStyle(page).position)) break;
   }
-  return page && (page.scrollHeight > page.clientHeight + 1 || page.scrollWidth > page.clientWidth + 1) ? page : undefined;
+  return undefined;
 }
 
 /** How much of an element is beyond the lower edge of what can be read. */

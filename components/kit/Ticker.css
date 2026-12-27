@@ -23,12 +23,12 @@
 }
 [data-layout='tall'] .ticker-slot {
   --right: 56px;
-  --long: calc(100% - 128px);
+  --long: min(100% - 128px, 332px);
   top: calc(8px + var(--safe-t, 0px));
 }
 /* With something to be done about it, it may be as long as the way back in the other corner allows. */
 [data-layout='tall'] .ticker-slot:has(.text-button) {
-  --long: calc(100% - 116px);
+  --long: min(100% - 116px, 332px);
 }
 [data-layout='wide'] .ticker-slot {
   --right: 80px;

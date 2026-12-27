@@ -91,7 +91,7 @@
   height: 2.5px;
   background: var(--print);
 }
-.stub[aria-expanded='true'] .stub-label {
+.stub[aria-expanded='true']:not([data-tone='zhu']) .stub-label {
   color: var(--print-type);
 }
 .stub:not([aria-disabled]):active .stub-piece {

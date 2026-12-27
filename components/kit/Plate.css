@@ -98,8 +98,38 @@
   min-width: 0;
   max-width: var(--long);
 }
-[data-layout='short'] .plate-progress {
+[data-layout='short'] :is(.plate-progress, .plate-way) {
   visibility: hidden;
+}
+/* The next step can be taken: the end of the scale catches the light, and all of it is a key. */
+.plate-way {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: inherit; /* for the gauge in it */
+  min-width: 0;
+  height: 100%;
+  min-height: 44px;
+  color: var(--brass-hi);
+  transition: transform .16s var(--slide);
+}
+.plate-way::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 22px) -22px auto auto;
+  width: 44px;
+  height: 44px;
+  background: radial-gradient(circle, rgb(255 226 150 / .8), rgb(255 190 90 / .28) 34%, transparent 68%);
+  pointer-events: none;
+  animation: plate-way 1.5s ease-in-out infinite alternate;
+}
+@keyframes plate-way {
+  from { opacity: .35; transform: scale(.8); }
+}
+.plate-way:active {
+  transform: translateY(1.5px);
+  transition-duration: 0s;
 }
 
 /* trouble: a wick that will not burn steadily */

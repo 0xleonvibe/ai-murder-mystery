@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useEffectEvent, useState, type CSSProperties, type PointerEvent, type Ref } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties, type PointerEvent, type Ref } from 'react';
 
 import { audio, type SfxName } from '@/lib/client/audio';
 import { haptic } from '@/lib/client/haptics';
@@ -31,6 +31,8 @@ interface InkButtonProps {
 
 /** After the 450 ms that make a press a long one. */
 const INKING_MS = 650;
+/** To whoever only taps it, or lets go too early. */
+const HOW_TO_HOLD = '按住别放，等印泥吃满';
 
 /** What is heard and felt while it is held: closer together from beat to beat, and from soft sounds to hard ones. */
 function beatsOf(duration: number): { at: number; sound: SfxName }[] {
@@ -46,6 +48,7 @@ function beatsOf(duration: number): { at: number; sound: SfxName }[] {
 export function InkButton({ label, note, onPress, hold = false, onCharge, sound = 'confirm', disabledReason, ref, className }: InkButtonProps) {
   const { remark } = useStage();
   const [phase, setPhase] = useState<HoldPhase>('up');
+  const pressed = useRef<HTMLElement>(null);
   const disabled = disabledReason !== undefined;
   const inking = typeof hold === 'object' ? hold.ms : INKING_MS;
 
@@ -74,7 +77,7 @@ export function InkButton({ label, note, onPress, hold = false, onCharge, sound 
       if (disabled) {
         feedback('locked', 'warning');
         remark(disabledReason, event.currentTarget);
-      } else if (hold && event.detail > 0) remark('按住别放，等印泥吃满', event.currentTarget); // 0 = keyboard or screen reader, where nothing can be held down
+      } else if (hold && event.detail > 0) remark(HOW_TO_HOLD, event.currentTarget); // 0 = keyboard or screen reader, where nothing can be held down
       else commit();
     },
     onHoldStart: hold && !disabled ? () => enter('held') : undefined,
@@ -82,6 +85,7 @@ export function InkButton({ label, note, onPress, hold = false, onCharge, sound 
       if (phase !== 'held') return;
       enter('up');
       feedback('back', 'warning');
+      if (pressed.current) remark(HOW_TO_HOLD, pressed.current);
     },
   });
   // The first touch is answered here and not by :active, which Chrome on Android grants only after 100 ms.
@@ -92,6 +96,7 @@ export function InkButton({ label, note, onPress, hold = false, onCharge, sound 
       press.onPointerDown(event);
       if (disabled || !event.isPrimary || event.button !== 0) return;
       event.currentTarget.setPointerCapture(event.pointerId);
+      pressed.current = event.currentTarget;
       enter('touched');
       feedback('tap');
     },

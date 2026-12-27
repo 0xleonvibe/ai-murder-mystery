@@ -36,7 +36,8 @@
     overflow: hidden;
     visibility: hidden;
   }
-  [data-layout='tall'] .spoken-room { display: block; }
+  [data-layout='tall'] .spoken-room,
+  .spoken[data-roomy] > .spoken-room { display: block; }
 
   .spoken-rest { visibility: hidden; }
 

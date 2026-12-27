@@ -3,7 +3,6 @@ import { Fragment, type CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 
 import { Paper } from './Paper';
-import { Tied } from './Tied';
 import { Words } from './Words';
 import { rowOf } from './wordsOf';
 
@@ -39,7 +38,7 @@ export function Slip({ title, sub, vertical, size = 'small', level, className }:
         <Title className={cn('slip-title', size === 'large' && 'woodtype')}>
           {lines.map((line, i) => <Fragment key={line}>{i > 0 && <br />}<Words text={line} /></Fragment>)}
         </Title>
-        {sub && <span className="slip-sub"><Tied text={sub} /></span>}
+        {sub && <span className="slip-sub"><Words text={sub} /></span>}
       </span>
     </Paper>
   );
