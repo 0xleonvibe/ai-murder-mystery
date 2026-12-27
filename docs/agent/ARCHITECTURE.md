@@ -179,11 +179,18 @@ Raw pictures and job logs are in `.asset-runs/`, script drafts and logs in `.agy
 - The browsers may run elsewhere: `MM_BROWSERS=ws://localhost:9330/` in front of any script uses the ones of a Playwright
   server (`npx playwright-core run-server --port 9330`), for example inside WSL, where they need less memory and WebKit has
   sound.
-- `scripts/e2e/` checks a running instance: `api.mjs` over plain http, `flow.mjs` and `device.mjs` what lies between the game
-  and the browser, `board.ts` the deduction board with every text at the length that the validator allows, `play.mjs` plays
-  whole cases with a finger and reports every control that is covered, too small or dead. A script that needs both engines
-  goes through `eachBrowser` in `browser.mjs`: one at a time, closed before the next one starts, since two scripts that each
-  hold a browser and wait for a second one would wait forever.
+- `scripts/e2e/` checks a running instance. Every script says at its top how it wants the server to be started.
+
+  | Script | What it checks |
+  |---|---|
+  | `play.mjs`, `classic.mjs` | whole games of either mode, played with a finger: every control that is covered, too small, off the screen or dead, words that are cut off, dead ends (`robot.mjs` plays, `senses.mjs` is what it sees and feels inside the page) |
+  | `api.mjs` | every route over plain http: who may do what, what may never be in an answer, limits |
+  | `flow.mjs`, `device.mjs` | what lies between the game and the browser: bad lines, two players, sound, cache, history, press |
+  | `board.ts`, `documents.ts` | the deduction board with every text at the length that the validator allows; whether what a ring on a document reveals is in sight at once |
+  | `cast.mjs`, `news.mjs` | the group portrait of classic mode, whoever is under the finger is meant; the line about what the others do, which may not lie on anything |
+
+  A script that needs both engines goes through `eachBrowser` in `browser.mjs`: one at a time, closed before the next one
+  starts, since two scripts that each hold a browser and wait for a second one would wait forever.
 - `tests/fixtures/mini-case.ts` is the development case. It only shows up outside production or with `MM_FIXTURE_CASE`.
 - Its texts are 2–10 times shorter than those of the real cases, so no screen is finished before it has been seen with
   their size: `serve.mjs wN MM_WORDLESS=1` serves the real cases with every Chinese character replaced

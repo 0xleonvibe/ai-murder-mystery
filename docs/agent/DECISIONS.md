@@ -7,6 +7,17 @@
 
 ---
 
+## 2026-12-27 — What the others do waits until a player has finished — Accepted
+**Context.** Every change of a room used to reach all screens at once. On a slow network the next round appeared before the
+answer to one's own move, and whoever was still reading a cutscene, typing a question or turning a piece of evidence was
+pulled into the next act.
+**Decision.** The case store shows nothing new while an own action waits for its answer (free questions excepted), and the queue
+of moments keeps back a change of stage for as long as a screen holds on to something (`useHold` in `lib/client/moments.ts`).
+Meanwhile one line says who has gone on, with 「跟上」 next to it; whoever touches nothing for 90 seconds is taken along. Cutscenes
+that are over can be played again from the timeline (`CaseView.pastCutscenes`).
+**Consequences.** A screen may be a stage behind the server. What it sends then is refused (`wrong_stage`) and takes the player
+along. A new screen on which something can be left half done has to register with `useHold`.
+
 ## 2026-12-27 — Classic mode has words and goals of its own in every case — Accepted
 **Context.** Classic mode used what detective mode needs: statements that a detective takes down, cards that somebody hands
 over, blurbs that speak to a detective. Two readers went through whole games of all three cases without a model, which is how
@@ -375,7 +386,7 @@ growth is bounded by `compactMemory` (`lib/agents/npc-memory.ts`) past a thresho
 player's private thread supplied per-request — never cross-pollinated. (Since 2026-12-26 tests can load
 `room-engine.ts` too, and the helpers for votes and seats live there.)
 
-## 2026-07-02 — Disconnect takeover + host handoff via SSE-refcount presence — Accepted
+## 2026-07-02 — Disconnect takeover + host handoff via SSE-refcount presence — Accepted, only answered streams count since 2026-12-27 (ARCHITECTURE, "Who is there")
 **Context:** A player who closed their tab left a dead seat; if the host left, the room bricked (only the host
 can advance). The prior `Player.connected` was never authoritatively driven. Separately, the projection shipped
 the host's real `hostPlayerId` (a seat auth credential) in `PlayerRoomView.room` — a latent KI-034-class leak,

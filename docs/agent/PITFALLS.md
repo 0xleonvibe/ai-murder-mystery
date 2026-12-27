@@ -24,6 +24,11 @@ missing, which would race between instances; w1–w20 are listed already.
 `.next*/node_modules` and `.next*/dev/node_modules` link into `node_modules`. Delete build folders with `rm -rf` in Git Bash,
 which removes the link and not what it points to; do not use a tool that follows links.
 
+### A dev server forgets its counters when a file changes
+`next dev` loads a changed module again, and with it goes whatever it kept in memory, the counters of the rate limits for
+example. A check that runs for minutes while others are saving files (or while a copy of the project is being synchronised)
+then reports limits that do not hold. Run it against a build, or in a copy of your own.
+
 ### A dev server answers existing routes with an HTML 404
 It happens while somebody else is saving files. Repeat with `serve.mjs wN --prod` before you suspect the route.
 

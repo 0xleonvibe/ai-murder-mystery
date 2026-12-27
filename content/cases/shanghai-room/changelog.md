@@ -231,3 +231,50 @@
   2. 修正 `dd_08` 错项 C 时序并收紧为 4 组三环必选依据；`gates.accuse` 补入 `fa_06` 设为六取五，确保结案必取 `ev_23` 且必解 `dd_06`；`dd_01` 从宽增补破门物证组合，`dd_02` 补单次碾裂玻璃与侧门未开证言并收紧经手人依据，`dd_06` 剔除无来电依据卡组、在 `ex_09` 补站距逾二里排除步行，并讲透拨钟至 `8:18` 与东行一站折返的动机及留票细节。
   3. 补齐 `sc_6` 戚少钧把守包厢口叙事门禁、`ct_03` 老裴护袋交扣衔接、`ex_06` 1933 市局报号规制、`ct_04/interlude/st_26` 口头看廊钟时间来源、保释残角勾手包金丝至审稿室西门篓边抖落路径，以及翁世昌防摇铃故意搁听筒占线、查线员见灯长亮持续监听至 `20:11` 录下闷响断线的因果细节。
 - **顺读磨词、引子与校验**：全卷配音台词清零括号、符号与阿拉伯数字，证词全数 ≤ 48 字；`parts/01-core.json` 紧挨 `blurb` 新增 35 字书架引子 `teaser`；同步更新 `bible.md`。运行 `build.ts shanghai-room --warnings --write` 为 **`0 errors, 0 warnings`**，运行 `repeats.mjs shanghai-room` 全部重复率指标降至 **`0%`**（证词钟点开头 `0/28`，正确项最长 `0/8`）。
+
+
+---
+
+## 入局模式
+
+完成 `parts/10-classic.json` 全套入局模式文本撰写，补全五名嫌疑人 `parts/02-characters.json` 中的 `privateScript`（确保每位角色读完即可掌握自身身份、与全桌其余四人及死者的关系、当晚先后动线、需隐瞒事项及缘由；真凶明确知悉作案全过程与所惧破绽），并对两位读者审读报告（`shanghai-room-classic-codex.json` 共 25 条，其中 `side: "story"` **7 条**；`shanghai-room-classic-neon.json` 共 19 条，其中 `side: "story"` **4 条**）中全部 **`11` 条 `side: "story"`** 意见逐条核实处理（其余 `33` 条 `side: "program"` 属程序与试玩脚本范畴，依规不作剧本改动）：
+
+- **统计**：`side: "story"` 共 **`11` 条**，**采纳 `7` 条**（Codex `03`、`04`、`05`；Neon `#7`、`#14`、`#15`、`#19`），**驳回 `4` 条**（Codex `11`、`20`、`21`、`22`）。
+- **构建与校验**：`node ../../../scripts/case/build.ts shanghai-room --warnings --write` 为 **`0 errors, 0 warnings`**；`node --no-warnings ../../../.asset-runs/review/speed/rare-paths.mjs shanghai-room` 生僻字为 **`0 characters`**。
+
+### 一、`shanghai-room-classic-codex`（`story` 共 7 条：采纳 3 条，驳回 4 条）
+
+1. **【Codex 03】`ch_b.privateScript / solution.motiveExplained`（P1 · play）——真凶本人剧本缺少法商银行开库定例及独号铜牌不能弃于街头的理由**
+   - **处理**：**采纳**。在 `parts/02-characters.json` `ch_b.privateScript` 中补明「银行定例非见重号原配真物绝不开库拆验」及「拓片能烧，独号真铜牌若丢街头叫人捡去卖进古玩市照样露馅，须带回自家熔炉化毁」（`01-core.json` 的 `motiveExplained` 本已载明且属冻结范围，未动）。
+
+2. **【Codex 04】`ch_d.privateScript / ch_d.relationships.ch_e`（P1 · play）——父女不相认且生辰礼匿名寄送，孟湘云对送礼人知情依据不足**
+   - **处理**：**采纳**。与全剧既有定稿台词（`tp_38` 及 `07-confront.json` 对 `ev_13` 出示反应）严格对齐，在 `parts/02-characters.json` 的 `ch_d.privateScript` 与 `ch_d.relationships[3].privateRelation` 中补明：廿七岁生辰后台收到没留名的源泰银楼锦盒（盘扣银托背刻「湘云廿七安康·源泰银楼」），她私下去银楼打听才知是老父攒半年赏钱定制。
+
+3. **【Codex 05】`ch_c.privateScript / ch_c.alibi.truth`（P2 · text）——「20:20半」时间格式含混，跨多句代词「她」失去指向**
+   - **处理**：**采纳**（同 Neon `#19`）。在 `parts/02-characters.json` 中将 `ch_c.privateScript` 与 `ch_c.alibi.truth` 的 `"20:20半"` 统一规范为 `"20:20刚过"`，并将 `20:28` 处跨句代词明确补全主语为 `"20:28才与唐佩仪再碰面，她脱下米灰斗篷……"`。
+
+4. **【Codex 11】`ev_07.name / ev_08.name`（P2 · clue）——建议修改 `ev_07`、`ev_08` 证物标题及 `ev_08` 正文**
+   - **处理**：**驳回**。其一，任务边界明确冻结 `parts/04-evidence.json`（「编号、结构、时间表、谜题、台词、场景和证物一概不动」）；其二，「蓝盒扁嘴烟」系全剧对白与推演中对该巴黎天蓝卷纸扁嘴香烟的通行简称（与戚少钧随身蓝扁烟盒互证），`ev_08` 属现场痕迹勘验记录卡，原名与正文并无矛盾。
+
+5. **【Codex 20】`truthReplay[2–3] / solution.methodExplained`（P1 · truth）——建议在真相回放与手法说明中插入从盘面痕迹与查线声推导十一分死时的论证过程**
+   - **处理**：**驳回**。其一，`parts/01-core.json` 与 `parts/09-story.json` 属冻结范围；其二，`SCRIPT-BRIEF.md` 第 5 节明确规定「一件事只说一遍……手法说明只说怎么做到的，回放每一条是一个当时没人看见的画面」，真相回放与手法说明不应重复堆砌证据推导过程。
+
+6. **【Codex 21】`solution.methodExplained / truthReplay[3–4]`（P1 · truth）——建议改写 `methodExplained` 与 `truthReplay` 中拨钟时间差的表述**
+   - **处理**：**驳回**。`parts/01-core.json` 与 `parts/09-story.json` 属冻结范围不可修改（同时已在允许修改的 `parts/02-characters.json` `ch_b.privateScript` 中将 `20:12` 拨针至 `8:18` 配合 `20:15` 外线、制造八仙桥七分钟单程赶不回来的时间差写得一目了然）。
+
+7. **【Codex 22】`truthReplay[2] / solution.methodExplained`（P2 · text）——建议替换 `truthReplay[2]` 的「查线耳机录下」与 `methodExplained` 的「压断死者防扰占线的桌机」**
+   - **处理**：**驳回**。`parts/01-core.json` 与 `parts/09-story.json` 属冻结范围；且「录下」指记入 `1028-4` 查修单，「压断」为按下话机叉簧挂断占线电话的惯用语（`ch_b.privateScript` 与 `ch_e.privateScript` 亦已明确写为「按回听筒」「听筒落回声」），无需改动冻结文件。
+
+### 二、`shanghai-room-classic-neon`（`story` 共 4 条：采纳 4 条，驳回 0 条）
+
+1. **【Neon #7】`cl ev_07、cl ev_23`（P1 · clue）——入局模式脱离原场景热点文本后，`ev_07` 缺水晶烟灰缸落点、`ev_23` 未明言 302 为空且取自 304 空户箱**
+   - **处理**：**采纳**。严守边界不动 `parts/04-evidence.json`，通过 `parts/10-classic.json` 的 `classic.finds` 为入局模式下的 `ev_07` 与 `ev_23` 提供带完整原位容器说明的搜证正文（明确写明「四楼客堂壁桌的水晶烟灰缸擦得晶亮无宿灰，唯独缸底摁着这截……」及「底楼双号排『302 宝昌祥』信箱空空荡荡，反在紧邻空置半年的『304 空户』信箱里起出……」）。
+
+2. **【Neon #14】`ch_b.relationships.0.publicRelation` 等四处（P1 · text）——公开人物关系混用第二人称「你」与第一人称亲属称谓「姐夫」**
+   - **处理**：**采纳**。在 `parts/02-characters.json` 中将 `ch_b.relationships[0]`、`ch_c.relationships[2]`、`ch_d.relationships[2]`、`ch_e.relationships[1/3]` 的 `publicRelation` 全部统一为客观第三人称表述。
+
+3. **【Neon #15】`blurb、ch_b.publicInfo`（P1 · play）——开局导语沿用侦探视角，`ch_b` 公开简介提前出现未交代身份的「丁小满」**
+   - **处理**：**采纳**。不动 `parts/01-core.json`，在 `parts/10-classic.json` 中专门撰写面向五位入局嫌疑人、不点任何人名的 `classic.blurb`；同时在 `parts/02-characters.json` 中将 `ch_b.intro` 末句补明为「私家侦探的助手丁小满进底楼门厅避雨时，曾撞见她收拢湿伞入楼」。
+
+4. **【Neon #19】`ch_c.privateScript、ch_c.alibi.truth`（P2 · text）——跨多句代词「她」指代歧义及「20:20半」数字混写**
+   - **处理**：**采纳**（同 Codex `05`）。已在 `parts/02-characters.json` 中将歧义代词改为明确人名「唐佩仪」，并将两处 `"20:20半"` 统一改为 `"20:20刚过"`。
