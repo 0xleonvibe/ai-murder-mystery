@@ -348,7 +348,8 @@ class Detective extends Player {
   async watchReplay() {
     await this.tap(this.find('.pace-key', { hasText: '快' }), '快');
     await this.find('.replay li[data-told]').nth(1).waitFor({ timeout: 30_000 });
-    await this.tap(this.stub('暂停'), '暂停');
+    // On a busy machine it may be over before anybody has stopped it.
+    if (!await this.stub('重放').isVisible()) await this.tap(this.stub('暂停'), '暂停');
     await this.tap(this.find('.replay button').last(), 'an entry of the replay');
   }
 

@@ -20,6 +20,20 @@
 .stage:not(:has(.rail)) > .toast {
   --rail-l: 0px;
 }
+/* An open volume has its title right under the way back: the note lies beside the one and above the other. */
+[data-layout='tall']:has(.book-back) > .toast {
+  top: calc(12px + max(var(--safe-t, 0px), var(--wc-top, 0px)));
+  left: calc(68px + var(--safe-l, 0px));
+  max-width: calc(100% - 136px);
+}
+[data-layout='wide']:has(.book-back) > .toast {
+  left: calc(80px + var(--wc-left, 0px));
+  max-width: calc(100% - 160px);
+}
+/* On a phone held sideways only the other page has room. */
+[data-layout='short']:has(.book-back) > .toast {
+  left: 53%;
+}
 /* One is enough, even if a layer has brought its own. */
 .toast ~ .toast {
   display: none;

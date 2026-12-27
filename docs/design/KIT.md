@@ -292,6 +292,7 @@ const { layout, remark } = useStage();
 
 - `notice: { id, text } | null`，换 `id` 就换一张。停多久看字数，点一下就收走，两种情况都调 `onDone`。
 - 整个 `Stage` 放一个，放哪里都行：它自己挂到弹层上面，读屏也念得到。
+- 有 `.book-back` 的屏幕（大厅、门口、摊开的案卷）标题就在返回键下面：字条站到返回键旁边，手机横过来时站到右页上沿。
 - 自己做的全屏演出放进 `Curtain`，字条就会等它演完再出来（`lib/client/feed.ts`）。
 
 ### Ticker：铜牌上的一行字

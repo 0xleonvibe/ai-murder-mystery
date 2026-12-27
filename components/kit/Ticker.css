@@ -45,7 +45,7 @@
   left: calc(10px + var(--safe-l, 0px));
 }
 [data-layout='tall'] .ticker-slot[data-place='corner'] { --long: calc(100% - 80px); }
-[data-layout='tall'] .ticker-slot[data-place='key'] { --long: calc(100% - 192px); }
+[data-layout='tall'] .ticker-slot[data-place='key'] { --long: calc(100% - 188px); }
 /* On the black above the picture, next to the way past it. */
 .ticker-slot[data-place='cinema'] {
   --right: 90px;

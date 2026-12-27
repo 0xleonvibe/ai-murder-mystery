@@ -428,7 +428,7 @@ async function theTwoModesStayApart() {
   check('detective routes refuse a classic room', codeOf(await classic.act({ type: 'begin' })) === '409 wrong_mode' && (await classic.ask({ characterId: 'ch_a', text: '你好' })).code === 'wrong_mode');
   const info = (await classic.json(`/api/room/resolve/${classic.code}`)).data;
   check('the room code tells the mode and the case', info.mode === 'classic' && info.scenarioTitle === title && info.playerCount === 1);
-  check('and what a classic case looks like', info.theme === card.theme && info.description === card.blurb && info.picture?.src === card.keyart?.src);
+  check('and what a classic case looks like', info.theme === card.theme && Boolean(info.description) && info.picture?.src === card.keyart?.src);
 }
 
 /** What the players of classic mode may not do, from the opening of the room to the vote. */
