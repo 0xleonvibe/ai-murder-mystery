@@ -67,13 +67,15 @@ export function leaveAtTop(content: HTMLElement | null): () => void {
 
 /**
  * When something above gets lower, a page goes back by as much, so that what is being read stays where it is. WebKit does
- * that on the way to somewhere as well, and then stops short of it. So not before it has arrived.
+ * that on the way to somewhere as well, or right after, and what was to be seen is out of sight again. So not before a
+ * finger has taken over.
  */
 function move(page: HTMLElement, by: ScrollToOptions, behavior: ScrollBehavior): void {
   const glides = behavior === 'smooth' && page.closest('.stage')?.getAttribute('data-motion') !== 'reduced';
   if (glides) {
     page.style.setProperty('overflow-anchor', 'none');
-    page.addEventListener('scrollend', () => page.style.removeProperty('overflow-anchor'), { once: true });
+    page.addEventListener('pointerdown', takeOver, { once: true });
   }
   page.scrollBy({ ...by, behavior: glides ? 'smooth' : 'instant' });
 }
+const takeOver = ({ currentTarget }: Event) => (currentTarget as HTMLElement).style.removeProperty('overflow-anchor');
