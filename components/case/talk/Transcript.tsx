@@ -66,6 +66,7 @@ function Current({ exchange: { id, lines, arriving }, at, speech, onLine, onReco
         ref={speech}
         lines={lines}
         pending={arriving}
+        roomy
         onLine={(_, index) => onLine(index)}
         onRecord={onRecord}
         onDone={onDone}

@@ -50,8 +50,6 @@
     align-items: end;
     height: var(--foot);
   }
-  /* An open panel is marked with red print, which cannot be read on a red block. */
-  .talk-foot .stub[data-tone='zhu'][aria-expanded='true'] .stub-label { color: inherit; }
   .talk-duel {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -91,13 +89,13 @@
   /* as much as the tray takes, see CardTray: with many cards, names may come up behind them */
   .talk[data-holding] .talk-page { padding-bottom: calc(var(--card-h) + 23px); }
   .talk[data-holding='many'] .talk-page { padding-bottom: calc(var(--card-h) + 64px); }
+  [data-size='regular'] .talk[data-holding='many'] .talk-page { padding-bottom: calc(var(--card-h) + 70px); }
   /* There the page is too low for that, and it stands beside it. */
   [data-layout='short'] .talk-tray { right: calc(var(--page-w) + var(--edge) + 4px); bottom: 0; }
   [data-layout='short'] .talk[data-holding] .talk-page { padding-bottom: 0; }
   [data-layout='tall'][data-size='compact'] .talk { --card-h: 142px; }
-  /* Only a long sentence above the tray may need more. One that is to be broken has to be seen as a whole. */
-  [data-layout='tall'] .talk[data-holding] .talk-sheet { height: auto; min-height: var(--page); }
-  [data-layout='tall'] .talk[data-holding][data-panel='break'] .talk-sheet { max-height: 75%; }
+  /* Only long words above the tray may need more, and those have to be seen as a whole. */
+  [data-layout='tall'] .talk[data-holding] .talk-sheet { height: auto; min-height: var(--page); max-height: 75%; }
   [data-layout='tall'] .talk[data-holding] .talk-head { display: none; }
   @container talk (height < 720px) {
     [data-layout='wide'] .talk[data-holding] .talk-head { display: none; }

@@ -72,8 +72,6 @@
     inset: 0 0 0 calc(var(--t-say) * 1.5);
   }
   .talk-writing > :not(.ruled, .talk-idle-mark) { position: relative; }
-  /* <Speech>: in every layout there is room for the longest of its lines from the start. */
-  .talk-writing .spoken-room { display: block; }
 
   .talk-said {
     --foot: 40px;

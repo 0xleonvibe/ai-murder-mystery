@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { Art, BrassButton, preloadTear, Sheet, Sprite, Stitches, type SpeechHandle } from '@/components/kit';
-import { useNav } from '@/lib/client/nav';
+import { useBackKey, useNav } from '@/lib/client/nav';
 import { usePreload } from '@/lib/client/preload';
 import { useKeyboardInset } from '@/lib/client/use-keyboard-inset';
 import type { Id } from '@/types/case';
@@ -69,6 +69,9 @@ export function Interview({ characterId }: { characterId: Id }) {
 
   const next = speaking ? content : open === 'ask' ? line : holding && !card ? tray : shown && !card ? content : foot;
   useKeyboardPath(next, speaking || card ? 'last' : 'first', `${exchange?.id} ${exchange?.lines.some(({ text }) => text)} ${at}`);
+
+  // What is being said is the first thing to go back from, unless something else lies on top of the screen.
+  useBackKey(speaking && layers.at(-1) === open ? () => { if (speech.current) speech.current.next(); else go('talk'); } : undefined);
 
   function pick(what: Panel) {
     if (what !== 'ask') return toggle(what);
