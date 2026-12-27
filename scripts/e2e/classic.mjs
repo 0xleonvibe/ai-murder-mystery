@@ -271,7 +271,11 @@ class Guest extends Player {
   async expectAnswer() {
     const last = this.find('.classic-transcript > li').last();
     await until(async () => !await this.find('.classic-flame').count() && await last.getAttribute('data-mine') === null, 'an answer', CONVERSATION_MS);
-    await this.expectInSight(last, 'the last line of a conversation');
+    await this.expectEnd('the last line of a conversation');
+  }
+  /** The page follows what is said, unless somebody goes back in it. The keyboard does that on its way to a stub. */
+  async expectEnd(name) {
+    if (!this.byKeys) await this.expectInSight(this.find('.classic-transcript > li').last(), name);
   }
   /** Gives the word to those nobody plays, which is only possible after a while without a word. */
   async askTheQuiet() {
@@ -318,7 +322,7 @@ class Guest extends Player {
     await this.send('present-clue', () => this.tap(this.find('[role=dialog] .ink-button'), '放到桌上', { inSight: true }));
     await until(() => !this.place.layers.length, 'the table');
     await this.page.locator('.layer').waitFor({ state: 'detached' });
-    await this.expectInSight(this.find('.classic-transcript > li').last(), 'what has just been laid on the table');
+    await this.expectEnd('what has just been laid on the table');
   }
 
   /** Points at one, changes its mind and points at somebody else. After a tie once is enough. */

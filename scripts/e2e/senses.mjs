@@ -78,7 +78,10 @@ export function senses() {
     const middle = at(0.5, 0.5), worth = ({ width, height, isOwn }) => Math.min(width, height) + (isOwn ? 100 : 0);
     if (middle.isOwn) return { ...middle, cover: null };
     const parts = [0.05, 0.2, 0.35, 0.5, 0.65, 0.8, 0.95], rest = parts.flatMap(across => parts.map(down => at(across, down)));
-    return { ...rest.reduce((best, spot) => (worth(spot) > worth(best) ? spot : best), middle), cover: middle.width ? null : nameOf(document.elementFromPoint(middle.x, middle.y)) };
+    const best = rest.reduce((best, spot) => (worth(spot) > worth(best) ? spot : best), middle), over = document.elementFromPoint(middle.x, middle.y);
+    // A note goes away by itself. Until then a person touches what it leaves free.
+    const isFree = middle.width > 0 || (best.width > 0 && Boolean(over?.closest('.toast-note')));
+    return { ...best, cover: isFree ? null : nameOf(over) };
   }
 
   /** How far to scroll until `low…high` lies within `from…to`, not quite at the edge. 0 when a person sees enough of it to touch it. */
