@@ -7,6 +7,19 @@
 
 ---
 
+## 2026-12-27 — The game cuts its own font files — Accepted
+**Context:** Everything is set in Noto Serif SC, which the npm package delivers in about a hundred slices per weight range.
+The home page fetched 33 of them (2.3 MB), a whole case 3.5–4.4 MB and the Tang case 11 MB, because two rare characters
+lie in one big slice. Text stood in another typeface for up to four seconds.
+**Decision:** Every word except the names of players and what the model improvises is known before the build. So
+`scripts/assets/fonts.mjs` collects the characters and cuts variable woff2 files: one for the interface, two for each case
+(the opening; the rest). `app/Typeface.tsx` declares them under the family name `Tideng Serif`. The slices of the package
+stay as a fallback under their own name: under a shared one Chrome fetches them all as well. New dev dependency
+`subset-font` (harfbuzz as wasm, no Python).
+**Consequences:** The home page needs 0.33 MB of type, a whole case 0.64–0.78 MB. `npm run build` cuts by itself; after a
+change of texts run `node scripts/assets/fonts.mjs` and commit `public/fonts/` with `data/assets/fonts.json`, or
+`npm test typeface` fails and says so.
+
 ## 2026-12-27 — What the others do waits until a player has finished — Accepted
 **Context.** Every change of a room used to reach all screens at once. On a slow network the next round appeared before the
 answer to one's own move, and whoever was still reading a cutscene, typing a question or turning a piece of evidence was

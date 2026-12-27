@@ -25,7 +25,7 @@ const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 // ───────────────────────── what the game says ─────────────────────────
 
-const lettersOf = text => new Set(text.match(/[^\p{C}\p{Default_Ignorable_Code_Point}]/gu));
+const lettersOf = text => new Set([...new Set(text)].filter(letter => !/[\p{C}\p{Default_Ignorable_Code_Point}]/u.test(letter)));
 
 /** Texts for the model, for authors and for tests. */
 const NEVER_SHOWN = /^(app\/dev|lib\/agents\/prompts|lib\/case-engine\/validate|lib\/cases\/wordless)/;
@@ -86,13 +86,12 @@ for (const [, slice, range] of fs.readFileSync(path.join(PACKAGE, 'wght.css'), '
   for (const letter of lettersIn(range)) sliceOf.set(letter, slice);
 }
 
-const foreignIn = letters => [...letters].filter(letter => !sliceOf.has(letter));
-for (const part of parts) part.letters = part.letters.difference(new Set(foreignIn(part.letters)));
-
-/** Where letters stand that no slice has. Names the code point and the place, never the text around it. */
-const foreign = [...code, ...cases.flatMap(file => textsIn(file, file.id))].flatMap(({ place, text }) => foreignIn(lettersOf(text)).map(letter => `  ${rangeOf([letter])} ${place}`));
-if (foreign.length) {
-  console.error(`The typeface does not have these letters, every device would draw them in its own way. Use others:\n${foreign.join('\n')}`);
+const foreign = new Set(parts.flatMap(({ letters }) => [...letters]).filter(letter => !sliceOf.has(letter)));
+if (foreign.size) {
+  for (const part of parts) part.letters = part.letters.difference(foreign);
+  // Names the code point and the place, never the text around it.
+  const places = [...code, ...cases.flatMap(file => textsIn(file, file.id))].flatMap(({ place, text }) => [...lettersOf(text).intersection(foreign)].map(letter => `  ${rangeOf([letter])} ${place}`));
+  console.error(`The typeface does not have these letters, every device would draw them in its own way. Use others:\n${places.join('\n')}`);
   if (isCheck) process.exitCode = 1;
 }
 

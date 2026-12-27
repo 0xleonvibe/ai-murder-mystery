@@ -189,14 +189,14 @@ go('file', { tab: 'statements' });   go('file', { tab: 'evidence', id: 'ev_01' }
 
 - 离开那一页才算看过，所以翻看的时候朱点还在。一页是地图、一个现场连同里面的可疑处、问话的名单、一个人连同他的话题、卷宗打开的那一栏、推理板。证物拿在手里看过，放下就算看过。
 - 自己问出来的证词不标。`view.canAdvance` 以后，「可以往下走」算地图上的一条，看过地图就灭。
-- 没说要哪一栏时，卷宗开在上次合上的那一栏：`file-tab.ts` 的 `openTab(tab)`、`keepTab(tab)`。
+- 没说要哪一栏时，卷宗自己挑：要看的那张在哪一栏，哪一栏有没看过的，都没有就是这一局上次合上的那一栏，挑好就写进地址（`dossier/useOpenTab.ts`）。地址里还没有栏名时，卷宗里什么都不算看过。
 
 ### 图片（`preload.ts`）
 
 - `usePreload(urls)`：挂着的时候把图解码好占着，卸载就放掉。返回 true 之后再拉开幕布，画面就不会一块块拼出来。读不到也会变成 true，不会卡住流程。一次下两张，逐张解码。组件之外用 `await preload(urls)`，用完 `release(urls)`。
 - 解码的要是真正会用的那个文件：`Art`、`Sprite` 用 `asset.src`，问话背景用 `asset.blur`，缩略图用 `asset.sm`。
 - 自己写 `<img>` 时用 `imageFor(asset, cssWidth)` 挑文件，`cssWidth` 是要显示多宽。
-- 要画到 canvas 上的图用 `bitmap.ts` 的 `loadBitmap(src)`：不占主线程解码，取不到是 null。
+- 要画到 canvas 上的图用 `bitmap.ts` 的 `loadBitmap(src, options?)`：不占主线程解码，取不到是 null。要当 WebGL 贴图用，写 `{ premultiplyAlpha: 'premultiply' }`：颜色已经乘过透明度，在两种浏览器里都原样进贴图。
 - `view.assets` 里只有玩家见过的，每一项都可能没有，没有图也要能玩。
 
 ### 又连上了（`reconnect.ts`）
@@ -272,7 +272,7 @@ audio.unlock();                                  // 「点灯」的点击处理�
 | 全屏 | 「点灯」的点击里调 `enterFullscreen()`（只对安卓标签页起作用）。设置里：`const fullscreen = useFullscreen()`，null 就不显示，否则 `fullscreen.active`、`fullscreen.toggle()` |
 | 安装 | `const install = useInstall()`，null 就不显示。`kind: 'button'` 显示「安装」，点了调 `install.install()`；`kind: 'guide'`（iPad）显示「分享 → 添加到主屏幕」，首页只在 `!install.hintSeen` 时提示，关掉时调 `install.markSeen()` |
 | 新版本 | `const update = useUpdate()`，不是 null 就显示「有新版本」，点了调 `update()`。不要在演出中途自动调 |
-| 字体 | 拿到新视图后 `loadFont(视图里的文字)`；标题先 `useFontReady(title)` 为真再显示（最多等 2.5 秒）。没下载到的先用系统字体，下次调用或重新联网时再要 |
+| 字体 | 游戏里写好的字都在自己裁的几个文件里（`scripts/assets/fonts.mjs`）：界面那份随每一页预先下载，案件开场那份随房间页预先下载，其余的在第一屏之后补上，组件不用管。拿到新视图后调一次 `loadFont(视图里的文字)`：补上玩家的名字和模型即兴用到的字，再把案件其余的字下完。标题先等 `useFontReady(title)` 为真（最多 2.5 秒），画进 canvas 的字先 `await loadFont(文字)`。没到的字先空着，不会换成别的字形；3 秒还没到才用系统字体。断网时没取到的，下次调用或重新联网时再要 |
 
 ### CSS 变量和全局规则（`app/device.css`）
 

@@ -98,7 +98,7 @@ async function openLab(browser, url, { size = 'phone-v', stored = {}, reducedMot
   const localStorage = Object.entries(stored).map(([name, value]) => ({ name, value }));
   const { context, page, problems, close } = await open(browser, size, { reducedMotion, state: { cookies: [], origins: [{ origin: url, localStorage }] } });
   await context.addInitScript(disguise, costume);
-  await page.goto(`${url}/dev/device`);
+  await page.goto(`${url}/dev/device`, { waitUntil: 'commit' });
   await isAlive(page);
   return {
     page,
@@ -635,12 +635,13 @@ async function settings({ check, checkCalm, visit }) {
 
 async function fonts({ check, checkCalm, visit, network }) {
   const isReady = page => page.locator('#font-sample').getAttribute('data-ready').then(value => value === 'true');
-  const loadedFaces = page => page.evaluate(() => [...document.fonts].filter(face => face.status === 'loaded').length);
+  /** How many of our own files, or of the slices of the package, are in this state. */
+  const count = (page, kind, state = 'loaded') => page.evaluate(([isOwn, status]) => [...document.fonts].filter(face => face.status === status && face.family.includes('Tideng') === isOwn).length, [kind === 'own', state]);
 
   const lab = await visit();
   await until(() => isReady(lab.page));
   await sleep(500);
-  const slices = network.requests.filter(url => url.endsWith('.woff2'));
+  const files = network.requests.filter(url => url.endsWith('.woff2')), slices = files.filter(url => !url.startsWith('/fonts/'));
   const { bytes, blocking } = await lab.page.evaluate(async () => {
     const html = await (await fetch(location.href)).text();
     return {
@@ -648,14 +649,15 @@ async function fonts({ check, checkCalm, visit, network }) {
       blocking: [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(match => match[1]),
     };
   });
-  check(`a page fetches only the slices it needs: ${slices.length} of 103, ${Math.round(bytes / 1024)} KB`, slices.length === await loadedFaces(lab.page) && slices.length < 25 && bytes < 2e6, slices);
+  check(`a page fetches our own files for the interface, and only the slices it needs: ${files.length - slices.length} and ${slices.length} of 103, ${Math.round(bytes / 1024)} KB`,
+    files.length - slices.length === 2 && await count(lab.page, 'own') === 2 && slices.length === await count(lab.page, 'slices') && slices.length < 25 && bytes < 2e6, files);
   const hasFaces = url => lab.page.evaluate(async address => (await (await fetch(address)).text()).includes('@font-face'), url);
   const [early, later] = [blocking, network.requests.filter(url => url.endsWith('.css') && !blocking.includes(url))];
   const lists = [];
   for (const url of new Set([...early, ...later])) if (await hasFaces(url)) lists.push(url);
-  check('their list comes after the first paint', lists.length === 1 && later.includes(lists[0]), { early, later, lists });
+  check('the list of slices comes after the first paint', lists.length === 1 && later.includes(lists[0]), { early, later, lists });
   await lab.page.goto(network.url);
-  check('the typeface arrives on every page', await until(() => loadedFaces(lab.page)));
+  check('our own files arrive on every page', await until(async () => await count(lab.page, 'own') === 2));
   checkCalm(lab);
   await lab.close();
 
@@ -672,27 +674,27 @@ async function fonts({ check, checkCalm, visit, network }) {
   network.missing = url => lists.includes(url);
   const without = await visit();
   await until(() => isReady(without.page));
-  check('no stylesheet: the page makes do', await loadedFaces(without.page) === 0);
+  check('no list of slices: our own files are enough for a title', await count(without.page, 'own') === 2 && await count(without.page, 'slices') === 0);
   await goOnline(without.page);
   await sleep(300);
   network.missing = () => false;
   await goOnline(without.page);
-  check('it is fetched as soon as it can be', await until(() => loadedFaces(without.page)));
+  check('it is fetched as soon as it can be', await until(() => count(without.page, 'slices')));
   await without.close();
 
-  let slice = 0;
-  network.missing = url => url.endsWith('.woff2') && (slice += 1) % 2 === 1;
+  const known = new Set();
+  network.missing = url => url.endsWith('.woff2') && [...known.add(url)].indexOf(url) % 2 === 0;
   const patchy = await visit();
-  const lostFaces = () => patchy.page.evaluate(() => [...document.fonts].filter(face => face.status === 'error').length);
-  check('some slices are lost', await until(async () => await loadedFaces(patchy.page) && await lostFaces() > 1));
-  const kept = await loadedFaces(patchy.page);
+  const countAll = async state => await count(patchy.page, 'own', state) + await count(patchy.page, 'slices', state);
+  check('some files are lost, one of our own among them', await until(async () => await countAll('error') > 1 && await count(patchy.page, 'own') === 1));
+  const kept = await countAll('loaded');
   network.missing = () => false;
   network.requests.length = 0;
   await goOnline(patchy.page);
-  check('they are fetched again', await until(async () => await loadedFaces(patchy.page) > kept && await lostFaces() === 0));
+  check('they are fetched again', await until(async () => await countAll('loaded') > kept && await countAll('error') === 0));
   await sleep(300);
   const again = network.requests.filter(url => url.endsWith('.woff2'));
-  check('and only they', again.length === new Set(again).size && again.length < slices.length, [again.length, slices.length]);
+  check('and only they', again.length === new Set(again).size && again.length < files.length, [again.length, files.length]);
   await patchy.close();
 }
 
@@ -715,7 +717,7 @@ async function cache({ check, checkCalm, visit, network }) {
   network.delay = url => (url === '/ui/dust.webp' ? 600 : 0);
   const waited = await page.evaluate(async () => {
     const start = performance.now();
-    await (await fetch('/ui/dust.webp')).blob();
+    await (await fetch('/ui/dust.webp', { cache: 'no-store' })).blob(); // Chrome could do the same with its own cache
     return performance.now() - start;
   });
   check('a texture is there at once, and renewed for the next visit', waited < 300 && await until(() => network.requests.includes('/ui/dust.webp', before)), Math.round(waited));

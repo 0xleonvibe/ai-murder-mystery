@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { BRAND } from '@/lib/brand';
 import { DeviceRoot } from '@/lib/client/DeviceRoot';
 
+import { Typeface } from './Typeface';
 import './globals.css';
 import './device.css';
 
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="zh-CN">
       <body className="antialiased">
+        <Typeface of="interface" />
         <DeviceRoot />
         {children}
       </body>

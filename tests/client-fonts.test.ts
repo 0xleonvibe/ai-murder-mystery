@@ -4,95 +4,144 @@
 
 import { registerHooks } from 'node:module';
 
-import { page, settle } from './client-browser.ts';
+import { browserWindow, page, settle } from './client-browser.ts';
 
-import { loadFont } from '../lib/client/fonts.ts';
+import { loadFont, startFont } from '../lib/client/fonts.ts';
 import { TYPEFACE } from '../lib/typeface.ts';
 import { check, finish } from './support/check.ts';
 
-/** Node cannot read a stylesheet. This one is asked for in vain at first. */
+const OWN = `"${TYPEFACE}"`, PACKAGE = '"Noto Serif SC Variable"';
+
+/** What the server was asked for, and still is to answer. */
+const files: { name: string; arrive: () => Promise<void>; lose: () => Promise<void> }[] = [];
+let told = 0;
+/** Since the last call. */
+const asked = () => files.slice(told, told = files.length).map(({ name }) => name).join(', ');
+
+/** A rule in a stylesheet, and the file it names. */
+class Face {
+  status = 'unloaded';
+  display = 'swap';
+  /** The server is asked again only for a new rule. In WebKit a lost file may look like a new one all the same. */
+  isLost = false;
+  readonly family: string;
+  readonly letters: string;
+  private arrival = Promise.resolve();
+  constructor(family: string, letters: string) { this.family = family; this.letters = letters; }
+
+  get unicodeRange() { return [...this.letters].map(letter => `U+${letter.codePointAt(0)!.toString(16).toUpperCase()}`).join(', '); }
+  get cssText() { return `${this.family}|${this.letters}`; }
+  readonly style = { getPropertyValue: () => this.unicodeRange };
+
+  fetch(): Promise<void> {
+    if (this.isLost) {
+      this.status = 'error';
+      return Promise.reject(new Error('NetworkError'));
+    }
+    if (this.status === 'unloaded') {
+      this.status = 'loading';
+      this.arrival = new Promise((resolve, reject) => {
+        files.push({
+          name: `${this.family === OWN ? 'own' : 'slice'} ${this.letters}`,
+          arrive: () => { this.status = 'loaded'; resolve(); return settle(); },
+          lose: () => { this.status = 'error'; this.isLost = true; reject(new Error('NetworkError')); return settle(); },
+        });
+      });
+    }
+    return this.arrival;
+  }
+}
+
+class Sheet {
+  readonly cssRules: Face[];
+  constructor(...rules: Face[]) { this.cssRules = rules; }
+  deleteRule(i: number) { this.cssRules.splice(i, 1); }
+  insertRule(text: string, i: number) { const [family, letters] = text.split('|'); this.cssRules.splice(i, 0, new Face(family, letters)); }
+}
+const ours = new Sheet(...['甲 A', '乙', '丙'].map(letters => new Face(OWN, letters))), slices = new Sheet();
+const faces = () => [...ours.cssRules, ...slices.cssRules];
+Object.assign(globalThis, { CSSFontFaceRule: Face });
+Object.assign(page, {
+  styleSheets: [{ get cssRules() { throw new Error('still loading'); } }, ours, slices],
+  fonts: {
+    [Symbol.iterator]: () => faces().values(),
+    load: (font: string, text: string) => Promise.all(faces().filter(({ family, letters }) => font.includes(family) && [...text].some(letter => letters.includes(letter))).map(face => face.fetch())),
+  },
+});
+
+/** Node cannot read a stylesheet. The list of slices is asked for in vain at first. */
 let asksForList = 0;
 registerHooks({
   resolve(name, context, next) {
     if (!name.endsWith('.css')) return next(name, context);
     asksForList += 1;
     if (asksForList === 1) throw new Error('NetworkError');
+    slices.cssRules.push(...[...'甲乙丙丁戊己'].map(letter => new Face(PACKAGE, letter)));
     return { url: 'data:text/javascript,', format: 'module', shortCircuit: true };
   },
 });
 
-/** A rule in a stylesheet, and the file it names. */
-class Face {
-  family = `"${TYPEFACE}"`;
-  status = 'unloaded';
-  unicodeRange: string;
-  cssText: string;
-  constructor(range: string) { this.unicodeRange = range; this.cssText = `rule for ${range}`; }
-  style = { getPropertyValue: () => this.unicodeRange };
-  load = () => new Promise<void>((resolve, reject) => { this.status = 'loading'; files.push({ range: this.unicodeRange, arrive: () => { this.status = 'loaded'; resolve(); }, fail: () => { this.status = 'error'; reject(new Error('NetworkError')); } }); });
+let isReady = false;
+function show(text: string): Promise<void> {
+  isReady = false;
+  void loadFont(text).then(() => { isReady = true; });
+  return settle();
 }
-const files: { range: string; arrive: () => void; fail: () => void }[] = [];
-/** Letters have the numbers 7532 (甲), 4E59 (乙), 4E19 (丙), 4E01 (丁), 620A (戊). */
-const sheet = {
-  cssRules: [new Face('U+20-7E, U+7532'), new Face('U+4E59')],
-  deleteRule(i: number) { this.cssRules.splice(i, 1); },
-  insertRule(text: string, i: number) { this.cssRules.splice(i, 0, new Face(text.replace('rule for ', ''))); },
-};
-const loads: { from: string; letters: string; arrive: () => void; fail: () => void }[] = [];
-Object.assign(globalThis, { CSSFontFaceRule: Face });
-Object.assign(page, {
-  styleSheets: [{ get cssRules() { throw new Error('still loading'); } }, sheet],
-  fonts: {
-    [Symbol.iterator]: () => sheet.cssRules[Symbol.iterator](),
-    load: (font: string, letters: string) => new Promise<void>((resolve, reject) => {
-      loads.push({ from: font.includes(TYPEFACE) ? 'own' : 'slices', letters, arrive: resolve, fail: () => reject(new Error('NetworkError')) });
-    }),
-  },
-});
-const asked = (from: string) => loads.filter(load => load.from === from).map(({ letters }) => letters).join(' ');
-const last = () => loads.at(-1)!;
+const arrive = () => files.at(-1)!.arrive(), lose = () => files.at(-1)!.lose();
 
 console.log('Words our own files have:');
-let isReady = false;
-void loadFont('甲甲 A').then(() => { isReady = true; });
-await settle();
-check('are asked for in one go', asked('own') === '甲甲 A' && !isReady, asked('own'));
-last().arrive();
-await settle();
-check('and need no slices, not even the list of them', isReady && asksForList === 0 && asked('slices') === '');
-check('then comes what later screens will need, one file after the other', files.map(({ range }) => range).join('; ') === 'U+20-7E, U+7532', files.map(({ range }) => range).join('; '));
-files[0].arrive();
-await settle();
-check('… until all are there', files.length === 2);
+await show('甲甲 A');
+check('are asked for in one go', asked() === 'own 甲 A' && !isReady);
+await arrive();
+check('and need no slices, not even the list of them', isReady && asksForList === 0);
+check('then comes what later screens will need, one file after the other', asked() === 'own 乙');
+await arrive();
+check('… until all are there', asked() === 'own 丙');
 
-console.log('A file that did not arrive:');
-files[1].fail();
-await settle();
-void loadFont('乙');
-await settle();
-check('is asked for again under a new rule, in the same place', sheet.cssRules.map(({ unicodeRange, status }) => `${unicodeRange} ${status}`).join('; ') === 'U+20-7E, U+7532 loaded; U+4E59 unloaded', JSON.stringify(sheet.cssRules));
-last().fail();
-await settle();
-check('and nobody waits for it for ever', files.length === 3);
-files[2].arrive();
+console.log('A file that does not arrive:');
+await lose();
+check('is asked for once more', asked() === 'own 丙');
+await lose();
+check('and then left alone', asked() === '');
+await show('丙');
+check('until there are words that need it', asked() === 'own 丙' && !isReady);
+await lose();
+await lose();
+check('which do not wait for it for ever', isReady);
+await arrive();
+check('its rule is where it was', ours.cssRules.map(({ letters, status }) => `${letters} ${status}`).join(', ') === '甲 A loaded, 乙 loaded, 丙 loaded');
+Object.assign(ours.cssRules[1], { status: 'unloaded', isLost: true });
+asked();
+await show('乙');
+check('one that looks new to WebKit is found out', asked() === 'own 乙' && !isReady);
+await arrive();
+check('and fetched', isReady);
 
 console.log('Letters nobody could foresee:');
-const bring = async (words: string) => { void loadFont(words).then(() => { isReady = true; }); await settle(); last().arrive(); await settle(); };
-await bring('甲丙');
-check('without the list of slices there is nothing to fetch', asksForList === 1 && asked('slices') === '');
-isReady = false;
-await bring('甲乙丙丁丙戊');
-check('the next call asks for the list again, and for two letters at a time', asksForList === 2 && asked('slices') === '丙 丁', asked('slices'));
-const [first, second] = loads.slice(-2);
-first.arrive();
-await settle();
-check('then for the next one, and for nothing twice', asked('slices') === '丙 丁 戊' && !isReady, asked('slices'));
-second.fail();
-await settle();
+await show('甲丁');
+check('without the list of slices there is nothing to fetch', isReady && asksForList === 1 && asked() === '');
+await show('甲乙丁丙戊丁己');
+check('the next words ask for the list again, and for two slices at a time', asksForList === 2 && asked() === 'slice 丁, slice 戊', files.at(-1)!.name);
+check('their letters leave a gap until they are there', slices.cssRules.every(({ display }) => display === 'block'));
+const [first, second] = files.slice(-2);
+await first.arrive();
+check('then for the next one', asked() === 'slice 己' && !isReady);
+await arrive();
+await second.lose();
+await lose();
 check('nobody waits for what is lost', isReady);
-last().arrive();
+asked();
+await show('甲乙丙丁戊己');
+check('the next words bring only what is still missing', asked() === 'slice 戊' && asksForList === 2);
+await arrive();
+
+console.log('The connection is back:');
+const stop = startFont();
 await settle();
-await bring('甲乙丙丁戊');
-check('the next words bring what is still missing', asked('slices') === '丙 丁 戊 丁' && asksForList === 2, asked('slices'));
+Object.assign(ours.cssRules[2], { status: 'error', isLost: true });
+browserWindow.dispatchEvent(new Event('online'));
+await settle();
+check('what is missing of our own files comes without being asked for', asked() === 'own 丙');
+stop();
 
 finish();

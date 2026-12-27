@@ -11,6 +11,8 @@ import { homeOrigins } from '@/lib/room/home-network.mjs';
 import { RateLimit, clientIp } from '@/lib/room/rate-limit';
 import { getRoomByCode } from '@/lib/store/rooms';
 
+import { Typeface } from '../../Typeface';
+
 export const dynamic = 'force-dynamic';
 
 /** Like /api/room/resolve: room codes are short enough to be guessed by somebody who may try often. */
@@ -32,10 +34,10 @@ export default async function RoomPage({ params }: { params: Promise<{ code: str
   if (!lookups.allow(clientIp({ headers: await headers() }))) return <RoomProblemPage kind="busy" />;
   const room = getRoomByCode(code);
   if (!room) notFound();
-  if (roomMode(room) === 'classic') return <><HomeOrigin /><RoomClient code={room.code} /></>;
+  if (roomMode(room) === 'classic') return <><HomeOrigin /><RoomClient code={room.code} /><Typeface of={room.scenarioId} /></>;
 
   const bundle = getCase(room.scenarioId);
   if (!bundle) notFound();
   // What everybody may see on the home page anyway. The view of the player comes later, for those who have a seat.
-  return <><HomeOrigin /><CaseRoom roomId={room.id} code={room.code} card={toCaseCard(bundle.file, bundle.assets)} /></>;
+  return <><HomeOrigin /><CaseRoom roomId={room.id} code={room.code} card={toCaseCard(bundle.file, bundle.assets)} /><Typeface of={room.scenarioId} /></>;
 }

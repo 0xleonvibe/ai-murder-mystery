@@ -23,7 +23,7 @@ const isOwn = ({ family }: FontFace): boolean => family.includes(TYPEFACE);
  */
 export async function loadFont(text: string): Promise<void> {
   await bring(text);
-  void bringRest();
+  bringRest().catch(() => undefined);
 }
 
 /**
@@ -31,9 +31,9 @@ export async function loadFont(text: string): Promise<void> {
  * the list of slices, which hardly ever matters for the first screen.
  */
 export function startFont(): () => void {
-  const load = () => void bring(BRAND.name).then(listSlices).catch(() => undefined);
-  load();
-  return onReconnect(load);
+  const load = () => bring(BRAND.name).then(listSlices);
+  load().catch(() => undefined);
+  return onReconnect(() => { load().then(bringRest).catch(() => undefined); });
 }
 
 /** For titles: false until `text` can be drawn in its real typeface, or has kept the player waiting for too long. */
@@ -53,15 +53,14 @@ export function useFontReady(text: string): boolean {
 }
 
 async function bring(text: string): Promise<void> {
-  renewLost();
-  await document.fonts.load(OWN, text).catch(() => undefined);
+  await fetchFiles(OWN, text).catch(() => undefined);
   await bringSlices(foreignTo(text));
 }
 
 /** One file after the other, so that a sound, a picture and what the player does find the line free. */
 async function bringRest(): Promise<void> {
-  for (const face of [...document.fonts].filter(isOwn)) {
-    if (face.status === 'unloaded') await face.load().catch(() => undefined);
+  for (const { status, unicodeRange } of [...document.fonts].filter(isOwn)) {
+    if (status !== 'loaded') await fetchFiles(OWN, String.fromCodePoint(parseInt(unicodeRange.slice(2), 16)));
   }
 }
 
@@ -94,7 +93,7 @@ async function bringSlices(letters: string): Promise<void> {
   if (!missing.length) return;
   const loadOneByOne = async () => {
     for (let letter = missing.shift(); letter; letter = missing.shift()) {
-      await document.fonts.load(WHOLE, letter);
+      await fetchFiles(WHOLE, letter);
       drawable.add(letter);
     }
   };
@@ -112,6 +111,18 @@ function rulesOf(sheet: CSSStyleSheet): CSSRule[] {
   } catch {
     return [];
   }
+}
+
+/**
+ * Fetches what these letters need, also if it was lost before. WebKit takes a lost file for a new one as soon as any
+ * stylesheet comes or goes, and remembers only when it is asked for: then it takes a second time.
+ */
+async function fetchFiles(font: string, letters: string): Promise<void> {
+  renewLost();
+  await document.fonts.load(font, letters).catch(() => {
+    renewLost();
+    return document.fonts.load(font, letters);
+  });
 }
 
 /** The browser never asks again for a file, unless the rule that names it is a new one. */

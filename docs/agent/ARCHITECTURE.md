@@ -161,6 +161,7 @@ Covered by `tests/case-isolation.test.ts`, `case-classic`, `npc-case`, `info-iso
 | Sound | `audio-jobs.mjs` → `build-audio.mjs` → `public/audio/`, `data/assets/audio.json` |
 | Voice-over, once the text is final | `scripts/assets/voices/` (README there) → `public/voices/<id>/`, `data/assets/<id>.voices.json`; `lib/cases/voices.ts` adds the recordings to the lines |
 | Title, icons | `build-brand.mjs` → `public/brand/`, `data/assets/brand.json`, `public/icons/` |
+| Typeface, after any words have changed | `scripts/assets/fonts.mjs`, also before every build → `public/fonts/`, `data/assets/fonts.json`; `npm test typeface` tells when it is out of date |
 
 Raw pictures and job logs are in `.asset-runs/`, script drafts and logs in `.agy-runs/`; both are not committed.
 

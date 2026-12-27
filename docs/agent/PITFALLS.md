@@ -194,10 +194,11 @@ An event stream arrives only when it ends, unless the response says `X-Accel-Buf
 - **Do:** fetch ahead one or two at a time (`inTurn` in `lib/client/audio.ts`, `fonts.ts`, `preload.ts`), with low priority, and
   give the first try of an action 20 seconds.
 
-### A typeface slice that did not arrive is never asked for again
-WebKit does not even send `loadingerror`. `lib/client/fonts.ts` puts the rule that names it in once more. A stylesheet or
-script of an `import()` is different since Next 16.5: Turbopack tries twice, takes its `<link>` away and rejects, and the
-next `import()` asks again. (Before, the `<link>` stayed and nothing asked again.)
+### A typeface file that did not arrive is never asked for again
+Unless the rule that names it is put in once more (`lib/client/fonts.ts`). WebKit does not even send `loadingerror`, and as soon
+as any stylesheet comes or goes it calls a lost file `unloaded` again: that it is lost shows only when it is asked for. A
+stylesheet or script of an `import()` is different since Next 16.5: Turbopack tries twice, takes its `<link>` away and rejects,
+and the next `import()` asks again. (Before, the `<link>` stayed and nothing asked again.)
 
 ### Observers have to go in a layout effect
 A `ResizeObserver` that is disconnected in the clean-up of a plain effect still fires once when the ref is null already;
@@ -226,6 +227,8 @@ has to use every file only once.
 
 ### Headless browsers say nothing about 60 frames
 Headless Chrome composes in software as well. Its numbers compare a change with what was there before, no more.
+On a busy machine WebKit draws one frame in a second: a smooth scroll starts a second late, and a tap lands where something
+was before. A script that waits for something to arrive counts frames, not milliseconds (`scripts/e2e/hidden.ts`).
 
 ### A custom property that changes with every frame restyles everything below it
 Custom properties are inherited. Write `transform` or `opacity` on the element itself.
@@ -243,6 +246,14 @@ Inside `<AnimatePresence>` a component that comes back while it is leaving is no
 have fired, and what was lit stays lit. Whoever leaves such a page with something in progress puts it back when
 `useIsPresent()` turns true again (`talk/LineUp.tsx`). And an element that has an `exit` but no `animate` stays as it went
 if it comes back in the very moment the exit has ended: a black screen. Give it `initial={false}` and `animate` as well.
+
+### What lies beside something that leaves takes a leap
+- **Symptom:** an element with `layout` slides nicely at first, then stands somewhere else from one frame to the next, or flies off the
+  screen and comes back. Pictures of the state at rest show nothing: log its place frame by frame.
+- **Cause:** `<AnimatePresence>` takes away what has left in a render of its own, and what lies beside it is not measured again. An
+  empty component inside `mode="wait"` makes it worse: for a moment neither the old nor the new part is there.
+- **Do:** `<LayoutGroup>` around both. Only what has an `exit` goes into `<AnimatePresence>`, everything else into `onExitComplete`.
+  What depends on the other part being there: `:has()`, so that both change in the same frame.
 
 ### Reduced motion in WebKit
 A tiny `transition-duration` for every element makes Safari start the transitions of type sizes over and over. Motion's
@@ -279,9 +290,23 @@ alike in both engines. Against a single character on the last line of a paragrap
 ### Lightning CSS drops `translate` next to `transform`
 When one rule sets both properties, the build keeps `transform` alone. Write one of them, or put them on two elements.
 
-### A new typeface slice lays the page out twice
-Chinese fonts come in slices by character. The first text with a character from a slice that is not there yet appears in the
-fallback font, and everything moves when the slice arrives. Load what a screen will say beforehand (`loadFont(text)`).
+### A new typeface file lays the page out twice
+Everything moves when the letters arrive. What the game itself says is in files of our own that come with the page
+(`app/Typeface.tsx`). Names of players and what the model makes up need slices of the package: load them before a screen shows
+them (`loadFont(text)`).
+
+### Leaving a room fetched typeface slices
+- **Symptom:** Chrome asks for 300 KB of the package's slices, for words that are about to go.
+- **Cause:** React takes away first what comes first in the tree. The `@font-face` rules were gone, the room was still there.
+- **Do:** `<Typeface of={id} />` stands behind the room.
+
+### Cutting a typeface
+`subset-font` cannot merge: letters from two sources make two files. The big `chinese-simplified` file of
+`@fontsource-variable/noto-serif-sc` lacks 5,819 letters that the numbered slices have, `wght.css` tells which slice has what.
+An own cut under the family name of the package makes Chrome fetch the slices as well, so it has a name of its own.
+
+### No screenshot shows a missing letter
+Playwright waits for `document.fonts.ready` first. Only a video, or a look at `document.fonts`, shows gaps and changing letters.
 
 ### Turning the device throws away what was typed
 A component tree that differs by layout is built anew when the layout changes. Keep the state above the switch.
