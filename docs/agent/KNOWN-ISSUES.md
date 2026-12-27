@@ -30,6 +30,9 @@ Found by the reviewers of 27 December, none of them in the way of a game.
 - **KI-125 · The QR code on localhost** is larger than it has to be.
 - **KI-126 · Insides of the kit.** About a hundred rules in the styles of screens name classes inside kit components, and
   there are five kinds of small portrait where one would do. `components/kit/Ticker.css` is not in the kit's layer.
+- **KI-127 · Classic mode.** The note about a tie lies on faces for a few seconds. Whoever reads further up and then says
+  something stays up there. The cords of a search do not end exactly at the things. After a game of an own script the home
+  page has another case in front.
 
 ## Limits by design
 
