@@ -41,7 +41,7 @@ export function bringIntoView(element: Element | null, behavior: ScrollBehavior 
   const { x, y } = axesOf(page), inner = element.getBoundingClientRect(), outer = page.getBoundingClientRect();
   const left = x ? wayTo(to, inner.left, inner.right, outer.left, outer.right) : 0;
   const top = y ? wayTo(to, inner.top, inner.bottom, outer.top, outer.bottom) : 0;
-  if (left || top) page.scrollBy({ left, top, behavior: calm(page) ? 'instant' : behavior });
+  if (left || top) move(page, { left, top }, behavior);
 }
 
 export function isReadToTheEnd(element: HTMLElement): boolean {
@@ -53,7 +53,7 @@ export function isReadToTheEnd(element: HTMLElement): boolean {
 /** Goes on to the next part of an element that is taller than the page. */
 export function readOn(element: HTMLElement): void {
   const page = pageOf(element);
-  page?.scrollBy({ top: Math.min(restOf(element, page), page.clientHeight - 2 * FADE_PX), behavior: calm(page) ? 'instant' : 'smooth' });
+  if (page) move(page, { top: Math.min(restOf(element, page), page.clientHeight - 2 * FADE_PX) }, 'smooth');
 }
 
 /**
@@ -65,5 +65,15 @@ export function leaveAtTop(content: HTMLElement | null): () => void {
   return () => { if (page) page.scrollTop = 0; };
 }
 
-/** The player has asked for less motion. */
-const calm = (page: HTMLElement): boolean => page.closest('.stage')?.getAttribute('data-motion') === 'reduced';
+/**
+ * When something above gets lower, a page goes back by as much, so that what is being read stays where it is. WebKit does
+ * that on the way to somewhere as well, and then stops short of it. So not before it has arrived.
+ */
+function move(page: HTMLElement, by: ScrollToOptions, behavior: ScrollBehavior): void {
+  const glides = behavior === 'smooth' && page.closest('.stage')?.getAttribute('data-motion') !== 'reduced';
+  if (glides) {
+    page.style.setProperty('overflow-anchor', 'none');
+    page.addEventListener('scrollend', () => page.style.removeProperty('overflow-anchor'), { once: true });
+  }
+  page.scrollBy({ ...by, behavior: glides ? 'smooth' : 'instant' });
+}

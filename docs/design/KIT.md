@@ -614,7 +614,7 @@ useEffect(() => { preloadTear(theme).catch(() => {}); }, [theme]);   // 问话�
 
 ### 小工具
 
-- `bringIntoView(element, behavior, to)`：滚到看得见。`behavior` 默认 `instant`，写 `smooth` 时减少动态会自己改成直接到位；`to` 默认 `nearest`（够看就停，比纸还高就停在开头），还有 `start`、`center`。只滚动那张纸，横竖都行，不要用 `scrollIntoView`：它会把整个屏幕也推上去。
+- `bringIntoView(element, behavior, to)`：滚到看得见。`behavior` 默认 `instant`，写 `smooth` 时减少动态会自己改成直接到位；`to` 默认 `nearest`（够看就停，比纸还高就停在开头），还有 `start`、`center`。只滚动那张纸，横竖都行，不要用 `scrollIntoView`：它会把整个屏幕也推上去。滚到半路上面的东西变矮了，它照样滚到位；自己写平滑的 `scrollTo` 时，那张纸要加 `overflow-anchor: none`，不然 Safari 会停在半路。
 - `isReadToTheEnd(element)`、`readOn(element)`：这一段看完了没有，翻到下一截。
 - `leaveAtTop`：写在换页内容的 `ref` 上，下一页从头开始。
 - `takeFocus(element)`：新的一段内容出来时调，原来有焦点的东西走了或者够不着了，键盘就从这里接着走。元素要有 `tabIndex={-1}`。
