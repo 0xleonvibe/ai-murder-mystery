@@ -17,6 +17,10 @@
   Linux (aarch64, with exactly the files `.dockerignore` lets through, as uid 1001), and the server passed `scripts/e2e/api.mjs`.
   Still to be done once: `docker compose up -d --build` itself, and x64.
 
+- **KI-104 · A real language model.** There was no key during the rebuild. Free questions, and the suspects of classic mode, were
+  only tried with the stand-in (`MM_FAKE_LLM`), which answers at every speed and fails in every way, but does not improvise.
+  With a key: ask everybody in every case a few things that are not in their topics, and try to talk a secret out of them.
+
 ## Small things, left undone on purpose
 
 Found by the reviewers of 27 December, none of them in the way of a game.

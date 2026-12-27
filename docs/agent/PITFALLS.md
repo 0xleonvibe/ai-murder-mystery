@@ -288,6 +288,11 @@ last photograph touches the edge of the paper. Give the items a `width`.
 ### A canvas that is drawn much smaller than its picture flickers in WebKit
 It takes single pixels and does not average. Draw from a copy of about the right size.
 
+### A page with a service worker keeps its requests to itself in WebKit
+Playwright's `page.route` does not see them, so a check that answers `/state` itself waits for something that never comes. Only
+with a production build, only in WebKit, only from the second load on. `open(…, { isRouted: true })` of
+`scripts/dev/browser.mjs` blocks the worker.
+
 ### Changing `location.hash` in a test
 Next loads the whole page again on the way back. Use the navigation of the page, as a finger would.
 

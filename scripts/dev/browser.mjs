@@ -69,12 +69,14 @@ export async function eachBrowser(engines, work) {
 /**
  * @param {import('playwright-core').Browser} browser
  * @param {keyof typeof SIZES} size
- * @param {{ url?: string, state?: import('playwright-core').BrowserContextOptions['storageState'], reducedMotion?: 'reduce' | 'no-preference' }} [options]
+ * @param {{ url?: string, state?: import('playwright-core').BrowserContextOptions['storageState'], reducedMotion?: 'reduce' | 'no-preference', isRouted?: boolean }} [options]
+ *   isRouted: the caller answers some requests itself. In WebKit those of a page with a service worker never get there.
  */
-export async function open(browser, size, { url, state, reducedMotion = 'no-preference' } = {}) {
+export async function open(browser, size, { url, state, reducedMotion = 'no-preference', isRouted = false } = {}) {
   const [width, height, deviceScaleFactor] = SIZES[size];
   const context = await browser.newContext({
     viewport: { width, height }, deviceScaleFactor, hasTouch: true, isMobile: true, locale: 'zh-CN', reducedMotion, storageState: state,
+    serviceWorkers: isRouted ? 'block' : 'allow',
   });
   const page = await context.newPage();
   const problems = [];

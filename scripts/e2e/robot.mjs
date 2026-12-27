@@ -426,8 +426,8 @@ export class Player {
 
   /** Taps away everything that plays on top of the screen, until nothing more comes. `upTo`: but not this one. */
   async watch({ quiet = 200, upTo } = {}) {
-    const end = Date.now() + 60_000;
-    let obstacle = '';
+    const most = this.touches + 200;
+    let end = Date.now() + 60_000, obstacle = '';
     for (let calm = Date.now(); Date.now() - calm < quiet;) {
       const now = await this.page.evaluate(all => robot.interlude(all), this.interludes).catch(error => {
         if (this.page.isClosed()) throw error;
@@ -437,7 +437,7 @@ export class Player {
         await sleep(40);
         continue;
       }
-      if (Date.now() > end) throw new Error(`${now.scene} does not come to an end ${obstacle}`);
+      if (Date.now() > end || this.touches > most) throw new Error(`${now.scene} does not come to an end ${obstacle}`);
       const { scene, control, family, age, isNew } = now, [touches, start] = [this.touches, Date.now()];
       if (scene === upTo) return;
       if (!control) await sleep(40);
@@ -445,7 +445,10 @@ export class Player {
       else {
         // It may have gone in this moment. If it is still there the next time, there is something wrong with it.
         const again = obstacle && { anyway: true, patience: ANSWER_MS };
-        await this.press(this.find(control).first(), control, { scene, family, wait: 1500, ...again }).then(() => { obstacle = ''; }, error => { obstacle = reasonOf(error); });
+        await this.press(this.find(control).first(), control, { scene, family, wait: 1500, ...again }).then(() => {
+          // A long conversation on a slow machine takes its time, as long as it goes on.
+          [obstacle, end] = ['', Date.now() + 60_000];
+        }, error => { obstacle = reasonOf(error); });
       }
       calm = Date.now();
       quiet = Math.max(quiet, PAUSE_MS);
@@ -464,10 +467,13 @@ export class Player {
    */
   async request(route, gesture, patience = PATIENCE_MS * 2) {
     const isIt = message => new URL(message.url()).pathname.endsWith(`/${route}`);
-    const sent = this.page.waitForRequest(isIt, { timeout: patience }), answered = this.page.waitForResponse(isIt, { timeout: patience });
+    // The server's time runs from the touch. A busy machine needs long before it shows where to touch.
+    const long = { timeout: patience * 4 }, sent = this.page.waitForRequest(isIt, long), answered = this.page.waitForResponse(isIt, long);
     for (const promise of [sent, answered]) promise.catch(() => {}); // when the gesture has failed before
     await gesture(sent);
-    return answered.catch(() => { throw new Error('the server has not heard of it'); });
+    let timer;
+    const late = new Promise((_, reject) => { timer = setTimeout(reject, patience, new Error('the server has not heard of it')); });
+    return Promise.race([answered, late]).finally(() => clearTimeout(timer));
   }
 
   /**

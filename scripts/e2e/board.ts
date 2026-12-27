@@ -137,7 +137,7 @@ const report = (problem: string) => {
   console.log(problem);
 };
 await eachBrowser(values.engines.split(','), async (browser, engine) => {
-  const { page, problems: errors, close } = await open(browser, 'ipad-h', { state: room.session() });
+  const { page, problems: errors, close } = await open(browser, 'ipad-h', { state: room.session(), isRouted: true });
   let view: CaseView | undefined, scene: Scene = { phase: 'ready', hand: HANDS[0] };
   await page.route('**/api/room/*/state', async answer => {
     view = await (await answer.fetch()).json() as CaseView;

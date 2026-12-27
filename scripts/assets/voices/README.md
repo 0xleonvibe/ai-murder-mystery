@@ -45,6 +45,9 @@ node scripts/case/bundle.mjs                     # makes them part of the game
 On Windows the memory of the graphics card counts as memory of the machine: `act` and `speak` take about 12 GB from everybody
 else, less with `MM_TTS_GB=6`. They may be stopped at any time and go on where they were.
 
+`act` takes longest. With room for two on the card (12 GB each), a second one, `MM_HELPING=1 python … act $W`, records from the
+other end until both meet.
+
 Nothing replaces listening. The programs find misread words, noise and a voice that turned into somebody else's; they do not
 hear whether a mood is convincing.
 

@@ -94,7 +94,7 @@ const report = (problem: string) => {
   console.log(problem);
 };
 await eachBrowser(values.engines.split(','), async (browser, engine) => {
-  const { page, problems: errors, close } = await open(browser, 'ipad-h', { state: room.session() });
+  const { page, problems: errors, close } = await open(browser, 'ipad-h', { state: room.session(), isRouted: true });
   const seen = new Set<Id>();
   let view: CaseView | undefined;
   const rewritten = (): CaseView => ({ ...view!, evidence: documents.map(item => ({ ...item, points: item.points.map(point => ({ ...point, ...(seen.has(point.id) && { text: revealed.get(point.id) }) })) })) });
