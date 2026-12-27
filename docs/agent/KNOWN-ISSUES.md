@@ -52,8 +52,6 @@ Found by the reviewers of 27 December, none of them in the way of a game.
   The rest has small faults in the sound. A third round would bring little: the second one gained one to six lines per case. The words
   are always on the screen, and the voices have a volume of their own in the settings. A speech model that acts better
   would be the next step; what comes before and after it (`scripts/assets/voices/README.md`) can stay.
-- **KI-129 · A script from before the rebuild.** Nothing reads `data/scenarios/storm-mansion.json` any more. It can go as soon
-  as the owner agrees.
 
 ## Limits by design
 

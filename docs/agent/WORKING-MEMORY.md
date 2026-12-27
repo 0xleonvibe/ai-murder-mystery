@@ -16,7 +16,7 @@ four together, a tutorial and three full cases, classic mode on the same cases. 
 | Whole games by the robot (`scripts/e2e/matrix.mjs`) | all 16 to their end with 0 problems, in Chrome and WebKit, both modes |
 | `flow`, `device`, `news`, `cast`, `board` in `scripts/e2e/` | passed on the last build |
 
-**Nothing is in flight.** What is left undone on purpose stands in KNOWN-ISSUES (KI-122 … KI-129), what nobody could prove
+**Nothing is in flight.** What is left undone on purpose stands in KNOWN-ISSUES (KI-122 … KI-128), what nobody could prove
 here in KI-101 … KI-105. Next: whatever turns up on real devices, then BACKLOG.
 
 **Rules that are easy to forget**
