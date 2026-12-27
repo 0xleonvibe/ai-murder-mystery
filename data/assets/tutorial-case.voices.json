@@ -1,102 +1,278 @@
 {
- "103e8b5a67fb3b10": {
-  "seconds": 17.16,
-  "src": "/voices/tutorial-case/85186526f88e17032e97.m4a"
+ "015588bab735c23d": {
+  "seconds": 8.27,
+  "src": "/voices/tutorial-case/a7c6ef97e2612a4a3a31.m4a"
  },
- "1078c2a3ac643368": {
-  "seconds": 18.17,
-  "src": "/voices/tutorial-case/79587da481cc085778e0.m4a"
+ "04ee16706b41de81": {
+  "seconds": 8.26,
+  "src": "/voices/tutorial-case/a848fd2e0ac985e591b8.m4a"
  },
- "1e9e22213cac7fd1": {
-  "seconds": 17.53,
-  "src": "/voices/tutorial-case/9a3ee9dcbfdd2005b39b.m4a"
+ "0791d06687fe2a3a": {
+  "seconds": 5.69,
+  "src": "/voices/tutorial-case/60f8b7d57319562178bb.m4a"
  },
- "34f6bb40653df801": {
-  "seconds": 14.66,
-  "src": "/voices/tutorial-case/d697ecdbbaca248c3496.m4a"
+ "0855e6864126492f": {
+  "seconds": 10.71,
+  "src": "/voices/tutorial-case/15c9bdcca82e3cb52392.m4a"
  },
- "3ee8b0f80aa9b237": {
-  "seconds": 12.62,
-  "src": "/voices/tutorial-case/428286a494f088b90acc.m4a"
+ "10a7c5cf127ceb84": {
+  "seconds": 10.6,
+  "src": "/voices/tutorial-case/76555407e05716c7d29c.m4a"
  },
- "528de56cd05444fc": {
-  "seconds": 11.02,
-  "src": "/voices/tutorial-case/aef957ed603ced39359c.m4a"
+ "150dc437ef40f57c": {
+  "seconds": 9.13,
+  "src": "/voices/tutorial-case/8c27b473656e1ca2db59.m4a"
+ },
+ "15eb493a18caf48d": {
+  "seconds": 9.35,
+  "src": "/voices/tutorial-case/87e8e0b75f78ee78c8fd.m4a"
+ },
+ "19830875bcf88a12": {
+  "seconds": 9.04,
+  "src": "/voices/tutorial-case/4eea64b9bf05edfade6f.m4a"
+ },
+ "1b4f6deb52302db9": {
+  "seconds": 6.71,
+  "src": "/voices/tutorial-case/3c1b4c47ffd12fe6ab52.m4a"
+ },
+ "1dbb125e31d44be0": {
+  "seconds": 4.93,
+  "src": "/voices/tutorial-case/97260a4bf7012c0d6a43.m4a"
+ },
+ "1dcdca615a11aa43": {
+  "seconds": 12.32,
+  "src": "/voices/tutorial-case/78cea5118032880ae4b0.m4a"
+ },
+ "28d7b70a50bf8122": {
+  "seconds": 8.44,
+  "src": "/voices/tutorial-case/a1fe9617252330549da0.m4a"
+ },
+ "3df0332990ef4cbb": {
+  "seconds": 8.05,
+  "src": "/voices/tutorial-case/ccbfa3bdbf31567d7d48.m4a"
+ },
+ "45337e0627dafed6": {
+  "seconds": 5.04,
+  "src": "/voices/tutorial-case/dab54e6c25aff733a175.m4a"
+ },
+ "4c5fcbb64b59a425": {
+  "seconds": 6.77,
+  "src": "/voices/tutorial-case/534800735e2b2d1b71bb.m4a"
+ },
+ "50c306fd7fa0bcfe": {
+  "seconds": 5.67,
+  "src": "/voices/tutorial-case/0bb082425fa69ba55af5.m4a"
  },
  "55d861cecf5bd43e": {
-  "seconds": 21.16,
-  "src": "/voices/tutorial-case/84adc3f1499731c4c3ff.m4a"
+  "seconds": 21.23,
+  "src": "/voices/tutorial-case/781b5105b0bc669be19b.m4a"
  },
- "5ca69a4c1abbdb60": {
-  "seconds": 15.98,
-  "src": "/voices/tutorial-case/7da57db7216f293946d2.m4a"
+ "567a93cb6126c0bd": {
+  "seconds": 11.3,
+  "src": "/voices/tutorial-case/91d782c0c4c92523c00c.m4a"
  },
- "75d010769e685d2a": {
-  "seconds": 27.02,
-  "src": "/voices/tutorial-case/9e7dddaffda241557362.m4a"
+ "58e25b0f0fbb5ea4": {
+  "seconds": 5.41,
+  "src": "/voices/tutorial-case/bbdd2b9e80c0a6206cd2.m4a"
+ },
+ "62749139f54e4617": {
+  "seconds": 8.98,
+  "src": "/voices/tutorial-case/ce607dfc8a20c0c0a5cc.m4a"
+ },
+ "6625767f30d6afdc": {
+  "seconds": 8.12,
+  "src": "/voices/tutorial-case/f6d70fb755d7f109808b.m4a"
+ },
+ "67b48552d03e7c73": {
+  "seconds": 8.51,
+  "src": "/voices/tutorial-case/cec81bb57a3edb9afde0.m4a"
+ },
+ "680db38238fa0969": {
+  "seconds": 27.6,
+  "src": "/voices/tutorial-case/94eee699f9814e3be723.m4a"
+ },
+ "6c1ae44e5d16cf68": {
+  "seconds": 6.92,
+  "src": "/voices/tutorial-case/e90cf82a6a760e26024e.m4a"
+ },
+ "73c00a0cf8d9c042": {
+  "seconds": 7.13,
+  "src": "/voices/tutorial-case/02ee93a792640c3fe651.m4a"
+ },
+ "74db336aaf259fb3": {
+  "seconds": 10.13,
+  "src": "/voices/tutorial-case/185cdb72a786ece2bd67.m4a"
+ },
+ "773f3fab1a8204b8": {
+  "seconds": 18.89,
+  "src": "/voices/tutorial-case/e3f24bedbccc99c45fe7.m4a"
  },
  "775384459233c010": {
-  "seconds": 16.63,
-  "src": "/voices/tutorial-case/efc0524994f27fd8c854.m4a"
+  "seconds": 15.79,
+  "src": "/voices/tutorial-case/16e98ff1c88302c732b5.m4a"
  },
- "7b7235338809a671": {
-  "seconds": 17.55,
-  "src": "/voices/tutorial-case/906a5a093c8416b545e2.m4a"
+ "795d0fe711981c2a": {
+  "seconds": 9.26,
+  "src": "/voices/tutorial-case/7f040ddc6965ed55fae6.m4a"
  },
- "88b3001eb72e1985": {
-  "seconds": 19.34,
-  "src": "/voices/tutorial-case/b8484a1186becbdfe6ab.m4a"
+ "7b10569e0b46e008": {
+  "seconds": 6.69,
+  "src": "/voices/tutorial-case/806049f5082c2b1ec685.m4a"
  },
- "88d561db6c80dfbe": {
-  "seconds": 14.15,
-  "src": "/voices/tutorial-case/900d475669627494a343.m4a"
+ "8070dc49b1d9ffec": {
+  "seconds": 5.74,
+  "src": "/voices/tutorial-case/c820e9fff885c7fab7ea.m4a"
  },
- "8f5284876146127b": {
-  "seconds": 10.05,
-  "src": "/voices/tutorial-case/4508f5c44b1c14454254.m4a"
+ "80a7d548c256e16c": {
+  "seconds": 7.09,
+  "src": "/voices/tutorial-case/6af03c0db8aa63f91596.m4a"
  },
- "96a2775b8f867c5a": {
-  "seconds": 13.23,
-  "src": "/voices/tutorial-case/743667ebfd5eaaf3d34d.m4a"
+ "81d183e71538b48f": {
+  "seconds": 11.67,
+  "src": "/voices/tutorial-case/30227f0f996c50f33c30.m4a"
  },
- "a625057363a3c828": {
-  "seconds": 17.53,
-  "src": "/voices/tutorial-case/92c28c5720e5b26a14ce.m4a"
+ "8693dd5d60a509e2": {
+  "seconds": 10.68,
+  "src": "/voices/tutorial-case/4ef8594178298433b031.m4a"
  },
- "b49b685f769705ff": {
-  "seconds": 17.52,
-  "src": "/voices/tutorial-case/9400a1a5b17a08822986.m4a"
+ "89c5a96bbb08d752": {
+  "seconds": 17.78,
+  "src": "/voices/tutorial-case/3118b0be631e9223982b.m4a"
  },
- "bb3b09340ab84e7b": {
-  "seconds": 11.65,
-  "src": "/voices/tutorial-case/ae0f8e2bf7133691ebbc.m4a"
+ "8c25f4bb010fd76e": {
+  "seconds": 6.35,
+  "src": "/voices/tutorial-case/b849ee8dccdff0d49417.m4a"
  },
- "c15bcc3a72594d2c": {
+ "8e38a53ed7475072": {
   "seconds": 16.82,
-  "src": "/voices/tutorial-case/6f265dae28a69c3ff731.m4a"
+  "src": "/voices/tutorial-case/45945e3747399a5f43ba.m4a"
  },
- "caa8cb0efaadc30b": {
-  "seconds": 15.92,
-  "src": "/voices/tutorial-case/560e20c50ee5961f0b2e.m4a"
+ "927413f44e11d88b": {
+  "seconds": 2.51,
+  "src": "/voices/tutorial-case/0351c74df56f315b471c.m4a"
  },
- "cde1c643fd98ace3": {
-  "seconds": 7.77,
-  "src": "/voices/tutorial-case/d0bb6df42b5c4ce5c406.m4a"
+ "993011e1a3efce01": {
+  "seconds": 6.84,
+  "src": "/voices/tutorial-case/598bc0f7e628c5a3b0d5.m4a"
  },
- "dac92a37bd09862a": {
-  "seconds": 30.44,
-  "src": "/voices/tutorial-case/e4de3d56f5bf6825add8.m4a"
+ "9994d23ee86e99cd": {
+  "seconds": 9.26,
+  "src": "/voices/tutorial-case/8f2e78eaf1f686b6de16.m4a"
+ },
+ "9ea13a8607c10560": {
+  "seconds": 6.5,
+  "src": "/voices/tutorial-case/a6c327e0bb2039ef8633.m4a"
+ },
+ "a188b42027feca3d": {
+  "seconds": 27.19,
+  "src": "/voices/tutorial-case/b12441e8ce82072fbc15.m4a"
+ },
+ "a8f2a622f7068c53": {
+  "seconds": 6.15,
+  "src": "/voices/tutorial-case/ba40a469b66275982c9f.m4a"
+ },
+ "aac819b2a64cd01d": {
+  "seconds": 4.89,
+  "src": "/voices/tutorial-case/c45b837bf33fd1721591.m4a"
+ },
+ "ac1c60434fd187cd": {
+  "seconds": 11.3,
+  "src": "/voices/tutorial-case/72a03591c0c4088c4e20.m4a"
+ },
+ "ac3eec20abbb0fb9": {
+  "seconds": 6.63,
+  "src": "/voices/tutorial-case/c11021e75f3b497c1b3b.m4a"
+ },
+ "b5d83e1048fda37a": {
+  "seconds": 7.5,
+  "src": "/voices/tutorial-case/7f64c0334f75a900d7b6.m4a"
+ },
+ "b94237bc04b202df": {
+  "seconds": 13.29,
+  "src": "/voices/tutorial-case/c90f8e5332f2c559993b.m4a"
+ },
+ "bb8f2c20162881f5": {
+  "seconds": 10.78,
+  "src": "/voices/tutorial-case/17677a4fb4ba80067dff.m4a"
+ },
+ "be8ebb0cc4ad284d": {
+  "seconds": 9.72,
+  "src": "/voices/tutorial-case/b2a75c17769a627207ea.m4a"
+ },
+ "be980db52daf8e19": {
+  "seconds": 8.72,
+  "src": "/voices/tutorial-case/7c7c9de75cd57709e4ed.m4a"
+ },
+ "c5d9207a08ec7e4d": {
+  "seconds": 3.18,
+  "src": "/voices/tutorial-case/ef4c601dd24ab889ae5c.m4a"
+ },
+ "c9347668fc7edf5d": {
+  "seconds": 10.08,
+  "src": "/voices/tutorial-case/85b1fc86084db391d053.m4a"
+ },
+ "cba8569d379bc2f8": {
+  "seconds": 7.32,
+  "src": "/voices/tutorial-case/edf2ba1cbc8ed8b6f793.m4a"
+ },
+ "cca8e087eb07e850": {
+  "seconds": 34.29,
+  "src": "/voices/tutorial-case/61b48b93d139060358d9.m4a"
+ },
+ "cd8d26eb999a0d73": {
+  "seconds": 6.22,
+  "src": "/voices/tutorial-case/674ae0cedfc86c9b60f3.m4a"
+ },
+ "cf4371256d00d100": {
+  "seconds": 6.62,
+  "src": "/voices/tutorial-case/64cccafaead7f7a58164.m4a"
+ },
+ "d2e44cea25837901": {
+  "seconds": 6.96,
+  "src": "/voices/tutorial-case/a18cc46221fcf7d8e45e.m4a"
+ },
+ "dc471db31fc5702e": {
+  "seconds": 4.77,
+  "src": "/voices/tutorial-case/b979b9caf134e2c9c46e.m4a"
+ },
+ "e0fdc1bdd26c0d6b": {
+  "seconds": 11.43,
+  "src": "/voices/tutorial-case/9ffbb53f91a383354165.m4a"
+ },
+ "e4f17e5f066250e6": {
+  "seconds": 7.07,
+  "src": "/voices/tutorial-case/5ba17be557f27a71fde7.m4a"
+ },
+ "ea00b9e44798987e": {
+  "seconds": 9.03,
+  "src": "/voices/tutorial-case/6ce088709b6ee6c8eff2.m4a"
  },
  "ee0cec8795f8c851": {
   "seconds": 25.9,
   "src": "/voices/tutorial-case/8f13f09cc2e815fe3520.m4a"
  },
- "f18d6560b9bd64cf": {
-  "seconds": 25.67,
-  "src": "/voices/tutorial-case/179bdfc01cc266b25540.m4a"
+ "f1f34f5644b65f4e": {
+  "seconds": 9.1,
+  "src": "/voices/tutorial-case/d7fbf89e4ab5c5f91d37.m4a"
+ },
+ "f2de7bc8f204d700": {
+  "seconds": 6.65,
+  "src": "/voices/tutorial-case/ec9c7816cd77a6c89e1c.m4a"
+ },
+ "f40398ebcc5b5dde": {
+  "seconds": 9.51,
+  "src": "/voices/tutorial-case/3d478020c642c270210a.m4a"
  },
  "fa47bc63c0e66557": {
-  "seconds": 9.19,
-  "src": "/voices/tutorial-case/104deec00effaa6075d7.m4a"
+  "seconds": 9,
+  "src": "/voices/tutorial-case/b918dcf10757825c7460.m4a"
+ },
+ "fb77ad7c74766ba9": {
+  "seconds": 8.82,
+  "src": "/voices/tutorial-case/819cad571cd2d9ebec3f.m4a"
+ },
+ "ff4338b94cd5f4cf": {
+  "seconds": 7.44,
+  "src": "/voices/tutorial-case/a9efc3f2c8f1ac55df7d.m4a"
  }
 }

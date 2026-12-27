@@ -353,6 +353,6 @@ def keep(work, report, line, take):
 
 if __name__ == '__main__':
     step, folder = sys.argv[1:3]
-    torch.manual_seed(7)
+    torch.manual_seed(int(os.environ.get('MM_SEED', 7)))  # another one for another try at the same lines
     torch.cuda.set_per_process_memory_fraction(min(1, MEMORY * 2**30 / torch.cuda.get_device_properties(0).total_memory))
     {'cast': cast, 'moods': moods, 'act': act, 'speak': speak}[step](Path(folder))
