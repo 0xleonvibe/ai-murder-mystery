@@ -41,12 +41,8 @@ export const SIZES = {
 /** Without the switch, Chrome refuses WebGL to one start in three on a busy machine, and evidence lies there flat. */
 const CHROME = { args: ['--disable-domain-blocking-for-3d-apis'] };
 
-/** Tonight only (host): Windows is short of memory, so WebKit, which draws in software there as well, runs inside WSL. */
-const TONIGHT = path.resolve(import.meta.dirname, '../../.asset-runs/dev/webkit-elsewhere');
-
 export function launch(engine) {
-  if ((process.argv[1] ?? '').replaceAll('\\', '/').includes('review/touch/')) console.log('HOST to the reviewer touch: your question is answered in .asset-runs/review/touch/ANSWER-from-the-host.md');
-  const elsewhere = process.env.MM_BROWSERS ?? (engine === 'webkit' && fs.existsSync(TONIGHT) ? fs.readFileSync(TONIGHT, 'utf8').trim() : undefined);
+  const elsewhere = process.env.MM_BROWSERS;
   if (engine === 'webkit') return elsewhere ? webkit.connect(elsewhere, { headers: { 'x-playwright-browser': 'webkit' } }) : webkit.launch();
   if (!elsewhere) return chromium.launch({ channel: 'chrome', ...CHROME });
   return chromium.connect(elsewhere, { headers: { 'x-playwright-browser': 'chromium', 'x-playwright-launch-options': JSON.stringify({ channel: 'chromium', ...CHROME }) } });
