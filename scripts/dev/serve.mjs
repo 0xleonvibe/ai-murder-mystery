@@ -19,7 +19,10 @@ import { addressOf, isSlot, portOf } from './slots.mjs';
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const WINDOWS = process.platform === 'win32';
 const [name, ...rest] = process.argv.slice(2);
-if (!isSlot(name)) {
+// Whatever it does not know must not be passed over: a slip in MM_WORDLESS=1 puts the solution on the screen.
+const unknown = rest.find((word, i) => !['--prod', '--of', '--stop'].includes(word) && !/^[A-Z][A-Z0-9_]*=/.test(word) && rest[i - 1] !== '--of');
+if (unknown) console.error(`not understood: ${unknown}`);
+if (!isSlot(name) || unknown) {
   console.error('usage: serve.mjs w1…w20 [--prod|--of wN|--stop] [KEY=VALUE…]');
   process.exit(2);
 }
