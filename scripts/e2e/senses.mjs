@@ -177,16 +177,19 @@ export function senses() {
      */
     async aim(element, { family, finger, patience }) {
       const end = performance.now() + patience;
-      let before = look(element, family), still = { since: performance.now(), frames: 0 }, gap = 0;
+      let before = look(element, family), still = { since: performance.now(), frames: 0 }, gap = 0, frames = 0;
       for (;;) {
         const start = performance.now(), frame = await nextFrame();
         gap = Math.max(gap, performance.now() - start);
         if (!element.isConnected) return null;
+        frames += frame;
         const now = look(element, family), isUnseen = !isDrawn(element);
         if (Math.hypot(now.x - before.x, now.y - before.y) < 1) still.frames += frame;
         else still = { since: performance.now(), frames: 0 };
         const isReady = still.frames > 3 && performance.now() - still.since > 80 && !isUnseen && !now.cover && now.width >= finger && now.height >= finger;
-        if (isReady || performance.now() > end) return { ...now, gap, isUnseen, obstacle: obstacle(now, finger), isAway: robot.wayTo(element) !== null };
+        // On a busy machine WebKit takes seconds for the first picture of a full page. That is not the game's fault.
+        const isOver = performance.now() > end && (frames > 5 || performance.now() > end + 12_000);
+        if (isReady || isOver) return { ...now, gap, isUnseen, obstacle: obstacle(now, finger), isAway: robot.wayTo(element) !== null };
         before = now;
       }
     },

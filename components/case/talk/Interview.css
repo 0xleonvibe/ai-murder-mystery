@@ -91,7 +91,9 @@
   .talk[data-holding='many'] .talk-page { padding-bottom: calc(var(--card-h) + 64px); }
   [data-size='regular'] .talk[data-holding='many'] .talk-page { padding-bottom: calc(var(--card-h) + 70px); }
   /* There the page is too low for that, and it stands beside it. */
-  [data-layout='short'] .talk-tray { right: calc(var(--page-w) + var(--edge) + 4px); bottom: 0; }
+  [data-layout='short'] .talk-tray { right: calc(var(--page-w) + var(--edge) + 4px); bottom: var(--safe-b, 0px); }
+  /* Its wood goes on to the edge of the screen, its keys stay clear of the home bar. */
+  [data-layout='short'] .talk-tray .tray-lip { margin-bottom: calc(0px - var(--safe-b, 0px)); padding-bottom: var(--safe-b, 0px); }
   [data-layout='short'] .talk[data-holding] .talk-page { padding-bottom: 0; }
   [data-layout='tall'][data-size='compact'] .talk { --card-h: 142px; }
   /* Only long words above the tray may need more, and those have to be seen as a whole. */

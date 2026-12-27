@@ -201,6 +201,7 @@ class Detective extends Player {
   }
   async openQuestion(deductionId) {
     if (this.place.screen !== 'board') await this.section('推理', 'board');
+    await this.find('.board').waitFor();
     await this.watch();
     const note = this.withText('.question-note', this.view.deductions[indexOf(this.view.deductions, deductionId)].question), back = this.find('.question-back');
     if (this.place.id !== deductionId && await back.count()) await this.tap(back, '全部疑问');
