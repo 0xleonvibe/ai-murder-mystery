@@ -13,7 +13,6 @@ import type { CaseView, ThemeKey } from '@/types/case';
 
 import './Opening.css';
 import { useFirstPictures } from './useFirstPictures';
-import { wordsOf } from './viewWords';
 
 interface OpeningProps {
   theme: ThemeKey;
@@ -38,7 +37,7 @@ export function Opening({ theme, view, onReady }: OpeningProps) {
   const nav = useNav();
   const reducedMotion = useSettings(settings => settings.reduceMotion);
   const light = useRef<HTMLDivElement>(null);
-  const typeReady = useFontReady(view ? wordsOf(view) : '');
+  const typeReady = useFontReady(JSON.stringify(view));
   const picturesReady = useFirstPictures(view, nav);
   const answered = view !== null;
   const [waited, setWaited] = useState(false);

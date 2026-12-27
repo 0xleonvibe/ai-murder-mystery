@@ -60,16 +60,14 @@ function fingerprint() {
 const env = { ...process.env, NEXT_TELEMETRY_DISABLED: '1' };
 /** Every build starts by emptying this folder, so what was interrupted is not taken for finished. */
 const builtFrom = path.join(ROOT, '.next/built-from');
-const run = (...command) => {
-  const { status, stdout, stderr } = spawnSync(process.execPath, command, { cwd: ROOT, env, encoding: 'utf8' });
-  if (status !== 0) giveUp(`${stdout}\n${stderr}\n没有准备好，原因在上面。更新过的话，先运行一次 npm install。`);
-};
+const run = (...command) => spawnSync(process.execPath, command, { cwd: ROOT, env, encoding: 'utf8' });
 if (!fs.existsSync(builtFrom) || fs.readFileSync(builtFrom, 'utf8') !== fingerprint()) {
   console.log('第一次启动，或者游戏更新过，要先准备一下，大约一分钟……');
   // The same two steps as `npm run build`. The first may change files that belong to the fingerprint.
-  run('--experimental-strip-types', '--no-warnings', 'scripts/assets/fonts.mjs');
+  if (run('--experimental-strip-types', '--no-warnings', 'scripts/assets/fonts.mjs').status !== 0) console.log('字体没能更新，先用现成的，不影响玩。');
   const sources = fingerprint();
-  run(next, 'build');
+  const { status, stdout, stderr } = run(next, 'build');
+  if (status !== 0) giveUp(`${stdout}\n${stderr}\n没有准备好，原因在上面。更新过的话，先运行一次 npm install。`);
   fs.writeFileSync(builtFrom, sources);
 }
 

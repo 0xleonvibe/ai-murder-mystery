@@ -17,7 +17,6 @@ import { Showdown } from '../showdown';
 import { useView } from '../useView';
 import { Investigation } from './Investigation';
 import { useSoundtrack } from './useSoundtrack';
-import { wordsOf } from './viewWords';
 
 const STAGES: Record<CaseStage, ComponentType> = {
   briefing: Lobby,
@@ -40,7 +39,7 @@ export function Screen() {
   const { screen } = useNav();
   useSoundtrack(view);
   useWakeLock(READ_THROUGH.includes(stage) || screen === 'person');
-  useEffect(() => void loadFont(wordsOf(view)), [view]);
+  useEffect(() => void loadFont(JSON.stringify(view)), [view]);
 
   const Current = STAGES[stage];
   return <Boundary key={stage} fallback={retry => <SpoiltPage alone onRetry={retry} />}><Current /></Boundary>;
