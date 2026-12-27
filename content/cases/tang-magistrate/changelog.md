@@ -1476,6 +1476,45 @@
 28. **【采纳】#28 `ch_d.retreats.0`（P2 · text）**：已与 Codex #30 合并改写为自然粗豪的大白话。
 29. **【采纳】#29 `ch_b.phrases.done.1`（P2 · text）**：将「吐沫」统一为与全卷一致的规范字形「唾沫」。
 
+### 四、两局实测对局记录定稿终审处理记录（`tang-magistrate-classic-codex` 10 条 + `tang-magistrate-classic-neon` 10 条，共 20 条：采纳 17 条，驳回 3 条）
+
+- **审校源文件与边界**：
+  - `../../../.asset-runs/tour-review/tang-magistrate-classic-codex.md` / `.json`：共 15 条，其中 `side: "story"` **10** 条（`#2`、`#3`、`#5`、`#6`、`#7`、`#8`、`#9`、`#12`、`#13`、`#14`；其余 5 条 `side: "program"` 由程序处理）。
+  - `../../../.asset-runs/tour-review/tang-magistrate-classic-neon.md` / `.json`：共 18 条，其中 `side: "story"` **10** 条（`#1`、`#3`、`#4`、`#7`、`#10`、`#13`、`#14`、`#15`、`#17`、`#18`；其余 8 条 `side: "program"` 由程序处理）。
+  - 仅修改允许范围内的 `parts/10-classic.json` 与 `parts/02-characters.json`（角色 `privateScript`、`secrets`、`speakingStyle`），侦探模式共用的场景、证物、证词、矛盾、谜题、真相、台词一概不动。
+- **专项规范全量落地**：
+  1. **谎话标记 `lie`**：拆分混合条目后，为五名角色的 `answers` 补齐全部 **10** 个 `"lie"` 标记（`ch_a`: `ct_01`、`ct_07`；`ch_b`: `ct_06`、`ct_04`；`ch_c`: `ct_05`、`ct_10`、`ct_09`；`ch_d`: `ct_03`、`ct_08`；`ch_e`: `ct_02`），每条谎言均与其余事实剥离，五名角色的 `answers` 条数统一为 **11** 条。
+  2. **`shrug` 规范**：重审并改写五人共 15 条 `phrases.shrug`，剔除一切「与己无关」或推翻已认私弊的表述，统一为各自声口下「单凭此件说明不了杀官重罪」。
+  3. **`keywords` 规范**：移除五人 `answers[*].keywords` 中的角色本名（及易被点名抢答的自身头衔），在各角色 `event` 行踪条目及谎言失效后的承接 `event` 条目中补齐 `"在哪"`、`"哪里"`、`"做什么"`、`"干什么"`、`"当时"`、`"案发"`、`"晚上"`。
+  4. **`retreats` 独立性**：核验并改写全部 10 条 `retreats`，确保无论前置谎话是否当众出口、其余证物是否已摆上桌，单独抽出均自洽通顺。
+  5. **`goals` 知情边界**：全部 20 条 `goals.text` 仅写角色开局已知之事，并在 `02-characters.json` 对应角色的 `privateScript` 与 `secrets` 中明确所涉藏亮物证及其存放位置。
+
+#### （一）`tang-magistrate-classic-codex`（`side: "story"` 共 10 条：采纳 8 条，驳回 2 条）
+
+1. **【采纳】#02 `ch_d.testimony.claimed.2 / st_23 / classic.roles.ch_d.answers.6`（P1 · play）**：在 `10-classic.json` 中将 `ch_d.answers` 原合并条拆分为两条独立 `event` 回答——一条专答车位（标 `"lie": "ct_03"`），另一条专答卸箱后亲手插两支新白蜡且入夜后车内绝未点火（标 `"lie": "ct_08"`，不提西廊车位）；`05-statements.json` 的 `st_23` 属共用禁改范围保持不动。
+2. **【采纳】#03 `ch_e.goals.3`（P1 · spoiler）**：与 Neon #01 合并，保留 `card_shown: "ev_12"` 判分不变，将目标文案改为仅基于桑九皋开局已知目击与听闻的「追查亥正推车入东棚后的三声闷响，把相关物证亮上桌。」，并在 `ch_e.privateScript` 与 `secrets[1]` 补明车底敲木闷响与公开拆检东车棚书车底盘轴箱令的关联指引。
+3. **【采纳】#05 `ch_c.testimony.claimed.3.retreat / ct_10 / ev_15 / ev_18 / ev_23`（P1 · voice）**：改写 `10-classic.json` 中 `ch_c.retreats[2]`（`ct_10`），删去在 `ev_18` 已公开时显得荒唐的「见不着盖有韩某官印的存根原页」及依赖 `ev_15` 的「护页白痕」，改为兼容 `ev_15`/`ev_18`/`ev_23` 任意出牌次序的辩词（承认郑判官曾追问孟大郎领柒拾肆号过所并限三更具状，但咬定过所勘合本归主簿常职，纵有经手印信与案牍违制亦非杀官实据）。
+4. **【采纳】#06 `DISCUSSION_2 ch_a.phrases.shrug.1 / ct_01 / ev_13`（P1 · voice）**：改写 `ch_a.phrases.shrug` 全部三条（首条改为「驿里的亏空小账好算，人命官司可得另算哪！」），不再否定本人账目或推翻已认省油私弊，仅区分驿务亏空与杀官命案。
+5. **【驳回】#07 `cl ev_16.ex_06 / ev_09.ex_04 / classic.pocketable`（P1 · clue）**：`10-classic.json` 的 `finds[ev_16].text` 先前已去除对 `ev_09` 的点名，而意见要求改动的末句位于 `parts/04-evidence.json` 的证物细看 `ex_06`，属两种玩法共用且已锁定的禁改范围（`classic.finds` 不支持覆盖 `examine`，四尺半勘验板与柱础亦不可设为 `pocketable`）；且 `ex_06` 并未透露「武」字算袋与唯一结算草券归属、探入门缝内角的缺三角双钉右跟踩印及武棠二更过一刻门前被叱退吹烛的目击供词，`ev_09` 的藏亮博弈仍然成立。
+6. **【采纳】#08 `sc_6.description / sight_sc_6_2 / cl ev_18 / truthReplay.12`（P1 · clue）**：`03-scenes.json` 按边界规则不动；在 `10-classic.json` 的 `sights`（`sc_6`，`act: 2`）中补明该卷系「三更县尉破开车前门锁后自车内上层格封移候检的泥封备用卷轴，青泥封绳完好」，消除封院后另有人开前门的误读。
+7. **【采纳】#09 `cl ev_16.ex_06 / sight_sc_2_2 / ch_c.privateScript`（P1 · fair）**：在 `02-characters.json` 的 `ch_c.privateScript` 死穴②中补齐针对靴印叠压先后次序的二层退路——若对方已排出韩在郑判官进入后跟入，不再硬顶只在廊下透气，改认进去时见判官已倒在里头、怕旧案牵连才退出，反诘何人见其动手、行凶器物何在（仍可由藏牌 `ev_22` 击破）。
+8. **【驳回】#12 `truthReplay.6–7 / solution.methodExplained / ch_c.privateScript / cl ev_16`（P1 · truth）**：`truthReplay` 与 `solution.methodExplained` 属已定稿锁定的真相文件，按边界规则不得改动，且按说明书第 5 节规定回放只写当时画面、不重复堆叠推演中的足迹叠压分析（已在允许修改的 `ch_c.privateScript` 二更将响折返报信处顺手点明首趟往返留最底层一进一退靴印）。
+9. **【采纳】#13 `ch_b.testimony.claimed.1.retreat / ct_04`（P2 · text）**：改写 `10-classic.json` 中 `ch_b.retreats[0]`（`ct_04`）后半句为「塞券时左扇后探出乌皮官靴踩角，有人骂『滚』吹了烛，我掉袋没跨槛！」，理顺主语，避免让乌皮官靴发出骂人与吹烛动作。
+10. **【采纳】#14 `ch_c.speakingStyle / sc_7.description / ch_c.privateScript`（P2 · text）**：在允许修改的 `02-characters.json` 中，将 `ch_c.speakingStyle` 里的「替侦探『讲规矩、挑漏洞』」改为两模式通用的「惯拿公文规程与法理反问盘问者，专挑话里的漏洞。」，并将 `ch_c.privateScript`（及 `secrets[1]`）中拗口的「缺了一角三角皮」顺滑为「补皮缺了一小块、缺口呈三角形」；`03-scenes.json` 的 `sc_7.description` 按边界规则保持不动。
+
+#### （二）`tang-magistrate-classic-neon`（`side: "story"` 共 10 条：采纳 9 条，驳回 1 条）
+
+1. **【采纳】#01 `ch_e.goals.2`（P0 · spoiler）**：已与 Codex #03 合并改写 `ch_e.goals[2].text`，并在 `ch_e.privateScript` 与 `secrets[1]` 补明东车棚车底三记敲木闷响与公开拆检轴箱令的查证指向。
+2. **【驳回】#03 `cl ev_16、cl ev_09`（P1 · clue）**：与 Codex #07 同源。拼合结论位于锁定的 `parts/04-evidence.json` 细看文本 `ex_06` 中，`10-classic.json` 无法覆盖 `examine`，按边界规则驳回。
+3. **【采纳】#04 `classic.pocketable、cl ev_18、cl ev_16、sight_sc_2_2、classic.roles[ch_c].retreats.2`（P1 · fair）**：在允许范围内三处联动补救：①与 Codex #05 合并改写 `ch_c.retreats[2]`（`ct_10`），消除 `ev_18` 在桌时的反诘冲突；②按说明书第 10 节在 `classic.finds` 新增 `ev_18`（`sc_6`，`act: 2`）入局正文，去除单人模式「奉令拆封」措辞；③与 Codex #09 合并在 `ch_c.privateScript` 补齐面对公开 `ev_18` 与 `ev_16` 的分层抗辩退路（`ev_18` 系明摆在西厢北间公案架上候检的官卷，依说明书「摆在众人眼前的……不算」及无辜方动机公平性保留公开，第 2 局实测真凶在此配置下亦已获胜）。
+4. **【采纳】#07 `ch_a.privateScript、ch_a.secrets、ch_a.goals.2`（P1 · play）**：在 `02-characters.json` 的 `ch_a.privateScript` 与 `ch_a.secrets[0]` 中明确补写将省油与私租官马零账记入毛边草纸折册、藏于中堂北壁茶水间矮凳暗格的事实与位置，与 `ch_a.goals[2]`（`ev_13`）完全对齐。
+5. **【采纳】#10 `classic.roles[ch_a~ch_e].answers[*].keywords`（P1 · voice）**：移除五名角色 `answers` 关键词中的本名与易撞称谓，并在五人 `event` 行踪条目及承接条目补齐 `"在哪"`、`"哪里"`、`"做什么"`、`"干什么"`、`"当时"`、`"案发"`、`"晚上"`。
+6. **【采纳】#13 `classic.roles[ch_a].retreats.1、classic.roles[ch_d].retreats.1`（P1 · voice）**：将 `ch_a.retreats[1]`（`ct_07`）与 `ch_d.retreats[1]`（`ct_08`）改写为不预设此前已当众说过虚构鞋印或赌咒之语的自承句式（同时保持 `ct_08` 不提前泄露 `ct_03` 的西廊泊车位），单独触发亦完全通顺。
+7. **【采纳】#14 `ch_c.speakingStyle、ch_d.speakingStyle`（P1 · text）**：在 `02-characters.json` 中清除 `ch_c.speakingStyle` 的「侦探」（与 Codex #14 合并）及 `ch_d.speakingStyle` 的全局编剧视角词「全案唯一」（改为「动辄拍胸甲赌咒发誓」）。
+8. **【采纳】#15 `ch_a.speakingStyle、ch_a.testimony（st_01…）、ch_b.testimony…、ch_c.testimony…`（P2 · text）**：将允许修改的 `02-characters.json` 中 `ch_a.speakingStyle` 句尾口头禅「下官哪担待得起」改为两模式通用的「哪担待得起」；`05-statements.json` 原证词属共用禁改范围保持不动，`10-classic.json` 各角色台词已独立保持同席平辈自称与称谓。
+9. **【采纳】#17 `classic.sights（sight_sc_1_1、sight_sc_5_2）、cl ev_03、truthReplay、solution.methodExplained`（P2 · truth）**：在 `10-classic.json` 的 `sights`（`sc_1` 与 `sc_5`）中分别补回「左壁倒几旁敞空楠木匣」与「库后矮案上敞着楠木册匣」（均严控在 160 字上限内），与揭晓阶段的空楠木匣诱敌细节严密呼应。
+10. **【采纳】#18 `ch_a.privateScript、classic.roles[ch_a].answers.9.keywords`（P2 · play）**：将 `02-characters.json` 中 `ch_a.privateScript` 茶水间隔断统一为与场景一致的「隔着糊纸木隔扇」，并从 `10-classic.json` 对应茶水间歇息条目的 `keywords` 中删去混淆词 `"屏风"`、改添 `"隔扇"`。
+
 
 ---
 
@@ -1639,3 +1678,18 @@
 - `U+6ADD`（繁体「櫝」，共 22 个字段）：在 `parts/01`、`02`、`03`、`04`、`05`、`06-a`、`06-c`、`07`、`08`、`09` 中全部替换为规范简体字「椟」（与 `02`、`10` 原有简体「旧椟」完全统一）。
 - `U+977F`（生僻字「靿」，1 个字段 `sc_6.hs_604.text`）：将「高靿行路皮靴」替换为通晓易读且与 `10-classic.json` 一致的「高筒行路皮靴」（`parts/03-scenes.json`）。
 - 复跑 `rare-paths.mjs` 输出 `0 characters () in 0 fields`。
+
+---
+
+## 试改未过图片复核定夺（`tang-magistrate-rest.json`）
+
+- **待定范围**：`evidence/ev_03`、`evidence/ev_09`（共 **2** 张）。
+- **处理统计**：**采用试改** **2** 张，**改字** **0** 处，**再画一次** **0** 张；`node ../../../scripts/case/build.ts tang-magistrate --warnings` 校验为 **0 errors, 0 warnings**。
+
+1. **`evidence/ev_03`（双枝铜烛台与嵌片）**
+   - **原图与试改比对**：对比 `raw/tang-magistrate/evidence/ev_03.png` 与 `edits/tang-magistrate/evidence-ev_03.png`，试改图已将下支烧短焦芯白蜡侧面原先垂直朝灰毡下挂的违背重力蜡滴彻底去除，在烛插口补出圆形小铜烛盘边沿，并绘出三条顺烛身纵向笔直淌至铜盘口的凝固厚白蜡泪；同时上支齐头未点白蜡、双枝黄铜烛台、灰毡与上方劈裂包铜几角内卡嵌的云雷纹三角青铜断片均完整保留、无任何新瑕疵，与 `parts/*.json`（`hs_103`、`ev_03`、`ex_03`、`ct_08` 等）及 `art.json` 的每一句描述均无矛盾。
+   - **决定**：**采用试改**（记入 `tang-magistrate-rest.json` 的 `take`）。
+
+2. **`evidence/ev_09`（茜红算袋与半印券）**
+   - **原图与试改比对**：对比 `raw/tang-magistrate/evidence/ev_09.png` 与 `edits/tang-magistrate/evidence-ev_09.png`，试改图已将右侧折纸上翻角缺三角干尘半跟印内原先凸出纸面的两处立体铆钉头，修正为平陷于尘印内的两枚圆铁钉凹印，并在下方外折边补绘出半道浅淡干尘靴前掌弧纹（与 `ev_16` / `ex_06` 退印所缺前掌相合）；左侧茜红绸袋、压扁带深折印的红丝绦及袋口露出的三根象牙算筹均完好如初、无可读文字或新毛病，与 `parts/*.json`（`hs_302`、`ev_09`、`ex_04`、`ev_16`、`dd_07` 等）及 `art.json` 完全吻合。
+   - **决定**：**采用试改**（记入 `tang-magistrate-rest.json` 的 `take`）。
