@@ -4,7 +4,6 @@
 import { storage } from './client-browser.ts';
 
 import { readPlace } from '../lib/client/back-stack.ts';
-import { keepTab } from '../lib/client/file-tab.ts';
 import { follow, unseenIn, useSeen } from '../lib/client/unseen.ts';
 import { check, finish } from './support/check.ts';
 import { ACT1, Game, ask, confront, inspect, meet, start, visit } from './support/game.ts';
@@ -38,7 +37,7 @@ console.log('the first investigation');
   game.do(inspect('hs_101'));
   check('a find is new in the file', now().file === 'ev_01', now().file);
   check('leaving a place means having seen it', now(ELSEWHERE).map === '', now().map);
-  check('looking into the file does not remove the mark yet', now('#s=file').file === 'ev_01');
+  check('looking into the file does not remove the mark yet', now('#s=file&tab=evidence').file === 'ev_01');
   check('leaving the file does', now(ELSEWHERE).file === '');
 
   game.do(meet('ch_a'));
@@ -60,6 +59,8 @@ console.log('cards');
 
   game.all(visit('sc_2'), inspect('hs_201'), inspect('hs_202'));
   now('#s=scene&id=sc_2');
+  now('#s=file');
+  check('nothing in the file is seen before it has opened at a page', now('#s=file&tab=statements').file === 'ev_03 ev_04', now().file);
   now('#s=file&tab=evidence');
   now('#s=file&tab=evidence&id=ev_03');
   check('on the wall it is the same', now('#s=file&tab=evidence').file === 'ev_04', now().file);
@@ -72,13 +73,6 @@ console.log('cards');
   self = 'p1';
   game.all(meet('ch_b'), ask('tp_04'), ask('tp_05'));
   check('what this player has been told is not', now(ELSEWHERE).file === '' && view.statements.length === 4, now().file);
-
-  keepTab('statements');
-  self = 'p2';
-  game.all(meet('ch_c'), ask('tp_06'));
-  now('#s=file');
-  check('without a tab the file opens where it was closed', now(ELSEWHERE).file === '' && view.statements.length === 5, now().file);
-  self = 'p1';
 }
 
 console.log('places');

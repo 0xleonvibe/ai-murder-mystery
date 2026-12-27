@@ -1,8 +1,10 @@
-// Files whose names are content hashes come from the cache, pages from the network, and without a network there is a
-// notice. Everything else passes untouched: the game lives on the server, and case data must never be stored here.
+// Files whose names are content hashes come from the cache, and so do the textures of the kit, which are renewed for the next
+// visit. Pages come from the network, and without a network there is a notice. Everything else passes untouched: the game
+// lives on the server, and case data must never be stored here.
 
 const FILES = 'files-1';
-const HASHED = ['/_next/static/', '/cases/', '/audio/', '/voices/', '/brand/'];
+const HASHED = ['/_next/static/', '/cases/', '/audio/', '/voices/', '/brand/', '/fonts/'];
+const TEXTURES = '/ui/';
 /** More than the game has. Beyond that the oldest go first: files of releases long gone. */
 const MAX_FILES = 3000;
 
@@ -44,6 +46,8 @@ self.addEventListener('fetch', event => {
     event.waitUntil(dropOldest());
   } else if (HASHED.some(folder => pathname.startsWith(folder))) {
     event.respondWith(cacheFirst(event));
+  } else if (pathname.startsWith(TEXTURES)) {
+    event.respondWith(cacheAndRenew(event));
   }
 });
 
@@ -57,6 +61,16 @@ async function cacheFirst(event) {
     event.waitUntil(cache.put(event.request, response.clone()).catch(() => undefined)); // storage full: works without
   }
   return response;
+}
+
+/** What `stale-while-revalidate` in next.config.ts asks for, also in browsers that do not keep to it. */
+async function cacheAndRenew(event) {
+  const cache = await caches.open(FILES);
+  const known = await cache.match(event.request);
+  // What the browser has kept from before this worker came is good enough as well.
+  const renewal = fetch(event.request, known && { cache: 'no-cache', priority: 'low' });
+  event.waitUntil(renewal.then(response => response.ok && cache.put(event.request, response.clone())).catch(() => undefined));
+  return known ?? renewal;
 }
 
 async function dropOldest() {

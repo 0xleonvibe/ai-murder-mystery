@@ -1,6 +1,7 @@
 // The line about what the others do, on every screen and in every size: it lies on nothing that can be pressed or has to
 // be read, however long it is, and a finger goes through it. Nothing comes while a layer is open, and whoever is in the
-// middle of something is asked along instead of being taken away.
+// middle of something is asked along instead of being taken away. The note to whoever has to lead from now on, before the
+// case has begun, is measured in the same way.
 //
 //   node scripts/e2e/news.mjs w17 [--case mini-case] [--sizes ipad-tab,…] [--engines chrome,webkit] [--shots <folder>]
 //
@@ -26,14 +27,17 @@ const NEWS_MS = 4000;
 
 /** The longest that is told of people with ordinary names. */
 const LONGEST = '沈砚掉线了，林晚带队';
+/** On the note, which may have two lines: a name as long as it is ever told. */
+const LONGEST_NOTE = '欧阳明月明掉线了，先由你带队';
 
-/** What a strip as long as its place allows would cover, and what a finger meets in the middle of it. */
-function measure(longest) {
-  const words = document.querySelector('.ticker-paper > span');
-  words.textContent = '沈'.repeat(80);
-  const strip = document.querySelector('.ticker-slot').getBoundingClientRect();
+/** What a strip as long as its place allows would cover, or the note, and what a finger meets in the middle of it. */
+function measure([area, line, longest]) {
+  const words = document.querySelector(line);
+  // A strip goes no further than its place, whatever is written on it.
+  words.textContent = line === area ? longest : '沈'.repeat(80);
+  const strip = document.querySelector(area).getBoundingClientRect();
   const covered = [...document.querySelectorAll('button, a, input, h1, h2, h3, [role=tab], .slip')].filter(element => {
-    if (element.closest('.ticker, .sr-only, [inert]')) return false;
+    if (element.closest('.ticker, .toast, .sr-only, [inert]')) return false;
     const { left, right, top, bottom, width, height } = element.getBoundingClientRect();
     const [x1, x2] = [Math.max(strip.left, left), Math.min(strip.right, right)], [y1, y2] = [Math.max(strip.top, top), Math.min(strip.bottom, bottom)];
     if (width <= 1 || height <= 1 || x2 - x1 <= 1 || y2 - y1 <= 1 || getComputedStyle(element).visibility !== 'visible') return false;
@@ -41,7 +45,7 @@ function measure(longest) {
     const isSurface = width * height > innerWidth * innerHeight / 5;
     return !isSurface && (element.closest('.plate') || !document.elementFromPoint((x1 + x2) / 2, (y1 + y2) / 2)?.closest('.plate'));
   });
-  const goesThrough = !document.elementFromPoint(strip.left + strip.width / 3, strip.top + strip.height / 2)?.closest('.ticker');
+  const goesThrough = !document.elementFromPoint(strip.left + strip.width / 3, strip.top + strip.height / 2)?.closest('.ticker, .toast');
   words.textContent = longest;
   return {
     covered: covered.map(element => element.getAttribute('aria-label') || element.className || element.localName),
@@ -72,7 +76,7 @@ async function visit(browser, engine, size) {
     await somethingHappens?.();
     if (!await comes()) return is(screen, 'something is told', false);
     await page.waitForTimeout(600);
-    const { covered, isInside, goesThrough, missing } = await page.evaluate(measure, LONGEST);
+    const { covered, isInside, goesThrough, missing } = await page.evaluate(measure, ['.ticker-slot', '.ticker-paper > span', LONGEST]);
     if (shots) await page.screenshot({ path: `${shots}/${engine}-${size}-${screen.replace(' ', '-')}.png` });
     is(screen, 'nothing lies under it', !covered.length && isInside, covered.join(' | '));
     is(screen, 'fingers go through', goesThrough);
@@ -124,9 +128,29 @@ async function visit(browser, engine, size) {
   leave();
 }
 
+/** Any note will do, they all come to the same place. This one needs nobody to be away for a minute and a half. */
+async function lobby(browser, engine, size) {
+  const host = await RemoteRoom.open(slot, caseId);
+  const { page, close } = await open(browser, size, { state: host.session() });
+  await page.goto(host.url);
+  await settle(page);
+  await page.context().setOffline(true);
+  await page.getByRole('button', { name: '翻开卷宗' }).tap();
+  const note = page.locator('.toast-note');
+  await note.waitFor({ timeout: 20_000 });
+  await page.waitForTimeout(700);
+  const { covered, isInside } = await page.evaluate(measure, ['.toast-note', '.toast-note', LONGEST_NOTE]);
+  if (shots) await page.screenshot({ path: `${shots}/${engine}-${size}-lobby.png` });
+  check(`${engine} ${size} lobby: nothing lies under the note`, !covered.length && isInside, covered.join(' | '));
+  await close();
+}
+
 for (const engine of option('--engines', 'chrome,webkit').split(',')) {
   const browser = await launch(engine);
-  for (const size of option('--sizes', 'ipad-tab,phone-tab,iphone-tab,phone-h').split(',')) await visit(browser, engine, size);
+  for (const size of option('--sizes', 'ipad-tab,phone-tab,iphone-tab,phone-h').split(',')) {
+    await lobby(browser, engine, size);
+    await visit(browser, engine, size);
+  }
   await browser.close();
 }
 finish();

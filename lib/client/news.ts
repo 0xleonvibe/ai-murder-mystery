@@ -36,14 +36,14 @@ export interface News {
 const LONGEST = 16;
 /** Whoever has missed more than this gets the sum of it. */
 const MANY = 4;
-/** In halves of a Chinese character. */
-const NAME_WIDTH = 10;
+/** In halves of a Chinese character. The last screen leaves less room, next to the way back. */
+const NAME_WIDTH = 10, SHORT_NAME_WIDTH = 8;
 
 /** People may sign with long names, and there is one line for everything. */
-export function shortened(name: string): string {
+export function shortened(name: string, longest = NAME_WIDTH): string {
   let width = 0;
   const letters = [...name];
-  const end = letters.findIndex(letter => (width += letter < '\u2e80' ? 1 : 2) > NAME_WIDTH);
+  const end = letters.findIndex(letter => (width += letter < '\u2e80' ? 1 : 2) > longest);
   return end < 0 ? name : `${letters.slice(0, end - 1).join('').trimEnd()}…`;
 }
 
@@ -66,7 +66,7 @@ export function newsBetween(before: CaseView, now: CaseView): News[] {
   const self = selfOf(now.detectives)?.publicId;
   const lead = leadBetween(before, now);
   const news: News[] = lead && !lead.isMine && now.stage !== 'briefing' ? [{ what: 'lead', who: '', text: lead.text }] : [];
-  if (now.nextGameBy && !before.nextGameBy) news.push({ what: 'again', who: shortened(now.nextGameBy) });
+  if (now.nextGameBy && !before.nextGameBy) news.push({ what: 'again', who: shortened(now.nextGameBy, SHORT_NAME_WIDTH) });
   for (const entry of now.log) {
     const who = now.detectives.find(({ publicId }) => publicId === entry.byPublicId)?.name;
     const what = kindOf(entry, now);

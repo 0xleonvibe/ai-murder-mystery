@@ -10,7 +10,6 @@ import { create } from 'zustand';
 import type { CaseView, DeductionView, Id } from '@/types/case';
 
 import { useCase } from './case-store.ts';
-import { openTab } from './file-tab.ts';
 import { IN_HAND, useNav, type Place, type Section } from './nav.ts';
 import { readStored, writeStored } from './storage.ts';
 import { selfOf } from './view.ts';
@@ -51,10 +50,8 @@ function pageAt({ screen, params }: Place, view: CaseView): [name: string, marks
     case 'scene': return [params.id, [params.id, ...view.scenes.find(({ id }) => id === params.id)?.hotspots.map(idOf) ?? []]];
     case 'talk': return [screen, view.suspects.map(idOf)];
     case 'person': return [params.id, [params.id, ...view.suspects.find(({ id }) => id === params.id)?.topics.map(idOf) ?? []]];
-    case 'file': {
-      const tab = openTab(params.tab);
-      return [tab, tab === 'evidence' || tab === 'statements' ? view[tab].map(idOf) : []];
-    }
+    // The file opens without a tab, chooses its page and then names it. Before that nothing of it is in view.
+    case 'file': return [params.tab ?? screen, params.tab === 'evidence' || params.tab === 'statements' ? view[params.tab].map(idOf) : []];
     case 'board': return [screen, view.deductions.map(progress)];
     case 'help': return [screen, []];
   }

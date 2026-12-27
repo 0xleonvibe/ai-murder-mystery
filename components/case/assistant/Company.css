@@ -62,4 +62,6 @@
   }
   [data-layout='tall'] .company-light { margin: 8px 0 0 max(2px, 50% - 318px); }
   @container (height < 100px) { .company-lamp { display: none; } }
+  /* The assistant of this case carries a lantern, and only the paper of an upright screen hides it. */
+  [data-theme='tang']:not([data-layout='tall']) .company-lamp { display: none; }
 }

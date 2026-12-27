@@ -133,7 +133,8 @@ components/case/<screen>/  built from components/kit/          <Performance> pla
   in the words of `news.ts`). `unseen.ts` keeps the red dots.
 - `room-sync.ts` keeps the view of a room up to date in both modes: the stream says that something has changed, the change is
   fetched, and every silence is treated as a break.
-- Installable web app: `app/manifest.ts`, `public/sw.js` (only hashed files are served from the cache).
+- Installable web app: `app/manifest.ts`, `public/sw.js` (hashed files and the kit's textures
+  come from the cache, the latter are renewed behind it for the next visit).
 
 ## Information isolation (the first rule)
 
@@ -204,6 +205,6 @@ Raw pictures and job logs are in `.asset-runs/`, script drafts and logs in `.agy
 `ROOM_AUTH_SECRET` is set). The last stage has no development packages and runs as uid 1001, which may only write to
 `/app/data`. An open event stream keeps `next start` from ending on SIGTERM, hence the short `stop_grace_period`. What a proxy
 in front of it has to do is in README.md.
-Cache headers are in `next.config.ts`: folders with hashed file names are kept for a year, `/ui` and `/icons` are asked for
-again every time, `/sw.js` is never kept.
+Cache headers are in `next.config.ts`: folders with hashed file names are kept for a year, `/ui` is shown from the
+cache and asked for again behind it, icons are kept for a day, `/sw.js` is never kept.
 Installing, offline start and wake lock need https; over http on a home network the game itself is complete.

@@ -12,6 +12,7 @@ import { useNav } from '@/lib/client/nav';
 import { useSettings, type Settings as Choices } from '@/lib/client/settings';
 import { forgetTold, useAnyTold } from '@/lib/client/tips';
 import { useUpdate } from '@/lib/client/update';
+import { cn } from '@/lib/utils';
 import type { DialogueLine } from '@/types/case';
 
 import { Group } from './Group';
@@ -55,7 +56,7 @@ export function Settings({ classic }: SettingsProps) {
       <Group title="文字">
         <KeyRow label="出字快慢" options={SPEEDS} value={textSpeed} onChange={value => set({ textSpeed: value })} />
         <KeyRow label="字号" options={SIZES} value={fontScale} onChange={value => set({ fontScale: value })} />
-        <Sample key={`${textSpeed} ${fontScale}`} />
+        <Sample manner={`${textSpeed} ${fontScale}`} />
       </Group>
       <Group title={classic ? '画面' : '画面和提醒'}>
         <Switch label="减少动态" note="东西直接到位，不滑不晃" on={reduceMotion} onChange={on => set({ reduceMotion: on })} />
@@ -77,11 +78,15 @@ export function Settings({ classic }: SettingsProps) {
 }
 
 /** Written with the pen, the size and the speed of a conversation, once more after every change and every tap. */
-function Sample() {
+function Sample({ manner }: { manner: string }) {
   const [round, setRound] = useState(0);
+  const [first] = useState(manner);
+  // Words that are being written come into view by themselves, unless they are stuck to the page. When the settings are
+  // opened, that would take the player past the first of them.
+  const isUntouched = manner === first && round === 0;
   return (
-    <Paper cut="strip" className="settings-sample">
-      <ScrollFade className="pr-2"><Speech key={round} plain lines={SAMPLE} onDone={() => setRound(round + 1)} /></ScrollFade>
+    <Paper cut="strip" className={cn('settings-sample', isUntouched && 'sticky')}>
+      <ScrollFade className="pr-2"><Speech key={`${manner} ${round}`} plain lines={SAMPLE} onDone={() => setRound(round + 1)} /></ScrollFade>
     </Paper>
   );
 }

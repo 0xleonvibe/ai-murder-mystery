@@ -89,6 +89,7 @@ console.log('after the end');
   const over = (options: Parameters<typeof view>[1] = {}, nextGameBy?: string) => ({ ...view([], { stage: 'epilogue', ...options }), epilogue: { truth: {} }, nextGameBy }) as CaseView;
   const told = (before: CaseView, now: CaseView) => linesOf(newsBetween(before, now)).map(({ text }) => text).join('|');
   check('somebody has opened the next game', told(over(), over({}, '顾平')) === '顾平又开了一局');
+  check('whatever they are called, it fits next to the way back on the smallest phone: nine letters', told(over(), over({}, '欧阳明月娘子')) === '欧阳明…又开了一局' && told(over(), over({}, '欧阳明月')) === '欧阳明月又开了一局');
   check('which is said once', told(over({}, '顾平'), over({}, '顾平')) === '' && told(over({}, '顾平'), over({}, '林晚')) === '');
   const [host, left] = [over({ host: 'p2' }), over({ host: 'p1', away: ['p2'] })];
   check('nobody has to lead those who are still there', leadBetween(host, left) === null && told(host, over({ host: 'p3', away: ['p2'] })) === '');
