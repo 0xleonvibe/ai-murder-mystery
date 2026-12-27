@@ -1,5 +1,6 @@
 // Builds the painted pictures of the interface: the opening, the figures in the dark, the app icons (.asset-runs/raw/_brand/),
 // the boards that the questions of a case are pinned to and the seal under the accusation (.asset-runs/raw/_ui/).
+// Their briefs are in brand.jobs.json, for run-jobs.mjs.
 //
 //   node scripts/assets/build-brand.mjs
 //

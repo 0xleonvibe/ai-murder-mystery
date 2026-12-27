@@ -1,0 +1,180 @@
+[
+ {
+  "id": "brand/cover-wide-lit",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/cover-wide-lit.png",
+  "prompt": "Asset: opening picture of a premium detective game, landscape 3:2.\nAn old oil lantern with a dark brass frame and clear glass stands on a worn wooden desk at night. Its small steady flame throws a warm pool of amber light over the desk: a stack of thread-bound Chinese case volumes with indigo cloth covers and blank pasted title slips, a red cord, a brass seal lying on its side, one loose sheet of old paper with nothing written on it. Everything outside the pool of light falls into near-black. Behind, barely readable, tall shelves of more bound volumes.\nFraming: the lantern stands slightly left of centre at about 40 percent of the width, its flame at about 45 percent of the height; the volumes sit to its right; the upper right and the lowest quarter stay calm and dark for a title and a button.\nStyle: cinematic painterly digital illustration, visible confident brushwork, rich value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render.\nNo people, no text, no letters, no readable writing, no watermark, no logo, no frame."
+ },
+ {
+  "id": "brand/cover-tall-lit",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/cover-tall-lit.png",
+  "prompt": "Asset: opening picture of a premium detective game, tall portrait 2:3.\nAn old oil lantern with a dark brass frame and clear glass stands on a worn wooden desk at night. Its small steady flame throws a warm pool of amber light over the desk: a stack of thread-bound Chinese case volumes with indigo cloth covers and blank pasted title slips, a red cord, a brass seal lying on its side, one loose sheet of old paper with nothing written on it. Everything outside the pool of light falls into near-black. Behind, barely readable, tall shelves of more bound volumes.\nFraming: the lantern stands in the centre, its flame at about 48 percent of the height; the volumes lie beside and in front of it; the top quarter and the lowest quarter stay calm and dark for a title and a button.\nStyle: cinematic painterly digital illustration, visible confident brushwork, rich value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render.\nNo people, no text, no letters, no readable writing, no watermark, no logo, no frame."
+ },
+ {
+  "id": "brand/cover-wide-dark",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/cover-wide-dark.png",
+  "prompt": "Asset: opening picture of a premium detective game, landscape 3:2.\nThe reference image is the lit version. Produce exactly the same picture: same camera, same objects in exactly the same places, same size, same framing. Only the light changes: the lantern is NOT burning, there is no flame and no warm light at all. The room is almost completely dark, objects only just separate from black through a faint cold moonlit edge from the upper left. Very low key, deep blue-black.\nStyle: cinematic painterly digital illustration, visible confident brushwork, rich value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render.\nNo people, no text, no letters, no readable writing, no watermark, no logo, no frame.",
+  "refs": [
+   ".asset-runs/raw/_brand/cover-wide-lit.png"
+  ],
+  "needs": [
+   "brand/cover-wide-lit"
+  ]
+ },
+ {
+  "id": "brand/cover-tall-dark",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/cover-tall-dark.png",
+  "prompt": "Asset: opening picture of a premium detective game, tall portrait 2:3.\nThe reference image is the lit version. Produce exactly the same picture: same camera, same objects in exactly the same places, same size, same framing. Only the light changes: the lantern is NOT burning, there is no flame and no warm light at all. The room is almost completely dark, objects only just separate from black through a faint cold moonlit edge from the upper left. Very low key, deep blue-black.\nStyle: cinematic painterly digital illustration, visible confident brushwork, rich value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render.\nNo people, no text, no letters, no readable writing, no watermark, no logo, no frame.",
+  "refs": [
+   ".asset-runs/raw/_brand/cover-tall-lit.png"
+  ],
+  "needs": [
+   "brand/cover-tall-lit"
+  ]
+ },
+ {
+  "id": "brand/icon",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/icon.png",
+  "prompt": "Asset: app icon for a premium detective game, square 1:1.\nOne old brass oil lantern seen straight on, small steady amber flame behind clear glass, glowing softly against a very dark warm brown-black background. A single loop of deep red cord hangs from its handle ring.\nFraming: the lantern fills about 62 percent of the height, exactly centred, simple bold silhouette that still reads at 48 pixels, generous even margin on all sides, background plain and dark to the very edges, square corners.\nStyle: cinematic painterly digital illustration, visible confident brushwork, rich value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render.\nNo people, no text, no letters, no readable writing, no watermark, no logo, no frame."
+ },
+ {
+  "id": "logo/a-h",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/logo-a-h.png",
+  "transparent": true,
+  "prompt": "Asset: title lettering (logotype) for a premium Chinese detective game. The text is exactly these four Chinese characters, in simplified form, in this order: 提 灯 问 案. Every stroke must be correct and legible; no other characters, no seal, no decoration, no background.\nStyle: confident brush calligraphy in running-regular script (行楷), dry-brush streaks at the ends of long strokes, slight tilt and varied size between characters, tense and quiet, like the title of a prestige period film.\nLayout: one horizontal line, landscape 3:2, the four characters fill the width with a small margin.\nGenuinely transparent background. Solid warm ivory-white ink (#f3e9d2), crisp edges, no glow, no shadow, no texture behind the letters."
+ },
+ {
+  "id": "logo/a-v",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/logo-a-v.png",
+  "transparent": true,
+  "prompt": "Asset: title lettering (logotype) for a premium Chinese detective game. The text is exactly these four Chinese characters, in simplified form, in this order: 提 灯 问 案. Every stroke must be correct and legible; no other characters, no seal, no decoration, no background.\nStyle: confident brush calligraphy in running-regular script (行楷), dry-brush streaks at the ends of long strokes, slight tilt and varied size between characters, tense and quiet, like the title of a prestige period film.\nLayout: one vertical column read from top to bottom, tall portrait 2:3, the four characters fill the height with a small margin.\nGenuinely transparent background. Solid warm ivory-white ink (#f3e9d2), crisp edges, no glow, no shadow, no texture behind the letters."
+ },
+ {
+  "id": "logo/b-h",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/logo-b-h.png",
+  "transparent": true,
+  "prompt": "Asset: title lettering (logotype) for a premium Chinese detective game. The text is exactly these four Chinese characters, in simplified form, in this order: 提 灯 问 案. Every stroke must be correct and legible; no other characters, no seal, no decoration, no background.\nStyle: Northern Wei stele script (魏碑), heavy angular knife-cut strokes, strong diagonals, carved into stone and inked, monumental and stern.\nLayout: one horizontal line, landscape 3:2, the four characters fill the width with a small margin.\nGenuinely transparent background. Solid warm ivory-white ink (#f3e9d2), crisp edges, no glow, no shadow, no texture behind the letters."
+ },
+ {
+  "id": "logo/b-v",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/logo-b-v.png",
+  "transparent": true,
+  "prompt": "Asset: title lettering (logotype) for a premium Chinese detective game. The text is exactly these four Chinese characters, in simplified form, in this order: 提 灯 问 案. Every stroke must be correct and legible; no other characters, no seal, no decoration, no background.\nStyle: Northern Wei stele script (魏碑), heavy angular knife-cut strokes, strong diagonals, carved into stone and inked, monumental and stern.\nLayout: one vertical column read from top to bottom, tall portrait 2:3, the four characters fill the height with a small margin.\nGenuinely transparent background. Solid warm ivory-white ink (#f3e9d2), crisp edges, no glow, no shadow, no texture behind the letters."
+ },
+ {
+  "id": "logo/c-h",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/logo-c-h.png",
+  "transparent": true,
+  "prompt": "Asset: title lettering (logotype) for a premium Chinese detective game. The text is exactly these four Chinese characters, in simplified form, in this order: 提 灯 问 案. Every stroke must be correct and legible; no other characters, no seal, no decoration, no background.\nStyle: refined thin-and-thick Song-style lettering redrawn by hand, sharp triangular serifs, one long stroke in 灯 drawn out like a flame, elegant and cold.\nLayout: one horizontal line, landscape 3:2, the four characters fill the width with a small margin.\nGenuinely transparent background. Solid warm ivory-white ink (#f3e9d2), crisp edges, no glow, no shadow, no texture behind the letters."
+ },
+ {
+  "id": "logo/c-v",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/logo-c-v.png",
+  "transparent": true,
+  "prompt": "Asset: title lettering (logotype) for a premium Chinese detective game. The text is exactly these four Chinese characters, in simplified form, in this order: 提 灯 问 案. Every stroke must be correct and legible; no other characters, no seal, no decoration, no background.\nStyle: refined thin-and-thick Song-style lettering redrawn by hand, sharp triangular serifs, one long stroke in 灯 drawn out like a flame, elegant and cold.\nLayout: one vertical column read from top to bottom, tall portrait 2:3, the four characters fill the height with a small margin.\nGenuinely transparent background. Solid warm ivory-white ink (#f3e9d2), crisp edges, no glow, no shadow, no texture behind the letters."
+ },
+ {
+  "id": "stranger/tutorial-case-a",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/stranger-tutorial-case-a.png",
+  "transparent": true,
+  "prompt": "Asset: the unknown person of a premium detective game, standing in for a suspect nobody has named yet, tall portrait 2:3.\nOne adult stands facing the viewer, upright and completely still, both arms down. They wear a soft wide-brimmed hat and a long plain overcoat, a thick scarf wound up over the chin. No facial feature can be made out: where the face should be there is only soft, deep, natural darkness. Nobody could tell this person's age or gender, and nothing about them points to anybody in particular.\nLight describes only the edges: a thin cool light along the left side of the headwear, shoulder and sleeve, a thin warm lamplight along the right side. Close to these edges a hint of the fabric can be seen, everything else falls to near-black. Quiet, watchful, a little unsettling, never a monster.\nWorld: Late-1990s southern Chinese canal-town lantern shop on Lantern Festival dusk, built of weathered elm wood, hand-split bamboo, vermilion lacquer, double-layered cream silk, brushed brass and indigo-dyed cotton in warm tungsten amber, festive crimson and slate-blue twilight.\nComposition: frontal, from mid-thigh up, the whole head and headwear inside the frame with a small margin above, centred, a simple strong outline that reads at a glance even when small. Genuinely transparent background, clean soft edge, no halo, no fog, no ground. Nothing in the hands.\nShoulders square to the viewer.\nStyle: cinematic painterly digital illustration, visible confident brushwork, rich value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render.\nNo text, no letters, no watermark, no logo, no frame, no weapon, no blood."
+ },
+ {
+  "id": "stranger/tutorial-case-b",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/stranger-tutorial-case-b.png",
+  "transparent": true,
+  "prompt": "Asset: the unknown person of a premium detective game, standing in for a suspect nobody has named yet, tall portrait 2:3.\nOne adult stands facing the viewer, upright and completely still, both arms down. They wear a soft wide-brimmed hat and a long plain overcoat, a thick scarf wound up over the chin. No facial feature can be made out: where the face should be there is only soft, deep, natural darkness. Nobody could tell this person's age or gender, and nothing about them points to anybody in particular.\nLight describes only the edges: a thin cool light along the left side of the headwear, shoulder and sleeve, a thin warm lamplight along the right side. Close to these edges a hint of the fabric can be seen, everything else falls to near-black. Quiet, watchful, a little unsettling, never a monster.\nWorld: Late-1990s southern Chinese canal-town lantern shop on Lantern Festival dusk, built of weathered elm wood, hand-split bamboo, vermilion lacquer, double-layered cream silk, brushed brass and indigo-dyed cotton in warm tungsten amber, festive crimson and slate-blue twilight.\nComposition: frontal, from mid-thigh up, the whole head and headwear inside the frame with a small margin above, centred, a simple strong outline that reads at a glance even when small. Genuinely transparent background, clean soft edge, no halo, no fog, no ground. Nothing in the hands.\nTurn the shoulders very slightly, about ten degrees, head straight to the viewer.\nStyle: cinematic painterly digital illustration, visible confident brushwork, rich value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render.\nNo text, no letters, no watermark, no logo, no frame, no weapon, no blood."
+ },
+ {
+  "id": "stranger/storm-mansion-a",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/stranger-storm-mansion-a.png",
+  "transparent": true,
+  "prompt": "Asset: the unknown person of a premium detective game, standing in for a suspect nobody has named yet, tall portrait 2:3.\nOne adult stands facing the viewer, upright and completely still, both arms down. They wear a heavy winter coat with a deep fur-edged hood pulled far forward, a little snow caught on the shoulders. No facial feature can be made out: where the face should be there is only soft, deep, natural darkness. Nobody could tell this person's age or gender, and nothing about them points to anybody in particular.\nLight describes only the edges: a thin cool light along the left side of the headwear, shoulder and sleeve, a thin warm lamplight along the right side. Close to these edges a hint of the fabric can be seen, everything else falls to near-black. Quiet, watchful, a little unsettling, never a monster.\nWorld: Contemporary winter night inside a private modernist timber-and-stone mountain villa in northern China. Rich dark walnut wood, rough granite masonry, brushed brass hardware, and warm amber hearth and green-shaded lamp glow contrasted against deep slate shadows and freezing blue-white blizzard frost outside.\nComposition: frontal, from mid-thigh up, the whole head and headwear inside the frame with a small margin above, centred, a simple strong outline that reads at a glance even when small. Genuinely transparent background, clean soft edge, no halo, no fog, no ground. Nothing in the hands.\nShoulders square to the viewer.\nStyle: cinematic painterly digital illustration, visible confident brushwork, rich value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render.\nNo text, no letters, no watermark, no logo, no frame, no weapon, no blood."
+ },
+ {
+  "id": "stranger/storm-mansion-b",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/stranger-storm-mansion-b.png",
+  "transparent": true,
+  "prompt": "Asset: the unknown person of a premium detective game, standing in for a suspect nobody has named yet, tall portrait 2:3.\nOne adult stands facing the viewer, upright and completely still, both arms down. They wear a heavy winter coat with a deep fur-edged hood pulled far forward, a little snow caught on the shoulders. No facial feature can be made out: where the face should be there is only soft, deep, natural darkness. Nobody could tell this person's age or gender, and nothing about them points to anybody in particular.\nLight describes only the edges: a thin cool light along the left side of the headwear, shoulder and sleeve, a thin warm lamplight along the right side. Close to these edges a hint of the fabric can be seen, everything else falls to near-black. Quiet, watchful, a little unsettling, never a monster.\nWorld: Contemporary winter night inside a private modernist timber-and-stone mountain villa in northern China. Rich dark walnut wood, rough granite masonry, brushed brass hardware, and warm amber hearth and green-shaded lamp glow contrasted against deep slate shadows and freezing blue-white blizzard frost outside.\nComposition: frontal, from mid-thigh up, the whole head and headwear inside the frame with a small margin above, centred, a simple strong outline that reads at a glance even when small. Genuinely transparent background, clean soft edge, no halo, no fog, no ground. Nothing in the hands.\nTurn the shoulders very slightly, about ten degrees, head straight to the viewer.\nStyle: cinematic painterly digital illustration, visible confident brushwork, rich value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render.\nNo text, no letters, no watermark, no logo, no frame, no weapon, no blood."
+ },
+ {
+  "id": "stranger/tang-magistrate-a",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/stranger-tang-magistrate-a.png",
+  "transparent": true,
+  "prompt": "Asset: the unknown person of a premium detective game, standing in for a suspect nobody has named yet, tall portrait 2:3.\nOne adult stands facing the viewer, upright and completely still, both arms down. They wear a wide woven travelling hat with a short dark gauze veil hanging from the brim, and a long plain cape closed over a round-collared robe. No facial feature can be made out: where the face should be there is only soft, deep, natural darkness. Nobody could tell this person's age or gender, and nothing about them points to anybody in particular.\nLight describes only the edges: a thin cool light along the left side of the headwear, shoulder and sleeve, a thin warm lamplight along the right side. Close to these edges a hint of the fabric can be seen, everything else falls to near-black. Quiet, watchful, a little unsettling, never a monster.\nWorld: Tang Dynasty late-autumn river-crossing official post house at night, built of damp bluestone, dark aged timber, black lacquer, warm brass, cast bronze with subtle green patina, raw off-white hemp paper, and crimson silk tassels. Deep rain-washed slate blues, muted umber mud tones, and warm amber lantern glow create stark chiaroscuro.\nComposition: frontal, from mid-thigh up, the whole head and headwear inside the frame with a small margin above, centred, a simple strong outline that reads at a glance even when small. Genuinely transparent background, clean soft edge, no halo, no fog, no ground. Nothing in the hands.\nShoulders square to the viewer.\nStyle: cinematic painterly digital illustration, visible confident brushwork, rich value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render.\nNo text, no letters, no watermark, no logo, no frame, no weapon, no blood."
+ },
+ {
+  "id": "stranger/tang-magistrate-b",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/stranger-tang-magistrate-b.png",
+  "transparent": true,
+  "prompt": "Asset: the unknown person of a premium detective game, standing in for a suspect nobody has named yet, tall portrait 2:3.\nOne adult stands facing the viewer, upright and completely still, both arms down. They wear a wide woven travelling hat with a short dark gauze veil hanging from the brim, and a long plain cape closed over a round-collared robe. No facial feature can be made out: where the face should be there is only soft, deep, natural darkness. Nobody could tell this person's age or gender, and nothing about them points to anybody in particular.\nLight describes only the edges: a thin cool light along the left side of the headwear, shoulder and sleeve, a thin warm lamplight along the right side. Close to these edges a hint of the fabric can be seen, everything else falls to near-black. Quiet, watchful, a little unsettling, never a monster.\nWorld: Tang Dynasty late-autumn river-crossing official post house at night, built of damp bluestone, dark aged timber, black lacquer, warm brass, cast bronze with subtle green patina, raw off-white hemp paper, and crimson silk tassels. Deep rain-washed slate blues, muted umber mud tones, and warm amber lantern glow create stark chiaroscuro.\nComposition: frontal, from mid-thigh up, the whole head and headwear inside the frame with a small margin above, centred, a simple strong outline that reads at a glance even when small. Genuinely transparent background, clean soft edge, no halo, no fog, no ground. Nothing in the hands.\nTurn the shoulders very slightly, about ten degrees, head straight to the viewer.\nStyle: cinematic painterly digital illustration, visible confident brushwork, rich value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render.\nNo text, no letters, no watermark, no logo, no frame, no weapon, no blood."
+ },
+ {
+  "id": "stranger/shanghai-room-a",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/stranger-shanghai-room-a.png",
+  "transparent": true,
+  "prompt": "Asset: the unknown person of a premium detective game, standing in for a suspect nobody has named yet, tall portrait 2:3.\nOne adult stands facing the viewer, upright and completely still, both arms down. They wear a soft felt hat pulled low and a long belted raincoat with the collar turned up, wet from the rain. No facial feature can be made out: where the face should be there is only soft, deep, natural darkness. Nobody could tell this person's age or gender, and nothing about them points to anybody in particular.\nLight describes only the edges: a thin cool light along the left side of the headwear, shoulder and sleeve, a thin warm lamplight along the right side. Close to these edges a hint of the fabric can be seen, everything else falls to near-black. Quiet, watchful, a little unsettling, never a monster.\nWorld: 1933 late-autumn Shanghai French Concession apartment and rainy streetscape, built of dark polished teak, carved rosewood, patinated brass, black-and-white checkered terrazzo, plush wool and silk velvet, and rain-wet slate stone. Warm amber leaded-glass glow and muted emerald banker-lamp light contrast against cool slate-blue autumn night shadows.\nComposition: frontal, from mid-thigh up, the whole head and headwear inside the frame with a small margin above, centred, a simple strong outline that reads at a glance even when small. Genuinely transparent background, clean soft edge, no halo, no fog, no ground. Nothing in the hands.\nShoulders square to the viewer.\nStyle: cinematic painterly digital illustration, visible confident brushwork, rich value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render.\nNo text, no letters, no watermark, no logo, no frame, no weapon, no blood."
+ },
+ {
+  "id": "stranger/shanghai-room-b",
+  "type": "image",
+  "out": ".asset-runs/raw/_brand/stranger-shanghai-room-b.png",
+  "transparent": true,
+  "prompt": "Asset: the unknown person of a premium detective game, standing in for a suspect nobody has named yet, tall portrait 2:3.\nOne adult stands facing the viewer, upright and completely still, both arms down. They wear a soft felt hat pulled low and a long belted raincoat with the collar turned up, wet from the rain. No facial feature can be made out: where the face should be there is only soft, deep, natural darkness. Nobody could tell this person's age or gender, and nothing about them points to anybody in particular.\nLight describes only the edges: a thin cool light along the left side of the headwear, shoulder and sleeve, a thin warm lamplight along the right side. Close to these edges a hint of the fabric can be seen, everything else falls to near-black. Quiet, watchful, a little unsettling, never a monster.\nWorld: 1933 late-autumn Shanghai French Concession apartment and rainy streetscape, built of dark polished teak, carved rosewood, patinated brass, black-and-white checkered terrazzo, plush wool and silk velvet, and rain-wet slate stone. Warm amber leaded-glass glow and muted emerald banker-lamp light contrast against cool slate-blue autumn night shadows.\nComposition: frontal, from mid-thigh up, the whole head and headwear inside the frame with a small margin above, centred, a simple strong outline that reads at a glance even when small. Genuinely transparent background, clean soft edge, no halo, no fog, no ground. Nothing in the hands.\nTurn the shoulders very slightly, about ten degrees, head straight to the viewer.\nStyle: cinematic painterly digital illustration, visible confident brushwork, rich value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render.\nNo text, no letters, no watermark, no logo, no frame, no weapon, no blood."
+ },
+ {
+  "id": "board/tutorial",
+  "type": "image",
+  "out": ".asset-runs/raw/_ui/board-tutorial.png",
+  "prompt": "Asset: the surface of the evidence board in a premium detective game, landscape 3:2. The camera looks at it exactly from the front; the surface is perfectly flat and fills the whole frame from edge to edge, continuing beyond all four sides.\nSurface: coarse hand-woven cotton dyed deep indigo, stretched tight over a wooden board. The weave can just be seen; it is worn paler in a few soft patches where things have hung for years, one fine mended seam runs across the lower third, a breath of pale dust lies in the weave.\nOnly the bare surface: no paper, no photographs, no pins, no nails, no string, no tools, no frame, no border, no corner of the board, no people, no text, no letters, no marks that look like writing.\nIt is a background: sheets of paper and photographs will be laid on it, so its detail is fine, even and low in contrast, nothing on it draws the eye, and the middle is the calmest part.\nLight: night. One warm tungsten desk lamp from the upper left lays a broad soft pool of amber light over the upper middle. The rest falls off softly towards the edges, the corners are almost black. The whole picture stays dark: even the brightest part is no lighter than a third of the way from black to white.\nStyle: cinematic painterly digital illustration with visible confident brushwork, rich but quiet value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render, not a seamless texture, no watermark, no logo."
+ },
+ {
+  "id": "board/storm",
+  "type": "image",
+  "out": ".asset-runs/raw/_ui/board-storm.png",
+  "prompt": "Asset: the surface of the evidence board in a premium detective game, landscape 3:2. The camera looks at it exactly from the front; the surface is perfectly flat and fills the whole frame from edge to edge, continuing beyond all four sides.\nSurface: wide old pine planks laid upright side by side, darkened by decades of hearth smoke to a cold brown-grey, with tight knots, soft long grain, narrow dark gaps between the planks and a few old filled holes.\nOnly the bare surface: no paper, no photographs, no pins, no nails, no string, no tools, no frame, no border, no corner of the board, no people, no text, no letters, no marks that look like writing.\nIt is a background: sheets of paper and photographs will be laid on it, so its detail is fine, even and low in contrast, nothing on it draws the eye, and the middle is the calmest part.\nLight: night. A warm oil lamp from the upper left lays a broad soft pool of light over the upper middle, and a faint cold blue of snowlight comes from the right edge. The rest falls off softly towards the edges, the corners are almost black. The whole picture stays dark: even the brightest part is no lighter than a third of the way from black to white.\nStyle: cinematic painterly digital illustration with visible confident brushwork, rich but quiet value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render, not a seamless texture, no watermark, no logo."
+ },
+ {
+  "id": "board/tang",
+  "type": "image",
+  "out": ".asset-runs/raw/_ui/board-tang.png",
+  "prompt": "Asset: the surface of the evidence board in a premium detective game, landscape 3:2. The camera looks at it exactly from the front; the surface is perfectly flat and fills the whole frame from edge to edge, continuing beyond all four sides.\nSurface: coarse thick hemp cloth over the panel of a large folding screen, dyed dark reddish ochre-brown with persimmon juice and rubbed slightly shiny. The uneven hand-woven threads can just be seen, two straight upright seams join the widths of cloth, here and there the dye has run a little darker.\nOnly the bare surface: no paper, no photographs, no pins, no nails, no string, no tools, no frame, no border, no corner of the board, no people, no text, no letters, no marks that look like writing.\nIt is a background: sheets of paper and photographs will be laid on it, so its detail is fine, even and low in contrast, nothing on it draws the eye, and the middle is the calmest part.\nLight: night. One silk lantern above the middle lays a broad soft pool of golden light over the upper half. The rest falls off softly towards the edges, the corners are almost black. The whole picture stays dark: even the brightest part is no lighter than a third of the way from black to white.\nStyle: cinematic painterly digital illustration with visible confident brushwork, rich but quiet value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render, not a seamless texture, no watermark, no logo."
+ },
+ {
+  "id": "board/shanghai",
+  "type": "image",
+  "out": ".asset-runs/raw/_ui/board-shanghai.png",
+  "prompt": "Asset: the surface of the evidence board in a premium detective game, landscape 3:2. The camera looks at it exactly from the front; the surface is perfectly flat and fills the whole frame from edge to edge, continuing beyond all four sides.\nSurface: deep bottle-green baize stretched over a board, a short dense nap brushed in slightly different directions so that the green shifts softly, worn a little thin and paler in a few places, with a trace of old chalk dust rubbed into it.\nOnly the bare surface: no paper, no photographs, no pins, no nails, no string, no tools, no frame, no border, no corner of the board, no people, no text, no letters, no marks that look like writing.\nIt is a background: sheets of paper and photographs will be laid on it, so its detail is fine, even and low in contrast, nothing on it draws the eye, and the middle is the calmest part.\nLight: night. One green-shaded brass banker’s lamp from the upper left lays a broad soft pool of warm light over the upper middle. The rest falls off softly towards the edges, the corners are almost black. The whole picture stays dark: even the brightest part is no lighter than a third of the way from black to white.\nStyle: cinematic painterly digital illustration with visible confident brushwork, rich but quiet value structure, film-noir lighting, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render, not a seamless texture, no watermark, no logo."
+ },
+ {
+  "id": "seal/a",
+  "type": "image",
+  "out": ".asset-runs/raw/_ui/seal-a.png",
+  "transparent": true,
+  "prompt": "Asset: one object for a premium detective game, cut out on a genuinely transparent background, tall portrait 2:3: an official's hand seal of old brass, standing upright with its handle up, as it hangs in the air just before it is pressed onto a paper.\nShape: a heavy square block at the bottom, seen from the front and very slightly from above, so that its front face fills the whole width of the object and only a narrow strip of its top can be seen; from its middle rises a sturdy handle as tall as one and a half times the block, slightly waisted, ending in a rounded knob, with a short dark red silk cord tied round the waist and its two ends hanging a little way down. The bottom edge of the block is level, straight and sharp, and carries a thin rim of thick vermilion seal paste along its whole width.\nMaterial: heavy cast brass with a deep brown patina in the hollows, edges rubbed bright by generations of hands, small dents and scratches, a little dried red paste on the lower corners. The front face is plain: no carving, no characters, no ornament that looks like writing.\nLight: one warm lamp from the upper left, a soft highlight along the left side of the handle, the right side falls into deep brown shade.\nComposition: exactly one object, upright, not tilted, centred, the block 60 percent of the width of the picture, the whole object inside the frame with a small margin. No hand, no paper, no table, no cast shadow, no glow, no halo, no text, no letters, no watermark.\nStyle: cinematic painterly digital illustration with visible confident brushwork, rich value structure, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render."
+ },
+ {
+  "id": "seal/b",
+  "type": "image",
+  "out": ".asset-runs/raw/_ui/seal-b.png",
+  "transparent": true,
+  "prompt": "Asset: one object for a premium detective game, cut out on a genuinely transparent background, tall portrait 2:3: an official's hand seal of old brass, standing upright with its handle up, as it hangs in the air just before it is pressed onto a paper.\nShape: a heavy square block at the bottom, seen from the front and very slightly from above, so that its front face fills the whole width of the object and only a narrow strip of its top can be seen; from its middle rises a thick handle as tall as one and a half times the block, a plain flattened column a little wider at the top, worn smooth, with a hole near the upper end through which a short dark red silk cord with a small knot is tied. The bottom edge of the block is level, straight and sharp, and carries a thin rim of thick vermilion seal paste along its whole width.\nMaterial: heavy cast brass with a deep brown patina in the hollows, edges rubbed bright by generations of hands, small dents and scratches, a little dried red paste on the lower corners. The front face is plain: no carving, no characters, no ornament that looks like writing.\nLight: one warm lamp from the upper left, a soft highlight along the left side of the handle, the right side falls into deep brown shade.\nComposition: exactly one object, upright, not tilted, centred, the block 60 percent of the width of the picture, the whole object inside the frame with a small margin. No hand, no paper, no table, no cast shadow, no glow, no halo, no text, no letters, no watermark.\nStyle: cinematic painterly digital illustration with visible confident brushwork, rich value structure, premium narrative-game art. NOT photorealistic, NOT anime, NOT 3D render."
+ }
+]
