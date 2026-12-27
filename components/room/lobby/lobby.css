@@ -94,10 +94,11 @@
   [data-layout='short'] .classic-invite {
     grid-template-columns: auto minmax(0, 1fr);
   }
-  [data-layout='short'] .classic-invite {
+  [data-layout='short'] .classic-invite-layer .layer-body {
     container-type: size; /* its height decides how large the picture to scan can be */
+  }
+  [data-layout='short'] .classic-invite {
     align-items: start;
-    height: calc(100% + 20px);
     margin-block: -6px -14px; /* the layer keeps more distance from its edges than a low window has to spare */
     padding-top: 0;
   }
@@ -115,7 +116,7 @@
     margin-block: 14px 10px;
   }
   [data-layout='short'] .classic-invite-code {
-    --side: clamp(150px, 100cqh, 220px);
+    --side: clamp(150px, 100cqh + 20px, 220px);
     padding: 11px;
   }
   .classic-invite-code svg {
@@ -123,13 +124,16 @@
     width: 100%;
     fill: #17100a;
   }
+  .classic-invite-text {
+    container-type: inline-size;
+  }
   .classic-invite-letters {
-    font-size: 44px;
+    font-size: min(44px, 16cqi); /* fits the widest code there can be, in a column of any width */
     font-weight: 900;
     line-height: 1.3;
     letter-spacing: .16em;
   }
   [data-layout='short'] .classic-invite-letters {
-    font-size: 36px;
+    font-size: min(36px, 16cqi);
   }
 }

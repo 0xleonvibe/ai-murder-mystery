@@ -32,6 +32,7 @@ export function InviteLayer({ open, onClose, code, title }: InviteLayerProps) {
       open={open}
       onClose={onClose}
       title="请人入局"
+      className="classic-invite-layer"
       footer={
         <Stubs>
           {canShare() && <Stub label="发给朋友" onPress={() => void share(code, title)} />}
@@ -41,7 +42,7 @@ export function InviteLayer({ open, onClose, code, title }: InviteLayerProps) {
     >
       <div className="classic-invite">
         <div className="classic-invite-code"><QrCode text={addressOf(code)} label="扫一扫入局" /></div>
-        <div>
+        <div className="classic-invite-text">
           <p className="text-body"><Phrases text={isOnlyHere() ? '本机网址，别人打不开。约人之前，改用电脑的局域网网址。' : '扫一扫就能坐下。也可以在首页的锁上拨出：'} /></p>
           <p className="classic-invite-letters">{code}</p>
           <RoomAddress code={code} className="text-body text-ink-soft" />

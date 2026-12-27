@@ -91,9 +91,10 @@ function spread(spots, count) {
 async function check(page, where, screen, people, faces) {
   const { touches: count, leaves, picked } = SCREENS[screen];
   const named = () => textOf(page, '.classic-vote-accused b, .classic-lobby-person b');
+  const seesGroup = () => page.waitForFunction(() => document.querySelectorAll('.classic-cast').length === 1
+    && [...document.querySelectorAll('.classic-cast img')].every(img => img.complete && img.naturalWidth));
   const arrive = async () => {
-    await page.waitForFunction(() => document.querySelectorAll('.classic-cast').length === 1);
-    await page.waitForFunction(() => [...document.querySelectorAll('.classic-cast img')].every(img => img.complete && img.naturalWidth));
+    await seesGroup();
     await settle(page, 350);
   };
   const look = async () => {
@@ -115,16 +116,18 @@ async function check(page, where, screen, people, faces) {
   }
   for (const { person, spots } of seen) if (!spots.length) report(where, `${person.id} cannot be touched anywhere`);
   // Everybody once, then everybody again: in the lobby a second touch puts the same person back.
-  const rounds = seen.map(({ person, spots }) => ({ person, spots: spread(spots, count) }));
+  const rounds = seen.map(({ person, spots }) => ({ person, spots, chosen: spread(spots, count) }));
   for (let i = 0; i < count; i += 1) {
-    for (const { person, spots } of rounds) {
-      if (!spots[i]) continue;
-      await page.touchscreen.tap(...spots[i]);
+    for (const { person, spots, chosen } of rounds) {
+      if (!chosen[i]) continue;
+      // The name of somebody touched before may lie there by now, and means that one.
+      const spot = await page.evaluate(all => all.find(([x, y]) => !document.elementFromPoint(x, y).closest('.classic-cast-name')), [chosen[i], ...spots]);
+      await page.touchscreen.tap(...spot);
       touches += 1;
-      if (!await waitFor(() => picked(page, person))) report(where, `touched ${person.id} at ${spots[i]}, but it was ${await named() || await hashOf(page) || 'nobody'}`);
+      if (!await waitFor(() => picked(page, person))) report(where, `touched ${person.id} at ${spot}, but it was ${await named() || await hashOf(page) || 'nobody'}`);
       if (leaves && await hashOf(page)) {
         await page.goBack();
-        await arrive();
+        await seesGroup(); // the page that is leaving still lies on top, and must not take the next touch
       } else if (!i) await checkNames(page, where, seen);
     }
   }

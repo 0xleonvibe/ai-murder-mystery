@@ -20,8 +20,10 @@ export function useStickToEnd(): { content: RefObject<HTMLDivElement | null>; mi
     let height = 0;
     let top = 0;
     const stick = () => {
-      if (following) scroller.scrollTop = scroller.scrollHeight;
-      else if (list.offsetHeight > height + 4) setMissed(true);
+      if (following) {
+        scroller.scrollTop = scroller.scrollHeight;
+        top = scroller.scrollTop; // further up than before when a line has shrunk, and that is not the player going back
+      } else if (list.offsetHeight > height + 4) setMissed(true);
       height = list.offsetHeight;
     };
     const onScroll = () => {
