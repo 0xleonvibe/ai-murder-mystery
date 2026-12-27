@@ -9,22 +9,18 @@
 four together, a tutorial and three full cases, classic mode on the same cases. Read `docs/design/GDD.md` (rules),
 `VISUAL.md` (look), `ENGINEERING.md` (conventions), then `ARCHITECTURE.md` for what exists.
 
-| Part (2026-12-27, 08:00) | State |
+| Part (2026-12-27, 10:40) | State |
 |---|---|
-| Contract, engine, validator, solver, server, model layer, client data (`lib/client/`) | done |
-| Component kit, things that both modes share (`components/shared/`) | done, `KIT.md` is current |
-| Screens of detective mode and classic mode | done; eight of nine reviewers have reported (touch is still at work), twelve owners repair what they find, each in their own folders. Three of them cut across the screens: `table` has the whole of classic mode, `party` whatever concerns several people in one room, `type` the typeface (a small cut of it for the interface and for each case) |
-| A robot that plays whole cases by touch (`scripts/e2e/play.mjs`) | has played all four cases; what it found is repaired |
-| Next.js 16.5.3 (was 16.1.6) | done, `npm audit` reports nothing. `api.mjs`, `flow.mjs` and `device.mjs` pass, also the parts `sound` and `loops` in WebKit on Linux, and so do all steps of the `Dockerfile` in WSL |
-| Sound | 66 files, listened to and accepted |
-| Voice-over | the interface plays it. The recordings follow the final text of each case and need 12 GB of memory that Windows can still promise, so they wait for the reviewers and servers to be gone, or for the owner to restart the Lenovo service (see PITFALLS) |
-| Scripts (agy only) | the third draft is in all four cases and has passed its last audit (two auditors, all solvable, 0 errors, 0 warnings). Now each case is read on its real screens by agy and codex, and the lead writer corrects what words and pictures say differently (`.agy-runs/tour-review.sh`, `tour-fix.sh`): one case after the other; the tutorial is final. Classic mode has been read too (two whole games of each case, `.agy-runs/classic-review.sh`): without a model the stand-ins ran out of words and all sounded the same, so each case now gets a part of its own for that mode (`CaseFile.classic`, `docs/design/SCRIPT-BRIEF.md` section 10, `.agy-runs/classic-part.sh`), which `table` builds in. After that the text is final |
-| Pictures | the real cases are painted, checked and corrected; lights and pencil rings stand on what they are about. The four boards and the brass seal are painted too (`scripts/assets/build-brand.mjs`) |
+| Engine, validator, solver, server, model layer, client data, component kit | done |
+| Screens of detective mode and classic mode | done; the last owners put right what nine reviewers found, only what is serious |
+| Texts of all four cases, both modes (agy only) | **final** since 10:05, `build.ts` reports 0 errors and 0 warnings; whoever changes one runs `node scripts/assets/fonts.mjs` afterwards |
+| Pictures | **final**: 272, all objects placed |
+| Sound | final: 66 files |
+| Voice-over | being recorded on the graphics card in WSL (`.agy-runs/say-all.sh`, `say-p.sh`), one case after another; the game plays what is there and is complete without it |
 
-agy's quota is shared by all its models. When it is used up, `.agy-runs/quiet-run.sh` sleeps until it is back.
-
-**Then, in this order:** repairs and a second look by five verifiers → a production build, the robots, all checks → real cases
-on screen, reviewed by agy and codex → voices → documents, clean-up.
+**Then:** one production build, `scripts/e2e/matrix.mjs` (whole games in both engines at tablet and phone sizes), the other
+scripts of `scripts/e2e/`, one last look by agy and codex, `npm run build` and `npm run play` on Windows, clean-up.
+What is left undone on purpose stands in KNOWN-ISSUES (KI-121 … KI-126).
 
 **Rules that are easy to forget**
 - Claude does not open `content/**`, `data/cases/**`, `data/scenarios/**`, `.agy-runs/**` (see DECISIONS). Screens are

@@ -17,6 +17,22 @@
   Linux (aarch64, with exactly the files `.dockerignore` lets through, as uid 1001), and the server passed `scripts/e2e/api.mjs`.
   Still to be done once: `docker compose up -d --build` itself, and x64.
 
+## Small things, left undone on purpose
+
+Found by the reviewers of 27 December, none of them in the way of a game.
+
+- **KI-121 · Reminders for beginners** start again with every game. `lib/client/tips.ts` can remember across games what somebody
+  has been told, `components/case/shell/moments` does not ask it yet.
+- **KI-122 · Keyboard and screen reader.** Enter and space do not put away the slip of a search (Escape does). In the tray of
+  cards every card is a stop for Tab. After a change of screen a screen reader is not told where it is, it reads the statements
+  of the file as "9 pieces", and what the assistant says sits inside a button, where TalkBack may leave it out.
+- **KI-123 · A piece of evidence cannot be enlarged with two fingers**, they turn it. It opens large anyway.
+- **KI-124 · The map is laid out several times** when a place is opened from it: the longest pause between two screens, on a
+  tablet in landscape.
+- **KI-125 · The QR code on localhost** is larger than it has to be.
+- **KI-126 · Insides of the kit.** About a hundred rules in the styles of screens name classes inside kit components, and
+  there are five kinds of small portrait where one would do. `components/kit/Ticker.css` is not in the kit's layer.
+
 ## Limits by design
 
 - **KI-111 · One process.** Live events, presence and all limits (actions, questions, new rooms, calls to the
