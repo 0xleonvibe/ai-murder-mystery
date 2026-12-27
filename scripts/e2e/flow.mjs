@@ -461,7 +461,7 @@ const SCENARIOS = {
     is('the beginning is no news', await player.read('unseen') === 'map: talk: file: board:', await player.read('unseen'));
     await player.act(visit('sc_1'));
     await player.act(inspect('hs_101'));
-    await player.tap('go-file');
+    await player.tap('go-evidence');
     is('a find is marked until the file has been read', (await player.read('unseen')).includes('file:ev_01'), await player.read('unseen'));
     await player.tap('go-map');
     await player.until('unseen', 'file: board:');

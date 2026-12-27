@@ -99,6 +99,7 @@ function Shell() {
         <Knob name="go-map" onPress={() => nav.go('map')}>地图</Knob>
         <Knob name="go-talk" onPress={() => nav.go('talk')}>问话</Knob>
         <Knob name="go-file" onPress={() => nav.go('file')}>卷宗</Knob>
+        <Knob name="go-evidence" onPress={() => nav.go('file', { tab: 'evidence' })}>证物</Knob>
         <Knob name="go-board" onPress={() => nav.go('board')}>推理</Knob>
         <Knob name="go-help" onPress={() => nav.go('help')}>助手</Knob>
         {view.scenes.map(({ id, name }) => <Knob key={id} name={`go-${id}`} onPress={() => nav.go('scene', { id })}>{name}</Knob>)}
