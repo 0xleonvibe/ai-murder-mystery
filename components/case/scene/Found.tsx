@@ -2,7 +2,7 @@
 
 import type { RefObject } from 'react';
 
-import { useNav } from '@/lib/client/nav';
+import { IN_HAND, useNav } from '@/lib/client/nav';
 import type { Id, SceneView } from '@/types/case';
 
 import { EvidenceCloseUp } from '../dossier';
@@ -27,15 +27,12 @@ interface FoundProps {
   onGone: () => void;
 }
 
-/** A piece of evidence in the hand is a layer on top of all this. */
-const CARD = 'card:';
-
 /** What has been found lies on the picture: a chit, or a tag with a piece of evidence. That can be taken into the hand. */
 export function Found({ scene, finding, at, layer, pin, viewport, onPutAway, onGone }: FoundProps) {
   const { evidence, assets } = useView();
   const { layers, openLayer, closeLayer } = useNav();
-  const inHand = layers.find(name => name.startsWith(CARD));
-  const lookAt = (id: Id) => openLayer(CARD + id);
+  const inHand = layers.find(name => name.startsWith(IN_HAND));
+  const lookAt = (id: Id) => openLayer(IN_HAND + id);
   const place = finding?.place, card = finding?.evidence[0];
   return (
     <>
@@ -69,9 +66,9 @@ export function Found({ scene, finding, at, layer, pin, viewport, onPutAway, onG
         />
       ))}
       <EvidenceCloseUp
-        evidenceId={inHand?.slice(CARD.length) ?? null}
+        evidenceId={inHand?.slice(IN_HAND.length) ?? null}
         onClose={() => { if (inHand) closeLayer(inHand); }}
-        onFile={card && inHand === CARD + card.id ? onPutAway : undefined}
+        onFile={card && inHand === IN_HAND + card.id ? onPutAway : undefined}
       />
     </>
   );

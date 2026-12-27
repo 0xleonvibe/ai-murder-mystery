@@ -14,8 +14,6 @@ import { useGlints } from './useGlints';
 
 /** A tap this close to something makes it glint. */
 const NEAR_PX = 120;
-/** The light at the edge takes its turn like one of the places. */
-const BEYOND = 'beyond';
 
 interface Attention {
   /** The player is busy with something else: nothing glints. */
@@ -31,10 +29,11 @@ export function useLights(spots: readonly HotspotView[], marks: ReadonlyMap<Id, 
   const dark = held || (lens && !reading), lit = dark || alwaysShown;
   const unseen = spots.filter(({ done }) => !done);
   const beyond = useBeyond(unseen.map(({ id }) => marks.get(id)!), viewport, dark);
-  const [glints, glint] = useGlints(() => {
-    const inView = unseen.map(({ id }) => id).filter(id => isInSight(marks.get(id)!, viewport));
-    return beyond ? [BEYOND] : inView;
-  }, !busy && !lit);
+  // The lights at the edges take their turn like the places.
+  const [glints, glint] = useGlints(() => [
+    ...unseen.map(({ id }) => id).filter(id => isInSight(marks.get(id)!, viewport)),
+    ...beyond.map(({ id }) => id),
+  ], !busy && !lit);
 
   /** With its sound, if it goes on. */
   const hold = (put: (on: boolean) => void) => (on: boolean) => {
@@ -51,13 +50,13 @@ export function useLights(spots: readonly HotspotView[], marks: ReadonlyMap<Id, 
     dark,
     lit,
     glints,
-    beyond: beyond && !busy ? { light: beyond, glint: glints[BEYOND], lit } : undefined,
+    beyond: busy ? [] : beyond,
     /** There was nothing where somebody has tapped. */
     hint(touched: Point, picture: Size): void {
       setLens(false);
       const near = spotNear(unseen, touched, picture, NEAR_PX);
       if (near) glint(near.id);
-      else if (beyond) glint(BEYOND);
+      else for (const { id } of beyond) glint(id);
     },
   };
 }

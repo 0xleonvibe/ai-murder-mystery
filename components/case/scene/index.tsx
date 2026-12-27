@@ -3,7 +3,7 @@
 import { AnimatePresence } from 'motion/react';
 import { useEffect, useEffectEvent, useMemo, useRef, type CSSProperties, type MouseEvent } from 'react';
 
-import { BrassButton, Pin, ScenePan, type SpeechHandle } from '@/components/kit';
+import { BrassButton, Pin, ScenePan, useStage, type SpeechHandle } from '@/components/kit';
 import { usePlaying } from '@/lib/client/moments';
 import { useNav } from '@/lib/client/nav';
 import type { HotspotView, Id, ImageAsset } from '@/types/case';
@@ -16,11 +16,12 @@ import { Hotspots } from './Hotspots';
 import { Introduction } from './Introduction';
 import { Lamplight } from './Lamplight';
 import { People } from './People';
-import { positionIn } from './room';
+import { bringToMiddle, inView, positionIn, scrollerIn } from './room';
 import './scene.css';
 import { spanOf, targetOf } from './spots';
 import { Title } from './Title';
 import { useArrival } from './useArrival';
+import { lightUnder } from './useBeyond';
 import { useFinding } from './useFinding';
 import { useLights } from './useLights';
 import { useMarks } from './useMarks';
@@ -33,6 +34,7 @@ const BLANK: ImageAsset = { src: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3
 export function Scene({ sceneId }: { sceneId: Id }) {
   const { scenes, assets } = useView();
   const { layers } = useNav();
+  const { reducedMotion } = useStage();
   const playing = usePlaying();
   const scene = scenes.find(({ id }) => id === sceneId)!;
   const { name, hotspots, notYet, visited } = scene;
@@ -52,12 +54,17 @@ export function Scene({ sceneId }: { sceneId: Id }) {
   /** What lies open comes from here, and if a tag hangs there, the lamp is on it. */
   const at = finding ? finding.touched ?? marks.get(finding.place.id)! : undefined, tied = finding?.evidence.length ? at : undefined;
 
+  const lookOver = (mark: Point) => bringToMiddle(mark, viewport, reducedMotion ? 'instant' : 'smooth');
+
   function onTouch(touched: Point, picture: Size) {
     if (telling) return speech.current?.next();
     if (!visited) return comeIn();
     if (target) return;
     const next = targetOf(places, marks, touched, picture, finding?.place.id);
-    if (next) examine(next);
+    // The lights at the edges lie on the things, but not on their marks.
+    const light = next && !next.touched ? undefined : lightUnder(inView(touched, scrollerIn(camera.current!)), beyond);
+    if (light) lookOver(light.mark);
+    else if (next) examine(next);
     else if (finding) putAway();
     else hint(touched, picture);
   }
@@ -128,7 +135,7 @@ export function Scene({ sceneId }: { sceneId: Id }) {
         </ScenePan>
       </div>
       <div ref={room} aria-hidden className="search-room" />
-      {beyond && <Beyond {...beyond} viewport={viewport} />}
+      {beyond.map(light => <Beyond key={light.id} light={light} glint={glints[light.id]} lit={lit} onPress={() => lookOver(light.mark)} />)}
       <People sceneId={sceneId} />
       <BrassButton
         icon="lens"

@@ -1,45 +1,52 @@
 @layer components {
   .search-beyond {
+    /* which way, and how far 鱼尾 is turned from pointing down */
+    --x: 1;
+    --y: 0;
+    --turn: -90deg;
     position: absolute;
     z-index: 2;
     width: 60px;
     height: 60px;
     translate: -50% -50%;
+    animation: search-beyond-comes .5s ease-out;
   }
+  @keyframes search-beyond-comes { from { opacity: 0; } }
+  .search-beyond[data-edge='left'] { --x: -1; --turn: 90deg; }
+  .search-beyond[data-edge='top'] { --x: 0; --y: -1; --turn: 180deg; }
+  .search-beyond[data-edge='bottom'] { --x: 0; --y: 1; --turn: 0deg; }
   span.search-beyond { pointer-events: none; }
   button.search-beyond { cursor: pointer; }
 
-  /* A soft light that comes over the edge of the screen, which is this far from the middle of the star. */
+  /* A soft light that comes over the edge of the screen. It is always there, and brighter when it takes its turn. */
   .search-beyond-glow {
-    --out: 42px;
     position: absolute;
-    top: 50%;
-    left: calc(50% + var(--out));
-    width: 170px;
-    height: 340px;
-    translate: -50% -50%;
-    background: radial-gradient(closest-side, rgb(var(--lamplight) / .55), rgb(var(--lamplight) / .2) 45%, transparent);
-    opacity: 0;
-    pointer-events: none;
-  }
-  .search-beyond[data-edge='left'] > .search-beyond-glow { --out: -42px; }
-  .search-beyond:is([data-edge='top'], [data-edge='bottom']) > .search-beyond-glow {
-    top: calc(50% + var(--out));
-    left: 50%;
+    top: calc(50% + var(--y) * 42px);
+    left: calc(50% + var(--x) * 42px);
     width: 340px;
     height: 170px;
+    translate: -50% -50%;
+    rotate: var(--turn);
+    background: radial-gradient(closest-side, rgb(var(--lamplight) / .55), rgb(var(--lamplight) / .2) 45%, transparent);
+    opacity: .5;
+    pointer-events: none;
   }
-  .search-beyond[data-edge='top'] > .search-beyond-glow { --out: -42px; }
-
   .search-beyond-glow[data-glint] { animation: search-beyond 1.1s ease-in-out; }
   @keyframes search-beyond { 40% { opacity: 1; } }
   .search-beyond-glow[data-lit] {
     opacity: .8;
     animation: none;
   }
-  /* where nothing may flash it stays, faintly */
-  [data-motion='reduced'] .search-beyond-glow[data-glint]:not([data-lit]) {
-    opacity: .5;
-    animation: none;
+
+  /* 鱼尾, as at the end of a sheet that goes on. It lies between the star and the edge. */
+  .search-beyond-way {
+    position: absolute;
+    top: calc(50% + var(--y) * 28px - 6px);
+    left: calc(50% + var(--x) * 28px - 13px);
+    width: 26px;
+    height: 12px;
+    rotate: var(--turn);
+    fill: var(--brass-hi);
+    filter: drop-shadow(0 0 3px rgb(0 0 0 / .85));
   }
 }
