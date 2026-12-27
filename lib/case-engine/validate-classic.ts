@@ -16,7 +16,10 @@ const twice = (values: string[]): string[] => [...new Set(values.filter((value, 
 
 export function checkClassic(file: CaseFile, error: Report, warn: Report): void {
   const { classic } = file;
-  if (!classic) return;
+  if (!classic) {
+    if (file.theme !== 'tutorial') error('no_classic', 'classic', 'missing: every case but the tutorial can be played in classic mode');
+    return;
+  }
   cards(file, classic, error, warn);
   const ids = file.characters.map(({ id }) => id);
   const roles = classic.roles.map(({ characterId }) => characterId);
