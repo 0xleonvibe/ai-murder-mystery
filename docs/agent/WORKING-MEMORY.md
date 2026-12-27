@@ -9,14 +9,14 @@
 four together, a tutorial and three full cases, classic mode on the same cases. Read `docs/design/GDD.md` (rules),
 `VISUAL.md` (look), `ENGINEERING.md` (conventions), then `ARCHITECTURE.md` for what exists.
 
-| Part (2026-12-27, 14:00) | State |
+| Part (2026-12-27, 17:30) | State |
 |---|---|
-| Code, screens of both modes, texts of all four cases, pictures (272), sound (66) | done |
-| Voice-over | tutorial and storm-mansion are in; the other two are being recorded in WSL (`.agy-runs/say-p.sh`), after each recording two models listen and what is wrong is recorded again (`heal-voices.sh`). The game plays what is there and is complete without it |
-| Whole games by the robot | `scripts/e2e/matrix.mjs` on the last build: both modes to their end in Chrome, the long ones in WebKit are under way |
+| Code, screens of both modes, texts of all four cases, pictures (272), sound (66) | done. The last review of all pictures by two other models is worked in |
+| Whole games by the robot (`scripts/e2e/matrix.mjs`) | all 16 to their end with 0 problems, in Chrome and WebKit, both modes |
+| Voice-over | tutorial, storm-mansion and shanghai-room are in; tang-magistrate is recorded and is being read and checked. A second round of repairs runs for all four (`.agy-runs/heal-again.sh`): two models listen, what is wrong is spelled in another way and recorded again |
 
-**Then:** the voices of shanghai-room and tang-magistrate, clean-up of the work folders, one last `npm run play` on Windows.
-What is left undone on purpose stands in KNOWN-ISSUES (KI-122 … KI-127).
+**Then:** the voices of tang-magistrate, the result of the second round, one last `npm run play` on Windows, tidying up.
+What is left undone on purpose stands in KNOWN-ISSUES (KI-122 … KI-127), what nobody could prove here in KI-101 … KI-104.
 
 **Rules that are easy to forget**
 - Claude does not open `content/**`, `data/cases/**`, `data/scenarios/**`, `.agy-runs/**` (see DECISIONS). Screens are
